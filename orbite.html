@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-en="Orbits and manoeuvres · Keplario">Orbite e manovre · Keplario</title>
-<meta name="description" content="Forma, periodo e velocità di un'orbita da due numeri qualsiasi, in 3D. Poi Hohmann, bi-ellittica, cambio di piano, fasatura e fuga, con il Δv." data-en-content="Shape, period and speed of an orbit from any two numbers, in 3D. Then Hohmann, bi-elliptic, plane change, phasing and escape, with the Δv.">
+<meta name="description" content="Un'orbita da due numeri qualsiasi, in 3D. Hohmann, fasatura, fuga, Lambert tra due punti o due orbite e porkchop tra pianeti, con il Δv." data-en-content="An orbit from any two numbers, in 3D. Hohmann, phasing, escape, Lambert between two points or two orbits and porkchop plots between planets, with the Δv.">
 <link rel="canonical" href="https://ottonspace.github.io/KEPLARIO/orbite.html">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icone/icona.svg" type="image/svg+xml">
@@ -198,6 +198,34 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .info .pnl > h2{font-size:15.5px;margin-bottom:6px}
 .fx{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--tx);background:var(--pn2);border-radius:var(--r);padding:7px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap;font-size:14px}
 .tblw{overflow-x:auto}
+.vec{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr)) 40px;gap:5px;align-items:center;margin:6px 0}
+.vec.hd{margin:8px 0 -2px}
+.vec.hd span{font-size:12px;color:var(--tx3);text-align:center}
+.vec .lb{font-size:14px;color:var(--tx2)}
+.vec .u{font-size:12px;color:var(--tx3);white-space:nowrap}
+.vec input{width:100%;min-width:0;min-height:34px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:5px 6px;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.vec input:hover{border-color:var(--tx3)}
+.vec input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
+.vec input.bad{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
+.vec input.der::placeholder{color:var(--gr)}
+.paste input{font-size:13px}
+[data-fm] > .why{font-size:13px;color:var(--tx3);margin:8px 0 0}
+[data-tm] > .why{font-size:13px;color:var(--tx3);margin:8px 0 0}
+.f.tof{grid-template-columns:minmax(0,1fr) 116px 54px}
+.f.tof select{min-height:36px;padding:4px}
+.f.tofw{grid-template-columns:minmax(0,1fr) 150px 64px}
+@media (max-width:420px){.f.tof{grid-template-columns:minmax(0,1fr) 104px 46px}}
+.tbl.sol tbody tr{cursor:pointer}
+.tbl.sol tbody tr:hover td{background:var(--pn2)}
+.tbl.sol tbody tr[aria-selected=true] td{color:var(--cy)}
+.view.pork{aspect-ratio:16/11;margin-bottom:10px}
+@media (max-width:600px){.view.pork{aspect-ratio:4/5}}
+.view.pork > canvas{cursor:crosshair}
+#pktip{position:absolute;pointer-events:none;background:var(--pn2);border:1px solid var(--ln2);border-radius:4px;padding:5px 8px;font-size:12.5px;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap;z-index:5}
+#pktip span{display:block}
+.pkb .bar{margin:0 0 14px}
+.pkb .note{margin:0}
+.lsh{font-size:13.5px;font-weight:700;color:var(--tx2);margin:18px 0 4px}
 </style>
 </head>
 <body>
@@ -205,7 +233,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
   <div class="ph">
     <div>
       <h1 data-en="Orbits and manoeuvres">Orbite e manovre</h1>
-      <p class="lead" data-en="Give any two numbers of an orbit: the page works out the rest, draws it and flies it. Then pick a manoeuvre and see how much Δv it takes.">Dai due numeri qualsiasi di un'orbita: la pagina ricava il resto, la disegna e la fa percorrere. Poi scegli una manovra e guarda quanto Δv costa.</p>
+      <p class="lead" data-en="Give any two numbers of an orbit: the page works out the rest, draws it and flies it. Then pick a manoeuvre, from Hohmann to Lambert arcs between any two orbits or planets, and see how much Δv it takes.">Dai due numeri qualsiasi di un'orbita: la pagina ricava il resto, la disegna e la fa percorrere. Poi scegli una manovra, da Hohmann agli archi di Lambert tra due orbite qualsiasi o tra pianeti, e guarda quanto Δv costa.</p>
     </div>
   </div>
 
@@ -292,11 +320,18 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
       <div class="pnl">
         <h2 data-en="Manoeuvre">Manovra</h2>
         <div class="f nou"><label for="mv" data-en="Type">Tipo</label><select id="mv">
+          <optgroup id="og1" label="Tra orbite circolari">
           <option value="hoh">Hohmann</option>
           <option value="bie" data-en="Bi-elliptic">Bi-ellittica</option>
           <option value="pla" data-en="Plane change">Cambio di piano</option>
           <option value="pha" data-en="Phasing">Fasatura</option>
           <option value="esc" data-en="Escape">Fuga</option>
+          </optgroup>
+          <optgroup id="og2" label="Lambert e trasferimenti">
+          <option value="lam" data-en="Lambert: from one point to another">Lambert: da un punto a un altro</option>
+          <option value="tra" data-en="Between two orbits">Tra due orbite</option>
+          <option value="ipl" data-en="Between planets">Tra pianeti</option>
+          </optgroup>
         </select></div>
         <div class="f nou"><label for="mb" data-en="Central body">Corpo centrale</label><select id="mb">
           <option value="earth" data-en="Earth">Terra</option>
@@ -305,10 +340,15 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
           <option value="venus" data-en="Venus">Venere</option>
           <option value="jupiter" data-en="Jupiter">Giove</option>
           <option value="sun" data-en="Sun">Sole</option>
+          <option value="custom" data-en="Another body (give μ)">Un altro corpo (dai μ)</option>
         </select></div>
+        <div data-mb="custom" hidden>
+          <div class="f"><label for="mmu" data-en='Gravitational parameter <span class="sy">μ</span>'>Parametro gravitazionale <span class="sy">μ</span></label><input id="mmu" inputmode="decimal"><span class="u">km³/s²</span></div>
+          <div class="f"><label for="mR" data-en='Radius <span class="sy">R</span>'>Raggio <span class="sy">R</span></label><input id="mR" inputmode="decimal" placeholder="0"><span class="u">km</span></div>
+        </div>
         <p class="why" id="mwhy" style="margin:10px 0 0"></p>
       </div>
-      <div class="pnl">
+      <div class="pnl" data-mv="hoh bie pla pha esc">
         <h2 data-en="Data">Dati</h2>
         <p class="why" data-en="For each orbit the altitude or the radius is enough. The empty fields show in green what the page works out.">Per ogni orbita basta la quota o il raggio. I campi vuoti mostrano in verde quello che la pagina ricava.</p>
         <div class="f" data-r="h1"><label for="h1" id="l-h1">Quota iniziale</label><input id="h1" inputmode="decimal"><span class="u">km</span></div>
@@ -332,8 +372,20 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
     </form>
     <div>
       <div id="mmsg" aria-live="polite"></div>
+      <div class="pkb" id="pkbox" hidden>
+        <div class="view pork" id="pkw">
+          <canvas id="pkc" role="img" aria-label="Grafico porkchop: Δv per ogni coppia di tempi" data-en-aria-label="Porkchop plot: Δv for every pair of times"></canvas>
+          <div id="pktip" hidden></div>
+        </div>
+        <div class="bar"><button class="btn sm" type="button" id="pkmin" data-en="Back to the minimum">Torna al minimo</button><span class="note" id="pkn" aria-live="polite"></span></div>
+      </div>
       <div class="view" id="mvw">
         <svg id="mv2" role="img" aria-label="Disegno della manovra" data-en-aria-label="Drawing of the manoeuvre"></svg>
+        <div class="tl" id="mvt" role="group" aria-label="Vista" data-en-aria-label="View" hidden>
+          <button class="btn sm" type="button" data-mvv="pl" aria-pressed="true" data-en="arc plane">piano dell'arco</button>
+          <button class="btn sm" type="button" data-mvv="top" aria-pressed="false" data-en="from +z">da +z</button>
+          <button class="btn sm" type="button" data-mvv="obl" aria-pressed="false" data-en="oblique">obliqua</button>
+        </div>
         <div class="cap" id="mcap"></div>
       </div>
       <div class="bar">
@@ -342,6 +394,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
         <span class="t" id="mtl">—</span>
       </div>
       <div class="out cols"><div id="mo1"></div><div id="mo2"></div></div>
+      <div id="msol"></div>
       <div id="mch"></div>
       <p class="note" id="mchn"></p>
     </div>
@@ -393,6 +446,31 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
         <div class="fx">v<sub>p</sub> = √(v∞² + 2μ/r) &nbsp;&nbsp; Δv = v<sub>p</sub> − √(μ/r)</div>
       </div>
       <div class="pnl">
+        <h2 data-en="Lambert's problem">Il problema di Lambert</h2>
+        <p data-en="Given two positions r₁ and r₂ around the same body and the time Δt to go from one to the other, there is one conic arc that joins them for each direction and each number of full revolutions N (two for N ≥ 1). Lambert's theorem says that Δt depends only on the semi-major axis a, on r₁ + r₂ and on the chord c:">Date due posizioni r₁ e r₂ attorno allo stesso corpo e il tempo Δt per andare dall'una all'altra, c'è un solo arco di conica che le unisce per ogni verso e per ogni numero di giri completi N (due archi con N ≥ 1). Il teorema di Lambert dice che Δt dipende solo dal semiasse a, da r₁ + r₂ e dalla corda c:</p>
+        <div class="fx">c = |r₂ − r₁| &nbsp;&nbsp; s = (r₁ + r₂ + c) / 2 &nbsp;&nbsp; a<sub>m</sub> = s / 2 &nbsp;&nbsp; √μ Δt = f(a, s, c)</div>
+        <div class="fx">√μ Δt = a<sup>3/2</sup> [(α − sin α) − (β − sin β) + 2πN] &nbsp;&nbsp; sin(α/2) = √(s/2a) &nbsp;&nbsp; sin(β/2) = √((s−c)/2a)</div>
+        <p data-en="a<sub>m</sub> is the smallest semi-major axis that reaches both points: the minimum-energy arc. Above it every a gives two arcs, a shorter and a longer one; below the parabolic time the arc is a hyperbola.">a<sub>m</sub> è il semiasse più piccolo che raggiunge i due punti: l'arco a energia minima. Sopra, ogni a dà due archi, uno più breve e uno più lungo; sotto il tempo parabolico l'arco è un'iperbole.</p>
+        <p data-en="The page solves it with Izzo's method: one unknown x, a third-order Householder iteration on the time T(x), Battin's series near the parabola and Lagrange's formula close to it; the velocities follow straight from x. With N ≥ 1 it first checks how many revolutions fit in Δt, then finds the two arcs for each N. Every arc is checked by flying it again for Δt with the universal-variable Kepler propagator: it must land on r₂ within a millimetre per thousand kilometres, otherwise it is thrown away.">La pagina lo risolve con il metodo di Izzo: un'incognita x, un'iterazione di Householder del terzo ordine sul tempo T(x), la serie di Battin vicino alla parabola e la formula di Lagrange poco più in là; le velocità vengono direttamente da x. Con N ≥ 1 controlla prima quanti giri ci stanno in Δt, poi trova i due archi per ogni N. Ogni arco è verificato rifacendolo per Δt con il propagatore di Keplero a variabili universali: deve arrivare su r₂ entro un millimetro ogni mille chilometri, altrimenti viene scartato.</p>
+        <div class="fx">Δv₁ = |v₁ − v₁⁻| &nbsp;&nbsp; Δv₂ = |v₂⁺ − v₂| &nbsp;&nbsp; Δv = Δv₁ + Δv₂</div>
+        <p data-en="Prograde means the angular momentum of the arc points towards +z (the same sense as the planet's rotation for the usual equatorial axes); short and long way choose Δθ below or above 180°. When r₁ and r₂ are opposite (Δθ = 180°) they do not fix a plane: the page takes the plane of the starting orbit, or of the arrival one. Between coplanar circular orbits with Δθ = 180° and the Hohmann time, the Lambert arc is the Hohmann transfer, and the page says so.">Progrado vuol dire che il momento angolare dell'arco punta verso +z (lo stesso verso della rotazione del pianeta con i soliti assi equatoriali); via corta e via lunga scelgono Δθ sotto o sopra 180°. Quando r₁ e r₂ sono opposti (Δθ = 180°) non fissano un piano: la pagina prende quello dell'orbita di partenza, o di quella d'arrivo. Tra orbite circolari complanari, con Δθ = 180° e il tempo di Hohmann, l'arco di Lambert è proprio il trasferimento di Hohmann, e la pagina lo dice.</p>
+        <p data-en="Orbital elements become a state vector with the perifocal frame rotated by ω, i and Ω; the arc's elements come from (r₁, v₁) with h = r × v and the eccentricity vector.">Gli elementi orbitali diventano un vettore di stato con il sistema perifocale ruotato di ω, i e Ω; gli elementi dell'arco vengono da (r₁, v₁) con h = r × v e il vettore eccentricità.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Between two orbits">Tra due orbite</h2>
+        <p data-en="Each orbit is given at the same instant t = 0 and flown with the Kepler propagator. A departure time t₁ and a time of flight Δt fix r₁ = r₁(t₁) and r₂ = r₂(t₁ + Δt): Lambert gives the arc and the two burns. With free times there are two degrees of freedom, so the page fills a grid of t₁ and Δt (120 × 100 points), keeps the cheapest arc in each cell (among all the revolutions allowed), then refines the best one with a simplex search (Nelder–Mead). With a largest Δv₁ it also gives the cheapest arc that respects it.">Ogni orbita è data allo stesso istante t = 0 e fatta girare con il propagatore di Keplero. Una partenza t₁ e un tempo di volo Δt fissano r₁ = r₁(t₁) e r₂ = r₂(t₁ + Δt): Lambert dà l'arco e le due accensioni. Con i tempi liberi i gradi di libertà sono due, quindi la pagina riempie una griglia di t₁ e Δt (120 × 100 punti), tiene in ogni casella l'arco più economico (tra tutti i giri permessi), poi rifinisce il migliore con una ricerca a simplesso (Nelder–Mead). Con un Δv₁ massimo dà anche l'arco più economico che lo rispetta.</p>
+        <div class="fx">T<sub>syn</sub> = 1 / |1/T₁ − 1/T₂| &nbsp;&nbsp; t<sub>H</sub> = π √(((a₁ + a₂)/2)³ / μ)</div>
+        <p data-en="Empty windows use these two numbers: after one synodic period the two satellites are back in the same relative position, and a Hohmann time is a good scale for the time of flight.">Le finestre lasciate vuote usano questi due numeri: dopo un periodo sinodico i due satelliti tornano nella stessa posizione relativa, e un tempo di Hohmann è una buona scala per il tempo di volo.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Between planets">Tra pianeti</h2>
+        <p data-en="Patched conics: around the Sun the craft flies a Lambert arc from the departure planet at t₁ to the arrival planet at t₂, always prograde and without full revolutions; near each planet only the excess speed counts.">Coniche raccordate: attorno al Sole la sonda percorre un arco di Lambert dal pianeta di partenza al tempo t₁ al pianeta d'arrivo al tempo t₂, sempre progrado e senza giri completi; vicino a ogni pianeta conta solo la velocità in eccesso.</p>
+        <div class="fx">v∞₁ = |v₁ − V<sub>p1</sub>(t₁)| &nbsp;&nbsp; v∞₂ = |V<sub>p2</sub>(t₂) − v₂| &nbsp;&nbsp; C3 = v∞₁²</div>
+        <div class="fx">Δv = √(v∞² + 2μ/r) − √(μ/r) &nbsp;&nbsp; (<span data-en="from or into a circular orbit of radius r">da o verso un'orbita circolare di raggio r</span>)</div>
+        <p data-en="The porkchop plot shows the Δv for every pair of dates: brighter means cheaper, the thin lines join equal Δv, the dashed lines are times of flight in days. The hatched cells break the v∞ limits you gave. The grid has up to about 200 × 200 points; the best cell is then refined with the simplex.">Il grafico porkchop mostra il Δv per ogni coppia di date: più chiaro vuol dire meno caro, le linee sottili uniscono i Δv uguali, quelle tratteggiate sono i tempi di volo in giorni. Le caselle a righe superano i limiti di v∞ che hai dato. La griglia ha fino a circa 200 × 200 punti; la casella migliore viene poi rifinita con il simplesso.</p>
+        <p data-en="Planet positions and velocities come from the JPL approximate Keplerian elements (E. M. Standish, table for 1800–2050, ecliptic and equinox J2000). With them the Earth–Mars transfer of June 2003 costs 5.67 km/s, as for ESA's Mars Express, and it is part of the page's self-check. They are good to a few arcminutes for the inner planets: enough to design a mission at this level, not to navigate it. The times of flight leave out the difference between UTC and dynamical time (about a minute).">Posizioni e velocità dei pianeti vengono dagli elementi kepleriani approssimati del JPL (E. M. Standish, tabella per il 1800–2050, eclittica ed equinozio J2000). Con questi il trasferimento Terra–Marte di giugno 2003 costa 5,67 km/s, come per Mars Express dell'ESA, e fa parte della prova interna della pagina. Sono buoni a pochi primi d'arco per i pianeti interni: bastano per progettare una missione a questo livello, non per navigarla. I tempi di volo trascurano la differenza tra UTC e tempo dinamico (circa un minuto).</p>
+      </div>
+      <div class="pnl">
         <h2 data-en="Central bodies">Corpi centrali</h2>
         <div class="tblw" id="btab"></div>
         <p class="note" data-en="J2 is used only for the Earth, Mars, Venus and Jupiter. Around the Moon the Earth's pull and the lumps of the lunar field matter more, so the page does not compute it there.">J2 serve solo per Terra, Marte, Venere e Giove. Attorno alla Luna contano di più l'attrazione della Terra e le irregolarità del campo lunare, quindi lì la pagina non lo calcola.</p>
@@ -404,13 +482,16 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
           <li data-en="Around the Moon and in very high orbits the Earth and the Sun change the orbit over time: here it stays the two-body one.">Attorno alla Luna e nelle orbite molto alte la Terra e il Sole cambiano l'orbita nel tempo: qui resta quella dei due corpi.</li>
           <li data-en="For a hyperbola the page draws the part near the planet, up to about five times r<sub>p</sub>; it does not compute the sphere of influence.">Per un'iperbole la pagina disegna il tratto vicino al pianeta, fino a circa cinque volte r<sub>p</sub>; non calcola la sfera d'influenza.</li>
           <li data-en="Transfer and phasing times leave out J2.">I tempi di trasferimento e di fasatura non tengono conto di J2.</li>
+          <li data-en="The Lambert arcs are two-body arcs: between planets the page does not fly the escape and capture hyperbolas, it only counts their burns.">Gli archi di Lambert sono archi a due corpi: tra i pianeti la pagina non percorre le iperboli di partenza e d'arrivo, ne conta solo le accensioni.</li>
         </ul>
       </div>
       <div class="pnl">
         <h2 data-en="Sources">Fonti</h2>
         <ul>
-          <li data-en="H. D. Curtis, «Orbital Mechanics for Engineering Students», 4th ed., Butterworth-Heinemann, 2020, chapters 2–6.">H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., Butterworth-Heinemann, 2020, capitoli 2–6.</li>
+          <li data-en="H. D. Curtis, «Orbital Mechanics for Engineering Students», 4th ed., Butterworth-Heinemann, 2020, chapters 2–6 and 8.">H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., Butterworth-Heinemann, 2020, capitoli 2–6 e 8.</li>
           <li data-en="D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4th ed., Microcosm Press, 2013, chapters 2, 6 and 9. Example 6-1 (Hohmann to geostationary orbit) is part of the page's self-check.">D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., Microcosm Press, 2013, capitoli 2, 6 e 9. L'esempio 6-1 (Hohmann verso l'orbita geostazionaria) fa parte della prova interna della pagina.</li>
+          <li data-en="D. Izzo, «Revisiting Lambert's problem», Celestial Mechanics and Dynamical Astronomy 121, 2015, pp. 1–15. R. H. Battin, «An Introduction to the Mathematics and Methods of Astrodynamics», AIAA, 1999, chapter 7. J. E. Prussing, B. A. Conway, «Orbital Mechanics», Oxford University Press, 1993, chapter 2.">D. Izzo, «Revisiting Lambert's problem», Celestial Mechanics and Dynamical Astronomy 121, 2015, pp. 1–15. R. H. Battin, «An Introduction to the Mathematics and Methods of Astrodynamics», AIAA, 1999, capitolo 7. J. E. Prussing, B. A. Conway, «Orbital Mechanics», Oxford University Press, 1993, capitolo 2.</li>
+          <li data-en="E. M. Standish, «Keplerian Elements for Approximate Positions of the Major Planets», JPL Solar System Dynamics. Curtis, example 5.2 (Lambert in 3D), is part of the page's self-check.">E. M. Standish, «Keplerian Elements for Approximate Positions of the Major Planets», JPL Solar System Dynamics. L'esempio 5.2 di Curtis (Lambert in 3D) fa parte della prova interna della pagina.</li>
           <li data-en="Constants: Earth from WGS 84 and EGM96; μ of the other bodies from the JPL ephemerides; radii from the IAU (WGCCRE 2015); J2 and year length from the NASA Planetary Fact Sheets.">Costanti: Terra da WGS 84 ed EGM96; μ degli altri corpi dalle effemeridi del JPL; raggi dall'IAU (WGCCRE 2015); J2 e durata dell'anno dalle NASA Planetary Fact Sheets.</li>
         </ul>
       </div>
@@ -815,6 +896,227 @@ const { $, t, num, fmt, sig, D2R } = K;
 const en = K.en, TAU = 2 * Math.PI, R2D = 180 / Math.PI, DAY = 86400, C = K.C;
 const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const tabs = K.tabs('seg', m => onTab(m));
+
+/* ---------- Lambert, propagatore, elementi, effemeridi, ottimo (senza pagina: si prova anche in Node) ---------- */
+const LM = (() => {
+  const TAU = 2 * Math.PI, D2R = Math.PI / 180;
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => Math.hypot(a[0], a[1], a[2]), unit = a => mul(a, 1 / norm(a));
+
+  /* elementi kepleriani → stato. a in km (negativo per l'iperbole), angoli in radianti. Con e = 1 serve p al posto di a. */
+  function coe2rv(o, mu) {
+    const e = o.e, p = o.p != null ? o.p : o.a * (1 - e * e), nu = o.nu;
+    const r = p / (1 + e * Math.cos(nu)), k = Math.sqrt(mu / p);
+    const x = r * Math.cos(nu), y = r * Math.sin(nu), vx = -k * Math.sin(nu), vy = k * (e + Math.cos(nu));
+    const cO = Math.cos(o.raan), sO = Math.sin(o.raan), ci = Math.cos(o.i), si = Math.sin(o.i), cw = Math.cos(o.argp), sw = Math.sin(o.argp);
+    const P = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si], Q = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si];
+    return { r: add(mul(P, x), mul(Q, y)), v: add(mul(P, vx), mul(Q, vy)) };
+  }
+  /* stato → elementi. Casi degeneri: orbita circolare (ω = 0, ν misurata dal nodo o dall'asse x), equatoriale (Ω = 0). */
+  function rv2coe(r, v, mu) {
+    const R = norm(r), V = norm(v), h = cross(r, v), H = norm(h);
+    if (!(H > 1e-12 * R * V)) return null;                  // moto radiale: niente piano
+    const n = [-h[1], h[0], 0], N = norm(n);
+    const ev = sub(mul(r, V * V / mu - 1 / R), mul(v, dot(r, v) / mu)), e = norm(ev);
+    const eps = V * V / 2 - mu / R, p = H * H / mu, a = Math.abs(e - 1) < 1e-10 ? Infinity : -mu / (2 * eps);
+    const i = Math.acos(Math.max(-1, Math.min(1, h[2] / H)));
+    const EQ = N < 1e-10 * H, CI = e < 1e-10;
+    let raan = EQ ? 0 : Math.atan2(n[1], n[0]); if (raan < 0) raan += TAU;
+    const ang = (u, w) => { let x = Math.acos(Math.max(-1, Math.min(1, dot(u, w) / (norm(u) * norm(w))))); return x; };
+    let argp = 0, nu;
+    const node = EQ ? [1, 0, 0] : n;
+    if (!CI) {
+      argp = ang(node, ev); if (EQ ? (h[2] >= 0 ? ev[1] < 0 : ev[1] > 0) : ev[2] < 0) argp = TAU - argp;
+      nu = ang(ev, r); if (dot(r, v) < 0) nu = TAU - nu;
+    } else {
+      nu = ang(node, r); const s = dot(cross(node, r), h); if (s < 0) nu = TAU - nu;
+    }
+    if (EQ && !CI) argp = Math.atan2(ev[1], ev[0]) * (h[2] >= 0 ? 1 : -1), argp = (argp + TAU) % TAU;
+    return { a, e, i, raan, argp, nu, p, h: H, eps, hv: h, ev, circ: CI, equat: EQ };
+  }
+
+  /* propagatore di Keplero a variabili universali (Curtis, alg. 3.4; Vallado, alg. 8) */
+  function stumpC(z) { if (z > 1e-8) return (1 - Math.cos(Math.sqrt(z))) / z; if (z < -1e-8) return (Math.cosh(Math.sqrt(-z)) - 1) / -z; return 1 / 2 - z / 24 + z * z / 720; }
+  function stumpS(z) { if (z > 1e-8) { const s = Math.sqrt(z); return (s - Math.sin(s)) / (s * s * s); } if (z < -1e-8) { const s = Math.sqrt(-z); return (Math.sinh(s) - s) / (s * s * s); } return 1 / 6 - z / 120 + z * z / 5040; }
+  function prop(r0, v0, dt, mu) {
+    const R0 = norm(r0), vr0 = dot(r0, v0) / R0, alpha = 2 / R0 - dot(v0, v0) / mu, sm = Math.sqrt(mu);
+    if (dt === 0) return { r: r0.slice(), v: v0.slice() };
+    if (alpha > 1e-12) { const T = TAU / Math.sqrt(mu * alpha * alpha * alpha); dt = dt - Math.trunc(dt / T) * T; }   // giri interi tolti
+    let x;
+    if (alpha > 1e-12) x = sm * alpha * dt;
+    else if (alpha < -1e-12) {     // iperbole (Vallado, alg. 8)
+      const a = 1 / alpha, sg = Math.sign(dt), arg = -2 * mu * alpha * dt / (dot(r0, v0) + sg * Math.sqrt(-mu * a) * (1 - R0 * alpha));
+      x = arg > 0 ? sg * Math.sqrt(-a) * Math.log(arg) : sm * dt / R0;
+    } else x = sm * dt / R0;
+    if (!Number.isFinite(x) || x === 0) x = sm * dt / R0;
+    // F(χ) cresce sempre con χ (dF/dχ = r > 0): Newton protetto da un intervallo che contiene la radice
+    const FF = x => { const z = alpha * x * x, C = stumpC(z), S = stumpS(z); return [R0 * vr0 / sm * x * x * C + (1 - alpha * R0) * x * x * x * S + R0 * x - sm * dt, R0 * vr0 / sm * x * (1 - alpha * x * x * S) + (1 - alpha * R0) * x * x * C + R0]; };
+    let lo, hi;
+    if (alpha > 1e-12) { const m = TAU / Math.sqrt(alpha); lo = -m; hi = m; }
+    else { let w = Math.max(1, Math.abs(x)); if (dt > 0) { lo = 0; hi = w; while (FF(hi)[0] < 0 && hi < 1e12) hi *= 2; } else { hi = 0; lo = -w; while (FF(lo)[0] > 0 && lo > -1e12) lo *= 2; } }
+    if (!(x > lo && x < hi)) x = (lo + hi) / 2;
+    let ok = false;
+    for (let k = 0; k < 200; k++) {
+      const [F, dF] = FF(x);
+      if (F < 0) lo = x; else hi = x;
+      let xn = x - F / dF;
+      if (!(xn > lo && xn < hi)) xn = (lo + hi) / 2;
+      if (Math.abs(xn - x) < 1e-13 * (1 + Math.abs(xn)) || hi - lo < 1e-14 * (1 + Math.abs(x))) { x = xn; ok = true; break; }
+      x = xn;
+    }
+    const z = alpha * x * x, C = stumpC(z), S = stumpS(z);
+    const f = 1 - x * x / R0 * C, g = dt - x * x * x / sm * S, r = add(mul(r0, f), mul(v0, g)), R = norm(r);
+    const fd = sm / (R * R0) * (alpha * x * x * x * S - x), gd = 1 - x * x / R * C;
+    return { r, v: add(mul(r0, fd), mul(v0, gd)), ok };
+  }
+
+  /* problema di Lambert: metodo di Izzo (2015), con giri multipli.
+     n = versore del momento angolare voluto (sceglie il verso del moto e quindi la via corta o lunga).
+     Restituisce le soluzioni { N, branch ('—' | 'sx' | 'dx'), v1, v2, x, iters }. */
+  function hyp2F1b(z) { let S = 1, Cj = 1, j = 0; for (; j < 400; j++) { const C1 = Cj * (3 + j) * (1 + j) / (2.5 + j) * z / (j + 1); S += C1; Cj = C1; if (Math.abs(C1) < 1e-14) break; } return S; }
+  function x2tof(x, N, l) {
+    const dist = Math.abs(x - 1);
+    if (dist < 0.2 && dist > 0.01) {   // Lagrange
+      const a = 1 / (1 - x * x);
+      if (a > 0) { const al = 2 * Math.acos(Math.max(-1, Math.min(1, x))); let be = 2 * Math.asin(Math.sqrt(Math.min(1, l * l / a))); if (l < 0) be = -be; return a * Math.sqrt(a) * ((al - Math.sin(al)) - (be - Math.sin(be)) + TAU * N) / 2; }
+      const al = 2 * Math.acosh(x); let be = 2 * Math.asinh(Math.sqrt(-l * l / a)); if (l < 0) be = -be; return -a * Math.sqrt(-a) * ((be - Math.sinh(be)) - (al - Math.sinh(al))) / 2;
+    }
+    const K = l * l, E = x * x - 1, rho = Math.abs(E), z = Math.sqrt(1 + K * E);
+    if (dist < 0.01) {   // serie di Battin vicino alla parabola
+      const eta = z - l * x, S1 = 0.5 * (1 - l - x * eta), Q = 4 / 3 * hyp2F1b(S1);
+      return (eta * eta * eta * Q + 4 * l * eta) / 2 + N * Math.PI / Math.pow(rho, 1.5);
+    }
+    const y = Math.sqrt(rho), g = x * z - l * E;
+    let d;
+    if (E < 0) d = N * Math.PI + Math.acos(Math.max(-1, Math.min(1, g)));
+    else { const f = y * (z - l * x); d = Math.log(f + g); }
+    return (x - l * z - d / y) / E;
+  }
+  function dTdx(x, T, l) {
+    const l2 = l * l, l3 = l2 * l, umx2 = 1 - x * x, y = Math.sqrt(1 - l2 * umx2), y2 = y * y, y3 = y2 * y;
+    const d1 = (3 * T * x - 2 + 2 * l3 * x / y) / umx2;
+    const d2 = (3 * T + 5 * x * d1 + 2 * (1 - l2) * l3 / y3) / umx2;
+    const d3 = (7 * x * d2 + 8 * d1 - 6 * (1 - l2) * l2 * l3 * x / y3 / y2) / umx2;
+    return [d1, d2, d3];
+  }
+  function householder(T, x0, N, l) {
+    let x = x0;
+    for (let it = 0; it < 30; it++) {
+      const tof = x2tof(x, N, l), [d1, d2, d3] = dTdx(x, tof, l), dT = tof - T, d12 = d1 * d1;
+      const xn = x - dT * (d12 - dT * d2 / 2) / (d1 * (d12 - dT * d2) + d3 * dT * dT / 6);
+      if (!Number.isFinite(xn)) return NaN;
+      if (Math.abs(xn - x) < 1e-13) return xn;
+      x = xn;
+    }
+    return Math.abs(x2tof(x, N, l) - T) < 1e-9 * (1 + T) ? x : NaN;
+  }
+  function bisect(T, N, l, lo, hi) {      // riserva: T(x) è monotona su ogni ramo
+    let flo = x2tof(lo, N, l) - T, fhi = x2tof(hi, N, l) - T;
+    if (!(flo * fhi <= 0)) return NaN;
+    for (let k = 0; k < 200; k++) { const m = (lo + hi) / 2, fm = x2tof(m, N, l) - T; if (fm * flo <= 0) { hi = m; fhi = fm; } else { lo = m; flo = fm; } if (hi - lo < 1e-15) break; }
+    return (lo + hi) / 2;
+  }
+  function lambert(mu, r1, r2, tof, nHat, Nmax) {
+    Nmax = Nmax || 0;
+    const R1 = norm(r1), R2 = norm(r2), c = norm(sub(r2, r1)), s = (R1 + R2 + c) / 2;
+    const ir1 = mul(r1, 1 / R1), ir2 = mul(r2, 1 / R2), n = unit(nHat);
+    let dth = Math.atan2(dot(cross(ir1, ir2), n), dot(ir1, ir2)); if (dth < 0) dth += TAU;   // angolo di trasferimento attorno a n
+    const lam2 = Math.max(0, 1 - c / s);
+    let l = Math.sqrt(lam2); if (dth > Math.PI) l = -l;
+    const it1 = cross(n, ir1), it2 = cross(n, ir2);
+    const T = Math.sqrt(2 * mu / (s * s * s)) * tof;
+    if (!(T > 0)) return { sols: [], dth, s, c };
+    // numero massimo di giri possibile
+    let Mmax = Math.floor(T / Math.PI);
+    const T00 = Math.acos(l) + l * Math.sqrt(1 - l * l), T1 = 2 / 3 * (1 - l * l * l);
+    if (Mmax > 0 && T < T00 + Mmax * Math.PI) {
+      let x = 0, Tm = T00 + Mmax * Math.PI;
+      for (let k = 0; k < 14; k++) { const [d1, d2, d3] = dTdx(x, Tm, l), xn = d1 !== 0 ? x - d1 * d2 / (d2 * d2 - d1 * d3 / 2) : x; if (Math.abs(xn - x) < 1e-13) { x = xn; break; } x = xn; Tm = x2tof(x, Mmax, l); }
+      if (Tm > T) Mmax -= 1;
+    }
+    const xs = [];
+    // zero giri
+    let x0 = T >= T00 ? -(T - T00) / (T - T00 + 4) : T <= T1 ? T1 * (T1 - T) / (0.4 * (1 - l * l * l * l * l) * T) + 1 : Math.pow(T / T00, Math.LN2 / Math.log(T1 / T00)) - 1;
+    let x = householder(T, x0, 0, l);
+    if (!Number.isFinite(x)) x = bisect(T, 0, l, -0.999999999, 50);
+    if (Number.isFinite(x)) xs.push({ x, N: 0, branch: '—' });
+    for (let N = 1; N <= Math.min(Nmax, Mmax); N++) {
+      let tmp = Math.pow((N * Math.PI + Math.PI) / (8 * T), 2 / 3), xl = householder(T, (tmp - 1) / (tmp + 1), N, l);
+      tmp = Math.pow(8 * T / (N * Math.PI), 2 / 3); let xr = householder(T, (tmp - 1) / (tmp + 1), N, l);
+      if (Number.isFinite(xl)) xs.push({ x: xl, N, branch: 'sx' });
+      if (Number.isFinite(xr) && (!Number.isFinite(xl) || Math.abs(xr - xl) > 1e-9)) xs.push({ x: xr, N, branch: 'dx' });
+    }
+    const gam = Math.sqrt(mu * s / 2), rho = (R1 - R2) / c, sig = Math.sqrt(Math.max(0, 1 - rho * rho));
+    const sols = xs.map(q => {
+      const y = Math.sqrt(1 - lam2 * (1 - q.x * q.x));
+      const vr1 = gam * ((l * y - q.x) - rho * (l * y + q.x)) / R1, vr2 = -gam * ((l * y - q.x) + rho * (l * y + q.x)) / R2;
+      const vt = gam * sig * (y + l * q.x);
+      const v1 = add(mul(ir1, vr1), mul(it1, vt / R1)), v2 = add(mul(ir2, vr2), mul(it2, vt / R2));
+      const chk = prop(r1, v1, tof, mu), err = norm(sub(chk.r, r2));
+      return { N: q.N, branch: q.branch, x: q.x, v1, v2, err };
+    }).filter(q => q.v1.every(Number.isFinite) && q.err < 1e-6 * Math.max(R1, R2) + 1e-6);
+    return { sols, dth, s, c, am: s / 2, T, lam: l };
+  }
+  /* versore del moto: dir = 'pro' | 'retro' | 'short' | 'long'. hint = normale da usare se r1 e r2 sono allineati. */
+  function motionNormal(r1, r2, dir, hint) {
+    let cr = cross(r1, r2); const k = norm(cr);
+    if (k < 1e-9 * norm(r1) * norm(r2)) { cr = hint && norm(hint) > 0 ? hint.slice() : (Math.abs(r1[2]) < 0.9 * norm(r1) ? cross(r1, [0, 0, 1]) : [1, 0, 0]); if (!hint) cr = cross(cr, r1); return { n: unit(dir === 'retro' ? mul(cr, -1) : cr), degenerate: true }; }
+    cr = mul(cr, 1 / k);
+    if (dir === 'short') return { n: cr };
+    if (dir === 'long') return { n: mul(cr, -1) };
+    const up = Math.abs(cr[2]) < 1e-12 ? (hint ? dot(cr, hint) >= 0 : true) : cr[2] > 0;
+    return { n: (dir === 'retro') !== up ? cr : mul(cr, -1) };
+  }
+
+  /* tempo di Lagrange in funzione di a (per il grafico della famiglia): rami basso e alto, N giri */
+  function lagrangeT(a, s, c, mu, longWay, N, upper) {
+    const al0 = 2 * Math.asin(Math.min(1, Math.sqrt(s / (2 * a)))), be0 = 2 * Math.asin(Math.min(1, Math.sqrt((s - c) / (2 * a))));
+    const al = upper ? TAU - al0 : al0, be = longWay ? -be0 : be0;
+    return Math.sqrt(a * a * a / mu) * ((al - Math.sin(al)) - (be - Math.sin(be)) + TAU * (N || 0));
+  }
+  const parabolicT = (s, c, mu, longWay) => Math.sqrt(2 / mu) / 3 * (Math.pow(s, 1.5) + (longWay ? 1 : -1) * Math.pow(s - c, 1.5));
+
+  /* effemeridi approssimate dei pianeti: JPL, E. M. Standish, tabella 1 (1800–2050), eclittica ed equinozio J2000 */
+  const AU = 149597870.7, MU_SUN = 132712440018;
+  const PL = {
+    mercury: [0.38709927, 0.00000037, 0.20563593, 0.00001906, 7.00497902, -0.00594749, 252.25032350, 149472.67411175, 77.45779628, 0.16047689, 48.33076593, -0.12534081],
+    venus: [0.72333566, 0.00000390, 0.00677672, -0.00004107, 3.39467605, -0.00078890, 181.97909950, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418],
+    earth: [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668, 100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0],
+    mars: [1.52371034, 0.00001847, 0.09339410, 0.00007882, 1.84969142, -0.00813131, -4.55343205, 19140.30268499, -23.94362959, 0.44441088, 49.55953891, -0.29257343],
+    jupiter: [5.20288700, -0.00011607, 0.04838624, -0.00013253, 1.30439695, -0.00183714, 34.39644051, 3034.74612775, 14.72847983, 0.21252668, 100.47390909, 0.20469106],
+    saturn: [9.53667594, -0.00125060, 0.05386179, -0.00050991, 2.48599187, 0.00193609, 49.95424423, 1222.49362201, 92.59887831, -0.41897216, 113.66242448, -0.28867794],
+    uranus: [19.18916464, -0.00196176, 0.04725744, -0.00004397, 0.77263783, -0.00242939, 313.23810451, 428.48202785, 170.95427630, 0.40805281, 74.01692503, 0.04240589],
+    neptune: [30.06992276, 0.00026291, 0.00859048, 0.00005105, 1.77004347, 0.00035372, -55.12002969, 218.45945325, 44.96476227, -0.32241464, 131.78422574, -0.00508664],
+  };
+  function keplerE(M, e) { M = ((M % TAU) + TAU) % TAU; let E = e < 0.8 ? M : Math.PI; for (let k = 0; k < 60; k++) { const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); E -= d; if (Math.abs(d) < 1e-14) break; } return E; }
+  function planetCoe(key, jd) {
+    const P = PL[key], T = (jd - 2451545) / 36525, g = k => P[k] + P[k + 1] * T;
+    const a = g(0) * AU, e = g(2), i = g(4) * D2R, L = g(6) * D2R, wbar = g(8) * D2R, raan = g(10) * D2R;
+    const M = L - wbar, E = keplerE(M, e), nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+    return { a, e, i, raan, argp: wbar - raan, nu };
+  }
+  function planet(key, jd) { const o = planetCoe(key, jd), s = coe2rv(o, MU_SUN); s.coe = o; return s; }
+  const jdOf = d => d.getTime() / 86400000 + 2440587.5, dateOf = jd => new Date((jd - 2440587.5) * 86400000);
+
+  /* simplesso di Nelder–Mead in due dimensioni */
+  function nelder(f, x0, step, it) {
+    let S = [x0, [x0[0] + step[0], x0[1]], [x0[0], x0[1] + step[1]]].map(p => ({ p, f: f(p) }));
+    for (let k = 0; k < (it || 300); k++) {
+      S.sort((a, b) => a.f - b.f);
+      const [b, g, w] = S, c = [(b.p[0] + g.p[0]) / 2, (b.p[1] + g.p[1]) / 2], at = k => [c[0] + k * (w.p[0] - c[0]), c[1] + k * (w.p[1] - c[1])];
+      if (Math.abs(w.f - b.f) < 1e-12 * (1 + Math.abs(b.f)) && Math.hypot(w.p[0] - b.p[0], w.p[1] - b.p[1]) < 1e-9 * (1 + Math.hypot(...b.p))) break;
+      const r = at(-1), fr = f(r);
+      if (fr < b.f) { const e = at(-2), fe = f(e); S[2] = fe < fr ? { p: e, f: fe } : { p: r, f: fr }; }
+      else if (fr < g.f) S[2] = { p: r, f: fr };
+      else { const q = fr < w.f ? at(-0.5) : at(0.5), fq = f(q); if (fq < Math.min(fr, w.f)) S[2] = { p: q, f: fq }; else S = [b, { p: [(b.p[0] + g.p[0]) / 2, (b.p[1] + g.p[1]) / 2] }, { p: [(b.p[0] + w.p[0]) / 2, (b.p[1] + w.p[1]) / 2] }].map(x => ({ p: x.p, f: x.f != null ? x.f : f(x.p) })); }
+    }
+    S.sort((a, b) => a.f - b.f); return S[0];
+  }
+
+  return { add, sub, mul, dot, cross, norm, unit, coe2rv, rv2coe, prop, lambert, motionNormal, lagrangeT, parabolicT, x2tof, planet, planetCoe, jdOf, dateOf, nelder, AU, MU_SUN, PLANETS: Object.keys(PL), keplerE };
+})();
 
 /* ---------- corpi centrali: μ km³/s², raggio equatoriale km, J2, anno (giorni), rotazione siderale (s) ---------- */
 const BODIES = {
@@ -1364,8 +1666,8 @@ function escapeDv(mu, r, vinf) {
 const TOP = { az: 0, el: Math.PI / 2 }, OBL = { az: -0.5, el: 0.5 };
 function rot3(x, y, w, tilt) { const c = Math.cos(w), s = Math.sin(w), X = x * c - y * s, Y = x * s + y * c; return [X, Y * Math.cos(tilt), Y * Math.sin(tilt)]; }
 function leg(o, w, tilt, nu0, nu1, name) { const t0 = tOf(o, nu0); return { o, w, tilt, t0, dur: tOf(o, nu1) - t0, name }; }
-function legPos(L, tau) { const s = at(L.o, L.t0 + tau); return rot3(s.x, s.y, L.w, L.tilt); }
-function legVel(L, tau) { const s = at(L.o, L.t0 + tau); return rot3(s.vx, s.vy, L.w, L.tilt); }
+function legPos(L, tau) { if (L.fn) return LM.prop(L.r, L.v, L.t0 + tau, L.mu).r; const s = at(L.o, L.t0 + tau); return rot3(s.x, s.y, L.w, L.tilt); }
+function legVel(L, tau) { if (L.fn) return LM.prop(L.r, L.v, L.t0 + tau, L.mu).v; const s = at(L.o, L.t0 + tau); return rot3(s.vx, s.vy, L.w, L.tilt); }
 function arcPts(o, w, tilt, nu0, nu1) {
   const pts = [], N = 220;
   if (o.closed) { const E0 = nu2E(o, nu0), E1 = nu2E(o, nu1); for (let k = 0; k <= N; k++) { const E = E0 + (E1 - E0) * k / N; pts.push(rot3(o.a * (Math.cos(E) - o.e), o.b * Math.sin(E), w, tilt)); } }
@@ -1436,6 +1738,7 @@ function sceneEsc(B, r, X) {
 const MROWS = { hoh: ['h1', 'r1', 'h2', 'r2'], bie: ['h1', 'r1', 'h2', 'r2', 'hb', 'rb'], pla: ['h1', 'r1', 'h2', 'r2', 'di'], pha: ['h1', 'r1', 'th', 'dir', 'k'], esc: ['h1', 'r1', 'vinf', 'c3'] };
 const MFIELDS = ['h1', 'r1', 'h2', 'r2', 'hb', 'rb', 'di', 'th', 'k', 'vinf', 'c3'];
 function manLabels(mv) {
+  if (!MROWS[mv]) return;
   const one = mv === 'pha' || mv === 'esc', s = x => ' <span class="sy">' + x + '</span>';
   const L = {
     h1: one ? t("Quota dell'orbita", 'Orbit altitude') + s('h') : t('Quota iniziale', 'Initial altitude') + s('h<sub>1</sub>'),
@@ -1454,6 +1757,9 @@ const WHY = {
   bie: () => t("Tre accensioni: sali fino a r<sub>b</sub>, lì cambi la forma dell'orbita, poi scendi su quella finale. Conviene solo quando r₂/r₁ supera 11,94, e il viaggio dura molto di più.", 'Three burns: climb to r<sub>b</sub>, reshape the orbit there, then come down to the final one. It only pays off when r₂/r₁ is above 11.94, and the trip takes much longer.'),
   pla: B => t("Ruota il piano dell'orbita di Δi. Se dai anche un'orbita finale, la rotazione si fa insieme all'accensione all'", 'Tilts the orbit plane by Δi. If you also give a final orbit, the tilt is done together with the burn at the ') + apW(B) + t(' del trasferimento di Hohmann, dove si va più piano. Lascia vuota l\'orbita finale per un cambio di piano puro.', ' of the Hohmann transfer, where the speed is lowest. Leave the final orbit empty for a pure plane change.'),
   pha: () => t("Stessa orbita, posizioni diverse. Per raggiungere un bersaglio passi k giri su un'orbita un po' più bassa (se è davanti) o più alta (se è dietro), poi torni su quella di partenza.", 'Same orbit, different positions. To reach a target you spend k revolutions on a slightly lower orbit (if it is ahead) or a higher one (if it is behind), then return to the starting orbit.'),
+  lam: () => t("Un arco da r₁ a r₂ in un tempo Δt: il problema di Lambert. Dai le due posizioni; con le velocità sulle orbite di partenza e d'arrivo ottieni anche le due accensioni. Senza velocità ricostruisci l'orbita che passa per due punti misurati.", 'An arc from r₁ to r₂ in a time Δt: Lambert\'s problem. Give the two positions; with the velocities on the departure and arrival orbits you also get the two burns. Without velocities you rebuild the orbit through two measured points.'),
+  tra: () => t("Due satelliti su due orbite qualsiasi, dati allo stesso istante. La pagina li fa muovere e risolve Lambert per ogni partenza e tempo di volo: trova la coppia che costa meno, oppure usa i tempi che dai tu.", 'Two spacecraft on any two orbits, given at the same instant. The page flies them and solves Lambert for every departure and time of flight: it finds the cheapest pair, or uses the times you give.'),
+  ipl: () => t("Da un pianeta a un altro attorno al Sole, con le posizioni dei pianeti alle date vere. Il grafico porkchop dà il Δv per ogni coppia di date; tocca una casella per vedere quel viaggio.", 'From one planet to another around the Sun, with the planets where they really are on those dates. The porkchop plot gives the Δv for every pair of dates; tap a cell to see that trip.'),
   esc: B => t('Una sola accensione dall\'orbita circolare per lasciare ', 'A single burn from the circular orbit to leave ') + bThe(B) + t(' con una velocità residua v∞. C3 = v∞² è il numero che si usa per le missioni interplanetarie.', ' with a leftover speed v∞. C3 = v∞² is the figure used for interplanetary missions.'),
 };
 function rad(hid, rid, B, msgs, name) {     // raggio da quota o raggio; null se mancano, NaN se sbagliati
@@ -1642,10 +1948,631 @@ MAN.esc = (B, msgs) => {
   S.note = t('Le due curve partono insieme e si allontanano: più v∞ chiedi, più conviene accendere in basso, dove si va veloci.', 'The two curves start together and move apart: the more v∞ you ask for, the more it pays to burn low, where you are fast.');
   return S;
 };
+
+/* =====================================================================================================
+   Lambert e trasferimenti: da un punto a un altro, tra due orbite qualsiasi, tra pianeti
+   ===================================================================================================== */
+const V3 = LM, MU_SUN = LM.MU_SUN;
+const PLN = { mercury: ['Mercurio', 'Mercury'], venus: ['Venere', 'Venus'], earth: ['Terra', 'Earth'], mars: ['Marte', 'Mars'], jupiter: ['Giove', 'Jupiter'], saturn: ['Saturno', 'Saturn'], uranus: ['Urano', 'Uranus'], neptune: ['Nettuno', 'Neptune'] };
+const PLMU = { mercury: 22031.868, venus: 324858.59, earth: K.MU, mars: 42828.37, jupiter: 126686534, saturn: 37931207, uranus: 5793951, neptune: 6835100 };
+const PLR = { mercury: 2439.4, venus: 6051.8, earth: K.RE, mars: 3396.19, jupiter: 71492, saturn: 60268, uranus: 25559, neptune: 24764 };
+const plName = k => L2(PLN[k]);
+const vfmt = (v, d) => 'x ' + fmt(v[0], d) + ' · y ' + fmt(v[1], d) + ' · z ' + fmt(v[2], d);
+const sub_ = (s, x) => s + '<sub>' + x + '</sub>';
+
+/* ---------- campi dei punti e delle orbite (stessa struttura per lam e tra) ---------- */
+function fld(id, label, unit, ph) { return '<div class="f"><label for="' + id + '">' + label + '</label><input id="' + id + '" inputmode="decimal"' + (ph != null ? ' placeholder="' + ph + '"' : '') + '><span class="u">' + (unit || '') + '</span></div>'; }
+function vecRow(id, label, unit) { return '<div class="vec"><span class="lb">' + label + '</span>' + ['x', 'y', 'z'].map(c => '<input id="' + id + c + '" inputmode="decimal" aria-label="' + label.replace(/<[^>]+>/g, '') + ' ' + c + '">').join('') + '<span class="u">' + unit + '</span></div>'; }
+function ptPanel(P, title, why, opt) {
+  const s = x => ' <span class="sy">' + x + '</span>';
+  return '<div class="pnl" data-mv="' + opt.mv + '"><h2>' + title + '</h2>' +
+    '<div class="f nou"><label for="' + P + 'f">' + t('Lo dai come', 'Give it as') + '</label><select id="' + P + 'f">' +
+    '<option value="vec">' + t('vettore di stato', 'state vector') + '</option><option value="coe">' + t('elementi orbitali', 'orbital elements') + '</option>' +
+    (opt.pol ? '<option value="pol">' + t('raggio e angolo nel piano xy', 'radius and angle in the xy plane') + '</option>' : '') + '</select></div>' +
+    '<div data-fm="vec"><div class="f wide paste"><label for="' + P + 'ps" class="vh">' + t('Incolla lo stato', 'Paste the state') + '</label><input id="' + P + 'ps" placeholder="' + t('incolla qui 3 o 6 numeri: x y z vx vy vz', 'paste 3 or 6 numbers here: x y z vx vy vz') + '"></div>' +
+    '<div class="vec hd" aria-hidden="true"><span></span><span>x</span><span>y</span><span>z</span><span></span></div>' +
+    vecRow(P + 'r', opt.rl, 'km') + vecRow(P + 'v', opt.vl, 'km/s') + '<p class="why">' + why + '</p></div>' +
+    '<div data-fm="coe" hidden>' + fld(P + 'a', t('Semiasse maggiore', 'Semi-major axis') + s('a'), 'km') + fld(P + 'e', t('Eccentricità', 'Eccentricity') + s('e'), '') +
+    fld(P + 'i', t('Inclinazione', 'Inclination') + s('i'), '°', '0') + fld(P + 'O', t('Nodo ascendente', 'Ascending node') + s('Ω'), '°', '0') +
+    fld(P + 'w', t('Argomento del pericentro', 'Argument of periapsis') + s('ω'), '°', '0') + fld(P + 'n', t('Anomalia vera', 'True anomaly') + s('ν'), '°', '0') +
+    '<p class="why">' + opt.coeWhy + '</p></div>' +
+    (opt.pol ? '<div data-fm="pol" hidden>' + fld(P + 'pr', t('Raggio', 'Radius') + s('r'), 'km') + fld(P + 'pt', t('Angolo dall\'asse x', 'Angle from the x axis') + s('θ'), '°', '0') +
+      '<p class="why">' + t('Per i problemi scritti con i soli moduli: il punto sta nel piano xy. Senza velocità la pagina dà l\'arco, non il Δv.', 'For problems given with magnitudes only: the point lies in the xy plane. Without a velocity the page gives the arc, not the Δv.') + '</p></div>' : '') +
+    '</div>';
+}
+const PT_IDS = P => [P + 'f', P + 'rx', P + 'ry', P + 'rz', P + 'vx', P + 'vy', P + 'vz', P + 'a', P + 'e', P + 'i', P + 'O', P + 'w', P + 'n', P + 'pr', P + 'pt'].filter(id => $(id));
+const TUNITS = { s: 1, min: 60, h: 3600, d: DAY };
+function unitSel(id, def) { return '<select id="' + id + '" aria-label="' + t('Unità del tempo', 'Time unit') + '">' + ['s', 'min', 'h', 'd'].map(u => '<option value="' + u + '"' + (u === def ? ' selected' : '') + '>' + (u === 'd' ? t('giorni', 'days') : u) + '</option>').join('') + '</select>'; }
+function tfld(id, label, uid) { return '<div class="f tof"><label for="' + id + '">' + label + '</label><input id="' + id + '" inputmode="decimal">' + (uid ? '<span class="u" data-tu="' + uid + '"></span>' : '') + '</div>'; }
+function dirSel(id) {
+  return '<div class="f nou"><label for="' + id + '">' + t('Verso', 'Direction') + '</label><select id="' + id + '">' +
+    '<option value="pro">' + t('progrado (diretto)', 'prograde (direct)') + '</option><option value="retro">' + t('retrogrado', 'retrograde') + '</option>' +
+    '<option value="short">' + t('via corta, Δθ < 180°', 'short way, Δθ < 180°') + '</option><option value="long">' + t('via lunga, Δθ > 180°', 'long way, Δθ > 180°') + '</option></select></div>';
+}
+function buildLamPanels() {
+  const s = x => ' <span class="sy">' + x + '</span>';
+  const lam = ptPanel('l1', t('Punto 1: dove parte l\'arco', 'Point 1: where the arc starts'), t('v₁⁻ è la velocità sull\'orbita di partenza, appena prima dell\'accensione. Lasciala vuota se ti serve solo l\'arco (per esempio per ricostruire un\'orbita da due posizioni).', 'v₁⁻ is the velocity on the starting orbit, just before the burn. Leave it empty if you only need the arc (for example to rebuild an orbit from two positions).'),
+      { mv: 'lam', pol: true, rl: 'r<sub>1</sub>', vl: 'v<sub>1</sub><sup>−</sup>', coeWhy: t('Elementi dell\'orbita di partenza; ν dice dove sei quando accendi.', 'Elements of the starting orbit; ν says where you are when you burn.') }) +
+    ptPanel('l2', t('Punto 2: dove finisce l\'arco', 'Point 2: where the arc ends'), t('v₂⁺ è la velocità sull\'orbita d\'arrivo, appena dopo la seconda accensione. Vuota: la pagina dà solo la prima.', 'v₂⁺ is the velocity on the arrival orbit, just after the second burn. Empty: the page gives only the first one.'),
+      { mv: 'lam', pol: true, rl: 'r<sub>2</sub>', vl: 'v<sub>2</sub><sup>+</sup>', coeWhy: t('Elementi dell\'orbita d\'arrivo; ν dice dove la raggiungi.', 'Elements of the arrival orbit; ν says where you reach it.') }) +
+    '<div class="pnl" data-mv="lam"><h2>' + t('Trasferimento', 'Transfer') + '</h2>' +
+    '<div class="f tof tofw"><label for="ldt">' + t('Tempo di volo', 'Time of flight') + s('Δt') + '</label><input id="ldt" inputmode="decimal">' + unitSel('ldtu', 'h') + '</div>' +
+    dirSel('ldir') + fld('lN', t('Giri completi, al massimo', 'Full revolutions, at most') + s('N'), t('giri', 'revs'), '0') +
+    '<p class="why">' + t('Puoi scrivere Δt anche come «15 h 6 min 40 s» o «15:06:40». Vuoto: la pagina prende l\'arco a energia minima e ti dice quanto dura. Con N sopra 0 trovi tutte le soluzioni con giri completi.', 'You can also write Δt as “15 h 6 min 40 s” or “15:06:40”. Empty: the page takes the minimum-energy arc and tells you how long it takes. With N above 0 you get every solution with full revolutions.') + '</p></div>';
+  const tra = ptPanel('o1', t('Orbita di partenza', 'Departure orbit'), t('Stato all\'istante t = 0. Da lì la pagina fa girare il satellite fino alla partenza.', 'State at time t = 0. From there the page flies the spacecraft up to departure.'),
+      { mv: 'tra', rl: 'r', vl: 'v', coeWhy: t('ν è la posizione all\'istante t = 0.', 'ν is the position at time t = 0.') }) +
+    ptPanel('o2', t('Orbita d\'arrivo (il bersaglio)', 'Arrival orbit (the target)'), t('Stato del bersaglio allo stesso istante t = 0.', 'State of the target at the same time t = 0.'),
+      { mv: 'tra', rl: 'r', vl: 'v', coeWhy: t('ν è dove si trova il bersaglio all\'istante t = 0.', 'ν is where the target is at time t = 0.') }) +
+    '<div class="pnl" data-mv="tra"><h2>' + t('Quando', 'When') + '</h2>' +
+    '<div class="f nou"><label for="tmode">' + t('Tempi', 'Times') + '</label><select id="tmode"><option value="opt">' + t('cerca il Δv minimo', 'find the smallest Δv') + '</option><option value="fix">' + t('li do io', 'I give them') + '</option></select></div>' +
+    '<div class="f nou"><label for="tu">' + t('Unità dei tempi', 'Time unit') + '</label>' + unitSel('tu', 'h') + '</div>' +
+    '<div data-tm="fix">' + tfld('tt1', t('Partenza', 'Departure') + s('t<sub>1</sub>'), 'tu') + tfld('tt2', t('Arrivo', 'Arrival') + s('t<sub>2</sub>'), 'tu') + tfld('tdt', t('Tempo di volo', 'Time of flight') + s('Δt'), 'tu') +
+    '<p class="why">' + t('Dai t₁ e uno tra t₂ e Δt. Tempi contati da t = 0.', 'Give t₁ and one of t₂ and Δt. Times counted from t = 0.') + '</p></div>' +
+    '<div data-tm="opt">' + tfld('tw0', t('Partenza dal', 'Departure from') + s('t<sub>1</sub>'), 'tu') + tfld('tw1', t('Partenza fino al', 'Departure until'), 'tu') + tfld('tf0', t('Tempo di volo, da', 'Time of flight, from') + s('Δt'), 'tu') + tfld('tf1', t('Tempo di volo, fino a', 'Time of flight, up to'), 'tu') +
+    fld('tdv1', t('Δv₁ massimo disponibile', 'Largest Δv₁ available'), 'km/s', '—') +
+    '<p class="why">' + t('Campi vuoti: la finestra di partenza dura un periodo sinodico (se le orbite hanno periodi diversi) e il tempo di volo va da un quarto di Hohmann al più lungo tra due Hohmann e un periodo, moltiplicato per N + 1.', 'Empty fields: the departure window lasts one synodic period (if the orbits have different periods) and the time of flight goes from a quarter of a Hohmann to the longer of two Hohmanns and one period, times N + 1.') + '</p></div>' +
+    dirSel('tdir') + fld('tN', t('Giri completi, al massimo', 'Full revolutions, at most') + s('N'), t('giri', 'revs'), '0') + '</div>';
+  const pls = k => LM.PLANETS.map(p => '<option value="' + p + '"' + (p === k ? ' selected' : '') + '>' + plName(p) + '</option>').join('');
+  const ipl = '<div class="pnl" data-mv="ipl"><h2>' + t('Da dove a dove', 'From where to where') + '</h2>' +
+    '<div class="f nou"><label for="pdep">' + t('Pianeta di partenza', 'Departure planet') + '</label><select id="pdep">' + pls('earth') + '</select></div>' +
+    '<div class="f nou"><label for="parr">' + t('Pianeta d\'arrivo', 'Arrival planet') + '</label><select id="parr">' + pls('mars') + '</select></div></div>' +
+    '<div class="pnl" data-mv="ipl"><h2>' + t('Finestre', 'Windows') + '</h2><p class="why">' + t('Date in UTC. La pagina prova ogni coppia di date nelle due finestre, poi rifinisce la migliore.', 'Dates in UTC. The page tries every pair of dates in the two windows, then refines the best one.') + '</p>' +
+    ['pd0|Partenza dal|Earliest departure', 'pd1|Partenza fino al|Latest departure', 'pa0|Arrivo dal|Earliest arrival', 'pa1|Arrivo fino al|Latest arrival'].map(x => { const [id, a, b] = x.split('|'); return '<div class="f nou"><label for="' + id + '">' + t(a, b) + '</label><input id="' + id + '" type="date" min="1800-01-01" max="2200-12-31"></div>'; }).join('') + '</div>' +
+    '<div class="pnl" data-mv="ipl"><h2>' + t('Cosa conta', 'What counts') + '</h2>' +
+    '<div class="f nou"><label for="pobj">' + t('Rendi minimo', 'Make smallest') + '</label><select id="pobj"><option value="sum">' + t('Δv partenza + arrivo', 'Δv departure + arrival') + '</option><option value="dep">' + t('Δv alla partenza', 'Δv at departure') + '</option><option value="arr">' + t('Δv all\'arrivo', 'Δv on arrival') + '</option></select></div>' +
+    fld('pvmax', t('v∞ massima del lanciatore', 'Largest v∞ from the launcher'), 'km/s', '—') + fld('pvamax', t('v∞ massima all\'arrivo', 'Largest v∞ on arrival'), 'km/s', '—') + '<div class="grp"></div>' +
+    fld('ph1', t('Orbita di parcheggio alla partenza, quota', 'Parking orbit at departure, altitude'), 'km', '—') + fld('ph2', t('Orbita d\'arrivo, quota', 'Arrival orbit, altitude'), 'km', '—') +
+    '<p class="why">' + t('Senza orbite di parcheggio il Δv di ogni capo è la velocità d\'eccesso v∞, come nel problema di Lambert attorno al Sole. Con una quota diventa l\'accensione da (o verso) un\'orbita circolare a quella quota.', 'Without parking orbits the Δv at each end is the excess speed v∞, as in the Lambert problem around the Sun. With an altitude it becomes the burn from (or into) a circular orbit at that altitude.') + '</p></div>';
+  const host = $('mexn').closest('form'), acts = host.querySelector('.acts');
+  acts.insertAdjacentHTML('beforebegin', lam + tra + ipl);
+  ['l1', 'l2', 'o1', 'o2'].forEach(P => { $(P + 'f').addEventListener('change', () => showFmt(P)); $(P + 'ps').addEventListener('input', () => pasteState(P)); });
+  $('tmode').addEventListener('change', showTm); $('tu').addEventListener('change', () => { unitLabels(); });
+  unitLabels();
+}
+function unitLabels() { const u = $('tu').value; document.querySelectorAll('[data-tu]').forEach(el => { el.textContent = u === 'd' ? t('giorni', 'days') : u; }); }
+function showFmt(P) { const f = $(P + 'f').value; $(P + 'f').closest('.pnl').querySelectorAll('[data-fm]').forEach(d => { d.hidden = d.dataset.fm !== f; }); }
+function showTm() { const m = $('tmode').value; document.querySelectorAll('[data-tm]').forEach(d => { d.hidden = d.dataset.tm !== m; }); }
+function pasteState(P) {
+  let v = $(P + 'ps').value.replace(/−/g, '-').trim(); if (!v) return;
+  const spaced = /[\s;\[\]()]/.test(v.replace(/,\s/g, ' ').replace(/^\s+|\s+$/g, ''));
+  let tok = spaced ? v.replace(/,\s+/g, ' ').split(/[\s;\[\]()]+/) : v.split(',');
+  tok = tok.filter(Boolean).map(x => x.replace(',', '.')).filter(x => Number.isFinite(Number(x)));
+  if (tok.length !== 3 && tok.length !== 6) return;
+  const ids = [P + 'rx', P + 'ry', P + 'rz', P + 'vx', P + 'vy', P + 'vz'];
+  tok.forEach((x, k) => { $(ids[k]).value = loc(x); });
+  if (tok.length === 3) ids.slice(3).forEach(id => { $(id).value = ''; });
+  $(P + 'f').value = 'vec'; showFmt(P); $(P + 'ps').value = '';
+  $(P + 'ps').dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+/* ---------- lettura ---------- */
+function parseDur(id, unit) {     // secondi; null se vuoto; NaN se non si capisce
+  const el = $(id), raw = String(el.value).trim(); if (!raw) return null;
+  const v = num(id); if (v != null && !Number.isNaN(v)) return v * TUNITS[unit];
+  const s = raw.replace(/,/g, '.').toLowerCase();
+  let m = s.match(/^(\d+(?:\.\d+)?):(\d{1,2})(?::(\d{1,2}(?:\.\d+)?))?$/);
+  if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+  const re = /(\d+(?:\.\d+)?)\s*(giorni|giorno|days|day|d|ore|ora|hours|hour|h|minuti|minuto|minutes|min|m|secondi|secondo|seconds|sec|s)\b/g;
+  let tot = 0, any = false, rest = s;
+  while ((m = re.exec(s))) { any = true; const u = m[2][0] === 'g' || m[2][0] === 'd' ? DAY : m[2][0] === 'o' || m[2][0] === 'h' ? 3600 : m[2][0] === 'm' ? 60 : 1; tot += +m[1] * u; rest = rest.replace(m[0], ''); }
+  return any && !rest.trim() ? tot : NaN;
+}
+function vecOf(P, w, msgs) {      // vettore x y z: null se vuoto, 'part' se a metà, NaN se non numerico
+  const ids = ['x', 'y', 'z'].map(c => P + w + c), v = ids.map(num);
+  if (v.some(Number.isNaN)) { ids.forEach((id, k) => { if (Number.isNaN(v[k])) K.bad(id); }); msgs.push([NOTNUM]); return NaN; }
+  const n = v.filter(x => x != null).length;
+  if (!n) return null;
+  if (n < 3) { ids.forEach((id, k) => { if (v[k] == null) K.der(id, 0, '0'); }); }
+  return v.map(x => x == null ? 0 : x);
+}
+/* un punto o un'orbita: { r, v (o null), coe (se dati come elementi) }; null se mancano dati; NaN se errori */
+function readPoint(P, mu, msgs, name) {
+  const f = $(P + 'f').value;
+  if (f === 'vec') {
+    const r = vecOf(P, 'r', msgs), v = vecOf(P, 'v', msgs);
+    if (Number.isNaN(r) || Number.isNaN(v)) return NaN;
+    if (!r) return null;
+    if (!(V3.norm(r) > 0)) { ['x', 'y', 'z'].forEach(c => K.bad(P + 'r' + c)); msgs.push([name + t(': il vettore posizione non può essere nullo.', ': the position vector cannot be zero.')]); return NaN; }
+    return { r, v: v || null };
+  }
+  if (f === 'pol') {
+    const r = num(P + 'pr'), th = num(P + 'pt');
+    if (Number.isNaN(r) || Number.isNaN(th)) { K.bad(Number.isNaN(r) ? P + 'pr' : P + 'pt'); msgs.push([NOTNUM]); return NaN; }
+    if (r == null) return null;
+    if (!(r > 0)) { K.bad(P + 'pr'); msgs.push([name + t(': il raggio deve essere maggiore di zero.', ': the radius must be greater than zero.')]); return NaN; }
+    const a = (th || 0) * D2R; if (th == null) K.der(P + 'pt', 0, '0');
+    return { r: [r * Math.cos(a), r * Math.sin(a), 0], v: null };
+  }
+  const ids = ['a', 'e', 'i', 'O', 'w', 'n'].map(c => P + c), x = ids.map(num);
+  if (x.some(Number.isNaN)) { ids.forEach((id, k) => { if (Number.isNaN(x[k])) K.bad(id); }); msgs.push([NOTNUM]); return NaN; }
+  let [a, e, i, O, w, n] = x;
+  if (a == null || e == null) return null;
+  [2, 3, 4, 5].forEach(k => { if (x[k] == null) K.der(ids[k], 0, '0'); });
+  i = i || 0; O = O || 0; w = w || 0; n = n || 0;
+  if (e < 0) { K.bad(P + 'e'); msgs.push([name + t(': l\'eccentricità non può essere negativa.', ': the eccentricity cannot be negative.')]); return NaN; }
+  if (Math.abs(e - 1) < 1e-9) { K.bad(P + 'e'); msgs.push([name + t(': con e = 1 (parabola) a è infinito. Dai lo stato come vettore.', ': with e = 1 (parabola) a is infinite. Give the state as a vector.')]); return NaN; }
+  if (e < 1 && !(a > 0)) { K.bad(P + 'a'); msgs.push([name + t(': per un\'ellisse a deve essere positivo.', ': for an ellipse a must be positive.')]); return NaN; }
+  if (e > 1 && a > 0) { a = -a; K.der(P + 'a', a); msgs.push([name + t(': per un\'iperbole a è negativo; uso ', ': for a hyperbola a is negative; using ') + km(a) + ' km.', 'info']); }
+  if (!(i >= 0 && i <= 180)) { K.bad(P + 'i'); msgs.push([t('L\'inclinazione va da 0° a 180°.', 'The inclination goes from 0° to 180°.')]); return NaN; }
+  if (e > 1 && Math.cos(n * D2R) <= -1 / e + 1e-9) { K.bad(P + 'n'); msgs.push([name + t(': su questa iperbole ν deve stare tra ±', ': on this hyperbola ν must stay within ±') + dg(Math.acos(-1 / e) * R2D, 2) + '°.']); return NaN; }
+  const coe = { a, e, i: i * D2R, raan: O * D2R, argp: w * D2R, nu: n * D2R }, st = V3.coe2rv(coe, mu);
+  return { r: st.r, v: st.v, coe };
+}
+function customBody(msgs) {
+  const mu = num('mmu'), R = num('mR');
+  if (Number.isNaN(mu) || Number.isNaN(R)) { K.bad(Number.isNaN(mu) ? 'mmu' : 'mR'); msgs.push([NOTNUM]); return null; }
+  if (mu == null) { msgs.push([t('Dai il parametro gravitazionale μ del corpo centrale.', 'Give the gravitational parameter μ of the central body.'), 'info']); return null; }
+  if (!(mu > 0)) { K.bad('mmu'); msgs.push([t('μ deve essere maggiore di zero.', 'μ must be greater than zero.')]); return null; }
+  if (R != null && R < 0) { K.bad('mR'); msgs.push([t('Il raggio non può essere negativo.', 'The radius cannot be negative.')]); return null; }
+  if (R == null) K.der('mR', 0, '0');
+  return { it: 'corpo dato', en: 'given body', the: ['il corpo centrale', 'the central body'], of: ['del corpo centrale', 'of the central body'], mu, R: R || 0, key: 'custom', pe: ['pericentro', 'periapsis'], ap: ['apocentro', 'apoapsis'] };
+}
+
+/* ---------- archi e disegni in 3D ---------- */
+const TRA_BASE = {};
+function conicPts(r, v, mu, mode, extra) {      // mode 'full' | 'arc' (da r per tempo extra) ; punti 3D
+  const o = V3.rv2coe(r, v, mu); if (!o) return { pts: [r, V3.add(r, v)], o: null };
+  const pts = [], N = 260, base = { a: o.a, e: o.e, i: o.i, raan: o.raan, argp: o.argp, p: o.p };
+  if (mode === 'full') {
+    if (o.e < 1) { for (let k = 0; k <= N; k++) pts.push(V3.coe2rv(Object.assign({}, base, { nu: TAU * k / N }), mu).r); }
+    else { const rl = extra || 5 * V3.norm(r), lim = Math.acos(Math.max(-1, Math.min(1, (o.p / rl - 1) / o.e))); for (let k = 0; k <= N; k++) pts.push(V3.coe2rv(Object.assign({}, base, { nu: -lim + 2 * lim * k / N }), mu).r); }
+    return { pts, o };
+  }
+  const steps = Math.max(60, Math.min(900, Math.ceil(Math.abs(extra) / (o.e < 1 ? TAU / Math.sqrt(mu / Math.pow(o.a, 3)) : Math.abs(extra) + 1) * 260)));
+  for (let k = 0; k <= steps; k++) pts.push(V3.prop(r, v, extra * k / steps, mu).r);
+  return { pts, o };
+}
+const fleg = (r, v, mu, t0, dur, name) => ({ fn: true, r, v, mu, t0, dur, name });
+function lpos(L, tau) { if (L.fn) return V3.prop(L.r, L.v, L.t0 + tau, L.mu).r; const s = at(L.o, L.t0 + tau); return rot3(s.x, s.y, L.w, L.tilt); }
+function lvel(L, tau) { if (L.fn) return V3.prop(L.r, L.v, L.t0 + tau, L.mu).v; const s = at(L.o, L.t0 + tau); return rot3(s.vx, s.vy, L.w, L.tilt); }
+function planeView(n, e1, kind) {
+  if (kind === 'top') return TOP;
+  const e3 = V3.unit(n), x = V3.unit(V3.sub(e1, V3.mul(e3, V3.dot(e1, e3)))), y = V3.cross(e3, x);
+  if (kind === 'obl') { const el = 0.55, c = Math.cos(el), s = Math.sin(el); return { M: [x, V3.add(V3.mul(y, s), V3.mul(e3, c)), V3.sub(V3.mul(e3, s), V3.mul(y, c))], el: 0.5 }; }
+  return { M: [x, y, e3], el: Math.PI / 2 };
+}
+let MVIEW = 'pl';
+function periodOf(o, mu) { return o && o.e < 1 ? TAU * Math.sqrt(Math.pow(o.a, 3) / mu) : NaN; }
+/* scena di un trasferimento: P1 { r, v(prima) }, arco { v1, v2, tof }, P2 { r, v(dopo) } */
+function sceneArc(B, mu, P1, sol, tof, P2, nHat, opt) {
+  opt = opt || {};
+  const legs = [], curves = [], labels = [], N = NAMES();
+  const scale = Math.max(V3.norm(P1.r), V3.norm(P2.r));
+  const tr = conicPts(P1.r, sol.v1, mu, 'full', 3 * scale);
+  const arc = conicPts(P1.r, sol.v1, mu, 'arc', tof);
+  if (P1.v) {
+    const o1 = V3.rv2coe(P1.r, P1.v, mu), T1 = periodOf(o1, mu), pre = Number.isFinite(T1) ? Math.min(T1 / 4, Math.max(tof / 3, T1 / 12)) : tof / 3;
+    curves.push(Object.assign(conicPts(P1.r, P1.v, mu, 'full', 3 * scale), { color: C.cy }));
+    legs.push(fleg(P1.r, P1.v, mu, -pre, pre, opt.n1 || N.ini)); labels.push(opt.b1 || 'Δv₁');
+  }
+  curves.push(Object.assign({ pts: tr.pts, color: C.vi, dash: '4 5', op: 0.45, w: 1.5 }));
+  curves.push(Object.assign({ pts: arc.pts, color: C.vi }));
+  legs.push(fleg(P1.r, sol.v1, mu, 0, tof, opt.nt || N.tr));
+  if (P2.v) {
+    const o2 = V3.rv2coe(P2.r, P2.v, mu), T2 = periodOf(o2, mu), post = Number.isFinite(T2) ? Math.min(T2 / 4, Math.max(tof / 3, T2 / 12)) : tof / 3;
+    curves.splice(P1.v ? 1 : 0, 0, Object.assign(conicPts(P2.r, P2.v, mu, 'full', 3 * scale), { color: C.ic }));
+    legs.push(fleg(P2.r, P2.v, mu, 0, post, opt.n2 || N.fin)); labels.push(opt.b2 || 'Δv₂');
+  }
+  if (!P1.v && !P2.v) labels.length = 0;
+  else if (!P1.v) labels.splice(0, labels.length, opt.b2 || 'Δv₂');
+  const S = mk(B, planeView(nHat, P1.r, MVIEW), curves, legs, labels);
+  S.nHat = nHat; S.e1 = P1.r; S.arcMode = true; S.has1 = !!P1.v; S.has2 = !!P2.v;
+  S.pts = [{ p: P1.r, l: opt.l1 || 'r₁' }, { p: P2.r, l: opt.l2 || 'r₂' }];
+  return S;
+}
+function setArcView(S) { if (S && S.arcMode) S.view = planeView(S.nHat, S.e1, MVIEW); }
+
+/* ---------- risultati comuni a un arco ---------- */
+function orbitRows(title, r, v, mu, B, tof) {
+  const o = V3.rv2coe(r, v, mu); if (!o) return [['#', title], [t('Moto radiale: nessuna orbita definita', 'Radial motion: no orbit defined'), '—']];
+  const rp = o.e < 1 ? o.a * (1 - o.e) : o.p / (1 + o.e), rows = [['#', title]];
+  rows.push([t('Semiasse maggiore', 'Semi-major axis') + ' a', Number.isFinite(o.a) ? km(o.a) : '∞', 'km', o.e > 1 ? t('negativo: iperbole', 'negative: hyperbola') : '']);
+  rows.push([t('Eccentricità', 'Eccentricity') + ' e', fE(o.e), '', o.e < 1e-6 ? t('circolare', 'circular') : o.e < 1 ? t('ellisse', 'ellipse') : o.e > 1 ? t('iperbole', 'hyperbola') : t('parabola', 'parabola')]);
+  rows.push([t('Inclinazione', 'Inclination') + ' i', dg(o.i * R2D, 3), '°']);
+  rows.push([t('Nodo ascendente', 'Ascending node') + ' Ω', o.equat ? '—' : dg(o.raan * R2D, 3), o.equat ? '' : '°', o.equat ? t('orbita nel piano xy: il nodo non esiste', 'orbit in the xy plane: there is no node') : '']);
+  rows.push([t('Argomento del pericentro', 'Argument of periapsis') + ' ω', o.circ ? '—' : dg(o.argp * R2D, 3), o.circ ? '' : '°', o.equat && !o.circ ? t('misurato dall\'asse x', 'measured from the x axis') : '']);
+  rows.push([t('Anomalia vera alla partenza', 'True anomaly at departure') + ' ν₁', dg(o.nu * R2D, 3), '°']);
+  if (tof != null) { const s2 = V3.prop(r, v, tof, mu), o2 = V3.rv2coe(s2.r, s2.v, mu); rows.push([t('Anomalia vera all\'arrivo', 'True anomaly at arrival') + ' ν₂', o2 ? dg(o2.nu * R2D, 3) : '—', '°']); }
+  rows.push([t('Raggio al ', 'Radius at ') + peW(B), km(rp), 'km', B.R ? t('quota ', 'altitude ') + km(rp - B.R) + ' km' : '']);
+  if (o.e < 1) { rows.push([t('Raggio all\'', 'Radius at ') + apW(B), km(o.a * (1 + o.e)), 'km']); rows.push([t('Periodo', 'Period') + ' T', dur(periodOf(o, mu))]); }
+  else rows.push(['v∞', fmt(Math.sqrt(-mu / o.a), 4), 'km/s']);
+  rows.push([t('Energia specifica', 'Specific energy') + ' ε', sig(o.eps, 6), 'km²/s²']);
+  rows.push([t('Momento angolare', 'Angular momentum') + ' h', sig(o.h, 6), 'km²/s']);
+  return rows;
+}
+function passesBelow(r1, v1, tof, mu, R, N) {      // raggio minimo sull'arco, se scende sotto R; null altrimenti (esatto: pericentro attraversato o estremi)
+  if (!(R > 0)) return null;
+  const o = V3.rv2coe(r1, v1, mu); if (!o) return null;
+  const s2 = V3.prop(r1, v1, tof, mu), o2 = V3.rv2coe(s2.r, s2.v, mu);
+  const rp = o.e < 1 ? o.a * (1 - o.e) : o.p / (1 + o.e), dnu = ((o2.nu - o.nu) % TAU + TAU) % TAU;
+  const crosses = (N || 0) >= 1 || o.nu + dnu >= TAU - 1e-12 || (o.e < 1 && tof > periodOf(o, mu) - 1e-6);
+  const mn = crosses ? rp : Math.min(V3.norm(r1), V3.norm(s2.r));
+  return mn < R ? mn : null;
+}
+const solName = s => s.N === 0 ? t('senza giri', 'no full revolution') : s.N + (s.N === 1 ? t(' giro', ' rev') : t(' giri', ' revs')) + ', ' + (s.branch === 'sx' ? t('a piccolo', 'small a') : t('a grande', 'large a'));
+
+/* ---------- Lambert: da un punto a un altro ---------- */
+let LSEL = null;      // soluzione scelta nell'elenco (chiave N|ramo)
+MAN.lam = (B, msgs) => {
+  const mu = B.mu, P1 = readPoint('l1', mu, msgs, t('Punto 1', 'Point 1')), P2 = readPoint('l2', mu, msgs, t('Punto 2', 'Point 2'));
+  if (Number.isNaN(P1) || Number.isNaN(P2)) return null;
+  if (!P1 || !P2) { msgs.push([t('Dai le due posizioni: come vettori, come elementi orbitali o come raggio e angolo.', 'Give the two positions: as vectors, as orbital elements or as radius and angle.'), 'info']); return null; }
+  const Nraw = num('lN'), unit = $('ldtu').value; let tof = parseDur('ldt', unit);
+  if (Number.isNaN(Nraw) || !(Nraw == null || (Nraw >= 0 && Nraw <= 30 && Number.isInteger(Nraw)))) { K.bad('lN'); msgs.push([t('N è un numero intero di giri, da 0 a 30.', 'N is a whole number of revolutions, from 0 to 30.')]); return null; }
+  if (Number.isNaN(tof)) { K.bad('ldt'); msgs.push([t('Non capisco il tempo di volo: scrivi un numero (con l\'unità a destra) o per esempio «15 h 6 min 40 s».', 'I cannot read the time of flight: write a number (with the unit on the right) or for example “15 h 6 min 40 s”.')]); return null; }
+  const N = Nraw || 0, dir = $('ldir').value;
+  if (V3.norm(V3.sub(P1.r, P2.r)) < 1e-9 * V3.norm(P1.r)) { msgs.push([t('I due punti coincidono: l\'arco di Lambert non è definito (sarebbe un giro intero dell\'orbita).', 'The two points are the same: the Lambert arc is not defined (it would be a full revolution of the orbit).')]); return null; }
+  const hint = P1.v ? V3.cross(P1.r, P1.v) : P2.v ? V3.cross(P2.r, P2.v) : null, MN = V3.motionNormal(P1.r, P2.r, dir, hint);
+  if (MN.degenerate) msgs.push([t('r₁ e r₂ sono allineati con il centro: da soli non fissano il piano dell\'arco. Uso ', 'r₁ and r₂ are aligned with the centre: on their own they do not fix the plane of the arc. I use ') + (hint ? t('il piano dell\'orbita di partenza.', 'the plane of the starting orbit.') : t('un piano che contiene l\'asse z (dai una velocità per sceglierlo tu).', 'a plane containing the z axis (give a velocity to choose it yourself).')), 'info']);
+  const R1 = V3.norm(P1.r), R2 = V3.norm(P2.r), c = V3.norm(V3.sub(P2.r, P1.r)), s = (R1 + R2 + c) / 2;
+  let dth = Math.atan2(V3.dot(V3.cross(P1.r, P2.r), MN.n), V3.dot(P1.r, P2.r)); if (dth < 0) dth += TAU;
+  const longWay = dth > Math.PI, am = s / 2, tm = V3 && LM.lagrangeT(am, s, c, mu, longWay, 0, false), tp = LM.parabolicT(s, c, mu, longWay);
+  let minE = false;
+  if (tof == null) { tof = tm + N * TAU * Math.sqrt(am * am * am / mu); minE = true; K.der('ldt', tof / TUNITS[unit], sig(tof / TUNITS[unit], 6)); }
+  if (!(tof > 0)) { K.bad('ldt'); msgs.push([t('Il tempo di volo deve essere maggiore di zero.', 'The time of flight must be greater than zero.')]); return null; }
+  const L = LM.lambert(mu, P1.r, P2.r, tof, MN.n, N);
+  if (!L.sols.length) { msgs.push([t('Nessun arco trovato con questi dati.', 'No arc found with these data.')]); return null; }
+  const cost = q => { const d1 = P1.v ? V3.norm(V3.sub(q.v1, P1.v)) : NaN, d2 = P2.v ? V3.norm(V3.sub(P2.v, q.v2)) : NaN; return { d1, d2, tot: (P1.v ? d1 : 0) + (P2.v ? d2 : 0) }; };
+  L.sols.forEach(q => { Object.assign(q, cost(q)); q.a = 1 / (2 / R1 - V3.dot(q.v1, q.v1) / mu); q.key = q.N + '|' + q.branch; q.hit = passesBelow(P1.r, q.v1, tof, mu, B.R, q.N); });
+  const hasDv = !!(P1.v || P2.v), safe = L.sols.filter(q => q.hit == null), pool = safe.length ? safe : L.sols;
+  let sol = L.sols.find(q => q.key === LSEL);
+  if (!sol) sol = hasDv ? pool.reduce((a, b) => b.tot < a.tot ? b : a) : pool[0];
+  if (safe.length < L.sols.length && safe.length && !LSEL) msgs.push([t('Alcune soluzioni passano dentro ', 'Some solutions go through ') + bThe(B) + t(': la pagina mostra la più economica tra quelle che restano fuori.', ': the page shows the cheapest of those that stay outside.'), 'info']);
+  if (N > 0 && L.sols.length < 1 + 2 * N) msgs.push([t('Con questo Δt ci stanno al massimo ', 'With this Δt there is room for at most ') + Math.max(0, ...L.sols.map(q => q.N)) + t(' giri completi: le soluzioni con più giri non esistono.', ' full revolutions: solutions with more revolutions do not exist.'), 'info']);
+  const below = sol.hit;
+  if (below != null) msgs.push([t('L\'arco passa sotto la superficie: scende fino a ', 'The arc goes below the surface: it comes down to ') + km(below) + t(' km dal centro, con un raggio di ', ' km from the centre, with a radius of ') + km(B.R) + t(' km. Allunga il tempo di volo o cambia verso.', ' km. Make the time of flight longer or change direction.')]);
+  const S = sceneArc(B, mu, P1, sol, tof, P2, MN.n);
+  const u = hasDv && sol.tot < 1 ? 'm' : 'k';
+  S.unit = u; S.real = 12;
+  const r1 = [['#', t('Geometria', 'Geometry')],
+    [t('Angolo di trasferimento', 'Transfer angle') + ' Δθ', dg(dth * R2D, 3), '°', Math.abs(dth - Math.PI) < 1e-6 ? t('punti opposti: il piano lo dà la velocità', 'opposite points: the velocity sets the plane') : longWay ? t('via lunga', 'long way') : t('via corta', 'short way')],
+    [t('Corda', 'Chord') + ' c', km(c), 'km'], [t('Semiperimetro', 'Semi-perimeter') + ' s', km(s), 'km'],
+    [t('Semiasse minimo', 'Smallest semi-major axis') + ' a<sub>m</sub> = s/2', km(am), 'km', t('l\'arco a energia minima: dura ', 'the minimum-energy arc: it takes ') + dur(tm)],
+    [t('Tempo parabolico', 'Parabolic time'), dur(tp), '', t('sotto questo tempo l\'arco è un\'iperbole', 'below this time the arc is a hyperbola')],
+    [t('Tempo di volo', 'Time of flight') + ' Δt', dur(tof), '', minE ? t('arco a energia minima, perché non hai dato Δt', 'minimum-energy arc, because you gave no Δt') : fmt(tof, tof < 1e5 ? 1 : 0) + ' s'],
+    ['#', t('Velocità sull\'arco', 'Velocities on the arc') + (L.sols.length > 1 ? ' · ' + solName(sol) : '')],
+    [sub_('v', '1') + t(' alla partenza', ' at departure'), fmt(V3.norm(sol.v1), 4), 'km/s', vfmt(sol.v1, 4)],
+    [sub_('v', '2') + t(' all\'arrivo', ' on arrival'), fmt(V3.norm(sol.v2), 4), 'km/s', vfmt(sol.v2, 4)]];
+  if (hasDv) {
+    r1.push(['#', t('Accensioni', 'Burns')]);
+    if (P1.v) r1.push(['Δv₁ = |v₁ − v₁⁻|', ...dvs(sol.d1, u), vfmt(V3.sub(sol.v1, P1.v), 4)]);
+    if (P2.v) r1.push(['Δv₂ = |v₂⁺ − v₂|', ...dvs(sol.d2, u), vfmt(V3.sub(P2.v, sol.v2), 4)]);
+    r1.push([t('Δv totale', 'Total Δv'), ...dvs(sol.tot, u), P1.v && P2.v ? '' : t('una sola accensione: manca la velocità dell\'altro capo', 'a single burn: the velocity at the other end is missing'), 'key']);
+  } else r1.push([t('Semiasse dell\'arco', 'Semi-major axis of the arc') + ' a', km(sol.a), 'km', t('dai v₁⁻ o v₂⁺ (o gli elementi) per avere anche il Δv', 'give v₁⁻ or v₂⁺ (or the elements) to get the Δv too'), 'key']);
+  S.rows1 = r1;
+  S.rows2 = orbitRows(t('Orbita di trasferimento', 'Transfer orbit'), P1.r, sol.v1, mu, B, tof);
+  if (P1.v && P2.v && Math.abs(dth - Math.PI) < 2 * D2R) {
+    const o1 = V3.rv2coe(P1.r, P1.v, mu), o2 = V3.rv2coe(P2.r, P2.v, mu);
+    if (o1 && o2 && o1.e < 0.02 && o2.e < 0.02) { const H = hohmann(mu, R1, R2); S.rows2.push(['#', t('Confronto con Hohmann', 'Compared with Hohmann')], [t('Δv di Hohmann', 'Hohmann Δv'), ...dvs(H.dv, u), t('stessi raggi, orbite circolari complanari', 'same radii, coplanar circular orbits')], [t('Durata di Hohmann', 'Hohmann time'), dur(H.tt), '', Math.abs(tof - H.tt) < 0.02 * H.tt ? t('quasi uguale al tuo Δt: l\'arco di Lambert è un trasferimento di Hohmann', 'almost your Δt: the Lambert arc is a Hohmann transfer') : '']); }
+  }
+  S.sols = L.sols.length > 1 ? { list: L.sols, sel: sol.key, hasDv, u } : null;
+  // grafico: la famiglia di archi tra r1 e r2 (teorema di Lambert)
+  const amax = Math.max(4 * am, 1.4 * Math.abs(sol.a) || 0), xs = [], lo = [], hi = [], tunit = tof < 3 * 3600 ? 60 : tof < 3 * DAY ? 3600 : DAY, tl = tunit === 60 ? 'min' : tunit === 3600 ? 'h' : t('giorni', 'days');
+  for (let k = 0; k <= 220; k++) { const a = am * Math.pow(amax / am, k / 220); xs.push(a); lo.push(LM.lagrangeT(a, s, c, mu, longWay, sol.N, false) / tunit); hi.push(LM.lagrangeT(a, s, c, mu, longWay, sol.N, true) / tunit); }
+  const ymax = Math.max(tof / tunit * 2.2, tm / tunit * 2.5);
+  S.chart = { title: t('Tempo di volo e semiasse: la famiglia di archi tra r₁ e r₂', 'Time of flight and semi-major axis: the family of arcs from r₁ to r₂') + (sol.N ? ' (N = ' + sol.N + ')' : ''), x: xs, xLabel: 'a, km', yLabel: 'Δt, ' + tl, unit: tl, xName: 'a', yMin: 0, yMax: ymax, xFmt: v => sig(v, 4),
+    series: [{ name: t('arco più breve', 'shorter arc'), y: lo.map(v => v > ymax ? NaN : v), color: C.cy }, { name: t('arco più lungo', 'longer arc'), y: hi.map(v => v > ymax ? NaN : v), color: C.vi }],
+    marks: [{ x: am, label: 'aₘ', color: C.tx3 }].concat(sol.a > 0 && sol.a <= amax ? [{ x: sol.a, label: t('il tuo arco', 'your arc'), color: C.gr }] : []) };
+  S.note = sol.a > 0 ? t('Ogni a sopra a<sub>m</sub> dà due archi tra gli stessi punti, uno più breve e uno più lungo. Il tuo Δt sceglie quale.', 'Every a above a<sub>m</sub> gives two arcs between the same points, a shorter and a longer one. Your Δt picks which.').replace(/<\/?sub>/g, '') : t('Il tuo arco è un\'iperbole (Δt sotto il tempo parabolico): sta fuori dal grafico, che mostra solo le ellissi.', 'Your arc is a hyperbola (Δt below the parabolic time): it lies outside the chart, which shows only ellipses.');
+  return S;
+};
+
+/* ---------- porkchop: griglia, ricerca, disegno ---------- */
+const PK = { key: '', gen: 0, done: false, data: null, sel: null, prog: 0, spec: null };
+function pkRun(spec, onDone) {
+  if (PK.key === spec.key && (PK.done || PK.busy)) return;
+  const gen = ++PK.gen; PK.key = spec.key; PK.done = false; PK.busy = true; PK.sel = null; PK.prog = 0; PK.spec = spec;
+  const nx = spec.nx, ny = spec.ny, V = new Float64Array(nx * ny).fill(NaN), OK = new Uint8Array(nx * ny), X = [], Y = [];
+  for (let i = 0; i < nx; i++) X.push(spec.x0 + (spec.x1 - spec.x0) * i / (nx - 1));
+  for (let j = 0; j < ny; j++) Y.push(spec.y0 + (spec.y1 - spec.y0) * j / (ny - 1));
+  let i = 0;
+  const step = () => {
+    if (gen !== PK.gen) return;
+    const t0 = performance.now();
+    while (i < nx && performance.now() - t0 < 30) {
+      for (let j = 0; j < ny; j++) { const q = spec.f(X[i], Y[j]); if (q) { V[j * nx + i] = q.v; OK[j * nx + i] = q.ok ? 1 : 0; } }
+      i++;
+    }
+    PK.prog = i / nx;
+    if (i < nx) { pkProgress(); setTimeout(step, 0); return; }
+    // minimi sulla griglia, poi rifiniti con il simplesso
+    let bu = -1, bc = -1;
+    for (let k = 0; k < V.length; k++) { if (!Number.isFinite(V[k])) continue; if (bu < 0 || V[k] < V[bu]) bu = k; if (OK[k] && (bc < 0 || V[k] < V[bc])) bc = k; }
+    const refine = (k, cons) => {
+      if (k < 0) return null;
+      const x0 = X[k % nx], y0 = Y[Math.floor(k / nx)], dx = (spec.x1 - spec.x0) / (nx - 1), dy = (spec.y1 - spec.y0) / (ny - 1);
+      const g = p => { if (p[0] < spec.x0 || p[0] > spec.x1 || p[1] < spec.y0 || p[1] > spec.y1) return 1e9; const q = spec.f(p[0], p[1]); if (!q) return 1e9; return cons && !q.ok ? 1e6 + q.pen : q.v; };
+      const r = LM.nelder(g, [x0, y0], [dx, dy], 400);
+      return r.f < V[k] && r.f < 1e5 ? { x: r.p[0], y: r.p[1], v: r.f } : { x: x0, y: y0, v: V[k] };
+    };
+    PK.data = { nx, ny, X, Y, V, OK, minU: refine(bu, false), minC: spec.cons ? refine(bc, true) : null };
+    PK.done = true; PK.busy = false; onDone();
+  };
+  pkProgress(); setTimeout(step, 0);
+}
+function pkProgress() { const n = $('pkn'); if (n && !PK.done) n.textContent = t('Calcolo la griglia… ', 'Computing the grid… ') + Math.round(PK.prog * 100) + ' %'; }
+const MON = { it: ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+const dShort = jd => { const d = LM.dateOf(jd); return d.getUTCDate() + ' ' + MON[en ? 'en' : 'it'][d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+const dLong = jd => { const d = LM.dateOf(jd); return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; };
+function dateTicks(j0, j1, n) {     // tacche al primo del mese, con un passo di 1, 2, 3, 6 o 12 mesi
+  const months = (j1 - j0) / 30.44, stepM = [1, 2, 3, 6, 12, 24, 60].find(m => months / m <= n) || 120, out = [];
+  const d = LM.dateOf(j0); let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+  if (m > 12) { m = 1; y++; }
+  m = Math.ceil((m - 1) / stepM) * stepM % 12; if (m === 0 && LM.jdOf(new Date(Date.UTC(y, 0, 1))) < j0) y++;
+  for (let k = 0; k < 400; k++) { const jd = LM.jdOf(new Date(Date.UTC(y, m, 1))); if (jd > j1) break; if (jd >= j0) out.push(jd); m += stepM; while (m >= 12) { m -= 12; y++; } }
+  return { out, step: stepM };
+}
+function lvColor(f) {     // f = 0 (caro) … 1 (economico): una sola tinta, dal fondo scuro al ciano
+  const a = [12, 20, 27], b = [53, 212, 242], k = Math.pow(f, 1.15);
+  return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(',') + ')';
+}
+function drawPork() {
+  const host = $('pkw'), cv = $('pkc'), D = PK.data, spec = PK.spec;
+  if (!D || !spec || host.hidden) return;
+  const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const narrow = W < 520, mL = narrow ? 50 : 66, mR = narrow ? 52 : 64, mT = 24, mB = narrow ? 52 : 44;
+  const pw = W - mL - mR, ph = H - mT - mB, X = x => mL + (x - spec.x0) / (spec.x1 - spec.x0) * pw, Y = y => mT + (1 - (y - spec.y0) / (spec.y1 - spec.y0)) * ph;
+  // livelli
+  const vmin = D.minU ? D.minU.v : 0, fin = Array.from(D.V).filter(Number.isFinite).sort((a, b) => a - b);
+  if (!fin.length) return;
+  const q = fin[Math.floor(fin.length * 0.55)], vtop = Math.max(vmin * 1.02 + 1e-6, Math.min(q, spec.top ? spec.top(vmin) : vmin * 2));
+  const tk = K.ticks(vmin, vtop, narrow ? 6 : 9), lev = tk.out.filter(v => v > vmin && v <= vtop);
+  const levels = [vmin].concat(lev); if (levels[levels.length - 1] < vtop) levels.push(vtop);
+  const band = v => { if (!Number.isFinite(v)) return -1; if (v >= vtop) return -2; let b = 0; while (b < levels.length - 1 && v >= levels[b + 1]) b++; return b; };
+  const nb = levels.length - 1, colOf = b => lvColor(1 - b / Math.max(1, nb));
+  // celle
+  const cw = pw / (D.nx - 1), ch = ph / (D.ny - 1);
+  for (let j = 0; j < D.ny; j++) for (let i = 0; i < D.nx; i++) {
+    const v = D.V[j * D.nx + i], b = band(v);
+    g.fillStyle = b === -1 ? '#000' : b === -2 ? '#0b0f14' : colOf(b);
+    g.fillRect(X(D.X[i]) - cw / 2, Y(D.Y[j]) - ch / 2, cw + 0.6, ch + 0.6);
+  }
+  // zone fuori dal vincolo: tratteggio (seconda codifica, non solo colore)
+  if (spec.cons) {
+    g.save(); g.beginPath(); g.rect(mL, mT, pw, ph); g.clip();
+    const pat = document.createElement('canvas'); pat.width = pat.height = 8; const pg = pat.getContext('2d'); pg.strokeStyle = 'rgba(0,0,0,.55)'; pg.lineWidth = 2; pg.beginPath(); pg.moveTo(0, 8); pg.lineTo(8, 0); pg.stroke();
+    g.fillStyle = g.createPattern(pat, 'repeat');
+    for (let j = 0; j < D.ny; j++) for (let i = 0; i < D.nx; i++) { const k = j * D.nx + i; if (Number.isFinite(D.V[k]) && !D.OK[k]) g.fillRect(X(D.X[i]) - cw / 2, Y(D.Y[j]) - ch / 2, cw + 0.6, ch + 0.6); }
+    g.restore();
+  }
+  // linee di livello (marching squares)
+  g.save(); g.beginPath(); g.rect(mL, mT, pw, ph); g.clip();
+  g.strokeStyle = 'rgba(230,234,238,.38)'; g.lineWidth = 1;
+  lev.forEach(L => {
+    g.beginPath();
+    for (let j = 0; j < D.ny - 1; j++) for (let i = 0; i < D.nx - 1; i++) {
+      const v = [D.V[j * D.nx + i], D.V[j * D.nx + i + 1], D.V[(j + 1) * D.nx + i + 1], D.V[(j + 1) * D.nx + i]];
+      if (!v.every(Number.isFinite)) continue;
+      const px = [X(D.X[i]), X(D.X[i + 1]), X(D.X[i + 1]), X(D.X[i])], py = [Y(D.Y[j]), Y(D.Y[j]), Y(D.Y[j + 1]), Y(D.Y[j + 1])], cut = [];
+      for (let e = 0; e < 4; e++) { const a = v[e], b = v[(e + 1) % 4]; if ((a < L) !== (b < L)) { const f = (L - a) / (b - a); cut.push([px[e] + f * (px[(e + 1) % 4] - px[e]), py[e] + f * (py[(e + 1) % 4] - py[e])]); } }
+      for (let k = 0; k + 1 < cut.length; k += 2) { g.moveTo(cut[k][0], cut[k][1]); g.lineTo(cut[k + 1][0], cut[k + 1][1]); }
+    }
+    g.stroke();
+  });
+  // tempi di volo costanti (solo con date di partenza e d'arrivo)
+  if (spec.tofLines) {
+    const span = spec.y1 - spec.x0, tt = K.ticks(Math.max(1, spec.y0 - spec.x1), spec.y1 - spec.x0, narrow ? 4 : 6);
+    g.setLineDash([4, 5]); g.strokeStyle = 'rgba(154,165,177,.55)'; g.fillStyle = '#9aa5b1'; g.font = '11px ' + getComputedStyle(document.body).fontFamily;
+    tt.out.forEach(d => { if (d <= 0) return; g.beginPath(); g.moveTo(X(spec.x0), Y(spec.x0 + d)); g.lineTo(X(spec.x1), Y(spec.x1 + d)); g.stroke();
+      const xa = Math.max(spec.x0, spec.y0 - d), ya = xa + d; if (ya >= spec.y0 && ya <= spec.y1 && xa <= spec.x1) { g.setLineDash([]); g.fillText(fmt(d, 0) + ' d', X(xa) + 4, Y(ya) - 4); g.setLineDash([4, 5]); } });
+    g.setLineDash([]); void span;
+  }
+  g.restore();
+  // segni: minimo, minimo con il vincolo, scelta
+  const mark = (p, fill, stroke, r, txt, below) => {
+    if (!p) return; const x = X(p.x), y = Y(p.y);
+    g.beginPath(); g.arc(x, y, r, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } g.lineWidth = 2; g.strokeStyle = stroke; g.stroke();
+    if (txt) { g.font = '12px ' + getComputedStyle(document.body).fontFamily; const w = g.measureText(txt).width, tx = Math.min(mL + pw - w - 2, Math.max(mL + 2, x + 9)), ty = below ? y + 18 : y - 9;
+      g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(tx - 3, ty - 11, w + 6, 15); g.fillStyle = '#e6eaee'; g.fillText(txt, tx, ty); }
+  };
+  const same = D.minC && D.minU && Math.abs(D.minC.x - D.minU.x) < 1e-6 && Math.abs(D.minC.y - D.minU.y) < 1e-6;
+  mark(D.minU, null, C.ic, 6, t('minimo', 'minimum') + (same && spec.cons ? t(', rispetta il vincolo', ', meets the limit') : ''), false);
+  if (D.minC && !same) mark(D.minC, C.gr, '#000', 5.5, t('minimo con il vincolo', 'minimum within the limit'), true);
+  const SP = PK.sel || (D.minC && spec.cons ? D.minC : D.minU);
+  if (SP) { const x = X(SP.x), y = Y(SP.y); g.beginPath(); g.arc(x, y, 9, 0, TAU); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); }
+  // assi
+  g.strokeStyle = '#414b57'; g.lineWidth = 1; g.strokeRect(mL + 0.5, mT + 0.5, pw, ph);
+  g.fillStyle = '#85919d'; g.font = '11px ' + getComputedStyle(document.body).fontFamily;
+  const ax = spec.dates ? dateTicks(spec.x0, spec.x1, narrow ? 3 : 6) : K.ticks(spec.x0, spec.x1, narrow ? 3 : 6), ay = spec.dates ? dateTicks(spec.y0, spec.y1, narrow ? 5 : 7) : K.ticks(spec.y0, spec.y1, narrow ? 5 : 7);
+  g.textAlign = 'center'; ax.out.forEach(v => { if (v < spec.x0 || v > spec.x1) return; g.fillText(spec.xFmt(v, ax.step), X(v), mT + ph + 15); });
+  g.textAlign = 'right'; ay.out.forEach(v => { if (v < spec.y0 || v > spec.y1) return; g.fillText(spec.yFmt(v, ay.step), mL - 6, Y(v) + 4); });
+  g.textAlign = 'left'; g.fillText(spec.xLabel, mL, H - 6); g.save(); g.translate(12, mT + ph); g.rotate(-Math.PI / 2); g.fillText(spec.yLabel, 0, 0); g.restore();
+  // barra dei colori
+  const bx = mL + pw + (narrow ? 12 : 16), bw = 12;
+  for (let b = 0; b < nb; b++) { const y0 = mT + ph * (1 - (levels[b + 1] - vmin) / (vtop - vmin)), y1 = mT + ph * (1 - (levels[b] - vmin) / (vtop - vmin)); g.fillStyle = colOf(b); g.fillRect(bx, y0, bw, y1 - y0 + 0.5); }
+  g.strokeStyle = '#414b57'; g.strokeRect(bx + 0.5, mT + 0.5, bw, ph);
+  g.fillStyle = '#85919d'; g.textAlign = 'left';
+  const lt = K.ticks(vmin, vtop, 5); lt.out.forEach(v => { if (v < vmin || v > vtop) return; g.fillText(fmt(v, lt.step < 0.1 ? 2 : lt.step < 1 ? 1 : 0), bx + bw + 4, mT + ph * (1 - (v - vmin) / (vtop - vmin)) + 4); });
+  g.textAlign = 'right'; g.fillText(spec.vLabel, W - 4, 14); g.textAlign = 'left';
+  PK.geo = { mL, mT, pw, ph, X, Y };
+}
+function pkPick(ev, click) {
+  const D = PK.data, spec = PK.spec, G = PK.geo; if (!D || !G) return;
+  const r = $('pkc').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, tip = $('pktip');
+  if (x < G.mL || x > G.mL + G.pw || y < G.mT || y > G.mT + G.ph) { tip.hidden = true; return; }
+  const vx = spec.x0 + (x - G.mL) / G.pw * (spec.x1 - spec.x0), vy = spec.y0 + (1 - (y - G.mT) / G.ph) * (spec.y1 - spec.y0);
+  const q = spec.f(vx, vy);
+  if (click) { if (q) { PK.sel = { x: vx, y: vy }; runMan(); } return; }
+  tip.innerHTML = spec.tip(vx, vy, q); tip.hidden = false;
+  const tw = tip.offsetWidth; tip.style.left = Math.min(r.width - tw - 6, Math.max(6, x + 14)) + 'px'; tip.style.top = Math.max(4, y - 60) + 'px';
+}
+
+/* ---------- Tra due orbite qualsiasi ---------- */
+function traCost(A, Bo, mu, t1, dtf, dir, Nmax, R) {
+  if (!(dtf > 0)) return null;
+  const s1 = V3.prop(A.r, A.v, t1, mu), s2 = V3.prop(Bo.r, Bo.v, t1 + dtf, mu), MN = V3.motionNormal(s1.r, s2.r, dir, V3.cross(s1.r, s1.v));
+  if (V3.norm(V3.sub(s1.r, s2.r)) < 1e-9 * V3.norm(s1.r)) return null;
+  const L = LM.lambert(mu, s1.r, s2.r, dtf, MN.n, Nmax); if (!L.sols.length) return null;
+  let best = null;
+  L.sols.forEach(q => { const d1 = V3.norm(V3.sub(q.v1, s1.v)), d2 = V3.norm(V3.sub(s2.v, q.v2)), tot = d1 + d2; if (best && tot >= best.tot) return; if (R > 0 && passesBelow(s1.r, q.v1, dtf, mu, R, q.N) != null) return; best = Object.assign({}, q, { d1, d2, tot }); });
+  if (!best) return null;
+  return Object.assign(best, { s1, s2, n: MN.n, dth: L.dth });
+}
+MAN.tra = (B, msgs) => {
+  const mu = B.mu, A = readPoint('o1', mu, msgs, t('Orbita di partenza', 'Departure orbit')), Bo = readPoint('o2', mu, msgs, t('Orbita d\'arrivo', 'Arrival orbit'));
+  if (Number.isNaN(A) || Number.isNaN(Bo)) return null;
+  if (!A || !Bo || !A.v || !Bo.v) { msgs.push([t('Dai lo stato completo (posizione e velocità, o gli elementi) di tutte e due le orbite.', 'Give the full state (position and velocity, or the elements) of both orbits.'), 'info']); if (A && !A.v) K.bad('o1vx'); if (Bo && !Bo.v) K.bad('o2vx'); return null; }
+  const oA = V3.rv2coe(A.r, A.v, mu), oB = V3.rv2coe(Bo.r, Bo.v, mu);
+  if (!oA || !oB) { msgs.push([t('Una delle due orbite è un moto radiale: dai una velocità con una componente laterale.', 'One of the orbits is radial motion: give a velocity with a sideways part.')]); return null; }
+  const u = $('tu').value, U = TUNITS[u], dir = $('tdir').value, Nr = num('tN');
+  if (Number.isNaN(Nr) || !(Nr == null || (Nr >= 0 && Nr <= 10 && Number.isInteger(Nr)))) { K.bad('tN'); msgs.push([t('N è un numero intero di giri, da 0 a 10.', 'N is a whole number of revolutions, from 0 to 10.')]); return null; }
+  const Nmax = Nr || 0, TA = periodOf(oA, mu), TB = periodOf(oB, mu);
+  const ra = Math.abs(oA.a) || V3.norm(A.r), rb = Math.abs(oB.a) || V3.norm(Bo.r), thoh = Math.PI * Math.sqrt(Math.pow((ra + rb) / 2, 3) / mu);
+  let pick;    // { t1, dt }
+  const mode = $('tmode').value;
+  let search = null;
+  if (mode === 'fix') {
+    const ids = ['tt1', 'tt2', 'tdt'], v = ids.map(num);
+    if (v.some(Number.isNaN)) { ids.forEach((id, k) => { if (Number.isNaN(v[k])) K.bad(id); }); msgs.push([NOTNUM]); return null; }
+    let [a1, a2, ad] = v; if (a1 == null) { a1 = 0; K.der('tt1', 0, '0'); }
+    if (a2 == null && ad == null) { msgs.push([t('Dai l\'arrivo t₂ o il tempo di volo Δt.', 'Give the arrival t₂ or the time of flight Δt.'), 'info']); return null; }
+    if (ad == null) ad = a2 - a1; else if (a2 != null && Math.abs(a2 - a1 - ad) > 1e-6 * Math.max(1, Math.abs(ad))) { K.bad('tt2'); msgs.push([t('t₂ − t₁ non fa Δt: con questi t₁ e Δt l\'arrivo è a ', 't₂ − t₁ is not Δt: with these t₁ and Δt the arrival is at ') + fmt(a1 + ad, 4) + ' ' + u + '.']); }
+    K.der('tt2', a1 + ad); K.der('tdt', ad);
+    if (!(ad > 0)) { K.bad(K.given('tdt') ? 'tdt' : 'tt2'); msgs.push([t('Il tempo di volo deve essere maggiore di zero.', 'The time of flight must be greater than zero.')]); return null; }
+    pick = { t1: a1 * U, dt: ad * U };
+  } else {
+    const ids = ['tw0', 'tw1', 'tf0', 'tf1', 'tdv1'], v = ids.map(num);
+    if (v.some(Number.isNaN)) { ids.forEach((id, k) => { if (Number.isNaN(v[k])) K.bad(id); }); msgs.push([NOTNUM]); return null; }
+    const Tsyn = Number.isFinite(TA) && Number.isFinite(TB) && Math.abs(1 / TA - 1 / TB) > 1e-12 ? Math.min(1 / Math.abs(1 / TA - 1 / TB), 40 * Math.max(TA, TB)) : (Number.isFinite(TA) ? TA : thoh * 2);
+    const w0 = v[0] != null ? v[0] * U : 0, w1 = v[1] != null ? v[1] * U : w0 + Tsyn, f0 = v[2] != null ? v[2] * U : 0.25 * thoh, f1 = v[3] != null ? v[3] * U : Math.max(2 * thoh, Math.max(TA || 0, TB || 0), f0 * 1.5) * (1 + Nmax);
+    K.der('tw0', w0 / U); K.der('tw1', w1 / U); K.der('tf0', f0 / U); K.der('tf1', f1 / U);
+    if (!(w1 > w0)) { K.bad('tw1'); msgs.push([t('La finestra di partenza deve finire dopo che inizia.', 'The departure window must end after it starts.')]); return null; }
+    if (!(f0 > 0 && f1 > f0)) { K.bad(f0 > 0 ? 'tf1' : 'tf0'); msgs.push([t('Il tempo di volo va da un valore positivo a uno più grande.', 'The time of flight goes from a positive value to a larger one.')]); return null; }
+    const dvmax = v[4];
+    if (dvmax != null && !(dvmax > 0)) { K.bad('tdv1'); msgs.push([t('Il Δv₁ massimo deve essere maggiore di zero.', 'The largest Δv₁ must be greater than zero.')]); return null; }
+    const key = ['tra', mu, A.r, A.v, Bo.r, Bo.v, w0, w1, f0, f1, dir, Nmax, dvmax].join('|');
+    search = { key, nx: 120, ny: 100, x0: w0 / U, x1: w1 / U, y0: f0 / U, y1: f1 / U, cons: dvmax != null,
+      f: (x, y) => { const q = traCost(A, Bo, mu, x * U, y * U, dir, Nmax, B.R); return q ? { v: q.tot, ok: dvmax == null || q.d1 <= dvmax, pen: Math.max(0, q.d1 - (dvmax || 0)) } : null; },
+      xLabel: t('partenza t₁, ', 'departure t₁, ') + (u === 'd' ? t('giorni', 'days') : u), yLabel: t('tempo di volo Δt, ', 'time of flight Δt, ') + (u === 'd' ? t('giorni', 'days') : u), vLabel: 'Δv, km/s',
+      xFmt: (v, st) => tickTxt(v, st), yFmt: (v, st) => tickTxt(v, st), top: m => m + Math.max(0.5, m),
+      tip: (x, y, q) => '<span>t₁ ' + fmt(x, 3) + ' ' + u + '</span><span>Δt ' + fmt(y, 3) + ' ' + u + '</span><span style="color:var(--gr)">Δv ' + (q ? fmt(q.v, 3) + ' km/s' : t('— l\'arco passa dentro il pianeta', '— the arc goes through the planet')) + '</span>' };
+    pkRun(search, () => runMan());
+    if (!PK.done) return { pending: true, search };
+    const D = PK.data, p = PK.sel || (D.minC && search.cons ? D.minC : D.minU);
+    if (!p) { msgs.push([t('Nessun arco trovato nelle finestre date.', 'No arc found in the given windows.')]); return { pending: true, search }; }
+    if (search.cons && !D.minC) msgs.push([t('Nessun arco rispetta il Δv₁ massimo: ti mostro il minimo senza vincolo.', 'No arc meets the largest Δv₁: here is the minimum without the limit.')]);
+    pick = { t1: p.x * U, dt: p.y * U };
+  }
+  const q = traCost(A, Bo, mu, pick.t1, pick.dt, dir, Nmax, B.R);
+  if (!q) { msgs.push([t('Con questi tempi non c\'è un arco che resti fuori dal pianeta.', 'With these times there is no arc that stays outside the planet.')]); return search ? { pending: true, search } : null; }
+  const S = sceneArc(B, mu, { r: q.s1.r, v: q.s1.v }, q, pick.dt, { r: q.s2.r, v: q.s2.v }, q.n);
+  S.search = search;
+  S.unit = q.tot < 1 ? 'm' : 'k'; S.real = 12;
+  // bersaglio e inseguitore che si muovono, dal t = 0 fino all'arrivo
+  const pre = S.legs[0].dur, tStart = pick.t1 - pre;
+  S.dots = [{ color: C.ic, f: tt => V3.prop(Bo.r, Bo.v, tStart + tt, mu).r, label: t('bersaglio', 'target') }];
+  const u_ = S.unit, f3 = x => fmt(x / U, 4) + ' ' + (u === 'd' ? t('giorni', 'days') : u);
+  S.rows1 = [['#', t('Trasferimento', 'Transfer') + (q.N ? ' · ' + solName(q) : '')],
+    [t('Partenza', 'Departure') + ' t₁', f3(pick.t1), '', dur(pick.t1) + t(' da t = 0', ' from t = 0')],
+    [t('Arrivo', 'Arrival') + ' t₂', f3(pick.t1 + pick.dt)], [t('Tempo di volo', 'Time of flight') + ' Δt', dur(pick.dt)],
+    [t('Angolo di trasferimento', 'Transfer angle') + ' Δθ', dg(q.dth * R2D, 2), '°'],
+    ['Δv₁', ...dvs(q.d1, u_), vfmt(V3.sub(q.v1, q.s1.v), 4)], ['Δv₂', ...dvs(q.d2, u_), vfmt(V3.sub(q.s2.v, q.v2), 4)],
+    [t('Δv totale', 'Total Δv'), ...dvs(q.tot, u_), '', 'key']];
+  if (search) {
+    const D = PK.data, f = p => p ? fmt(p.v, 4) + ' km/s' : t('nessuno', 'none'), wh = p => p ? 't₁ ' + fmt(p.x, 3) + ', Δt ' + fmt(p.y, 3) + ' ' + u : '';
+    S.rows1.push(['#', t('Ricerca', 'Search')], [t('Minimo senza vincoli', 'Minimum without limits'), f(D.minU), '', wh(D.minU)]);
+    if (search.cons) S.rows1.push([t('Minimo con Δv₁ ≤ ', 'Minimum with Δv₁ ≤ ') + fmt(num('tdv1'), 2) + ' km/s', f(D.minC), '', wh(D.minC)]);
+  }
+  S.rows2 = [['#', t('Stati agli estremi', 'States at the ends')],
+    [sub_('r', '1'), km(V3.norm(q.s1.r)), 'km', vfmt(q.s1.r, 2)], [t('v₁ sull\'arco', 'v₁ on the arc'), fmt(V3.norm(q.v1), 4), 'km/s', vfmt(q.v1, 4)],
+    [sub_('r', '2'), km(V3.norm(q.s2.r)), 'km', vfmt(q.s2.r, 2)], [t('v₂ sull\'arco', 'v₂ on the arc'), fmt(V3.norm(q.v2), 4), 'km/s', vfmt(q.v2, 4)]]
+    .concat(orbitRows(t('Orbita di trasferimento', 'Transfer orbit'), q.s1.r, q.v1, mu, B, pick.dt));
+  // grafico: Δv al variare del tempo di volo, con la partenza fissa
+  const xs = [], ys = [], lo = Math.max(0.05 * pick.dt, pick.dt * 0.2), hi = pick.dt * 2.2;
+  for (let k = 0; k <= 160; k++) { const d = lo + (hi - lo) * k / 160, c = traCost(A, Bo, mu, pick.t1, d, dir, Nmax, B.R); xs.push(d / U); ys.push(c && c.tot <= Math.max(q.tot * 5, q.tot + 2) ? c.tot : NaN); }
+  S.chart = { title: t('Δv totale al variare del tempo di volo, con la stessa partenza', 'Total Δv against time of flight, with the same departure'), x: xs, yMax: Math.max(q.tot * 5, q.tot + 2), xLabel: 'Δt, ' + (u === 'd' ? t('giorni', 'days') : u), yLabel: 'km/s', unit: 'km/s', xName: 'Δt', yMin: 0, series: [{ name: 'Δv', y: ys, color: C.cy }], marks: [{ x: pick.dt / U, label: t('scelto', 'chosen'), color: C.gr }] };
+  S.note = search ? t('Tocca il grafico porkchop per provare un\'altra coppia di tempi. Dove la curva si interrompe il Δv supera di molto quello scelto.', 'Tap the porkchop plot to try another pair of times. Where the curve breaks off the Δv is far above the chosen one.') : t('I picchi sono i tempi di volo che portano r₂ quasi opposto a r₁: lì il piano dell\'arco cambia di colpo.', 'The spikes are times of flight that put r₂ almost opposite r₁: there the plane of the arc flips.');
+  return S;
+};
+function tickTxt(v, st) { return fmt(v, Math.max(0, Math.min(4, -Math.floor(Math.log10(st) + 1e-9)))); }
+
+/* ---------- Tra pianeti ---------- */
+const SUNB = BODIES.sun;
+function dateJd(id) { const v = $(id).value; if (!v) return null; const d = new Date(v + 'T00:00:00Z'); return Number.isFinite(d.getTime()) ? LM.jdOf(d) : NaN; }
+function iplCost(dep, arr, jd1, jd2, P) {
+  const tof = (jd2 - jd1) * DAY; if (!(tof > 0)) return null;
+  const A = LM.planet(dep, jd1), Bp = LM.planet(arr, jd2), MN = V3.motionNormal(A.r, Bp.r, 'pro', V3.cross(A.r, A.v));
+  const L = LM.lambert(MU_SUN, A.r, Bp.r, tof, MN.n, 0), q = L.sols[0]; if (!q) return null;
+  const w1 = V3.sub(q.v1, A.v), w2 = V3.sub(Bp.v, q.v2), v1 = V3.norm(w1), v2 = V3.norm(w2);
+  const burn = (vinf, h, mu, R) => h == null ? vinf : Math.sqrt(vinf * vinf + 2 * mu / (R + h)) - Math.sqrt(mu / (R + h));
+  const d1 = burn(v1, P.h1, PLMU[dep], PLR[dep]), d2 = burn(v2, P.h2, PLMU[arr], PLR[arr]);
+  const obj = P.obj === 'dep' ? d1 : P.obj === 'arr' ? d2 : d1 + d2;
+  const ok = (P.vmax == null || v1 <= P.vmax) && (P.vamax == null || v2 <= P.vamax);
+  return { A, Bp, q, w1, w2, v1, v2, d1, d2, obj, ok, pen: Math.max(0, v1 - (P.vmax == null ? Infinity : P.vmax)) + Math.max(0, v2 - (P.vamax == null ? Infinity : P.vamax)), tof, n: MN.n, dth: L.dth };
+}
+MAN.ipl = (B0, msgs) => {
+  const dep = $('pdep').value, arr = $('parr').value;
+  if (dep === arr) { msgs.push([t('Partenza e arrivo sono lo stesso pianeta: scegline due diversi.', 'Departure and arrival are the same planet: pick two different ones.')]); return null; }
+  const ids = ['pd0', 'pd1', 'pa0', 'pa1'], d = ids.map(dateJd);
+  if (d.some(x => x == null)) { msgs.push([t('Dai le quattro date delle finestre.', 'Give the four window dates.'), 'info']); return null; }
+  if (d.some(Number.isNaN)) { ids.forEach((id, k) => { if (Number.isNaN(d[k])) K.bad(id); }); msgs.push([t('Una data non è valida.', 'A date is not valid.')]); return null; }
+  const [d0, d1, a0, a1] = d;
+  if (!(d1 > d0)) { K.bad('pd1'); msgs.push([t('La finestra di partenza deve finire dopo che inizia.', 'The departure window must end after it starts.')]); return null; }
+  if (!(a1 > a0)) { K.bad('pa1'); msgs.push([t('La finestra d\'arrivo deve finire dopo che inizia.', 'The arrival window must end after it starts.')]); return null; }
+  if (!(a1 > d0)) { K.bad('pa1'); msgs.push([t('Tutto l\'arrivo cade prima della partenza.', 'The whole arrival window falls before departure.')]); return null; }
+  if (d0 < LM.jdOf(new Date(Date.UTC(1800, 0, 1))) || a1 > LM.jdOf(new Date(Date.UTC(2051, 0, 1)))) msgs.push([t('Le effemeridi approssimate valgono dal 1800 al 2050: fuori da lì l\'errore cresce.', 'The approximate ephemerides hold from 1800 to 2050: outside that the error grows.'), 'info']);
+  const nv = ['pvmax', 'pvamax', 'ph1', 'ph2'].map(num);
+  if (nv.some(Number.isNaN)) { ['pvmax', 'pvamax', 'ph1', 'ph2'].forEach((id, k) => { if (Number.isNaN(nv[k])) K.bad(id); }); msgs.push([NOTNUM]); return null; }
+  const [vmax, vamax, h1, h2] = nv;
+  if ((vmax != null && !(vmax > 0)) || (vamax != null && !(vamax > 0))) { K.bad(vmax != null && !(vmax > 0) ? 'pvmax' : 'pvamax'); msgs.push([t('Le v∞ massime devono essere maggiori di zero.', 'The largest v∞ values must be greater than zero.')]); return null; }
+  if ((h1 != null && h1 < 0) || (h2 != null && h2 < 0)) { K.bad(h1 != null && h1 < 0 ? 'ph1' : 'ph2'); msgs.push([t('Le quote non possono essere negative.', 'The altitudes cannot be negative.')]); return null; }
+  const P = { vmax, vamax, h1, h2, obj: $('pobj').value };
+  const span = Math.max(d1 - d0, a1 - a0), nx = Math.max(80, Math.min(220, Math.round((d1 - d0) / span * 200))), ny = Math.max(80, Math.min(220, Math.round((a1 - a0) / span * 200)));
+  const key = ['ipl', dep, arr, d0, d1, a0, a1, vmax, vamax, h1, h2, P.obj].join('|');
+  const search = { key, nx, ny, x0: d0, x1: d1, y0: a0, y1: a1, cons: vmax != null || vamax != null, tofLines: true,
+    f: (x, y) => { const c = iplCost(dep, arr, x, y, P); return c ? { v: c.obj, ok: c.ok, pen: c.pen } : null; },
+    xLabel: t('partenza', 'departure'), yLabel: t('arrivo', 'arrival'), vLabel: (P.obj === 'sum' ? 'Δv' : P.obj === 'dep' ? 'Δv₁' : 'Δv₂') + ', km/s',
+    dates: true, xFmt: (v, st) => st >= 12 ? String(LM.dateOf(v).getUTCFullYear()) : dShort(v).replace(/^\d+ /, ''), yFmt: (v, st) => st >= 12 ? String(LM.dateOf(v).getUTCFullYear()) : dShort(v).replace(/^\d+ /, ''), top: m => m * 1.8,
+    tip: (x, y, q) => '<span>' + t('partenza ', 'departure ') + dShort(x) + '</span><span>' + t('arrivo ', 'arrival ') + dShort(y) + '</span><span>' + t('volo ', 'flight ') + fmt(y - x, 0) + ' d</span><span style="color:var(--gr)">' + (q ? fmt(q.v, 3) + ' km/s' : '—') + '</span>' };
+  pkRun(search, () => runMan());
+  if (!PK.done) return { pending: true, search };
+  const D = PK.data, p = PK.sel || (D.minC && search.cons ? D.minC : D.minU);
+  if (!p) { msgs.push([t('Nessun trasferimento possibile in queste finestre.', 'No transfer is possible in these windows.')]); return { pending: true, search }; }
+  if (search.cons && !D.minC) msgs.push([t('Nessun trasferimento rispetta i limiti di v∞: ti mostro il minimo senza vincoli.', 'No transfer meets the v∞ limits: here is the minimum without limits.')]);
+  const c = iplCost(dep, arr, p.x, p.y, P), B = SUNB, mu = MU_SUN;
+  // disegno attorno al Sole: orbite dei pianeti, arco, pianeti che si muovono
+  const S = sceneArc(B, mu, { r: c.A.r, v: c.A.v }, c.q, c.tof, { r: c.Bp.r, v: c.Bp.v }, [0, 0, 1], { n1: plName(dep), n2: plName(arr), b1: 'v∞₁', b2: 'v∞₂', l1: plName(dep), l2: plName(arr) });
+  S.view = MVIEW === 'obl' ? planeView([0, 0, 1], [1, 0, 0], 'obl') : TOP; S.arcMode = false; S.helio = true;
+  S.unit = 'k'; S.real = 14;
+  const pre = S.legs[0].dur, jdStart = p.x - pre / DAY;
+  S.dots = [{ color: C.cy, f: tt => LM.planet(dep, jdStart + tt / DAY).r, label: plName(dep) }, { color: C.ic, f: tt => LM.planet(arr, jdStart + tt / DAY).r, label: plName(arr) }];
+  S.clock = tt => dShort(jdStart + tt / DAY);
+  S.pts = [];
+  S.search = search;
+  const eps = 23.4392911 * D2R, eq = w => [w[0], w[1] * Math.cos(eps) - w[2] * Math.sin(eps), w[1] * Math.sin(eps) + w[2] * Math.cos(eps)];
+  const w1e = eq(c.w1), dla = Math.asin(w1e[2] / c.v1) * R2D; let rla = Math.atan2(w1e[1], w1e[0]) * R2D; if (rla < 0) rla += 360;
+  const fmin = m => m ? fmt(m.v, 4) + ' km/s' : t('nessuno', 'none'), wmin = m => m ? dLong(m.x).slice(0, 10) + ' → ' + dLong(m.y).slice(0, 10) + ' · ' + fmt(m.y - m.x, 1) + ' d' : '';
+  S.rows1 = [['#', t('Trasferimento scelto', 'Chosen transfer')],
+    [t('Partenza', 'Departure'), dLong(p.x), ''], [t('Arrivo', 'Arrival'), dLong(p.y), ''], [t('Tempo di volo', 'Time of flight'), fmt(p.y - p.x, 2), t('giorni', 'days')],
+    ['v∞₁ = |v₁ − V<sub>' + plName(dep) + '</sub>|', fmt(c.v1, 4), 'km/s', 'C3 = ' + fmt(c.v1 * c.v1, 3) + ' km²/s²' + (P.vmax != null ? (c.v1 <= P.vmax ? t(' · rispetta il lanciatore', ' · within the launcher') : t(' · oltre il lanciatore', ' · beyond the launcher')) : '')],
+    ['v∞₂ = |V<sub>' + plName(arr) + '</sub> − v₂|', fmt(c.v2, 4), 'km/s']];
+  if (h1 != null) S.rows1.push([t('Δv dall\'orbita di parcheggio', 'Δv from the parking orbit'), fmt(c.d1, 4), 'km/s', t('circolare a ', 'circular at ') + km(h1) + ' km']);
+  if (h2 != null) S.rows1.push([t('Δv per entrare in orbita', 'Δv into orbit'), fmt(c.d2, 4), 'km/s', t('circolare a ', 'circular at ') + km(h2) + ' km']);
+  S.rows1.push([t('Δv totale', 'Total Δv'), fmt(c.d1 + c.d2, 4), 'km/s', P.obj !== 'sum' ? t('la ricerca rende minimo ', 'the search minimises ') + (P.obj === 'dep' ? 'Δv₁' : 'Δv₂') : '', 'key']);
+  S.rows1.push(['#', t('Ricerca nelle finestre', 'Search in the windows')], [t('Minimo senza vincoli', 'Minimum without limits'), fmin(D.minU), '', wmin(D.minU)]);
+  if (search.cons) S.rows1.push([t('Minimo con i limiti di v∞', 'Minimum within the v∞ limits'), fmin(D.minC), '', D.minC ? wmin(D.minC) : t('nessuna coppia di date li rispetta', 'no pair of dates meets them')]);
+  S.rows2 = [['#', t('Arco attorno al Sole', 'Arc around the Sun')], [t('Angolo di trasferimento', 'Transfer angle') + ' Δθ', dg(c.dth * R2D, 2), '°']];
+  const o = V3.rv2coe(c.A.r, c.q.v1, mu);
+  if (o) S.rows2.push([t('Semiasse maggiore', 'Semi-major axis') + ' a', fmt(o.a / LM.AU, 4), 'AU', km(o.a) + ' km'], [t('Eccentricità', 'Eccentricity') + ' e', fE(o.e)], [t('Inclinazione sull\'eclittica', 'Inclination to the ecliptic') + ' i', dg(o.i * R2D, 3), '°'],
+    [t('Perielio', 'Perihelion'), fmt((o.e < 1 ? o.a * (1 - o.e) : o.p / (1 + o.e)) / LM.AU, 4), 'AU'], o.e < 1 ? [t('Afelio', 'Aphelion'), fmt(o.a * (1 + o.e) / LM.AU, 4), 'AU'] : null);
+  if (dep === 'earth') S.rows2.push(['#', t('Asintoto di partenza', 'Departure asymptote')], [t('Declinazione', 'Declination') + ' DLA', dg(dla, 2), '°', t('rispetto all\'equatore terrestre: dice da quali basi di lancio si raggiunge senza cambi di piano', 'relative to the Earth\'s equator: tells which launch sites reach it without plane changes')], [t('Ascensione retta', 'Right ascension') + ' RLA', dg(rla, 2), '°']);
+  S.rows2.push(['#', t('Posizioni (eclittica J2000)', 'Positions (ecliptic J2000)')], [plName(dep) + t(' alla partenza', ' at departure'), fmt(V3.norm(c.A.r) / LM.AU, 4), 'AU', vfmt(c.A.r.map(x => x / 1e6), 2) + ' ·10⁶ km'], [plName(arr) + t(' all\'arrivo', ' on arrival'), fmt(V3.norm(c.Bp.r) / LM.AU, 4), 'AU', vfmt(c.Bp.r.map(x => x / 1e6), 2) + ' ·10⁶ km']);
+  S.chart = null;
+  S.note = t('Il punto bianco sul grafico è il trasferimento disegnato: tocca un\'altra casella per sceglierne un altro, o «Torna al minimo».', 'The white ring on the plot is the transfer drawn: tap another cell to pick another one, or “Back to the minimum”.');
+  return S;
+};
+
 const MA = { S: null, t: 0, play: !REDUCED, warp: 1 };
 function capMan(S, mv) {
   const it = (c, txt, dot, dash) => '<span style="color:' + c + '"><i' + (dot ? ' class="dot"' : '') + (dash ? ' style="background:none;border-top:2px dashed currentColor;height:0"' : '') + '></i>' + txt + '</span>';
   let h = '';
+  if (S && (mv === 'lam' || mv === 'tra' || mv === 'ipl')) {
+    if (mv === 'ipl') h = it('var(--cy)', plName($('pdep').value)) + it('var(--vi)', t('arco attorno al Sole', 'arc around the Sun')) + it('var(--ic)', plName($('parr').value)) + it('var(--gr)', 'v∞', 1);
+    else h = (S.has1 ? it('var(--cy)', t('orbita di partenza', 'departure orbit')) : '') + it('var(--vi)', t('arco di Lambert', 'Lambert arc')) + (S.has2 ? it('var(--ic)', t("orbita d'arrivo", 'arrival orbit')) : '') + (mv === 'tra' ? it('var(--ic)', t('bersaglio', 'target'), 1) : '') + (S.burns.length ? it('var(--gr)', 'Δv', 1) : '');
+    $('mcap').innerHTML = h; return;
+  }
   if (mv === 'pha') h = it('var(--cy)', t('orbita', 'orbit')) + it('var(--vi)', t('fasatura', 'phasing')) + it('var(--ic)', t('bersaglio', 'target'), 1) + it('var(--gr)', t('tu e Δv', 'you and Δv'), 1);
   else if (mv === 'esc') h = it('var(--cy)', t('orbita di partenza', 'parking orbit')) + it('var(--vi)', t('iperbole e v∞', 'hyperbola and v∞')) + it('var(--gr)', 'Δv', 1);
   else {
@@ -1655,11 +2582,29 @@ function capMan(S, mv) {
   }
   $('mcap').innerHTML = S ? h : '';
 }
+const ARC = { lam: 1, tra: 1, ipl: 1 };
+function showPanels(mv) {
+  document.querySelectorAll('#fm [data-mv]').forEach(p => { p.hidden = !p.dataset.mv.split(' ').includes(mv); });
+  $('mb').closest('.f').hidden = mv === 'ipl';
+  document.querySelector('[data-mb]').hidden = !($('mb').value === 'custom' && mv !== 'ipl');
+  $('mvt').hidden = !ARC[mv];
+  $('mvt').querySelector('[data-mvv=pl]').hidden = mv === 'ipl';
+  if (mv === 'ipl' && MVIEW === 'pl') MVIEW = 'top';
+  $('mvt').querySelectorAll('[data-mvv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mvv === MVIEW)));
+}
 function runMan() {
   K.clear('fm');
-  const mv = $('mv').value, B = body('mb');
-  manLabels(mv); $('mwhy').innerHTML = WHY[mv](B);
-  const msgs = [], S = MAN[mv](B, msgs);
+  const mv = $('mv').value, msgs = [];
+  showPanels(mv);
+  let B = $('mb').value === 'custom' && mv !== 'ipl' ? customBody(msgs) : body('mb');
+  manLabels(mv); $('mwhy').innerHTML = WHY[mv](B || BODIES.earth);
+  let S = B ? MAN[mv](B, msgs) : null;
+  const search = S && S.search ? S.search : null;
+  if (S && S.pending) S = null;
+  $('pkbox').hidden = !search;
+  if (search) { if (PK.done && PK.key === search.key) { PK.sel = PK.sel || null; drawPork(); $('pkn').textContent = t('Tocca una casella per vedere quel trasferimento.', 'Tap a cell to see that transfer.') + (search.tofLines ? '' : t(' Nelle caselle nere ogni arco passerebbe dentro il pianeta.', ' In the black cells every arc would go through the planet.')); } else pkProgress(); }
+  else { PK.gen++; PK.key = ''; PK.done = false; PK.busy = false; }
+  solTable(S);
   showMsgs('mmsg', msgs);
   MA.S = S; MA.t = 0; capMan(S, mv);
   const tm = $('mtm');
@@ -1676,7 +2621,7 @@ function runMan() {
   K.save({ m: tabs.get(), v: VIEW });
 }
 const MD = {};
-function project(p, V) { const ca = Math.cos(V.az), sa = Math.sin(V.az), x = p[0] * ca + p[1] * sa, y = -p[0] * sa + p[1] * ca, se = Math.sin(V.el), ce = Math.cos(V.el); return [x, y * se + p[2] * ce, -y * ce + p[2] * se]; }
+function project(p, V) { if (V.M) { const M = V.M; return [M[0][0] * p[0] + M[0][1] * p[1] + M[0][2] * p[2], M[1][0] * p[0] + M[1][1] * p[1] + M[1][2] * p[2], M[2][0] * p[0] + M[2][1] * p[1] + M[2][2] * p[2]]; } const ca = Math.cos(V.az), sa = Math.sin(V.az), x = p[0] * ca + p[1] * sa, y = -p[0] * sa + p[1] * ca, se = Math.sin(V.el), ce = Math.cos(V.el); return [x, y * se + p[2] * ce, -y * ce + p[2] * se]; }
 function runs(P, front) {     // tratti di una curva davanti (o dietro) al piano del corpo centrale
   const out = []; let cur = null;
   P.forEach((q, i) => {
@@ -1757,6 +2702,12 @@ function drawMan() {
     sv(gi, 'text', { x: ((x0b + vb * s + ax) / 2 + 6).toFixed(1), y: ((y0b + ay) / 2 + 6).toFixed(1), class: 'g' }, 'Δv');
   }
   if (S.target) MD.target = sv(g, 'circle', { r: 4.5, fill: C.ic, stroke: '#000', 'stroke-width': 1.5 });
+  (S.pts || []).forEach(pt => {     // r1 e r2 con il loro nome, spinti in fuori rispetto al centro
+    const q = P2(pt.p), dx = q[0] - MD.cx, dy = q[1] - MD.cy, l = Math.hypot(dx, dy) || 1;
+    sv(g, 'circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 2.6, fill: C.tx3 });
+    sv(g, 'text', { x: (q[0] + dx / l * 14).toFixed(1), y: (q[1] + dy / l * 14 + 4).toFixed(1), 'text-anchor': Math.abs(dx / l) < 0.35 ? 'middle' : dx > 0 ? 'start' : 'end', class: 'sm' }, pt.l);
+  });
+  MD.dots = (S.dots || []).map(d => ({ c: sv(g, 'circle', { r: 4.5, fill: d.color, stroke: '#000', 'stroke-width': 1.5 }), tx: S.helio ? sv(g, 'text', { class: 'sm' }, d.label) : null }));
   MD.craft = sv(g, 'circle', { r: 5.5, fill: C.gr, stroke: '#000', 'stroke-width': 1.5 });
   showMan();
 }
@@ -1767,13 +2718,29 @@ function showMan() {
   const L = S.legs[li], q = MD.P2(legPos(L, Math.min(tt - tc, L.dur)));
   const hid = p => p[2] < 0 && Math.hypot(p[0] - MD.cx, p[1] - MD.cy) < MD.br;
   MD.craft.setAttribute('cx', q[0].toFixed(1)); MD.craft.setAttribute('cy', q[1].toFixed(1)); MD.craft.setAttribute('opacity', hid(q) ? 0.25 : 1);
+  (MD.dots || []).forEach((d, k) => { const p = MD.P2(S.dots[k].f(tt)); d.c.setAttribute('cx', p[0].toFixed(1)); d.c.setAttribute('cy', p[1].toFixed(1)); if (d.tx) { d.tx.setAttribute('x', (p[0] + 8).toFixed(1)); d.tx.setAttribute('y', (p[1] - 8).toFixed(1)); } });
   if (S.target && MD.target) { const p = MD.P2(S.target(tt)); MD.target.setAttribute('cx', p[0].toFixed(1)); MD.target.setAttribute('cy', p[1].toFixed(1)); }
   (MD.arrows || []).forEach((a, i) => a.setAttribute('opacity', tt >= S.burns[i].t - 1e-9 ? 1 : 0.4));
   $('mtm').value = tt;
-  let lab = L.name + ' · t ' + dur(tt);
+  let lab = S.clock ? S.clock(tt) + ' · ' + L.name : L.name + ' · t ' + dur(tt);
   if (S.revs && li === 1) lab += ' · ' + t('giro ', 'revolution ') + Math.min(S.revs.k, Math.floor((tt - S.revs.t0) / S.revs.Tp) + 1) + t(' di ', ' of ') + S.revs.k;
   $('mtl').textContent = lab;
 }
+
+function solTable(S) {
+  const h = $('msol');
+  if (!S || !S.sols) { h.innerHTML = ''; return; }
+  const Q = S.sols, d = x => Number.isFinite(x) ? dvTxt(x, Q.u) : '—';
+  h.innerHTML = '<h3 class="lsh">' + t('Tutte le soluzioni (tocca per vederla)', 'All solutions (tap to see one)') + '</h3><div class="tblw"><table class="tbl sol"><thead><tr><th>N</th><th>' + t('ramo', 'branch') + '</th><th class="num">a, km</th>' + (Q.hasDv ? '<th class="num">Δv₁</th><th class="num">Δv₂</th><th class="num">' + t('totale', 'total') + '</th>' : '') + '<th></th></tr></thead><tbody>' +
+    Q.list.map(q => '<tr tabindex="0" data-k="' + q.key + '" aria-selected="' + (q.key === Q.sel) + '"><td>' + q.N + '</td><td>' + (q.N ? (q.branch === 'sx' ? t('a piccolo', 'small a') : t('a grande', 'large a')) : '—') + '</td><td class="num">' + km(q.a) + '</td>' + (Q.hasDv ? '<td class="num">' + d(q.d1) + '</td><td class="num">' + d(q.d2) + '</td><td class="num">' + d(q.tot) + '</td>' : '') + '<td style="color:var(--am)">' + (q.hit != null ? t('dentro il pianeta', 'inside the planet') : '') + '</td></tr>').join('') + '</tbody></table></div>';
+}
+$('msol').addEventListener('click', e => { const r = e.target.closest('tr[data-k]'); if (r) { LSEL = r.dataset.k; runMan(); } });
+$('msol').addEventListener('keydown', e => { const r = e.target.closest('tr[data-k]'); if (r && (e.key === 'Enter' || e.key === ' ')) { LSEL = r.dataset.k; runMan(); e.preventDefault(); } });
+$('pkc').addEventListener('pointermove', e => pkPick(e, false));
+$('pkc').addEventListener('pointerleave', () => { $('pktip').hidden = true; });
+$('pkc').addEventListener('click', e => pkPick(e, true));
+$('pkmin').onclick = () => { PK.sel = null; runMan(); };
+$('mvt').addEventListener('click', e => { const b = e.target.closest('[data-mvv]'); if (!b) return; MVIEW = b.dataset.mvv; runMan(); });
 
 /* ---------- esempi ---------- */
 const OEX = [
@@ -1797,19 +2764,38 @@ const MEX = {
     { it: 'lasciare arrivare un bersaglio 30° più indietro, in 1 giro', en: 'letting a target 30° behind catch up, in 1 revolution', v: { h1: '420', th: '30', dir: 'behind', k: '1' } }],
   esc: [{ it: 'partenza per Marte da 300 km: C3 ≈ 8,7 km²/s²', en: 'departure for Mars from 300 km: C3 ≈ 8.7 km²/s²', v: { h1: '300', c3: '8.67' } },
     { it: 'lasciare la Luna da 100 km con v∞ = 1 km/s', en: 'leaving the Moon from 100 km with v∞ = 1 km/s', v: { mb: 'moon', h1: '100', vinf: '1' } }],
+  lam: [{ it: "due posizioni misurate a 15 h 6 min 40 s di distanza: ricostruisci l'orbita (a = 37 871 km)", en: 'two positions measured 15 h 6 min 40 s apart: rebuild the orbit (a = 37,871 km)', v: { l1f: 'vec', l1rx: '-21800', l1ry: '37900', l1rz: '0', l2f: 'vec', l2rx: '27300', l2ry: '27700', l2rz: '0', ldt: '15 h 6 min 40 s', ldtu: 'h', ldir: 'pro' } },
+    { it: "da un'orbita circolare a 12 500 km a un'ellisse con e = 0,3, in 3 300 s: Δv totale 5,04 km/s", en: 'from a circular orbit at 12,500 km to an ellipse with e = 0.3, in 3,300 s: total Δv 5.04 km/s', v: { l1f: 'coe', l1a: '12500', l1e: '0', l1n: '120', l2f: 'coe', l2a: '9500', l2e: '0.3', l2n: '250', ldt: '3300', ldtu: 's', ldir: 'pro' } },
+    { it: 'Curtis, esempio 5.2: un arco in 3D in un\'ora', en: 'Curtis, example 5.2: a 3D arc in one hour', v: { l1f: 'vec', l1rx: '5000', l1ry: '10000', l1rz: '2100', l2f: 'vec', l2rx: '-14600', l2ry: '2500', l2rz: '7000', ldt: '1', ldtu: 'h', ldir: 'pro' } },
+    { it: 'con giri completi: tutte le soluzioni fino a 3 giri in 12 ore', en: 'with full revolutions: every solution up to 3 revolutions in 12 hours', v: { l1f: 'coe', l1a: '7000', l1e: '0', l1n: '0', l2f: 'coe', l2a: '9000', l2e: '0', l2i: '10', l2n: '140', ldt: '12', ldtu: 'h', lN: '3', ldir: 'pro' } },
+    { it: 'punti opposti tra due orbite circolari, nel tempo di Hohmann: l\'arco è un Hohmann', en: 'opposite points between two circular orbits, in the Hohmann time: the arc is a Hohmann', v: { l1f: 'coe', l1a: '7000', l1e: '0', l1n: '0', l2f: 'coe', l2a: '14000', l2e: '0', l2n: '180', ldt: '5353.9', ldtu: 's', ldir: 'pro' } },
+    { it: 'solo i moduli: r₁ = 10 000 km, r₂ = 16 000 km, Δθ = 75°, Δt = 1 h', en: 'magnitudes only: r₁ = 10,000 km, r₂ = 16,000 km, Δθ = 75°, Δt = 1 h', v: { l1f: 'pol', l1pr: '10000', l1pt: '0', l2f: 'pol', l2pr: '16000', l2pt: '75', ldt: '1', ldtu: 'h', ldir: 'pro' } }],
+  tra: [{ it: 'le due orbite dell\'esempio di Lambert, con i tempi liberi: la pagina cerca partenza e tempo di volo migliori', en: 'the two orbits of the Lambert example, with free times: the page looks for the best departure and time of flight', v: { o1f: 'coe', o1a: '12500', o1e: '0', o1n: '120', o2f: 'coe', o2a: '9500', o2e: '0.3', o2n: '250', tmode: 'opt', tu: 'h', tdir: 'pro' } },
+    { it: 'raggiungere un bersaglio 30° più avanti e 20 km più in alto, con Δv₁ al massimo 50 m/s: conviene aspettare che si allinei', en: 'reaching a target 30° ahead and 20 km higher, with Δv₁ at most 50 m/s: it pays to wait until it lines up', v: { o1f: 'coe', o1a: '6778', o1e: '0', o1i: '51.6', o1n: '0', o2f: 'coe', o2a: '6798', o2e: '0', o2i: '51.6', o2n: '30', tmode: 'opt', tu: 'h', tw0: '0', tw1: '36', tf0: '0.3', tf1: '2', tdv1: '0.05', tN: '0', tdir: 'pro' } },
+    { it: 'da 300 km a 28,5° alla geostazionaria in 5,275 h: la seconda accensione gira anche il piano', en: 'from 300 km at 28.5° to geostationary in 5.275 h: the second burn also turns the plane', v: { o1f: 'coe', o1a: '6678.137', o1e: '0', o1i: '28.5', o1n: '0', o2f: 'coe', o2a: '42164.17', o2e: '0', o2i: '0', o2n: '180', tmode: 'fix', tu: 'h', tt1: '0', tdt: '5.275', tdir: 'pro' } }],
+  ipl: [{ it: 'Terra–Marte 2003, le finestre di Mars Express: minimo 5,67 km/s', en: 'Earth–Mars 2003, the Mars Express windows: minimum 5.67 km/s', v: { pdep: 'earth', parr: 'mars', pd0: '2003-04-01', pd1: '2003-08-01', pa0: '2003-09-01', pa1: '2004-03-01', pobj: 'sum' } },
+    { it: 'Terra–Venere 2024–2027 con un lanciatore che dà al massimo v∞ = 3 km/s', en: 'Earth–Venus 2024–2027 with a launcher giving at most v∞ = 3 km/s', v: { pdep: 'earth', parr: 'venus', pd0: '2024-06-01', pd1: '2026-11-01', pa0: '2024-12-01', pa1: '2027-06-01', pvmax: '3', pobj: 'sum' } },
+    { it: 'Terra–Giove 2026–2034 con v∞ al massimo 9,1 km/s', en: 'Earth–Jupiter 2026–2034 with v∞ at most 9.1 km/s', v: { pdep: 'earth', parr: 'jupiter', pd0: '2026-06-01', pd1: '2028-06-01', pa0: '2028-06-01', pa1: '2034-01-01', pvmax: '9.1', pobj: 'sum' } },
+    { it: "Terra–Marte 2026 da un'orbita di parcheggio a 200 km a un'orbita a 400 km attorno a Marte", en: 'Earth–Mars 2026 from a 200 km parking orbit to a 400 km orbit around Mars', v: { pdep: 'earth', parr: 'mars', pd0: '2026-08-01', pd1: '2027-01-31', pa0: '2027-03-01', pa1: '2028-03-01', ph1: '200', ph2: '400', pobj: 'sum' } }],
 };
 let oexI = 0;
 const loc = v => en ? String(v) : String(v).replace('.', ',');      // numeri scritti nei campi con la virgola in italiano
-const locAll = o => { const r = {}; for (const k in o) r[k] = /^(body|mb|dir)$/.test(k) ? o[k] : loc(o[k]); return r; };
+const SELS = { body: 'earth', mb: 'earth', dir: 'ahead', l1f: 'vec', l2f: 'vec', ldtu: 'h', ldir: 'pro', o1f: 'vec', o2f: 'vec', tmode: 'opt', tu: 'h', tdir: 'pro', pdep: 'earth', parr: 'mars', pobj: 'sum' };
+const locAll = o => { const r = {}; for (const k in o) r[k] = k in SELS || /^p[da][01]$/.test(k) ? o[k] : loc(o[k]); return r; };
 function fillOrb(ex) { K.fill(Object.assign({ body: 'earth', a: '', e: '', rp: '', ra: '', hp: '', ha: '', T: '', p: '', eps: '', vp: '', inc: '', raan: '', argp: '', nu: '' }, locAll(ex.v))); ORD = []; AN.epoch = new Date(); setSun(); }
-function fillMan(ex) { const v = { mb: 'earth', dir: 'ahead' }; MFIELDS.forEach(id => { v[id] = ''; }); K.fill(Object.assign(v, locAll(ex.v))); }
+function fillMan(ex) {
+  const v = {}; MFIELDS.forEach(id => { v[id] = ''; }); Object.keys(SELS).forEach(k => { if (k !== 'body') v[k] = SELS[k]; });
+  K.fill(Object.assign(v, locAll(ex.v))); syncSel(); LSEL = null; PK.sel = null;
+}
+function syncSel() { ['l1', 'l2', 'o1', 'o2'].forEach(showFmt); showTm(); unitLabels(); }
 $('oex').onclick = () => { oexI = (oexI + 1) % OEX.length; const ex = OEX[oexI]; fillOrb(ex); $('oexn').textContent = t('Esempio ', 'Example ') + (oexI + 1) + t(' di ', ' of ') + OEX.length + ': ' + (en ? ex.en : ex.it) + '.'; runOrb(); };
 $('oclr').onclick = () => { K.wipe('fo'); ORD = []; $('oexn').textContent = ''; const n = $('satN'); if (n) n.textContent = t('Oppure inserisci i tuoi numeri qui sotto.', 'Or type your own numbers below.'); runOrb(); };
 const mexI = {};
 function manExample(mv) { const L = MEX[mv]; mexI[mv] = ((mexI[mv] == null ? -1 : mexI[mv]) + 1) % L.length; const ex = L[mexI[mv]]; fillMan(ex); $('mexn').textContent = t('Esempio: ', 'Example: ') + (en ? ex.en : ex.it) + '.'; }
 $('mex').onclick = () => { manExample($('mv').value); runMan(); };
+$('mb').addEventListener('change', () => { LSEL = null; PK.sel = null; });
 $('mclr').onclick = () => { K.wipe('fm'); $('mexn').textContent = ''; runMan(); };
-const NEED = { hoh: ['h1|r1', 'h2|r2'], bie: ['h1|r1', 'h2|r2', 'hb|rb'], pla: ['h1|r1', 'di'], pha: ['h1|r1', 'th'], esc: ['h1|r1'] };
+const NEED = { hoh: ['h1|r1', 'h2|r2'], bie: ['h1|r1', 'h2|r2', 'hb|rb'], pla: ['h1|r1', 'di'], pha: ['h1|r1', 'th'], esc: ['h1|r1'], lam: ['l1rx|l1a|l1pr', 'l2rx|l2a|l2pr'], tra: ['o1rx|o1a', 'o2rx|o2a'], ipl: ['pd0'] };
 $('mv').addEventListener('change', () => { const mv = $('mv').value; if (!NEED[mv].every(g => g.split('|').some(id => K.given(id)))) { mexI[mv] = -1; manExample(mv); } else $('mexn').textContent = ''; runMan(); });
 
 /* ---------- vista, tempo, schede ---------- */
@@ -1896,15 +2882,39 @@ function selfTest() {
   });
   all = all && !bad;
   console.info('selfTest', (bad ? 'FAIL ' : 'ok   ') + 'shape solver: ' + pairs + ' pairs on 4 orbits (circle, ellipse, parabola, hyperbola), ' + bad + ' wrong');
+  // Lambert e trasferimenti
+  const lb = (r1, r2, tof, N, m) => LM.lambert(m || mu, r1, r2, tof, LM.motionNormal(r1, r2, 'pro').n, N || 0);
+  const aOf = (m, r, v) => 1 / (2 / LM.norm(r) - LM.dot(v, v) / m);
+  let Ls = lb([-21800, 37900, 0], [27300, 27700, 0], 15 * 3600 + 6 * 60 + 40).sols[0];
+  ck('Lambert, two positions 15 h 6 min 40 s apart: a [km]', aOf(mu, [-21800, 37900, 0], Ls.v1), 37871.1212, 1e-6);
+  ck('  v1 x [km/s]', Ls.v1[0], -2.3925, 1e-4, true); ck('  v1 y', Ls.v1[1], -1.4086, 1e-4, true); ck('  v2 x', Ls.v2[0], -1.8849, 1.5e-4, true); ck('  v2 y', Ls.v2[1], 2.5338, 1e-4, true);
+  const k1 = LM.coe2rv({ a: 12500, e: 0, i: 0, raan: 0, argp: 0, nu: 120 * D2R }, mu), k2 = LM.coe2rv({ a: 9500, e: 0.3, i: 0, raan: 0, argp: 0, nu: 250 * D2R }, mu);
+  Ls = lb(k1.r, k2.r, 3300).sols[0];
+  ck('Lambert between two given orbits, 3300 s: a [km]', aOf(mu, k1.r, Ls.v1), 13590.3419, 1e-6);
+  ck('  Δv1 [km/s]', LM.norm(LM.sub(Ls.v1, k1.v)), 1.8441, 1e-4, true); ck('  Δv2', LM.norm(LM.sub(k2.v, Ls.v2)), 3.1929, 1e-4, true);
+  Ls = lb([5000, 10000, 2100], [-14600, 2500, 7000], 3600, 0, 398600).sols[0];
+  ck('Curtis ex. 5.2: v1 x [km/s]', Ls.v1[0], -5.9925, 1e-4, true); ck('  v1 y', Ls.v1[1], 1.9254, 1e-4, true); ck('  v1 z', Ls.v1[2], 3.2456, 1e-4, true); ck('  v2 z', Ls.v2[2], -0.38529, 1e-4, true);
+  const Lm = lb([7000, 0, 0], [-2000, 8000, 1000], 12 * 3600, 5);
+  ck('multi-revolution: number of solutions up to N = 5', Lm.sols.length, 11, 0, true);
+  ck('multi-revolution: worst landing error on r2 [km]', Math.max(...Lm.sols.map(q => q.err)), 0, 1e-5, true);
+  const jdM = (y, m, d) => LM.jdOf(new Date(Date.UTC(y, m - 1, d))), MP = { obj: 'sum' };
+  const Rm = LM.nelder(p => { const c = iplCost('earth', 'mars', p[0], p[1], MP); return c ? c.obj : 1e9; }, [jdM(2003, 6, 5), jdM(2003, 12, 25)], [3, 3], 400);
+  ck('Mars Express 2003: smallest Δv, departure + arrival [km/s]', Rm.f, 5.6696, 2e-3, true);
+  ck('  departure, days after 2003-06-07 00:00', Rm.p[0] - jdM(2003, 6, 7), 0.94, 0.6, true);
+  ck('  arrival, days after 2003-12-28 00:00', Rm.p[1] - jdM(2003, 12, 28), 0.60, 0.6, true);
   console.info('selfTest', all ? 'ALL OK' : 'SOME CHECKS FAILED');
 }
 
 /* ---------- avvio ---------- */
-const KEEP = ['body'].concat(SH, ['inc', 'raan', 'argp', 'nu', 'mv', 'mb', 'dir'], MFIELDS);
+buildLamPanels();
+const LFIELDS = ['l1', 'l2', 'o1', 'o2'].flatMap(PT_IDS).filter(id => !/f$/.test(id)).concat(['ldt', 'lN', 'tt1', 'tt2', 'tdt', 'tw0', 'tw1', 'tf0', 'tf1', 'tdv1', 'tN', 'pd0', 'pd1', 'pa0', 'pa1', 'pvmax', 'pvamax', 'ph1', 'ph2', 'mmu', 'mR']);
+MFIELDS.push(...LFIELDS);
+const KEEP = ['body'].concat(SH, ['inc', 'raan', 'argp', 'nu'], Object.keys(SELS).filter(k => k !== 'body'), ['mv'], MFIELDS);
 const st = K.keep(KEEP);
 if (!st || !SH.some(id => st.has(id))) fillOrb(OEX[0]);
 if (!st || !MFIELDS.some(id => st.has(id))) fillMan(MEX[$('mv').value][0]);
 if (st && st.get('v') === '2d') VIEW = '2d';
+syncSel();
 playBtn('oplay', AN.play); playBtn('mplay', MA.play);
 bodyTable();
 K.sat('sat', el => {
@@ -1913,6 +2923,8 @@ K.sat('sat', el => {
   ORD = []; AN.epoch = el.epoch; setSun(); $('oexn').textContent = ''; runOrb();
 });
 K.live('fo', runOrb); K.live('fm', runMan);
+$('fm').addEventListener('input', () => { LSEL = null; PK.sel = null; });
+if (window.ResizeObserver) new ResizeObserver(() => drawPork()).observe($('pkw'));
 setView(VIEW);
 runOrb(); runMan();
 if (st && st.get('m')) tabs.set(st.get('m'));
