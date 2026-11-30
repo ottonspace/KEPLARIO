@@ -281,6 +281,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .pnl > .acts{margin-top:14px}
 #tisv{touch-action:pan-y;cursor:grab}
 #tisv:active{cursor:grabbing}
+@media (max-width:900px){#m-tim > .stack{display:contents}#fti{order:1}#m-tim > div:last-child{order:2}#fsy{order:3}}   /* una colonna: la sfera viene dopo i dati, il periodo sinodico in fondo */
 .view svg text.cy{fill:var(--cy)}
 .view svg text.ic{fill:var(--ic)}
 </style>
@@ -745,8 +746,8 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
         <div class="fx">Δv = √(v∞² + 2μ/r<sub>p</sub>) − √(μ(1 + e)/r<sub>p</sub>) &nbsp;&nbsp; r<sub>p,min Δv</sub> = 2μ(1 − e) / ((1 + e) v∞²) &nbsp;&nbsp; Δv<sub>min</sub> = v∞ √((1 − e)/2)</div>
         <p data-en="Arrival. The impact parameter Δ sets the periapsis. Capture into an orbit of eccentricity e costs the least at the periapsis above; that orbit always has its apoapsis at 2μ/v∞². If that periapsis falls below the surface the page says so.">Arrivo. Il parametro d'impatto Δ fissa il pericentro. La cattura in un'orbita di eccentricità e costa meno al pericentro scritto sopra; quell'orbita ha sempre l'apocentro a 2μ/v∞². Se quel pericentro cade sotto la superficie la pagina lo dice.</p>
         <p data-en="Assumptions and limits: the flyby lies in the plane of the planet's orbit; burns are instantaneous; inside the sphere of influence the page ignores the atmosphere, the oblateness and the pull of the Sun, and the Laplace sphere is a conventional border. Between planets the hyperbolas are drawn in the plane that holds v∞ and the direction of the Sun, flown prograde. The launch-site check uses the DLA in the J2000 equatorial frame and leaves out the Earth's rotation during the ascent and the range limits on azimuth.">Ipotesi e limiti: il sorvolo sta nel piano dell'orbita del pianeta; le accensioni sono istantanee; dentro la sfera d'influenza la pagina trascura l'atmosfera, lo schiacciamento e l'attrazione del Sole, e la sfera di Laplace è un confine convenzionale. Tra i pianeti le iperboli sono disegnate nel piano che contiene v∞ e la direzione del Sole, percorse nel verso diretto. Il controllo del sito di lancio usa la DLA nel riferimento equatoriale J2000 e trascura la rotazione della Terra durante l'ascesa e i limiti d'azimut del poligono.</p>
-        <p data-en="Self-check: Curtis, chapter 8 (Earth–Mars departure from 300 km: 3.590 km/s, e = 1.1453, β = 29.18°; Venus flyby in both senses of passage; radii of the spheres of influence; capture at Mars at the best periapsis). Earth flybys of NEAR (1998), Cassini (1999) and Rosetta (2005): from the published v∞ and altitude the page finds the published turn angles, 66.9°, 19.7° and 99.3°.">Prova interna: Curtis, capitolo 8 (partenza Terra–Marte da 300 km: 3,590 km/s, e = 1,1453, β = 29,18°; sorvolo di Venere nei due versi di passaggio; raggi delle sfere d'influenza; cattura a Marte al pericentro migliore). Sorvoli della Terra di NEAR (1998), Cassini (1999) e Rosetta (2005): da v∞ e quota pubblicati la pagina ritrova le deviazioni pubblicate, 66,9°, 19,7° e 99,3°.</p>
-        <p data-en="Sources: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4th ed., chapter 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4th ed., chapter 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, chapter 8; J. D. Anderson and others, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (flyby data).">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, capitolo 8; J. D. Anderson e altri, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (dati dei sorvoli).</p>
+        <p data-en="Self-check: Curtis, chapter 8 (Earth–Mars departure from 300 km: 3.590 km/s, e = 1.1453, β = 29.18°; Venus flyby in both senses of passage; radii of the spheres of influence; capture at Mars at the best periapsis). Earth flybys of NEAR (1998), Cassini (1999) and Rosetta (2005): from the published v∞ and altitude the page finds the published turn angles, 66.9°, 19.7° and 99.3° (Anderson and others, 2008); with the altitudes above the reference sphere of the gravity field it also finds the eccentricities of the table of Anderson, Campbell and Nieto (2007), 1.8137, 5.8564 and 1.312, within 3·10⁻⁴. For Rosetta that table gives a turn of 99.396°, while 2 asin(1/e) with its own e gives 99.32°: the page follows the formula.">Prova interna: Curtis, capitolo 8 (partenza Terra–Marte da 300 km: 3,590 km/s, e = 1,1453, β = 29,18°; sorvolo di Venere nei due versi di passaggio; raggi delle sfere d'influenza; cattura a Marte al pericentro migliore). Sorvoli della Terra di NEAR (1998), Cassini (1999) e Rosetta (2005): da v∞ e quota pubblicati la pagina ritrova le deviazioni pubblicate, 66,9°, 19,7° e 99,3° (Anderson e altri, 2008); con le quote sopra la sfera di riferimento del campo di gravità ritrova anche le eccentricità della tabella di Anderson, Campbell e Nieto (2007), 1,8137, 5,8564 e 1,312, entro 3·10⁻⁴. Per Rosetta quella tabella dà una deviazione di 99,396°, mentre 2 arcsin(1/e) con la sua stessa e dà 99,32°: la pagina segue la formula.</p>
+        <p data-en="Sources: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4th ed., chapter 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4th ed., chapter 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, chapter 8; J. D. Anderson and others, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (flyby data); J. D. Anderson, J. K. Campbell, M. M. Nieto, «The energy transfer process in planetary flybys», New Astronomy 12, 2007, table 2.">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, capitolo 8; J. D. Anderson e altri, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (dati dei sorvoli); J. D. Anderson, J. K. Campbell, M. M. Nieto, «The energy transfer process in planetary flybys», New Astronomy 12, 2007, tabella 2.</p>
       </div>
       <div class="pnl">
         <h2 data-en="Multiple-flyby missions">Missioni con più sorvoli</h2>
@@ -4192,6 +4193,12 @@ function selfTestSorvoli(ck) {
   ck('  in front: e after', fyHelio(RC, X.V2, musC).e, 0.18477, 1e-4, true); ck('  behind: e after', fyHelio(RC, fc('trail').V2, musC).e, 0.15560, 1e-4, true);
   // flyby reali alla Terra (Anderson e altri, PRL 100, 091102, 2008): v∞, quota → deviazione pubblicata
   [['NEAR 1998', 6.851, 539, 66.9], ['Cassini 1999', 16.01, 1175, 19.7], ['Rosetta 2005', 3.863, 1956, 99.3]].forEach(([n, v, h, d]) => ck(n + ' Earth flyby: turn angle [deg]', R2(fyHyp(K.MU, v, K.RE + h).delta), d, 0.06, true));
+  // le stesse tre, con la tabella 2 di Anderson, Campbell e Nieto (2007): quota sopra la sfera di riferimento del campo di gravità, v∞ ed eccentricità
+  [['NEAR 1998', 6.851, 532.485, 1.8137, 66.92], ['Cassini 1999', 16.01, 1171.505, 5.8564, 19.66], ['Rosetta 2005', 3.863, 1954.303, 1.312005, 99.396]].forEach(([n, v, h, e, d]) => {
+    const f = fyHyp(K.MU, v, K.RE + h);
+    ck(n + ': e from v∞ and altitude (Anderson 2007: ' + e + ')', f.e, e, 5e-4);
+    ck('  turn angle = 2 asin(1/e) of the table [deg] (table: ' + d + ')', R2(f.delta), 2 * Math.asin(1 / e) * 180 / Math.PI, 0.01, true);
+  });
   // sfere d'influenza (Curtis): Terra 925 000 km, Venere 616 000, Marte 577 000, Giove 48,2 milioni
   [['earth', 925e3, 2e3], ['venus', 616e3, 2e3], ['mars', 577e3, 2e3], ['jupiter', 48.2e6, 0.1e6]].forEach(([k, r, tl]) => ck('sphere of influence, ' + k + ' [km]', fySoi(LM.planetCoe(k, 2451545).a, PLMU[k]), r, tl, true));
   // partenza: Curtis, esempio 8.3 (Terra → Marte da 300 km) e Terra → Venere
@@ -5323,34 +5330,57 @@ function tiDraw() {
   lines.forEach(([p, c, w]) => curve('front', p, c, w));
   if (day) curve('front', day, C.ic, 1, '2 4');
   tri.forEach(p => curve('front', p, C.cy, 2.4));
-  // angoli ai vertici del triangolo
-  if (tri.length) {
-    const corner = (V, A1, B1, lab) => {
-      const tg = W1 => { const d = TF.dot(V, W1); return TF.nrm([W1[0] - d * V[0], W1[1] - d * V[1], W1[2] - d * V[2]]); }, ta = tg(A1), tb = tg(B1), om = Math.acos(Math.max(-1, Math.min(1, TF.dot(ta, tb))));
-      const dir = s => { if (om < 1e-9) return ta; const f1 = Math.sin((1 - s) * om) / Math.sin(om), f2 = Math.sin(s * om) / Math.sin(om); return [f1 * ta[0] + f2 * tb[0], f1 * ta[1] + f2 * tb[1], f1 * ta[2] + f2 * tb[2]]; };
-      const at = (dd, rho) => [Math.cos(rho) * V[0] + Math.sin(rho) * dd[0], Math.cos(rho) * V[1] + Math.sin(rho) * dd[1], Math.cos(rho) * V[2] + Math.sin(rho) * dd[2]], pts = [];
-      for (let k = 0; k <= 24; k++) pts.push(at(dir(k / 24), 0.17));
-      curve('front', pts, C.cy, 1.2); curve('back', pts, C.cy, 1.2);
-      const q = P2(at(dir(0.5), 0.33));
-      sv(g, 'text', { x: q[0], y: q[1] + 4, 'text-anchor': 'middle', class: 'cy', opacity: q[2] < 0 ? 0.6 : 1 }, lab);
-    };
-    corner(Pn, [0, 0, 1], S.w, S.R.H <= 180 ? 'H' : '360°−H'); corner([0, 0, 1], Pn, S.w, S.R.A <= 180 ? 'A' : '360°−A'); corner(S.w, Pn, [0, 0, 1], 'q');
-    const side = (A1, B1, lab) => { const m = TF.nrm([A1[0] + B1[0], A1[1] + B1[1], A1[2] + B1[2]]), q = P2(m), c0 = P2([(Pn[0] + S.w[0]) / 3, (Pn[1] + S.w[1]) / 3, (Pn[2] + 1 + S.w[2]) / 3]), dx = q[0] - c0[0], dy = q[1] - c0[1], L = Math.hypot(dx, dy) || 1; sv(g, 'text', { x: q[0] + 14 * dx / L, y: q[1] + 14 * dy / L + 4, 'text-anchor': 'middle', class: 'sm cy', opacity: q[2] < 0 ? 0.6 : 1 }, lab); };
-    side(Pn, [0, 0, 1], '90°−φ'); side(S.w, Pn, '90°−δ'); side([0, 0, 1], S.w, '90°−h');
-  }
-  // punti
+  // nomi dei punti, angoli e lati del triangolo: ogni testo occupa un riquadro e, se tocca un testo già messo, si sposta
   const placed = [];
-  const dot = (v, r, fill, stroke, lab, cls, dx, dy) => {
-    const q = P2(v), op = (q[2] < 0 ? 0.55 : 1) * (v[2] < -1e-9 ? 0.6 : 1);
-    sv(g, 'circle', { cx: q[0], cy: q[1], r, fill: fill || 'none', stroke: stroke || 'none', 'stroke-width': 1.6, opacity: op });
-    if (lab) { const o = P2([v[0] * 1.12, v[1] * 1.12, v[2] * 1.12]); let lx = o[0], ly = o[1] + 4; if (Math.hypot(o[0] - q[0], o[1] - q[1]) < 9) ly = q[1] - 10; for (let k = 0; k < 4 && placed.some(p => Math.abs(p[0] - lx) < 26 && Math.abs(p[1] - ly) < 12); k++) ly += 13; placed.push([lx, ly]); sv(g, 'text', { x: lx + (dx || 0), y: ly + (dy || 0), 'text-anchor': 'middle', class: cls || null, opacity: op }, lab); }
+  const putLab = (x, y, txt, at, near) => {      // y è la linea di base; il riquadro ha il centro 4 px sopra. near: solo spostamenti piccoli, se no il testo non si scrive
+    const w = 6.8 * String(txt).length + 8, h = 14, hit = (X, Y) => placed.some(p => Math.abs(p.x - X) < (p.w + w) / 2 && Math.abs(p.y - Y) < (p.h + h) / 2);
+    const tries = [[0, 0], [0, -14], [0, 14], [18, 0], [-18, 0], [0, -28], [0, 28], [20, -14], [-20, -14], [20, 14], [-20, 14], [0, -42], [0, 42]];
+    let k = tries.slice(0, near ? 5 : tries.length).findIndex(d => !hit(x + d[0], y + d[1] - 4)); if (k < 0) { if (near) return; k = 0; }
+    const X = x + tries[k][0], Y = y + tries[k][1];
+    placed.push({ x: X, y: Y - 4, w, h }); sv(g, 'text', Object.assign({ x: X, y: Y, 'text-anchor': 'middle' }, at), txt);
   };
+  const reserve = (x, y, r) => placed.push({ x, y, w: 2 * r + 4, h: 2 * r + 4 });   // anche i punti occupano posto
+  const pts = [];
+  const dot = (v, r, fill, stroke, lab, cls) => pts.push({ v, r, fill, stroke, lab, cls });
   [[[0, 1, 0], 'N'], [[1, 0, 0], 'E'], [[0, -1, 0], 'S'], [[-1, 0, 0], t('O', 'W')]].forEach(([v, l]) => dot(v, 2.5, C_HOR, null, l, 'sm'));
   dot([0, 0, 1], 3, '#e6eaee', null, t('zenit', 'zenith'));
   dot(Pn, 3, C.ic, null, t('polo', 'pole'), 'ic');
   dot(gam, 3, C.vi, null, 'γ', 'v');
   if (!S.sunObj) dot(S.sunE, 5, null, C.ic, t('Sole', 'Sun'), 'ic');
   if (S.w) dot(S.w, 6, C.gr, '#000', S.name, 'g');
+  pts.forEach(d => { const q = P2(d.v); d.q = q; d.op = (q[2] < 0 ? 0.55 : 1) * (d.v[2] < -1e-9 ? 0.6 : 1); reserve(q[0], q[1], d.r); });
+  pts.slice().reverse().forEach(d => {       // prima l'oggetto, il Sole, il polo e lo zenit: i loro nomi stanno più vicini al punto
+    if (!d.lab) return;
+    const q = d.q, o = P2([d.v[0] * 1.12, d.v[1] * 1.12, d.v[2] * 1.12]); let lx = o[0], ly = o[1] + 4;
+    if (Math.hypot(o[0] - q[0], o[1] - q[1]) < 9) ly = q[1] - 10;
+    putLab(lx, ly, d.lab, { class: d.cls || null, opacity: d.op });
+  });
+  // angoli ai vertici del triangolo e lati: archi e scritte più piccoli quando il triangolo è stretto (oggetto vicino allo zenit o al polo)
+  if (tri.length) {
+    const Z = [0, 0, 1], ang = (A1, B1) => Math.acos(Math.max(-1, Math.min(1, TF.dot(A1, B1)))), sPZ = ang(Pn, Z), sZW = ang(Z, S.w), sWP = ang(S.w, Pn);
+    const corner = (V, A1, B1, lab, sm) => {
+      const tg = W1 => { const d = TF.dot(V, W1); return TF.nrm([W1[0] - d * V[0], W1[1] - d * V[1], W1[2] - d * V[2]]); }, ta = tg(A1), tb = tg(B1), om = Math.acos(Math.max(-1, Math.min(1, TF.dot(ta, tb))));
+      const dir = s => { if (om < 1e-9) return ta; const f1 = Math.sin((1 - s) * om) / Math.sin(om), f2 = Math.sin(s * om) / Math.sin(om); return [f1 * ta[0] + f2 * tb[0], f1 * ta[1] + f2 * tb[1], f1 * ta[2] + f2 * tb[2]]; };
+      const at = (dd, rho) => [Math.cos(rho) * V[0] + Math.sin(rho) * dd[0], Math.cos(rho) * V[1] + Math.sin(rho) * dd[1], Math.cos(rho) * V[2] + Math.sin(rho) * dd[2]], pts2 = [];
+      const rA = Math.min(0.17, 0.35 * sm), rL = Math.min(0.33, 0.7 * sm);
+      if (rA * Rr < 9) return;              // il triangolo è troppo stretto per l'arco: l'angolo resta nella tabella a destra
+      for (let k = 0; k <= 24; k++) pts2.push(at(dir(k / 24), rA));
+      curve('front', pts2, C.cy, 1.2); curve('back', pts2, C.cy, 1.2);
+      if (rL * Rr < 22) return;
+      const q = P2(at(dir(0.5), rL));
+      putLab(q[0], q[1] + 4, lab, { class: 'cy', opacity: q[2] < 0 ? 0.6 : 1 }, true);
+    };
+    corner(Pn, Z, S.w, S.R.H <= 180 ? 'H' : '360°−H', Math.min(sPZ, sWP)); corner(Z, Pn, S.w, S.R.A <= 180 ? 'A' : '360°−A', Math.min(sPZ, sZW)); corner(S.w, Pn, Z, 'q', Math.min(sWP, sZW));
+    const c0 = P2([(Pn[0] + S.w[0]) / 3, (Pn[1] + S.w[1]) / 3, (Pn[2] + 1 + S.w[2]) / 3]);
+    const side = (A1, B1, lab, len) => {
+      if (len * Rr < 30) return;            // lato troppo corto per scriverci accanto
+      const m = TF.nrm([A1[0] + B1[0], A1[1] + B1[1], A1[2] + B1[2]]), q = P2(m), dx = q[0] - c0[0], dy = q[1] - c0[1], L = Math.hypot(dx, dy) || 1;
+      putLab(q[0] + 14 * dx / L, q[1] + 14 * dy / L + 4, lab, { class: 'sm cy', opacity: q[2] < 0 ? 0.6 : 1 }, true);
+    };
+    side(Pn, Z, '90°−φ', sPZ); side(S.w, Pn, '90°−δ', sWP); side(Z, S.w, '90°−h', sZW);
+  }
+  // punti, sopra a tutto
+  pts.forEach(d => sv(g, 'circle', { cx: d.q[0], cy: d.q[1], r: d.r, fill: d.fill || 'none', stroke: d.stroke || 'none', 'stroke-width': 1.6, opacity: d.op }));
   const it = (c, txt, d) => '<span style="color:' + c + '"><i' + (d ? ' class="dot"' : '') + '></i>' + txt + '</span>';
   $('ticap').innerHTML = it(C_HOR, t('orizzonte', 'horizon')) + it(C.ic, t('equatore celeste', 'celestial equator')) + it(C.vi, t('eclittica', 'ecliptic')) + (tri.length ? it(C.cy, t('triangolo polo–zenit–oggetto', 'pole–zenith–object triangle')) : '') + (S.w ? it(C.gr, S.name, 1) : '');
 }

@@ -297,4 +297,23 @@ Le espressioni chiuse del ciclo limite (ampiezza, periodo, consumo) sono ricavat
 | Librazione in beccheggio ad anello aperto | n√(3K_P) | 6 333,63 s contro 6 333,51 s |
 | Manovra a velocità limitata, tratto dal 10 al 90 % | 0,8 θ/ω_max = 72,000 s | 72,003 s |
 
-I dati delle ruote e dei magnetotorquer dell'esempio del controllo in anello chiuso (RW-0.06, MT5-2) sono da controllare sulle schede tecniche.
+I dati delle ruote e dei magnetotorquer dell'esempio del controllo in anello chiuso (RW-0.06, MT5-2) sono stati poi controllati sulle schede tecniche: vedi § 23.
+
+## 23. Verifica indipendente del terzo giro e controlli sulle fonti (1 dic 2026)
+
+Fatta con programmi scritti a parte, in `strumenti/validazione/`, senza riusare il codice delle pagine.
+
+| Prova | Riferimento | Risultato |
+|---|---|---|
+| Missione con più sorvoli, migliore trovato per l'esempio Cassini (`sorvoli_pykep.py`) | pykep 3.1: effemeridi JPL a bassa precisione, Lambert di pykep; sorvolo con spinta risolto a parte | posizioni dei pianeti uguali entro 3·10⁻⁵ km; v∞, deviazioni, pericentri e Δv uguali a tutte le cifre mostrate; totale 5,3072716 km/s contro 5,3072716 |
+| Controllo in anello chiuso, poli dell'esempio (`anello_chiuso_poli.py`) | modello linearizzato in LVLH di Wie, cap. 6, con i guadagni mostrati dalla pagina | −0,07036 ± 0,07179j, −0,07000 ± 0,07142j, −0,06964 ± 0,07106j: uguali |
+| Propulsori on/off, ciclo limite senza disturbo (`ciclo_limite.py`) | simulazione con solve_ivp ed eventi, partendo sul ciclo della formula | θ_max 0,480009° contro 0,480011°, ω_c 0,0020000 °/s uguale, periodo 960,0436 s uguale. Partendo da 3° si arriva allo stesso ciclo dopo 8 197 accensioni (46 giorni): ogni accensione riduce la distanza solo del fattore 0,99782 |
+| Propulsori on/off, ciclo da un lato solo con 5·10⁻³ N·m | stessa simulazione | θ_max 0,250143° contro 0,250353°, ritorno 0,215369° contro 0,215093°, periodo 14,1037 s uguale |
+| Yo-yo, rilascio radiale (`yoyo_radiale.py`) | equazioni di Lagrange della rotazione del cavo integrate fino al cavo radiale; stato di partenza dalle sole conservazioni | ω finale uguale alla formula della pagina a 10 cifre in tre casi; fine dello srotolamento uguale alla formula tangenziale |
+| Ruota RW-0.06 dell'esempio | scheda tecnica Rocket Lab v3.0 | ±0,06 N·m·s nominali (0,18 di picco), ±20 mN·m: come nella pagina |
+| Magnetotorquer MT5-2 | tabella dei modelli ZARM Technik | 5 A·m² lineari: come nella pagina |
+| Polo geomagnetico | coefficienti IGRF-14 per il 2025.0 (NOAA) | 80,79° N, 72,76° O: la pagina usa 80,8° N, 72,8° O |
+| Mariner 10 a Venere | NASA, 5 768 km il 5 febbraio 1974 | come nella pagina |
+| Sorvoli della Terra di NEAR, Cassini e Rosetta | Anderson e altri, 2008; Anderson, Campbell e Nieto, 2007, tabella 2 | v∞ 6,851, 16,01 e 3,863 km/s come nella pagina. Le quote 539 e 1 956 km sono quelle del 2008; la tabella del 2007 dà le quote sopra la sfera di riferimento del campo di gravità (532,485, 1 171,505, 1 954,303 km) e le eccentricità: con quelle la pagina ritrova e entro 3·10⁻⁴ (prova interna aggiunta). Per Rosetta la tabella del 2007 riporta 99,396° di deviazione ma 2 arcsin(1/e) con la sua stessa e dà 99,32° |
+
+Ritocchi della scheda «Tempo e riferimenti»: nella sfera celeste i nomi dei punti, gli angoli e i lati del triangolo non si sovrappongono più (ogni scritta si sposta se tocca un'altra; archi e scritte si rimpiccioliscono quando l'oggetto è vicino allo zenit o al polo, e quando non c'è posto l'angolo resta solo nella tabella); sul telefono la sfera viene subito dopo i dati, il periodo sinodico in fondo. Prova interna di Orbite: 207 righe, tutte ok; zero errori JavaScript a 1440 e 390 px e in inglese.
