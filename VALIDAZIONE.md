@@ -264,3 +264,20 @@ Ogni pagina ha la sua prova interna (`?test` nell'indirizzo, esito nella console
 | Anello di fluido (smorzatore di nutazione) | simulazione non lineare | 0,8 % sulla costante di tempo |
 
 La formula del rilascio radiale dello yo-yo viene dalla conservazione di momento angolare ed energia (il meccanismo è quello descritto da Bush, NASA 1967) ed è controllata con la simulazione, non con un valore pubblicato. Le velocità e le quote dei sorvoli reali usate come casi di prova sono da ricontrollare sulle fonti primarie.
+
+## 21. Laboratorio: determinazione, propulsori on/off, ruote e CMG (30 nov 2026)
+
+| Prova | Riferimento | Risultato |
+|---|---|---|
+| Autovalori (Jacobi) e valori singolari | numpy | scarto 4·10⁻¹⁵ |
+| TRIAD, metodo q, QUEST, SVD senza rumore | assetto vero, anche a 180° | entro 1,4·10⁻¹⁵ rad |
+| Metodo q, QUEST e SVD con rumore | tra loro | entro 1,4·10⁻¹³ |
+| Prova statistica, 6 000 estrazioni | covarianza di Shuster e Oh (1981) | RMS/√tr P = 1,007 (ottimo), 1,006 (TRIAD) |
+| Ciclo limite con banda morta e isteresi | simulazione nella pagina | scarto 1,4·10⁻⁸; 1,9·10⁻⁸ con disturbo costante |
+| PWPF, tempo acceso | formule del modulatore | entro 2·10⁻⁴ |
+| Piramide di 4 ruote a 54,74°: massimo lungo gli assi, sfera inscritta, pseudo-inversa, lungo (1,1,1) | numpy | 2,309401; 1,632993; 4/3; 2 h_max |
+| Configurazione 3+1 | numpy | 1,577350; 1,414214; 2,732051 h_max |
+| Piramide senza una ruota | numpy | 1,154701; 0,816497; 1,914854 h_max |
+| Piramide di 4 CMG, inviluppo esterno lungo x e z | Margulies e Aubrun (1978), numpy | 3,154701 e 3,265986 h |
+
+Le espressioni chiuse del ciclo limite (ampiezza, periodo, consumo) sono ricavate nel piano delle fasi e controllate con la simulazione; Sidi (cap. 7) e Wie sono citati per il metodo. I parametri della legge a pseudo-inversa robusta dei CMG sono scelte d'esempio, non valori di un libro.
