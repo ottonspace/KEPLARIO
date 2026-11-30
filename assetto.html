@@ -263,13 +263,22 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
 .armx .tbl{margin-top:4px}
 .armx .tbl td.off{color:var(--tx3)}
 </style>
+<style>
+/* ---------- controllo in anello chiuso ---------- */
+#v-cc{aspect-ratio:auto;height:clamp(320px,50vw,480px)}
+@media (max-width:600px){#v-cc{height:380px}}
+#ccSt3{max-width:calc(100% - 70px)}
+.ccpr{height:6px;background:var(--ln);border-radius:var(--r);overflow:hidden;margin-top:12px}
+.ccpr i{display:block;height:100%;width:0;background:var(--cy)}
+#cc-gain h3,#cc-mc h3{font-size:13.5px;font-weight:700;color:var(--tx2);margin:16px 0 0}
+</style>
 </head>
 <body>
 <main>
   <div class="ph">
     <div>
       <h1 data-en="Attitude and control">Assetto e controllo</h1>
-      <p class="lead" data-en="Spin a rigid body with no external torque, check its stability in orbit, estimate the torques that disturb it, find the attitude from measured directions, size wheels, magnetorquers, thrusters and yo-yos, simulate on/off thruster control, convert between quaternions, Euler angles and matrices.">Fai ruotare un corpo rigido senza coppie esterne, controlla se è stabile in orbita, stima le coppie che lo disturbano, ricava l'assetto da direzioni misurate, dimensiona ruote, magnetotorquer, propulsori e yo-yo, simula il controllo con propulsori on/off, passa da quaternioni ad angoli di Eulero e matrici.</p>
+      <p class="lead" data-en="Spin a rigid body with no external torque, check its stability in orbit, estimate the torques that disturb it, find the attitude from measured directions, size wheels, magnetorquers, thrusters and yo-yos, simulate on/off thruster control and closed-loop control with wheels and magnetorquers, convert between quaternions, Euler angles and matrices.">Fai ruotare un corpo rigido senza coppie esterne, controlla se è stabile in orbita, stima le coppie che lo disturbano, ricava l'assetto da direzioni misurate, dimensiona ruote, magnetotorquer, propulsori e yo-yo, simula il controllo con propulsori on/off e quello in anello chiuso con ruote e magnetotorquer, passa da quaternioni ad angoli di Eulero e matrici.</p>
     </div>
   </div>
 
@@ -591,6 +600,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
           <option value="damp" data-en="Passive damping">Smorzamento passivo</option>
           </optgroup>
           <optgroup id="cmg-sim" label="Simulare">
+          <option value="cc" data-en="Closed-loop control">Controllo in anello chiuso</option>
           <option value="thr" data-en="On/off thrusters">Propulsori on/off</option>
           </optgroup>
         </select></div>
@@ -737,6 +747,135 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         </div>
         <p class="hint" data-en="The example is a satellite spinning at 30 rpm about its largest-inertia axis, with 0.05 kg·m² of fluid in the ring.">L'esempio è un satellite che gira a 30 giri/min attorno all'asse di inerzia massima, con 0,05 kg·m² di fluido nell'anello.</p>
       </div>
+      <!-- controllo in anello chiuso -->
+      <div class="stack" data-cm="cc" id="cmf-cc" hidden>
+        <div class="pnl">
+          <h2 data-en="Satellite">Satellite</h2>
+          <p class="why" data-en="Inertia matrix in body axes. The diagonal is enough; off the diagonal go the entries of the matrix, J<sub>xy</sub> = −∫xy dm.">Matrice d'inerzia in assi corpo. Basta la diagonale; fuori diagonale vanno gli elementi della matrice, J<sub>xy</sub> = −∫xy dm.</p>
+          <h3 class="sub" data-en="Diagonal J<sub>xx</sub>, J<sub>yy</sub>, J<sub>zz</sub>, kg·m²">Diagonale J<sub>xx</sub>, J<sub>yy</sub>, J<sub>zz</sub>, kg·m²</h3>
+          <div class="mx"><input id="ccJxx" inputmode="decimal" aria-label="J xx"><input id="ccJyy" inputmode="decimal" aria-label="J yy"><input id="ccJzz" inputmode="decimal" aria-label="J zz"></div>
+          <h3 class="sub" data-en="Off the diagonal J<sub>xy</sub>, J<sub>xz</sub>, J<sub>yz</sub>, kg·m²">Fuori diagonale J<sub>xy</sub>, J<sub>xz</sub>, J<sub>yz</sub>, kg·m²</h3>
+          <div class="mx"><input id="ccJxy" inputmode="decimal" aria-label="J xy"><input id="ccJxz" inputmode="decimal" aria-label="J xz"><input id="ccJyz" inputmode="decimal" aria-label="J yz"></div>
+          <h3 class="sub" data-en="Initial attitude from the target axes: yaw ψ, pitch θ, roll φ (3-2-1), °">Assetto iniziale rispetto agli assi voluti: imbardata ψ, beccheggio θ, rollio φ (3-2-1), °</h3>
+          <div class="mx"><input id="ccA1" inputmode="decimal" aria-label="ψ"><input id="ccA2" inputmode="decimal" aria-label="θ"><input id="ccA3" inputmode="decimal" aria-label="φ"></div>
+          <h3 class="sub" data-en="Initial angular velocity ω<sub>x</sub>, ω<sub>y</sub>, ω<sub>z</sub>, °/s">Velocità angolare iniziale ω<sub>x</sub>, ω<sub>y</sub>, ω<sub>z</sub>, °/s</h3>
+          <div class="mx"><input id="ccWx" inputmode="decimal" aria-label="ω x"><input id="ccWy" inputmode="decimal" aria-label="ω y"><input id="ccWz" inputmode="decimal" aria-label="ω z"></div>
+          <p class="hint" data-en="Body axes, with respect to inertial space. Empty fields: zero.">Assi corpo, rispetto allo spazio inerziale. Campi vuoti: zero.</p>
+        </div>
+        <div class="pnl">
+          <h2 data-en="Circular orbit">Orbita circolare</h2>
+          <div class="f"><label for="ccH" data-en="Altitude">Quota</label><input id="ccH" inputmode="decimal"><span class="u">km</span></div>
+          <div class="f"><label for="ccI" data-en="Inclination">Inclinazione</label><input id="ccI" inputmode="decimal"><span class="u">°</span></div>
+          <div class="f"><label for="ccO" data-en="Right ascension of the node">Ascensione retta del nodo</label><input id="ccO" inputmode="decimal"><span class="u">°</span></div>
+          <div class="f"><label for="ccU" data-en="Initial argument of latitude">Argomento di latitudine iniziale</label><input id="ccU" inputmode="decimal"><span class="u">°</span></div>
+          <div class="f nou cmw"><label for="ccDate" data-en="Start (UTC)">Istante iniziale (UTC)</label><input id="ccDate" autocomplete="off" placeholder="2026-03-20 14:46"></div>
+          <p class="hint" data-en="Node and start time say where the magnetic pole is. Empty: 0° and the March 2026 equinox.">Nodo e istante dicono dove sta il polo magnetico. Vuoti: 0° e l'equinozio di marzo 2026.</p>
+        </div>
+        <div class="pnl">
+          <h2 data-en="Environment">Ambiente</h2>
+          <p class="why" data-en="Exact gravity gradient and tilted-dipole magnetic field, always on. The others are constant torques in body axes.">Gradiente di gravità esatto e campo magnetico a dipolo inclinato, sempre attivi. Le altre sono coppie costanti in assi corpo.</p>
+          <h3 class="sub" data-en="Residual dipole D, A·m²">Dipolo residuo D, A·m²</h3>
+          <div class="mx"><input id="ccDx" inputmode="decimal" aria-label="D x"><input id="ccDy" inputmode="decimal" aria-label="D y"><input id="ccDz" inputmode="decimal" aria-label="D z"></div>
+          <h3 class="sub" data-en="Solar radiation pressure torque, N·m">Coppia della pressione solare, N·m</h3>
+          <div class="mx"><input id="ccSx" inputmode="decimal" aria-label="x"><input id="ccSy" inputmode="decimal" aria-label="y"><input id="ccSz" inputmode="decimal" aria-label="z"></div>
+          <h3 class="sub" data-en="Drag torque, N·m">Coppia della resistenza, N·m</h3>
+          <div class="mx"><input id="ccRx" inputmode="decimal" aria-label="x"><input id="ccRy" inputmode="decimal" aria-label="y"><input id="ccRz" inputmode="decimal" aria-label="z"></div>
+          <p class="hint" data-en="Empty: zero. The button takes the worst cases of the Disturbances tab and puts drag on pitch (y) and solar pressure on roll (x).">Vuote: zero. Il bottone prende i casi peggiori della scheda Disturbi e mette la resistenza sul beccheggio (y) e la pressione solare sul rollio (x).</p>
+          <div class="acts"><button class="btn sm" type="button" id="ccFromDist" data-en="Take them from Disturbances">Prendile dalla scheda Disturbi</button></div>
+        </div>
+        <div class="pnl">
+          <h2 data-en="Actuators">Attuatori</h2>
+          <div class="f nou cmw"><label for="ccRw" data-en="Reaction wheels">Ruote di reazione</label><select id="ccRw">
+            <option value="" data-en="three, orthogonal">tre, ortogonali</option>
+            <option value="pyr" data-en="four, pyramid (β = 54.74°)">quattro, a piramide (β = 54,74°)</option>
+          </select></div>
+          <div class="f"><label for="ccTw" data-en="Largest torque of one wheel">Coppia massima di una ruota</label><input id="ccTw" inputmode="decimal"><span class="u">N·m</span></div>
+          <div class="f"><label for="ccHw" data-en="Largest momentum of one wheel">Momento massimo di una ruota</label><input id="ccHw" inputmode="decimal"><span class="u">N·m·s</span></div>
+          <div class="f"><label for="ccMm" data-en="Magnetorquer dipole, per axis">Dipolo dei magnetotorquer, per asse</label><input id="ccMm" inputmode="decimal"><span class="u">A·m²</span></div>
+          <p class="hint" data-en="The page splits the torque among the wheels with the pseudo-inverse W⁺ and scales it down, same direction, when a wheel would exceed its torque. A wheel at its largest momentum stops speeding up. Magnetorquers along x, y, z.">La pagina divide la coppia fra le ruote con la pseudo-inversa W⁺ e la riduce, stessa direzione, quando una ruota supererebbe la sua coppia. Una ruota al momento massimo non accelera più. Magnetotorquer lungo x, y, z.</p>
+        </div>
+        <div class="pnl">
+          <h2 data-en="Phases and control laws">Fasi e leggi di controllo</h2>
+          <div class="f nou cmw"><label for="ccPh" data-en="Phases">Fasi</label><select id="ccPh">
+            <option value="" data-en="in sequence: detumbling, slew, pointing">in sequenza: detumbling, manovra, puntamento</option>
+            <option value="det" data-en="detumbling only">solo detumbling</option>
+            <option value="slew" data-en="slew only">solo manovra</option>
+            <option value="point" data-en="pointing only">solo puntamento</option>
+          </select></div>
+          <div class="f nou cmw"><label for="ccTg" data-en="Target axes">Assi voluti</label><select id="ccTg">
+            <option value="" data-en="nadir: LVLH axes">nadir: assi LVLH</option>
+            <option value="in" data-en="fixed in space (the LVLH axes at the start)">fissi nello spazio (gli assi LVLH della partenza)</option>
+          </select></div>
+          <h3 class="sub" data-en="1. Detumbling with the magnetorquers">1. Detumbling con i magnetotorquer</h3>
+          <div class="f nou cmw"><label for="ccBd" data-en="Law">Legge</label><select id="ccBd">
+            <option value="" data-en="B-dot: m = −k Ḃ/|B|²">B-dot: m = −k Ḃ/|B|²</option>
+            <option value="wxb" data-en="m = k (ω × B)/|B|², with the gyro">m = k (ω × B)/|B|², con il giroscopio</option>
+          </select></div>
+          <div class="f"><label for="ccKb" data-en="Gain k">Guadagno k</label><input id="ccKb" inputmode="decimal"><span class="u">N·m·s</span></div>
+          <div class="f"><label for="ccWt" data-en="Ends when |ω| is below">Finisce quando |ω| scende sotto</label><input id="ccWt" inputmode="decimal"><span class="u">°/s</span></div>
+          <h3 class="sub" data-en="2. Slew with the wheels">2. Manovra con le ruote</h3>
+          <div class="f nou cmw"><label for="ccSl" data-en="Law">Legge</label><select id="ccSl">
+            <option value="" data-en="quaternion with a rate limit (Wie)">quaternione con limite di velocità (Wie)</option>
+            <option value="lyap" data-en="Lyapunov, no rate limit">Lyapunov, senza limite di velocità</option>
+          </select></div>
+          <div class="f"><label for="ccWm" data-en="Largest rate">Velocità massima</label><input id="ccWm" inputmode="decimal"><span class="u">°/s</span></div>
+          <div class="f"><label for="ccSn" data-en="Slew natural frequency ω<sub>s</sub>">Pulsazione della manovra ω<sub>s</sub></label><input id="ccSn" inputmode="decimal"><span class="u">rad/s</span></div>
+          <h3 class="sub" data-en="3. Pointing with the wheels">3. Puntamento con le ruote</h3>
+          <div class="f nou cmw"><label for="ccLaw" data-en="Law">Legge</label><select id="ccLaw">
+            <option value="" data-en="PD from ωₙ and ζ">PD da ωₙ e ζ</option>
+            <option value="pp" data-en="pole placement (Ackermann)">assegnazione dei poli (Ackermann)</option>
+            <option value="lqr" data-en="LQR (Riccati equation)">LQR (equazione di Riccati)</option>
+          </select></div>
+          <div id="ccPdF">
+            <div class="f"><label for="ccWn" data-en="Natural frequency ω<sub>n</sub>">Pulsazione ω<sub>n</sub></label><input id="ccWn" inputmode="decimal"><span class="u">rad/s</span></div>
+            <div class="f"><label for="ccZ" data-en="Damping ζ">Smorzamento ζ</label><input id="ccZ" inputmode="decimal"><span class="u"></span></div>
+          </div>
+          <div id="ccLqF" hidden>
+            <div class="f"><label for="ccQa" data-en="Allowed angle error">Errore d'angolo ammesso</label><input id="ccQa" inputmode="decimal"><span class="u">°</span></div>
+            <div class="f"><label for="ccQw" data-en="Allowed rate">Velocità ammessa</label><input id="ccQw" inputmode="decimal"><span class="u">°/s</span></div>
+            <div class="f"><label for="ccQt" data-en="Allowed torque">Coppia ammessa</label><input id="ccQt" inputmode="decimal"><span class="u">N·m</span></div>
+            <p class="hint" data-en="Bryson's rule: Q = diag(1/θ², 1/ω²), R = I/T². Empty torque: the one of a wheel.">Regola di Bryson: Q = diag(1/θ², 1/ω²), R = I/T². Coppia vuota: quella di una ruota.</p>
+          </div>
+          <div class="f"><label for="ccReq" data-en="Pointing requirement">Requisito di puntamento</label><input id="ccReq" inputmode="decimal"><span class="u">°</span></div>
+          <div class="f nou cmw"><label for="ccUl" data-en="Wheel unloading">Scarico delle ruote</label><select id="ccUl">
+            <option value="" data-en="with the magnetorquers: m = k (h × B)/|B|²">con i magnetotorquer: m = k (h × B)/|B|²</option>
+            <option value="no" data-en="none">nessuno</option>
+          </select></div>
+          <div class="f"><label for="ccKu" data-en="Unloading gain k">Guadagno dello scarico k</label><input id="ccKu" inputmode="decimal"><span class="u">1/s</span></div>
+        </div>
+        <div class="pnl">
+          <h2 data-en="Sensors and step">Sensori e passo</h2>
+          <div class="f nou cmw"><label for="ccSe" data-en="Sensors">Sensori</label><select id="ccSe">
+            <option value="" data-en="ideal">ideali</option>
+            <option value="n" data-en="with noise, no filter">con rumore, senza filtro</option>
+          </select></div>
+          <div id="ccSeF" hidden>
+            <div class="f"><label for="ccSt" data-en="Star tracker, 1σ per axis">Sensore stellare, 1σ per asse</label><input id="ccSt" inputmode="decimal"><span class="u">″</span></div>
+            <div class="f"><label for="ccArw" data-en="Gyro noise (ARW)">Rumore del giroscopio (ARW)</label><input id="ccArw" inputmode="decimal"><span class="u">°/√h</span></div>
+            <div class="f"><label for="ccBi" data-en="Gyro drift">Deriva del giroscopio</label><input id="ccBi" inputmode="decimal"><span class="u">°/h</span></div>
+            <p class="hint" data-en="The measurements go into the law as they are, with no filter. The multiplicative Kalman filter (MEKF) is in the Sky, in the card of a satellite.">Le misure entrano nella legge così come sono, senza filtro. Il filtro di Kalman moltiplicativo (MEKF) è nel Cielo, nella scheda di un satellite.</p>
+          </div>
+          <div class="f"><label for="ccT" data-en="Simulated time">Tempo simulato</label><input id="ccT" inputmode="decimal"><span class="u">min</span></div>
+          <div class="f"><label for="ccDt" data-en="Step">Passo</label><input id="ccDt" inputmode="decimal"><span class="u">s</span></div>
+          <p class="hint" data-en="Empty time: one orbit. Empty step: 0.1 s. The control is updated at every step (RK4, command held for the step).">Tempo vuoto: un'orbita. Passo vuoto: 0,1 s. Il controllo si aggiorna a ogni passo (RK4, comando fermo per tutto il passo).</p>
+        </div>
+        <div class="pnl">
+          <h2 data-en="Statistical analysis">Analisi statistica</h2>
+          <p class="why" data-en="N runs with a random initial attitude and scattered parameters, with the control and without. The laws stay those designed on the nominal values.">N prove con assetto iniziale a caso e parametri sparsi, con il controllo e senza. Le leggi restano quelle progettate sui valori nominali.</p>
+          <div class="f"><label for="ccN" data-en="Number of runs N">Numero di prove N</label><input id="ccN" inputmode="decimal"><span class="u"></span></div>
+          <div class="f"><label for="ccSI" data-en="Inertia scatter ±">Dispersione dell'inerzia ±</label><input id="ccSI" inputmode="decimal"><span class="u">%</span></div>
+          <div class="f"><label for="ccSW" data-en="Initial rate, at most per axis">Velocità iniziale, al più per asse</label><input id="ccSW" inputmode="decimal"><span class="u">°/s</span></div>
+          <div class="f"><label for="ccSD" data-en="Residual dipole, at most">Dipolo residuo, al più</label><input id="ccSD" inputmode="decimal"><span class="u">A·m²</span></div>
+          <div class="acts"><button class="btn pri" type="button" id="ccGo" data-en="Start the runs">Avvia le prove</button><button class="btn" type="button" id="ccStop" disabled data-en="Stop">Ferma</button></div>
+          <div class="ccpr" id="ccPr" hidden><i></i></div>
+          <p class="hint" id="ccPrT" aria-live="polite"></p>
+        </div>
+        <div class="acts">
+          <button class="btn" type="button" id="ex-cc" data-en="Fill in an example">Compila un esempio</button>
+          <button class="btn" type="button" id="clr-cc" data-en="Clear">Svuota</button>
+        </div>
+        <p class="hint" data-en="The example is a 65 kg microsatellite at 650 km in a sun-synchronous orbit, with three 0.06 N·m·s, 20 mN·m wheels (Rocket Lab RW-0.06) and 5 A·m² magnetorquers (ZARM MT5-2), released tumbling at about 2 °/s.">L'esempio è un microsatellite di 65 kg a 650 km in orbita eliosincrona, con tre ruote da 0,06 N·m·s e 20 mN·m (Rocket Lab RW-0.06) e magnetotorquer da 5 A·m² (ZARM MT5-2), rilasciato mentre gira a circa 2 °/s.</p>
+      </div>
       <!-- propulsori on/off -->
       <div class="stack" data-cm="thr" id="cmf-thr" hidden>
         <div class="pnl">
@@ -847,6 +986,21 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         </div>
         <div class="out" id="out-damp"></div>
         <div class="cols"><div id="ch-damp1"></div><div id="ch-damp2"></div></div>
+      </div>
+      <div data-cm="cc" id="cmo-cc" hidden>
+        <div id="msg-cc"></div>
+        <div class="view" id="v-cc" role="img" aria-label="Il satellite in 3D con i suoi assi e gli assi voluti, la Terra sotto e il campo magnetico, nel tempo della simulazione" data-en-aria-label="The satellite in 3D with its axes and the target axes, the Earth below and the magnetic field, over the simulated time">
+          <div class="st3" id="ccSt3"></div>
+          <div class="tl"><button class="btn icon" type="button" id="ccPlay" aria-label="Avvia"></button></div>
+          <div class="cap" id="ccCap"></div>
+        </div>
+        <div class="bar"><label for="ccTm" data-en="Time">Tempo</label><input id="ccTm" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="ccTl"></span></div>
+        <div class="out" id="out-cc"></div>
+        <div id="cc-gain"></div>
+        <div class="cols"><div id="ch-cc1"></div><div id="ch-cc2"></div></div>
+        <div class="cols"><div id="ch-cc3"></div><div id="ch-cc4"></div></div>
+        <div id="ch-cc5"></div>
+        <div id="cc-mc"></div>
       </div>
       <div data-cm="thr" id="cmo-thr" hidden>
         <div id="msg-thr"></div>
@@ -1095,6 +1249,29 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         <p data-en="The Gibbs vector goes to infinity at ϑ = 180° (Shuster, 1993). The modified Rodrigues parameters go to infinity only at ϑ = 360°; their shadow set p<sub>s</sub> = −p/|p|², which corresponds to −q, describes the same rotation (Schaub and Junkins). The page shows the set with |p| ≤ 1 and also accepts the shadow one.">Il vettore di Gibbs va all'infinito a ϑ = 180° (Shuster, 1993). I parametri di Rodrigues modificati vanno all'infinito solo a ϑ = 360°; il loro insieme ombra p<sub>s</sub> = −p/|p|², che corrisponde a −q, descrive la stessa rotazione (Schaub e Junkins). La pagina mostra l'insieme con |p| ≤ 1 e accetta anche quello ombra.</p>
       </div>
       <div class="pnl">
+        <h2 data-en="Closed-loop control">Controllo in anello chiuso</h2>
+        <p data-en="Rigid body with inertia matrix J, reaction wheels with axes wᵢ (the columns of W) and magnetorquers, on a circular orbit (Markley and Crassidis, ch. 7; Wie, ch. 7):">Corpo rigido con matrice d'inerzia J, ruote di reazione con assi wᵢ (le colonne di W) e magnetotorquer, su orbita circolare (Markley e Crassidis, cap. 7; Wie, cap. 7):</p>
+        <p class="eq">J ω̇ = −ω × (Jω + W h) − W τ + T<sub>gg</sub> + (m + D) × B + T<sub>c</sub>,&nbsp; ḣ = τ,&nbsp; q̇ = ½ q ⊗ ω<br>T<sub>gg</sub> = 3μ/r³ r̂ × (J r̂),&nbsp; B = (μ₀/4π) M/r³ [3(m̂·r̂) r̂ − m̂]</p>
+        <p data-en="Runge-Kutta 4 with the control step, the command held over the step, the quaternion normalised at every step. The field is the tilted dipole of the Determination tab, turning with the Earth. The torque asked of the wheels is split with W⁺ = Wᵀ(WWᵀ)⁻¹; if one wheel would exceed τ<sub>max</sub>, all torques shrink by the same factor, so the direction stays. A wheel at h<sub>max</sub> stops speeding up that way.">Runge-Kutta 4 con il passo del controllo, comando fermo nel passo, quaternione normalizzato a ogni passo. Il campo è il dipolo inclinato della scheda Determinazione, che gira con la Terra. La coppia chiesta alle ruote si divide con W⁺ = Wᵀ(WWᵀ)⁻¹; se una ruota supererebbe τ<sub>max</sub>, tutte le coppie si riducono nella stessa proporzione, così la direzione resta. Una ruota a h<sub>max</sub> smette di accelerare in quel verso.</p>
+        <p data-en="1. Detumbling. m = −k Ḃ/|B|², with Ḃ from two magnetometer readings, or m = k (ω × B)/|B|² with the gyro. The torque m × B = −k ω<sub>⊥</sub> removes the part of ω across B, so the energy ½ ωᵀJω only goes down (Lyapunov); as B turns along the orbit the rate ends near 2n, not zero. Empty gain: k = 2n(1 + sin ξ) J<sub>min</sub> (Avanzini and Giulietti), with ξ taken as the inclination.">1. Detumbling. m = −k Ḃ/|B|², con Ḃ da due letture del magnetometro, oppure m = k (ω × B)/|B|² con il giroscopio. La coppia m × B = −k ω<sub>⊥</sub> toglie la parte di ω trasversale a B, così l'energia ½ ωᵀJω può solo scendere (Lyapunov); poiché B gira lungo l'orbita la velocità finisce vicino a 2n, non a zero. Guadagno vuoto: k = 2n(1 + sin ξ) J<sub>min</sub> (Avanzini e Giulietti), con ξ preso uguale all'inclinazione.</p>
+        <p data-en="2. Slew. Error δq = q<sub>v</sub>* ⊗ q, ω<sub>e</sub> = ω − A(δq) ω<sub>v</sub>. Rate-limited law (Wie, Weiss and Arapostathis), with gyroscopic and tracking terms:">2. Manovra. Errore δq = q<sub>v</sub>* ⊗ q, ω<sub>e</sub> = ω − A(δq) ω<sub>v</sub>. Legge con limite di velocità (Wie, Weiss e Arapostathis), con i termini giroscopico e di inseguimento:</p>
+        <p class="eq">T = ω × (Jω + W h) − J(ω<sub>e</sub> × A ω<sub>v</sub>) − J [2k sat<sub>L</sub>(δq<sub>v</sub>) + c ω<sub>e</sub>]<br>k = ω<sub>s</sub>²,&nbsp; c = 2ω<sub>s</sub>,&nbsp; L = ω<sub>max</sub>/ω<sub>s</sub></p>
+        <p data-en="While |δq<sub>v</sub>| &gt; L the saturated term holds |ω| = ω<sub>max</sub> about the Euler axis; near the end it becomes a critically damped PD. The ideal rest-to-rest time with limited rate and acceleration α is θ/ω<sub>max</sub> + ω<sub>max</sub>/α; the feedback law adds an exponential braking. Lyapunov law: T = ω × H − k<sub>p</sub> sgn(q₄) δq<sub>v</sub> − k<sub>d</sub> ω<sub>e</sub>, with V = ½ ω<sub>e</sub>ᵀJω<sub>e</sub> + 2k<sub>p</sub>(1 − |q₄|) and V̇ = −k<sub>d</sub>|ω<sub>e</sub>|² for a fixed target; sgn(q₄) avoids turning the long way round.">Finché |δq<sub>v</sub>| &gt; L il termine saturato tiene |ω| = ω<sub>max</sub> attorno all'asse di Eulero; vicino all'arrivo diventa un PD criticamente smorzato. Il tempo ideale da fermo a fermo con velocità e accelerazione α limitate è θ/ω<sub>max</sub> + ω<sub>max</sub>/α; la legge in retroazione aggiunge una frenata esponenziale. Legge di Lyapunov: T = ω × H − k<sub>p</sub> sgn(q₄) δq<sub>v</sub> − k<sub>d</sub> ω<sub>e</sub>, con V = ½ ω<sub>e</sub>ᵀJω<sub>e</sub> + 2k<sub>p</sub>(1 − |q₄|) e V̇ = −k<sub>d</sub>|ω<sub>e</sub>|² per un bersaglio fisso; sgn(q₄) evita il giro lungo.</p>
+        <p data-en="3. Pointing. Linear model in LVLH (x along the velocity, y against the orbit normal, z to nadir; small angles φ, θ, ψ):">3. Puntamento. Modello lineare in LVLH (x lungo la velocità, y opposto alla normale all'orbita, z al nadir; piccoli angoli φ, θ, ψ):</p>
+        <p class="eq">J<sub>x</sub> φ̈ − n(J<sub>x</sub> − J<sub>y</sub> + J<sub>z</sub>) ψ̇ + 4n²(J<sub>y</sub> − J<sub>z</sub>) φ = u<sub>x</sub><br>J<sub>y</sub> θ̈ + 3n²(J<sub>x</sub> − J<sub>z</sub>) θ = u<sub>y</sub><br>J<sub>z</sub> ψ̈ + n(J<sub>x</sub> − J<sub>y</sub> + J<sub>z</sub>) φ̇ + n²(J<sub>y</sub> − J<sub>x</sub>) ψ = u<sub>z</sub></p>
+        <p data-en="That is J ẍ + G ẋ + K<sub>s</sub> x = u. With axes fixed in space these terms vanish and the gravity gradient is a disturbance. The state comes from the measurements: angles 2 sgn(q₄) δq<sub>v</sub>, rates ω<sub>e</sub>; the law is u = −K x + ω × W h.">Cioè J ẍ + G ẋ + K<sub>s</sub> x = u. Con assi fissi nello spazio questi termini spariscono e il gradiente di gravità resta un disturbo. Lo stato viene dalle misure: angoli 2 sgn(q₄) δq<sub>v</sub>, velocità ω<sub>e</sub>; la legge è u = −K x + ω × W h.</p>
+        <ul>
+          <li data-en="PD: K<sub>p</sub> = J ω<sub>n</sub>², K<sub>d</sub> = 2ζ J ω<sub>n</sub> on each axis. It ignores stiffness and coupling, so the poles move a little.">PD: K<sub>p</sub> = J ω<sub>n</sub>², K<sub>d</sub> = 2ζ J ω<sub>n</sub> su ogni asse. Ignora rigidezza e accoppiamento, così i poli si spostano un poco.</li>
+          <li data-en="Pole placement: on each axis, with its gravity-gradient stiffness, Ackermann's formula K = [0 1] 𝒞⁻¹ φ(A), then G is cancelled. The six poles are exactly −ζω<sub>n</sub> ± ω<sub>n</sub>√(1 − ζ²).">Assegnazione dei poli: su ogni asse, con la sua rigidezza da gradiente di gravità, la formula di Ackermann K = [0 1] 𝒞⁻¹ φ(A), poi si cancella G. I sei poli sono esattamente −ζω<sub>n</sub> ± ω<sub>n</sub>√(1 − ζ²).</li>
+          <li data-en="LQR: minimises ∫(xᵀQx + uᵀRu) dt with K = R⁻¹BᵀP and AᵀP + PA − PBR⁻¹BᵀP + Q = 0. The page solves it by Newton-Kleinman: from a stabilising K₀ (pole placement), each step solves a Lyapunov equation through the Kronecker product, with quadratic convergence. Q and R from Bryson's rule.">LQR: minimizza ∫(xᵀQx + uᵀRu) dt con K = R⁻¹BᵀP e AᵀP + PA − PBR⁻¹BᵀP + Q = 0. La pagina la risolve con Newton-Kleinman: da un K₀ stabilizzante (assegnazione dei poli), ogni passo risolve un'equazione di Lyapunov con il prodotto di Kronecker, con convergenza quadratica. Q e R dalla regola di Bryson.</li>
+        </ul>
+        <p data-en="Controllability is the rank of [B AB … A⁵B], observability that of [C; CA; …]. With the gyros only, the angle can be rebuilt only if the gravity gradient gives stiffness. A constant torque leaves the error (K<sub>s</sub> + K<sub>θ</sub>) x = T<sub>c</sub>: there is no integral action.">La controllabilità è il rango di [B AB … A⁵B], l'osservabilità quello di [C; CA; …]. Con i soli giroscopi l'angolo si ricostruisce solo se il gradiente di gravità dà rigidezza. Una coppia costante lascia l'errore (K<sub>s</sub> + K<sub>θ</sub>) x = T<sub>c</sub>: non c'è azione integrale.</p>
+        <p data-en="Unloading: m = k (h × B)/|B|² gives m × B = −k h<sub>⊥</sub>, a torque that takes momentum out of the wheels while they hold the attitude; the part of h along B waits until B turns. Noisy sensors: the measured quaternion is q ⊗ δq with Gaussian δθ of σ per axis, the gyro gives ω + b + white noise of density ARW. No filter.">Scarico: m = k (h × B)/|B|² dà m × B = −k h<sub>⊥</sub>, una coppia che toglie momento alle ruote mentre tengono l'assetto; la parte di h lungo B aspetta che B giri. Sensori con rumore: il quaternione misurato è q ⊗ δq con δθ gaussiano di σ per asse, il giroscopio dà ω + b + rumore bianco di densità ARW. Nessun filtro.</p>
+        <p data-en="Statistical analysis: each run draws a uniform attitude, rates, inertia (diagonal and products) and residual dipole; the same draw runs with control and without. The laws keep the gains designed on the nominal inertia. The runs go in short slices, so the page does not freeze.">Analisi statistica: ogni prova estrae assetto uniforme, velocità, inerzia (diagonale e prodotti) e dipolo residuo; la stessa estrazione gira con il controllo e senza. Le leggi tengono i guadagni progettati sull'inerzia nominale. Le prove vanno a pezzi brevi, così la pagina non si blocca.</p>
+        <p data-en="The self-test checks: Riccati residual and gain against scipy, the six assigned poles, total momentum with the wheels and no external torque, B-dot energy per orbit, open-loop pitch libration at n√(3K<sub>P</sub>) as in Stability, and the rate-limited slew against 0.8 θ/ω<sub>max</sub> from 10 to 90 %.">La prova interna controlla: residuo di Riccati e guadagno contro scipy, i sei poli assegnati, il momento totale con le ruote e senza coppie esterne, l'energia del B-dot orbita per orbita, la librazione in beccheggio in anello aperto a n√(3K<sub>P</sub>) come in Stabilità, e la manovra a velocità limitata contro 0,8 θ/ω<sub>max</sub> dal 10 al 90 %.</p>
+        <p data-en="Limits: circular orbit without J2; tilted dipole field (tens of percent from IGRF); solar pressure and drag as constant body torques (no eclipses, no dependence on attitude); ideal magnetometer; wheels with no friction, no delay and no null-space management in the pyramid; magnetorquers with no rise time and no effect on the magnetometer; rigid body.">Limiti: orbita circolare senza J2; campo di dipolo inclinato (decine di percento dall'IGRF); pressione solare e resistenza come coppie costanti in assi corpo (niente eclissi, niente dipendenza dall'assetto); magnetometro ideale; ruote senza attrito, senza ritardo e senza gestione dello spazio nullo nella piramide; magnetotorquer senza tempo di salita e senza effetto sul magnetometro; corpo rigido.</p>
+      </div>
+      <div class="pnl">
         <h2 data-en="Limits">Limiti</h2>
         <ul>
           <li data-en="Rigid body: no flexible appendages, no moving propellant, no damping.">Corpo rigido: niente appendici flessibili, niente propellente che si muove, niente smorzamento.</li>
@@ -1104,6 +1281,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
           <li data-en="Yo-yo: massless cables and instantaneous release; what counts is the inertia of everything that really slows down.">Yo-yo: cavi senza massa e rilascio istantaneo; conta l'inerzia di tutto ciò che rallenta davvero.</li>
           <li data-en="Determination: one static measurement, white and independent sensor noise, exact reference directions.">Determinazione: una misura ferma, rumore dei sensori bianco e indipendente, direzioni di riferimento esatte.</li>
           <li data-en="On/off thrusters: one axis, ideal sensors with no delay, thrust that rises and falls instantly.">Propulsori on/off: un asse, sensori ideali senza ritardo, spinta che sale e scende all'istante.</li>
+          <li data-en="Closed-loop control: circular orbit, dipole field, constant solar-pressure and drag torques, sensors with no filter.">Controllo in anello chiuso: orbita circolare, campo di dipolo, coppie costanti di pressione solare e resistenza, sensori senza filtro.</li>
         </ul>
       </div>
       <div class="pnl">
@@ -1134,6 +1312,11 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
           <li data-en="U.S. Naval Observatory, <i>The Astronomical Almanac</i>, section C (low-precision Sun).">U.S. Naval Observatory, <i>The Astronomical Almanac</i>, sezione C (Sole a bassa precisione).</li>
           <li>ESA, <i>The Hipparcos and Tycho Catalogues</i>, SP-1200, 1997.</li>
           <li data-en="M. J. Sidi, <i>Spacecraft Dynamics and Control: A Practical Engineering Approach</i>, Cambridge University Press, 1997, ch. 7.">M. J. Sidi, <i>Spacecraft Dynamics and Control: A Practical Engineering Approach</i>, Cambridge University Press, 1997, cap. 7.</li>
+          <li>B. Wie, H. Weiss, A. Arapostathis, «Quaternion feedback regulator for spacecraft eigenaxis rotations», <i>Journal of Guidance, Control, and Dynamics</i> 12 (3), 1989.</li>
+          <li>D. L. Kleinman, «On an iterative technique for Riccati equation computations», <i>IEEE Transactions on Automatic Control</i> 13 (1), 1968.</li>
+          <li>G. Avanzini, F. Giulietti, «Magnetic detumbling of a rigid spacecraft», <i>Journal of Guidance, Control, and Dynamics</i> 35 (4), 2012.</li>
+          <li>A. E. Bryson, Y.-C. Ho, <i>Applied Optimal Control</i>, Hemisphere, 1975.</li>
+          <li data-en="Rocket Lab, <i>RW-0.06 reaction wheel</i>, data sheet; ZARM Technik, <i>MT5-2 magnetorquer</i>, data sheet.">Rocket Lab, <i>RW-0.06 reaction wheel</i>, scheda tecnica; ZARM Technik, <i>MT5-2 magnetorquer</i>, scheda tecnica.</li>
         </ul>
       </div>
     </div>
@@ -4665,6 +4848,686 @@ function selfTestSchiere() {
 }
 /* ---------- schede nuove: apertura e avvio ---------- */
 const IDS_A = SB.IDS.concat(['eseq', 'cm', 'yI', 'yR', 'ym', 'yw0', 'ywf', 'yl', 'yrel', 'nIs', 'nIt', 'nw', 'nhr', 'nIf', 'nc', 'nth']);
+/* ===================== controllo in anello chiuso (Controllo → Simulare → «Controllo in anello chiuso») =====================
+   Corpo rigido con inerzia J (matrice piena), ruote di reazione (assi = colonne di W, momenti hᵢ) e magnetotorquer, su orbita circolare:
+     J ω̇ = −ω × (J ω + W h) − W τ + T_gg + (m + D) × B + T_c,   ḣ = τ,   q̇ = ½ q ⊗ ω
+   q porta i vettori del corpo nel riferimento inerziale (scalare per ultimo, come rk4 della rotazione libera); A = qToA(q) va dal riferimento al corpo.
+   T_gg = 3μ/r³ r̂ × (J r̂) con r̂ in assi corpo; B dal dipolo inclinato di magEci («Determinazione»), con il modulo μ₀m/(4π r³).
+   Fasi: 1 detumbling con B-dot; 2 manovra (Wie, legge a quaternione con limite di velocità, oppure Lyapunov); 3 puntamento (PD, poli, LQR)
+   con scarico delle ruote m = k (h × B)/|B|². Modello lineare in LVLH: x = [φ θ ψ φ̇ θ̇ ψ̇], J ẍ + G ẋ + K_s x = u (Wie, cap. 7). */
+const CC_SW = 1 * D2R;                       // dalla manovra al puntamento quando l'errore scende sotto 1°
+const CC_POLE = [-72.8 * D2R, (90 - TILT) * D2R];   // polo nord geomagnetico come in magEci: longitudine, latitudine
+const ccEye = n => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
+const ccMM = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
+const ccTr = A => A[0].map((_, j) => A.map(r => r[j]));
+const ccLc = (A, B, a, b) => A.map((r, i) => r.map((x, j) => a * x + b * B[i][j]));
+const ccFro = A => Math.sqrt(A.reduce((s, r) => s + r.reduce((u, x) => u + x * x, 0), 0));
+function ccSolve(A, B) {                     // A X = B, Gauss con pivot parziale; null se A è singolare
+  const n = A.length, m = B[0].length, M = A.map((r, i) => r.concat(B[i]));
+  const sc = Math.max(...A.map(r => Math.max(...r.map(Math.abs)))) || 1;
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (!(Math.abs(M[p][c]) > 1e-15 * sc)) return null;
+    if (p !== c) { const tmp = M[c]; M[c] = M[p]; M[p] = tmp; }
+    for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; if (f) for (let k = c; k < n + m; k++) M[r][k] -= f * M[c][k]; }
+  }
+  const X = Array.from({ length: n }, () => new Array(m).fill(0));
+  for (let r = n - 1; r >= 0; r--) for (let j = 0; j < m; j++) {
+    let s = M[r][n + j]; for (let k = r + 1; k < n; k++) s -= M[r][k] * X[k][j];
+    X[r][j] = s / M[r][r];
+  }
+  return X;
+}
+function ccRank(M) {                          // rango con le colonne normalizzate (scale molto diverse: n² contro 1/J)
+  const C = ccTr(M).map(c => { const s = Math.hypot(...c); return s > 0 ? c.map(x => x / s) : null; }).filter(Boolean);
+  if (!C.length) return 0;
+  const A = ccTr(C), rows = A.length, cols = A[0].length; let r = 0;
+  for (let c = 0; c < cols && r < rows; c++) {
+    let p = r; for (let i = r + 1; i < rows; i++) if (Math.abs(A[i][c]) > Math.abs(A[p][c])) p = i;
+    if (Math.abs(A[p][c]) < 1e-9) continue;
+    const tmp = A[r]; A[r] = A[p]; A[p] = tmp;
+    for (let i = r + 1; i < rows; i++) { const f = A[i][c] / A[r][c]; for (let k = c; k < cols; k++) A[i][k] -= f * A[r][k]; }
+    r++;
+  }
+  return r;
+}
+function ccCharPoly(A) {                      // Faddeev-LeVerrier: coefficienti di det(sI − A), dal grado 0 al grado n (monico)
+  const n = A.length, c = new Array(n + 1).fill(0); c[n] = 1;
+  let M = ccEye(n).map(r => r.map(() => 0));
+  for (let k = 1; k <= n; k++) {
+    M = ccMM(A, M); for (let i = 0; i < n; i++) M[i][i] += c[n - k + 1];
+    const AM = ccMM(A, M); let tr = 0; for (let i = 0; i < n; i++) tr += AM[i][i];
+    c[n - k] = -tr / k;
+  }
+  return c;
+}
+function ccRoots(c) {                         // radici di un polinomio monico (Durand-Kerner), come coppie [re, im]
+  const n = c.length - 1, R = 1 + Math.max(...c.slice(0, n).map(Math.abs)) ** (1 / n);
+  let z = Array.from({ length: n }, (_, k) => [R * Math.cos(2 * Math.PI * k / n + 0.4), R * Math.sin(2 * Math.PI * k / n + 0.4)]);
+  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+  for (let it = 0; it < 2000; it++) {
+    let mv = 0;
+    z = z.map((zi, i) => {
+      let p = [1, 0]; for (let k = n - 1; k >= 0; k--) { p = mul(p, zi); p[0] += c[k]; }
+      let d = [1, 0]; z.forEach((zj, j) => { if (j !== i) d = mul(d, [zi[0] - zj[0], zi[1] - zj[1]]); });
+      const s = div(p, d); mv = Math.max(mv, Math.hypot(s[0], s[1]) / Math.max(1e-300, Math.hypot(zi[0], zi[1])));
+      return [zi[0] - s[0], zi[1] - s[1]];
+    });
+    if (mv < 1e-15) break;
+  }
+  return z.map(v => [v[0], Math.abs(v[1]) < 1e-12 * Math.hypot(v[0], v[1]) ? 0 : v[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+function ccEig(Acl) {                         // autovalori del sistema chiuso: beccheggio (θ) e rollio-imbardata (φ, ψ) separati se K non li lega
+  const ip = [1, 4], ir = [0, 2, 3, 5], sub = ix => ix.map(i => ix.map(j => Acl[i][j]));
+  let cross = 0, big = 0; Acl.forEach((r, i) => r.forEach((x, j) => { big = Math.max(big, Math.abs(x)); if (ip.includes(i) !== ip.includes(j)) cross = Math.max(cross, Math.abs(x)); }));
+  if (cross > 1e-12 * big) return ccRoots(ccCharPoly(Acl));
+  const p = ccCharPoly(sub(ip)), d = p[1] * p[1] - 4 * p[0];
+  const pit = d >= 0 ? [[(-p[1] - Math.sqrt(d)) / 2, 0], [(-p[1] + Math.sqrt(d)) / 2, 0]] : [[-p[1] / 2, -Math.sqrt(-d) / 2], [-p[1] / 2, Math.sqrt(-d) / 2]];
+  return pit.concat(ccRoots(ccCharPoly(sub(ir)))).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+/* ---------- modello lineare in LVLH e progetto dei guadagni ---------- */
+// x = [φ θ ψ φ̇ θ̇ ψ̇] (rollio attorno alla velocità, beccheggio attorno a −normale, imbardata attorno al nadir), u = coppia sul corpo.
+// J ẍ + G ẋ + K_s x = u, K_s = n² diag(4(I_y − I_z), 3(I_x − I_z), I_y − I_x), G = n (I_x − I_y + I_z) [[0 0 −1] [0 0 0] [1 0 0]].
+// Puntamento inerziale: K_s = G = 0 (il gradiente di gravità resta un disturbo).
+function ccLin(Jd, n, lvlh) {
+  const [Ix, Iy, Iz] = Jd, n2 = lvlh ? n * n : 0, g = lvlh ? n * (Ix - Iy + Iz) : 0;
+  const Ks = [4 * n2 * (Iy - Iz), 3 * n2 * (Ix - Iz), n2 * (Iy - Ix)], G = [[0, 0, -g], [0, 0, 0], [g, 0, 0]];
+  const A = Array.from({ length: 6 }, () => new Array(6).fill(0)), B = Array.from({ length: 6 }, () => [0, 0, 0]);
+  for (let i = 0; i < 3; i++) {
+    A[i][i + 3] = 1; A[i + 3][i] = -Ks[i] / Jd[i];
+    for (let j = 0; j < 3; j++) A[i + 3][j + 3] = -G[i][j] / Jd[i];
+    B[i + 3][i] = 1 / Jd[i];
+  }
+  return { A, B, Ks, G, Jd };
+}
+function ccAcker(A, b, poly) {                 // Ackermann: K = [0 … 0 1] 𝒞⁻¹ φ(A), con φ(s) = Σ poly[k] sᵏ (monico)
+  const n = A.length, C = [], Ak = [ccEye(n)];
+  let v = b.map(x => [x]);
+  for (let k = 0; k < n; k++) { C.push(v.map(r => r[0])); v = ccMM(A, v); }
+  for (let k = 1; k <= n; k++) Ak.push(ccMM(A, Ak[k - 1]));
+  let phi = Ak[n].map(r => r.slice()); for (let k = 0; k < n; k++) phi = ccLc(phi, Ak[k], 1, poly[k]);
+  const Ci = ccSolve(ccTr(C), ccEye(n)); if (!Ci) return null;      // 𝒞 ha per colonne b, Ab, …
+  return ccMM([Ci[n - 1]], phi)[0];
+}
+function ccPolePlace(L, wn, z) {             // ogni asse: Ackermann sul sottosistema con la sua rigidezza, poi si toglie l'accoppiamento giroscopico G
+  const K = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
+  for (let i = 0; i < 3; i++) {
+    const k = ccAcker([[0, 1], [-L.Ks[i] / L.Jd[i], 0]], [0, 1 / L.Jd[i]], [wn * wn, 2 * z * wn]);
+    if (!k) return null;
+    K[i][i] = k[0]; K[i][i + 3] = k[1];
+    for (let j = 0; j < 3; j++) K[i][j + 3] -= L.G[i][j];
+  }
+  return K;
+}
+const ccPD = (L, wn, z) => [0, 1, 2].map(i => [0, 1, 2, 3, 4, 5].map(j => j === i ? L.Jd[i] * wn * wn : j === i + 3 ? 2 * z * wn * L.Jd[i] : 0));
+function ccLyap(Ac, Qc) {                     // Acᵀ P + P Ac = −Qc, con il prodotto di Kronecker: (I ⊗ Acᵀ + Acᵀ ⊗ I) vec P = −vec Qc
+  const n = Ac.length, N = n * n, M = Array.from({ length: N }, () => new Array(N).fill(0)), rhs = [];
+  for (let i = 0; i < n; i++) for (let a = 0; a < n; a++) {
+    const r = i * n + a; rhs.push([-Qc[a][i]]);
+    for (let b = 0; b < n; b++) M[r][i * n + b] += Ac[b][a];     // (I ⊗ Acᵀ): P[b][i] con peso Acᵀ[a][b]
+    for (let j = 0; j < n; j++) M[r][j * n + a] += Ac[j][i];     // (Acᵀ ⊗ I): P[a][j] con peso Acᵀ[i][j]
+  }
+  const x = ccSolve(M, rhs); if (!x) return null;
+  const P = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_, i) => x[i * n + a][0]));
+  return P.map((r, i) => r.map((v, j) => (v + P[j][i]) / 2));
+}
+function ccCare(A, B, Q, R, K0) {             // Riccati algebrica con Newton-Kleinman (Kleinman, 1968), partendo da un K0 stabilizzante
+  const Ri = ccSolve(R, ccEye(R.length)), Bt = ccTr(B);
+  let K = K0, P = null, it = 0;
+  for (; it < 60; it++) {
+    const Ac = ccLc(A, ccMM(B, K), 1, -1), Pn = ccLyap(Ac, ccLc(Q, ccMM(ccMM(ccTr(K), R), K), 1, 1));
+    if (!Pn) return null;
+    const Kn = ccMM(Ri, ccMM(Bt, Pn)), dK = ccFro(ccLc(Kn, K, 1, -1)) / Math.max(1e-300, ccFro(Kn));
+    P = Pn; K = Kn;
+    if (dK < 1e-14) { it++; break; }
+  }
+  const PA = ccMM(P, A), Res = ccLc(ccLc(ccTr(PA), PA, 1, 1), ccLc(ccMM(ccMM(P, B), ccMM(Ri, ccMM(Bt, P))), Q, -1, 1), 1, 1);
+  const pd = ccSolve(P, ccEye(P.length)) !== null && P.every((r, i) => r[i] > 0);
+  return { P, K, it, res: ccFro(Res) / ccFro(Q), pd };
+}
+function ccCtrb(L) {                          // rango di [B AB … A⁵B]; osservabilità con i soli angoli e con i soli giroscopi
+  const C = [], v = []; let M = L.B;
+  for (let k = 0; k < 6; k++) { C.push(...ccTr(M)); M = ccMM(L.A, M); }
+  const obs = Cm => { const O = []; let X = Cm; for (let k = 0; k < 6; k++) { O.push(...X); X = ccMM(X, L.A); } return ccRank(ccTr(O)); };
+  const Ca = [0, 1, 2].map(i => [0, 1, 2, 3, 4, 5].map(j => +(j === i))), Cg = [0, 1, 2].map(i => [0, 1, 2, 3, 4, 5].map(j => +(j === i + 3)));
+  return { c: ccRank(ccTr(C)), oa: obs(Ca), og: obs(Cg) };
+}
+
+/* ---------- orbita, campo, assetto voluto ---------- */
+function ccEnv(P, tm) {                       // versore di r (inerziale) e campo magnetico (T) al tempo tm
+  const u = P.u0 + P.n * tm, cu = Math.cos(u), su = Math.sin(u);
+  const r = [P.cO * cu - P.sO * su * P.ci, P.sO * cu + P.cO * su * P.ci, su * P.si];
+  const lo = CC_POLE[0] + P.g0 + K.OMEGA_E * tm, cl = Math.cos(CC_POLE[1]);
+  const m = [-cl * Math.cos(lo), -cl * Math.sin(lo), -Math.sin(CC_POLE[1])], mr = m[0] * r[0] + m[1] * r[1] + m[2] * r[2], b = MAG / P.a ** 3;
+  return { r, B: [b * (3 * mr * r[0] - m[0]), b * (3 * mr * r[1] - m[1]), b * (3 * mr * r[2] - m[2])] };
+}
+function ccDes(P, r) {                        // assetto voluto: LVLH (x lungo la velocità, y = −normale, z al nadir) o fisso nello spazio
+  if (P.target !== 'lvlh') return { q: P.qT, wd: [0, 0, 0] };
+  const hn = P.hn, x = cross(hn, r);
+  return { q: aToQ([x, [-hn[0], -hn[1], -hn[2]], [-r[0], -r[1], -r[2]]]), wd: [0, -P.n, 0] };
+}
+function ccOrbitSetup(P, hKm, iDeg, OmDeg, uDeg, date) {
+  P.a = RE + hKm * 1e3; P.n = Math.sqrt(MU / P.a ** 3); P.Torb = 2 * Math.PI / P.n;
+  const i = iDeg * D2R, O = OmDeg * D2R;
+  P.ci = Math.cos(i); P.si = Math.sin(i); P.cO = Math.cos(O); P.sO = Math.sin(O); P.u0 = uDeg * D2R;
+  P.hn = [P.sO * P.si, -P.cO * P.si, P.ci]; P.g0 = K.gmst(date); P.inc = iDeg;
+  return P;
+}
+
+/* ---------- simulazione ---------- */
+// ic = { q0, w0, J, D, ctrl, seed }; restituisce { step(n) → true a fine corsa, out }
+function ccSim(P, ic) {
+  const J = ic.J || P.J, Ji = arInv3(J), W = P.W, nw = W.length, dt = P.dt, N = Math.max(1, Math.round(P.T / dt)), g3 = 3 * P.n * P.n;
+  const D = ic.D || P.D, Tc = P.Tc, ctrl = ic.ctrl !== false, sens = P.sens, Rn = rng(ic.seed || 1), env = P.env;
+  const every = Math.max(1, Math.ceil(N / (ic.ns || 2400))), lite = !!ic.lite;
+  let q = qnorm(ic.q0), w = ic.w0.slice(), h = new Array(nw).fill(0), k = 0, Bprev = null;
+  let phase = !ctrl ? 0 : P.phases === 'auto' || P.phases === 'det' ? 1 : P.phases === 'slew' ? 2 : 3;
+  const bias = sens ? [0, 1, 2].map(() => sens.bias * (Rn.u() < 0.5 ? -1 : 1)) : [0, 0, 0];
+  const o = { t: [], e: [], w: [[], [], []], h: W.map(() => []), m: [[], [], []], Tw: [], Tm: [], Tg: [], Td: [], q: [], qd: [], b: [], nd: [], ph: [],
+    marks: [], hMax: 0, mInt: 0, last: 0, fin: 0, finMax: 0, finN: 0, tDet: null, tSlew: null, settle: null, req: P.req, T: N * dt, H0: null, dH: 0, E: [] };
+  let e0 = P.env0 = ccEnv(P, 0);
+  const tau = new Array(nw).fill(0), mt = [0, 0, 0], Tw = [0, 0, 0];
+  const der = (q, w, hh, r, B, dq, dw) => {       // derivate di q e ω; hh = momenti delle ruote nell'istante dello stadio
+    const x = q[0], y = q[1], z = q[2], s = q[3];
+    const a00 = s * s + x * x - y * y - z * z, a01 = 2 * (x * y + z * s), a02 = 2 * (x * z - y * s);
+    const a10 = 2 * (x * y - z * s), a11 = s * s - x * x + y * y - z * z, a12 = 2 * (y * z + x * s);
+    const a20 = 2 * (x * z + y * s), a21 = 2 * (y * z - x * s), a22 = s * s - x * x - y * y + z * z;
+    let H0 = J[0][0] * w[0] + J[0][1] * w[1] + J[0][2] * w[2], H1 = J[1][0] * w[0] + J[1][1] * w[1] + J[1][2] * w[2], H2 = J[2][0] * w[0] + J[2][1] * w[1] + J[2][2] * w[2];
+    for (let i = 0; i < nw; i++) { H0 += W[i][0] * hh[i]; H1 += W[i][1] * hh[i]; H2 += W[i][2] * hh[i]; }
+    let T0 = -(w[1] * H2 - w[2] * H1) + Tw[0] + Tc[0], T1 = -(w[2] * H0 - w[0] * H2) + Tw[1] + Tc[1], T2 = -(w[0] * H1 - w[1] * H0) + Tw[2] + Tc[2];
+    if (env.gg) {
+      const r0 = a00 * r[0] + a01 * r[1] + a02 * r[2], r1 = a10 * r[0] + a11 * r[1] + a12 * r[2], r2 = a20 * r[0] + a21 * r[1] + a22 * r[2];
+      const j0 = J[0][0] * r0 + J[0][1] * r1 + J[0][2] * r2, j1 = J[1][0] * r0 + J[1][1] * r1 + J[1][2] * r2, j2 = J[2][0] * r0 + J[2][1] * r1 + J[2][2] * r2;
+      T0 += g3 * (r1 * j2 - r2 * j1); T1 += g3 * (r2 * j0 - r0 * j2); T2 += g3 * (r0 * j1 - r1 * j0);
+    }
+    if (env.mag) {
+      const b0 = a00 * B[0] + a01 * B[1] + a02 * B[2], b1 = a10 * B[0] + a11 * B[1] + a12 * B[2], b2 = a20 * B[0] + a21 * B[1] + a22 * B[2];
+      const d0 = mt[0] + D[0], d1 = mt[1] + D[1], d2 = mt[2] + D[2];
+      T0 += d1 * b2 - d2 * b1; T1 += d2 * b0 - d0 * b2; T2 += d0 * b1 - d1 * b0;
+    }
+    dw[0] = Ji[0][0] * T0 + Ji[0][1] * T1 + Ji[0][2] * T2; dw[1] = Ji[1][0] * T0 + Ji[1][1] * T1 + Ji[1][2] * T2; dw[2] = Ji[2][0] * T0 + Ji[2][1] * T1 + Ji[2][2] * T2;
+    dq[0] = 0.5 * (s * w[0] + y * w[2] - z * w[1]); dq[1] = 0.5 * (s * w[1] - x * w[2] + z * w[0]);
+    dq[2] = 0.5 * (s * w[2] + x * w[1] - y * w[0]); dq[3] = -0.5 * (x * w[0] + y * w[1] + z * w[2]);
+  };
+  const k1q = [0, 0, 0, 0], k2q = [0, 0, 0, 0], k3q = [0, 0, 0, 0], k4q = [0, 0, 0, 0], k1w = [0, 0, 0], k2w = [0, 0, 0], k3w = [0, 0, 0], k4w = [0, 0, 0];
+  const qs = [0, 0, 0, 0], ws = [0, 0, 0], hs = new Array(nw).fill(0);
+  const clipV = (v, lim) => { const mx = Math.max(Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])); return mx > lim ? v.map(x => x * lim / mx) : v; };
+  const Hin = () => { const Hb = mv3(J, w); for (let i = 0; i < nw; i++) for (let j = 0; j < 3; j++) Hb[j] += W[i][j] * h[i]; return qrot(q, Hb); };
+  if (ic.cons) o.H0 = Hin();
+  function control(tm, r, B, des) {
+    tau.fill(0); mt[0] = mt[1] = mt[2] = 0;
+    // misure
+    let qm = q, wm = w;
+    if (sens) {
+      qm = qnorm(qmul(q, [Rn.g() * sens.st / 2, Rn.g() * sens.st / 2, Rn.g() * sens.st / 2, 1]));
+      const sw = sens.arw / Math.sqrt(dt); wm = [0, 1, 2].map(j => w[j] + bias[j] + Rn.g() * sw);
+    }
+    const A = qToA(q), Bb = mv3(A, B), B2 = dot3(Bb, Bb);
+    const dq = qmul([-des.q[0], -des.q[1], -des.q[2], des.q[3]], qm), sg = dq[3] < 0 ? -1 : 1, ang = 2 * Math.acos(Math.min(1, Math.abs(dq[3])));
+    const Ae = qToA(dq), wdB = mv3(Ae, des.wd), we = [wm[0] - wdB[0], wm[1] - wdB[1], wm[2] - wdB[2]];
+    if (phase === 1 && P.phases === 'auto' && Math.hypot(wm[0], wm[1], wm[2]) < P.wthr) { phase = 2; o.tDet = tm; o.marks.push(tm); }
+    if (phase === 2 && P.phases === 'auto' && ang < CC_SW) { phase = 3; o.tSlew = tm; o.marks.push(tm); }
+    if (phase === 1) {                              // B-dot: −k Ḃ (differenza finita del magnetometro) oppure k (ω × B)
+      if (env.mag && B2 > 0) {
+        let v = null;
+        if (P.bdot === 'wxb') v = cross(wm, Bb);
+        else if (Bprev) v = [0, 1, 2].map(j => -(Bb[j] - Bprev[j]) / dt);
+        if (v) { const g = P.kb / B2; const c = clipV(v.map(x => x * g), P.mm); mt[0] = c[0]; mt[1] = c[1]; mt[2] = c[2]; }
+      }
+      Bprev = Bb; return;
+    }
+    Bprev = Bb;
+    const Hw = [0, 0, 0]; for (let i = 0; i < nw; i++) for (let j = 0; j < 3; j++) Hw[j] += W[i][j] * h[i];
+    const Jw = mv3(J, wm), gyro = cross(wm, [Jw[0] + Hw[0], Jw[1] + Hw[1], Jw[2] + Hw[2]]);
+    let Tcmd;
+    if (phase === 2) {                              // manovra: feedforward giroscopico e di inseguimento più retroazione sul quaternione
+      const ev = [sg * dq[0], sg * dq[1], sg * dq[2]], ff = mv3(J, cross(we, wdB));
+      if (P.slew === 'lyap') Tcmd = [0, 1, 2].map(j => gyro[j] - ff[j] - P.skp * ev[j] - P.skd * we[j]);
+      else {
+        const en = Math.hypot(ev[0], ev[1], ev[2]), f = en > P.sL ? P.sL / en : 1;
+        const v = mv3(J, [0, 1, 2].map(j => 2 * P.sk * f * ev[j] + P.sc * we[j]));
+        Tcmd = [0, 1, 2].map(j => gyro[j] - ff[j] - v[j]);
+      }
+    } else {                                        // puntamento: u = −K x sul modello lineare, più la compensazione di ω × h
+      const x = [2 * sg * dq[0], 2 * sg * dq[1], 2 * sg * dq[2], we[0], we[1], we[2]], gw = cross(wm, Hw);
+      Tcmd = P.K.map((r, j) => -r.reduce((s, kk, i) => s + kk * x[i], 0) + gw[j]);
+    }
+    // ruote: τ = −W⁺ T, poi limite di coppia (stessa direzione) e di momento (saturazione vera)
+    let mx = 0;
+    for (let i = 0; i < nw; i++) { tau[i] = -(P.Wp[i][0] * Tcmd[0] + P.Wp[i][1] * Tcmd[1] + P.Wp[i][2] * Tcmd[2]); mx = Math.max(mx, Math.abs(tau[i])); }
+    if (mx > P.tw) for (let i = 0; i < nw; i++) tau[i] *= P.tw / mx;
+    for (let i = 0; i < nw; i++) { const up = (P.hw - h[i]) / dt, dn = (-P.hw - h[i]) / dt; tau[i] = Math.min(Math.max(tau[i], Math.min(0, dn)), Math.max(0, up)); }
+    if (P.unl && env.mag && B2 > 0) { const c = clipV(cross(Hw, Bb).map(x => x * P.ku / B2), P.mm); mt[0] = c[0]; mt[1] = c[1]; mt[2] = c[2]; }
+  }
+  function record(tm, e1, des, force) {
+    const A = qToA(q), dq = qmul([-des.q[0], -des.q[1], -des.q[2], des.q[3]], q), err = 2 * Math.acos(Math.min(1, Math.abs(dq[3])));
+    if (err > o.req) o.last = tm;
+    if (tm >= 0.9 * N * dt - 1e-9) { o.fin += err; o.finN++; o.finMax = Math.max(o.finMax, err); }
+    if (k % every && !force) return;
+    const Bb = mv3(A, e1.B), rb = mv3(A, e1.r), jr = mv3(J, rb), Tg = env.gg ? cross(rb, jr).map(x => x * g3) : [0, 0, 0];
+    const Tm = env.mag ? cross(mt, Bb) : [0, 0, 0], Td = [0, 1, 2].map(j => (env.mag ? cross(D, Bb)[j] : 0) + Tc[j]);
+    o.t.push(tm); o.e.push(err);
+    for (let j = 0; j < 3; j++) { o.w[j].push(w[j]); o.m[j].push(mt[j]); }
+    for (let i = 0; i < nw; i++) o.h[i].push(h[i]);
+    o.ph.push(phase);
+    if (lite) return;
+    o.Tw.push(Math.hypot(Tw[0], Tw[1], Tw[2])); o.Tm.push(Math.hypot(...Tm)); o.Tg.push(Math.hypot(...Tg)); o.Td.push(Math.hypot(...Td));
+    o.q.push(q.slice()); o.qd.push(dq[3] < 0 ? dq.map(x => -x) : dq); o.b.push(unit3(Bb)); o.nd.push(mv3(qToA(des.q), e1.r).map(x => -x));
+  }
+  function step(nmax) {
+    const end = Math.min(N, k + nmax);
+    for (; k < end; k++) {
+      const tm = k * dt, e1 = e0, e2 = ccEnv(P, tm + dt / 2), e3 = ccEnv(P, tm + dt), des = ccDes(P, e1.r);
+      if (ctrl) control(tm, e1.r, e1.B, des);
+      Tw[0] = Tw[1] = Tw[2] = 0; for (let i = 0; i < nw; i++) for (let j = 0; j < 3; j++) Tw[j] -= W[i][j] * tau[i];
+      record(tm, e1, des);
+      o.mInt += Math.hypot(mt[0], mt[1], mt[2]) * dt;
+      // RK4 su q e ω; h varia linearmente nel passo (τ costante)
+      der(q, w, h, e1.r, e1.B, k1q, k1w);
+      for (let j = 0; j < 4; j++) qs[j] = q[j] + k1q[j] * dt / 2; for (let j = 0; j < 3; j++) ws[j] = w[j] + k1w[j] * dt / 2; for (let i = 0; i < nw; i++) hs[i] = h[i] + tau[i] * dt / 2;
+      der(qs, ws, hs, e2.r, e2.B, k2q, k2w);
+      for (let j = 0; j < 4; j++) qs[j] = q[j] + k2q[j] * dt / 2; for (let j = 0; j < 3; j++) ws[j] = w[j] + k2w[j] * dt / 2;
+      der(qs, ws, hs, e2.r, e2.B, k3q, k3w);
+      for (let j = 0; j < 4; j++) qs[j] = q[j] + k3q[j] * dt; for (let j = 0; j < 3; j++) ws[j] = w[j] + k3w[j] * dt; for (let i = 0; i < nw; i++) hs[i] = h[i] + tau[i] * dt;
+      der(qs, ws, hs, e3.r, e3.B, k4q, k4w);
+      for (let j = 0; j < 4; j++) q[j] += dt / 6 * (k1q[j] + 2 * k2q[j] + 2 * k3q[j] + k4q[j]);
+      for (let j = 0; j < 3; j++) w[j] += dt / 6 * (k1w[j] + 2 * k2w[j] + 2 * k3w[j] + k4w[j]);
+      for (let i = 0; i < nw; i++) { h[i] += tau[i] * dt; o.hMax = Math.max(o.hMax, Math.abs(h[i])); }
+      q = qnorm(q); e0 = e3;
+      if (ic.cons) { const Hn = Hin(); o.dH = Math.max(o.dH, Math.hypot(Hn[0] - o.H0[0], Hn[1] - o.H0[1], Hn[2] - o.H0[2]) / Math.hypot(...o.H0)); }
+      if (ic.energy) o.E.push(0.5 * dot3(w, mv3(J, w)));
+    }
+    if (k >= N) {
+      const tm = N * dt, des = ccDes(P, e0.r); record(tm, e0, des, true);
+      o.settle = o.last >= tm - 1e-9 ? null : o.last;
+      o.finMean = o.finN ? o.fin / o.finN : null; o.mMean = o.mInt / tm; o.wEnd = w.slice(); o.qEnd = q.slice(); o.hEnd = h.slice();
+      return true;
+    }
+    return false;
+  }
+  return { step, out: o };
+}
+
+/* ---------- controllo in anello chiuso: campi, esempio, simulazione, vista ---------- */
+const CC_NUM = ['ccJxx', 'ccJyy', 'ccJzz', 'ccJxy', 'ccJxz', 'ccJyz', 'ccA1', 'ccA2', 'ccA3', 'ccWx', 'ccWy', 'ccWz', 'ccH', 'ccI', 'ccO', 'ccU',
+  'ccDx', 'ccDy', 'ccDz', 'ccSx', 'ccSy', 'ccSz', 'ccRx', 'ccRy', 'ccRz', 'ccTw', 'ccHw', 'ccMm', 'ccKb', 'ccWt', 'ccWm', 'ccSn', 'ccWn', 'ccZ',
+  'ccQa', 'ccQw', 'ccQt', 'ccReq', 'ccKu', 'ccSt', 'ccArw', 'ccBi', 'ccT', 'ccDt', 'ccN', 'ccSI', 'ccSW', 'ccSD'];
+const CC_SEL = ['ccRw', 'ccPh', 'ccTg', 'ccBd', 'ccSl', 'ccLaw', 'ccUl', 'ccSe'];
+const CC_IDS = CC_NUM.concat(CC_SEL, ['ccDate']);
+const CC_CH = ['ch-cc1', 'ch-cc2', 'ch-cc3', 'ch-cc4', 'ch-cc5'];
+const CC = { s: null, o: null, i: 0, play: !RM, raf: 0, prev: 0, v3: null, mc: null };
+const EX_CC = { ccJxx: '5', ccJyy: dc('5.6'), ccJzz: dc('3.4'), ccJxy: dc('0.05'), ccJxz: dc('-0.03'), ccJyz: dc('0.04'), ccA1: '40', ccA2: '20', ccA3: '-30',
+  ccWx: dc('1.5'), ccWy: '-1', ccWz: dc('1.2'), ccH: '650', ccI: dc('97.99'), ccO: '0', ccU: '0', ccDate: '2026-03-20 14:46', ccDx: dc('0.05'), ccDy: dc('0.05'), ccDz: dc('0.1'),
+  ccTw: dc('0.02'), ccHw: dc('0.06'), ccMm: '5', ccWt: dc('0.3'), ccWm: dc('0.4'), ccWn: dc('0.1'), ccZ: dc('0.7'), ccReq: dc('0.1'), ccSe: 'n', ccSt: '10', ccArw: dc('0.15'), ccBi: '1',
+  ccN: '30', ccSI: '10', ccSW: '3', ccSD: dc('0.2') };
+const ccPh = k => [t('senza controllo', 'no control'), 'detumbling', t('manovra', 'slew'), t('puntamento', 'pointing')][k];
+const ccAng = x => { const a = angSel(x); return nice(x * a.f, x * a.f < 0.1 ? 4 : x * a.f < 10 ? 3 : 1) + (a.u === '°' ? '°' : '″'); };
+function ccUi() { const lq = $('ccLaw').value === 'lqr'; $('ccPdF').hidden = lq; $('ccLqF').hidden = !lq; $('ccSeF').hidden = $('ccSe').value !== 'n'; }
+function solveCc() {
+  K.clear('cmf-cc');
+  const { v, err } = readF(CC_NUM), warn = err ? [err] : [], info = [];
+  positive(v, ['ccJxx', 'ccJyy', 'ccJzz', 'ccH', 'ccTw', 'ccHw', 'ccMm', 'ccKb', 'ccWt', 'ccWm', 'ccSn', 'ccWn', 'ccZ', 'ccQa', 'ccQw', 'ccQt', 'ccReq', 'ccKu', 'ccSt', 'ccArw', 'ccT', 'ccDt', 'ccN'], warn);
+  const neg = ['ccBi', 'ccSI', 'ccSW', 'ccSD'].filter(id => v[id] != null && v[id] < 0);
+  neg.forEach(id => { K.bad(id); v[id] = null; }); if (neg.length) warn.push(t('Non possono essere negativi: ', 'These cannot be negative: ') + neg.map(lab).join(', ') + '.');
+  const g = (id, d, txt) => { if (v[id] == null) { K.der(id, d, txt || dv(d)); return d; } return v[id]; };
+  const vec = ids => ids.map(id => g(id, 0, '0'));
+  const ph = $('ccPh').value || 'auto', lvlh = $('ccTg').value !== 'in', useW = ph !== 'det', useM = ph === 'det' || ph === 'auto' || $('ccUl').value !== 'no';
+  const miss = ['ccJxx', 'ccJyy', 'ccJzz', 'ccH'].concat(useW ? ['ccTw', 'ccHw'] : [], useM ? ['ccMm'] : []).filter(id => v[id] == null);
+  if (miss.length) return { err: t('Per simulare servono: ', 'To simulate the page needs: ') + miss.map(lab).join(', ') + '.', warn };
+  const [Jxy, Jxz, Jyz] = vec(['ccJxy', 'ccJxz', 'ccJyz']);
+  const J = [[v.ccJxx, Jxy, Jxz], [Jxy, v.ccJyy, Jyz], [Jxz, Jyz, v.ccJzz]], pm = jacobiEig(J).val;
+  if (!(pm[2] > 0) || pm[0] > (pm[1] + pm[2]) * (1 + 1e-12))
+    return { err: t('Questa matrice non è l\'inerzia di un corpo vero: i momenti principali sono ', 'This matrix is not the inertia of a real body: the principal moments are ') + pm.map(x => S(x, 4)).join(SEPV) +
+      t(' kg·m². Devono essere positivi e ognuno al più la somma degli altri due.', ' kg·m². They must be positive and each at most the sum of the other two.'), warn };
+  if (v.ccH < 150) { K.bad('ccH'); return { err: t('Sotto 150 km l\'orbita decade in poche ore: dai una quota più alta.', 'Below 150 km the orbit decays in hours: give a higher altitude.'), warn }; }
+  const inc = g('ccI', 0), Om = g('ccO', 0), u0 = g('ccU', 0), ds = $('ccDate').value.trim(), date = dtDate(ds);
+  if (!ds) K.der('ccDate', 0, '2026-03-20 14:46');
+  if (!date) { K.bad('ccDate'); return { err: t('Scrivi l\'istante così: 2026-03-20 14:46 (UTC).', 'Write the start time like this: 2026-03-20 14:46 (UTC).'), warn }; }
+  const P = { J, env: { gg: true, mag: true }, phases: ph, target: lvlh ? 'lvlh' : 'in' };
+  ccOrbitSetup(P, v.ccH, inc, Om, u0, date);
+  const dt = g('ccDt', 0.1), Tm = g('ccT', P.Torb / 60, nice(P.Torb / 60, 1));
+  if (dt > 1) { K.bad('ccDt'); return { err: t('Il passo va da 0,01 a 1 s: il controllo si aggiorna a ogni passo.', 'The step goes from 0.01 to 1 s: the control is updated at every step.'), warn }; }
+  if (Tm * 60 / dt > 400000) { K.bad('ccT'); return { err: t('Troppi passi: ', 'Too many steps: ') + fmt(Tm * 60 / dt, 0) + t('. Al più 400 000: accorcia il tempo o allunga il passo (con 0,1 s bastano ', '. At most 400 000: shorten the time or lengthen the step (with 0.1 s up to ') + fmt(40000 / 60, 0) + ' min).', warn }; }
+  if (Tm * 60 < 20 * dt) { K.bad('ccT'); return { err: t('Il tempo simulato deve valere almeno 20 passi.', 'The simulated time must be at least 20 steps.'), warn }; }
+  P.dt = dt; P.T = Tm * 60;
+  P.D = vec(['ccDx', 'ccDy', 'ccDz']);
+  const Ts = vec(['ccSx', 'ccSy', 'ccSz']), Ta = vec(['ccRx', 'ccRy', 'ccRz']); P.Tc = [0, 1, 2].map(j => Ts[j] + Ta[j]);
+  const ang = vec(['ccA1', 'ccA2', 'ccA3']).map(x => x * D2R), w0 = vec(['ccWx', 'ccWy', 'ccWz']).map(x => x * D2R);
+  // attuatori
+  const pyr = $('ccRw').value === 'pyr';
+  P.W = arAxes(pyr ? 'pyr' : 'o3', AR_B0); P.Wp = arPinv(P.W); P.tw = v.ccTw || 0; P.hw = v.ccHw || 0; P.mm = v.ccMm || 0;
+  const hcap = P.hw * Math.min(...[0, 1, 2].map(k => P.W.reduce((s, w) => s + Math.abs(w[k]), 0)));   // momento delle ruote lungo l'asse corpo più debole
+  // detumbling: guadagno di Avanzini e Giulietti (2012), k = 2n(1 + sin ξ) J_min, ξ = inclinazione sull'equatore geomagnetico (qui ≈ i)
+  const ia = Math.abs(inc) % 180, xi = Math.min(ia, 180 - ia), Jmin = pm[2], Jmax = pm[0], Jbar = (pm[0] + pm[1] + pm[2]) / 3;
+  P.bdot = $('ccBd').value === 'wxb' ? 'wxb' : 'bdot';
+  P.kb = g('ccKb', 2 * P.n * (1 + Math.sin(xi * D2R)) * Jmin);
+  P.wthr = g('ccWt', 5 * P.n * R2D) * D2R;
+  // manovra
+  P.slew = $('ccSl').value === 'lyap' ? 'lyap' : 'wie';
+  const wmax = g('ccWm', Math.min(1, 0.5 * hcap / Jmax * R2D)) * D2R;
+  const ws = g('ccSn', Math.min(1, Math.max(10 * P.n, (P.tw || 0.01) / (2 * Jmax * wmax))));
+  P.sk = ws * ws; P.sc = 2 * ws; P.sL = Math.min(0.99, wmax / ws); P.skp = 2 * Jbar * ws * ws; P.skd = 2 * Jbar * ws;
+  if (useW && ph !== 'point' && P.slew === 'wie' && Jmax * wmax > hcap) warn.push(t('Alla velocità massima il corpo ha J ω = ', 'At the largest rate the body has J ω = ') + S(Jmax * wmax, 3) +
+    t(' N·m·s, più di quanto le ruote possono prendere (', ' N·m·s, more than the wheels can take (') + S(hcap, 3) + t(' N·m·s): abbassa la velocità massima.', ' N·m·s): lower the largest rate.'));
+  // puntamento: modello lineare con i momenti sulla diagonale
+  const law = $('ccLaw').value || 'pd', Jd = [J[0][0], J[1][1], J[2][2]], L = ccLin(Jd, P.n, lvlh);
+  const wn = g('ccWn', 0.1), z = g('ccZ', 0.7);
+  if (z > 5) { K.bad('ccZ'); return { err: t('Uno smorzamento ζ oltre 5 non serve: i poli si separano e uno diventa lentissimo.', 'A damping ζ above 5 is of no use: the poles split and one becomes very slow.'), warn }; }
+  let Kg, care = null;
+  if (law === 'lqr') {
+    const qa = g('ccQa', 1) * D2R, qw = g('ccQw', 0.5) * D2R, qt = g('ccQt', P.tw || 0.01);
+    const Q = [0, 1, 2, 3, 4, 5].map(i => [0, 1, 2, 3, 4, 5].map(j => i === j ? (i < 3 ? 1 / (qa * qa) : 1 / (qw * qw)) : 0)), R = ccEye(3).map(r => r.map(x => x / (qt * qt)));
+    care = ccCare(L.A, L.B, Q, R, ccPolePlace(L, wn, z));
+    if (!care || !care.pd || !(care.res < 1e-6)) return { err: t('L\'equazione di Riccati non converge con questi pesi: prova un errore ammesso più grande o una coppia ammessa più piccola.', 'The Riccati equation does not converge with these weights: try a larger allowed error or a smaller allowed torque.'), warn };
+    Kg = care.K;
+  } else Kg = law === 'pp' ? ccPolePlace(L, wn, z) : ccPD(L, wn, z);
+  P.K = Kg;
+  const Acl = ccLc(L.A, ccMM(L.B, Kg), 1, -1), eig = ccEig(Acl), rk = ccCtrb(L), fast = Math.max(...eig.map(e => Math.hypot(e[0], e[1])));
+  if (ph !== 'det') {
+    if (eig.some(e => e[0] >= 0)) warn.push(t('Il puntamento lineare è instabile: un polo ha parte reale ', 'The linear pointing loop is unstable: a pole has real part ') + S(Math.max(...eig.map(e => e[0])), 3) + t(' rad/s. Aumenta ω<sub>n</sub>.', ' rad/s. Raise ω<sub>n</sub>.'));
+    if (fast * dt > 0.3) warn.push(t('Il polo più veloce, |λ| = ', 'The fastest pole, |λ| = ') + S(fast, 3) + t(' rad/s, è troppo vicino al passo di controllo: con |λ| Δt = ', ' rad/s, is too close to the control step: with |λ| Δt = ') + S(fast * dt, 2) +
+      t(' il comando tenuto fermo nel passo può far oscillare l\'anello. Rallenta la legge o accorcia il passo.', ' the command held over the step can make the loop oscillate. Slow the law down or shorten the step.'));
+  }
+  const xs = ccSolve([0, 1, 2].map(i => [0, 1, 2].map(j => Kg[i][j] + (i === j ? L.Ks[i] : 0))), P.Tc.map(x => [x]));   // a regime: (K_s + K_θ) x = T_c
+  P.req = g('ccReq', 0.1) * D2R;
+  P.unl = $('ccUl').value !== 'no'; P.ku = g('ccKu', 2 * P.n);
+  P.sens = $('ccSe').value === 'n' ? { st: g('ccSt', 10) / 3600 * D2R, arw: g('ccArw', 0.15) * D2R / 60, bias: g('ccBi', 1) * D2R / 3600 } : null;
+  P.qT = ccDes(Object.assign({}, P, { target: 'lvlh' }), ccEnv(P, 0).r).q;
+  const N = Math.round(g('ccN', 30)); if (N > 200) { K.bad('ccN'); warn.push(t('Al più 200 prove: la pagina ne fa 200.', 'At most 200 runs: the page runs 200.')); }
+  const mc = { N: Math.min(200, Math.max(1, N)), SI: Math.min(50, g('ccSI', 10)), SW: g('ccSW', 3), SD: g('ccSD', 0.2) };
+  return { P, ic: { q0: qmul(P.qT, eulToQ(ang[0], ang[1], ang[2])), w0 }, L, law, wn, z, Kg, eig, care, rk, xs, hcap, wmax, ws, xi, mc, warn, info, ph, lvlh };
+}
+function runCc() {
+  ccMcStop(true);
+  const s = solveCc(); if (booted) K.save({ m: tabs.get() });
+  if (s.err) {
+    K.msg('msg-cc', [s.err].concat(s.warn || []).join('<br>')); K.rows('out-cc', []); $('cc-gain').innerHTML = ''; CC_CH.forEach(noChart);
+    CC.s = CC.o = null; ccPose(); return;
+  }
+  const sim = ccSim(s.P, s.ic); sim.step(Infinity);
+  const o = sim.out, P = s.P, warn = s.warn.slice(), rows = [];
+  CC.s = s; CC.o = o; CC.i = Math.min(CC.i, o.t.length - 1);
+  if (o.settle == null && s.ph !== 'det') warn.push(t('L\'errore non resta sotto il requisito di ', 'The error does not stay below the requirement of ') + ccAng(P.req) + t(' entro la fine: allunga il tempo simulato o rivedi le leggi.', ' by the end: lengthen the simulated time or revise the laws.'));
+  if (s.ph === 'auto' && o.tDet == null) warn.push(t('Il detumbling non finisce: alla fine |ω| = ', 'Detumbling does not end: at the end |ω| = ') + S(Math.hypot(...o.wEnd) * R2D, 3) + t(' °/s, sopra la soglia. Il B-dot non scende sotto circa 2n = ', ' °/s, above the threshold. B-dot does not go below about 2n = ') + S(2 * P.n * R2D, 2) + ' °/s.');
+  if (P.hw && o.hMax > 0.999 * P.hw) warn.push(t('Almeno una ruota arriva al momento massimo: da lì non dà più coppia in quel verso e il puntamento ne risente.', 'At least one wheel reaches its largest momentum: from there it gives no more torque that way, and pointing suffers.'));
+  if (s.ph !== 'det') {
+    rows.push(['#', t('Puntamento', 'Pointing')]);
+    rows.push([t('Errore a regime', 'Steady-state error'), o.finMean != null ? ccAng(o.finMean) : '—', '', t('media nell\'ultimo 10 % del tempo; massimo ', 'mean over the last 10 % of the time; largest ') + ccAng(o.finMax), 'key']);
+    rows.push([t('Assestamento sotto il requisito', 'Settling below the requirement'), o.settle != null ? fmt(o.settle / 60, 1) : '—', o.settle != null ? 'min' : '', t('da lì l\'errore resta sotto ', 'from then on the error stays below ') + ccAng(P.req)]);
+    if (s.xs && Math.hypot(...P.Tc) > 0) rows.push([t('Errore previsto dalle coppie costanti', 'Error expected from the constant torques'), ccAng(Math.hypot(s.xs[0][0], s.xs[1][0], s.xs[2][0])), '', t('modello lineare: (K<sub>s</sub> + K<sub>θ</sub>) x = T<sub>c</sub>; senza azione integrale resta', 'linear model: (K<sub>s</sub> + K<sub>θ</sub>) x = T<sub>c</sub>; with no integral action it stays')]);
+  }
+  rows.push(['#', t('Fasi e attuatori', 'Phases and actuators')]);
+  if (s.ph === 'auto' || s.ph === 'det') rows.push([t('Fine del detumbling', 'End of detumbling'), o.tDet != null ? fmt(o.tDet / 60, 1) : '—', o.tDet != null ? 'min' : '', t('|ω| sotto ', '|ω| below ') + S(P.wthr * R2D, 3) + t(' °/s; k = ', ' °/s; k = ') + S(P.kb, 3) + ' N·m·s']);
+  if (s.ph === 'auto') rows.push([t('Durata della manovra', 'Slew duration'), o.tSlew != null && o.tDet != null ? fmt((o.tSlew - o.tDet) / 60, 1) : '—', o.tSlew != null ? 'min' : '', t('fino a 1° dagli assi voluti, a non più di ', 'down to 1° from the target axes, at most ') + S(s.wmax * R2D, 3) + ' °/s']);
+  rows.push([t('Velocità angolare alla fine', 'Angular rate at the end'), S(Math.hypot(...o.wEnd) * R2D, 3), '°/s', t('rispetto allo spazio; l\'orbita da sola dà n = ', 'with respect to space; the orbit alone gives n = ') + S(P.n * R2D, 3) + ' °/s']);
+  if (s.ph !== 'det') rows.push([t('Momento massimo delle ruote', 'Largest wheel momentum'), S(o.hMax, 3), 'N·m·s', fmt(100 * o.hMax / P.hw, 0) + t(' % del limite', ' % of the limit')]);
+  rows.push([t('Dipolo medio dei magnetotorquer', 'Mean magnetorquer dipole'), S(o.mMean, 3), 'A·m²', t('|m| medio su tutta la simulazione; limite ', 'mean |m| over the whole run; limit ') + S(P.mm, 3) + t(' per asse', ' per axis')]);
+  K.msg('msg-cc', warn.join('<br>'));
+  K.rows('out-cc', rows);
+  ccGain(s); ccCharts(o, P);
+  $('ccTm').max = o.t.length - 1; $('ccTm').value = Math.round(CC.i); ccShape(); ccPose(); ccStart();
+}
+function ccGain(s) {                      // guadagni, poli, ranghi
+  if (s.ph === 'det') { $('cc-gain').innerHTML = ''; return; }
+  const sym = ['φ', 'θ', 'ψ', 'φ̇', 'θ̇', 'ψ̇'], pol = s.eig.filter(e => e[1] >= 0);
+  const pt = e => S(e[0], 4) + (e[1] > 0 ? ' ± ' + S(e[1], 4) + 'i' : '');
+  let h = '<h3>' + { pd: t('Guadagni del PD', 'PD gains'), pp: t('Guadagni dall\'assegnazione dei poli', 'Gains from pole placement'), lqr: t('Guadagni LQR', 'LQR gains') }[s.law] +
+    ', u = −K x' + t(' (modello lineare in ', ' (linear model in ') + (s.lvlh ? 'LVLH' : t('assi fissi', 'fixed axes')) + ')</h3><div class="tw"><table class="tbl"><thead><tr><th></th>' + sym.map(c => '<th class="num">' + c + '</th>').join('') + '</tr></thead><tbody>' +
+    s.Kg.map((r, i) => '<tr><td>T<sub>' + AX[i] + '</sub></td>' + r.map(x => '<td class="num">' + (Math.abs(x) < 1e-12 * Math.max(...r.map(Math.abs)) ? '0' : S(x, 4)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  h += '<p class="hint">' + t('Unità: N·m/rad per gli angoli, N·m·s/rad per le velocità. ', 'Units: N·m/rad for the angles, N·m·s/rad for the rates. ') + t('Poli del sistema chiuso lineare, rad/s: ', 'Closed-loop poles of the linear model, rad/s: ') + pol.map(pt).join(SEPV) +
+    (s.law === 'pp' ? t('; chiesti: −ζω<sub>n</sub> ± ω<sub>n</sub>√(1 − ζ²) = ', '; asked for: −ζω<sub>n</sub> ± ω<sub>n</sub>√(1 − ζ²) = ') + pt(s.z < 1 ? [-s.z * s.wn, s.wn * Math.sqrt(1 - s.z * s.z)] : [-s.z * s.wn + s.wn * Math.sqrt(s.z * s.z - 1), 0]) + t(' su ogni asse', ' on each axis') : '') +
+    (s.law === 'pd' && s.lvlh ? t('. Il PD ignora gradiente di gravità e accoppiamento orbitale: i poli si spostano un poco da quelli chiesti', '. The PD ignores gravity gradient and orbital coupling: the poles move slightly from those asked for') : '') + '.</p>';
+  h += '<p class="hint">' + t('Controllabilità con tre coppie: rango ', 'Controllability with three torques: rank ') + s.rk.c + t(' su 6. Osservabilità con i soli angoli (sensore stellare): ', ' of 6. Observability with the angles only (star tracker): ') + s.rk.oa +
+    t(' su 6; con i soli giroscopi: ', ' of 6; with the gyros only: ') + s.rk.og + t(' su 6', ' of 6') + (s.rk.og < 6 ? t(' (senza rigidezza del gradiente di gravità l\'angolo non si ricava dalle velocità)', ' (with no gravity-gradient stiffness the angle cannot be found from the rates)') : t(' (il gradiente di gravità lega angolo e accelerazione)', ' (the gravity gradient ties angle and acceleration)')) + '.</p>';
+  if (s.care) h += '<p class="hint">' + t('Riccati con Newton-Kleinman: ', 'Riccati by Newton-Kleinman: ') + s.care.it + t(' iterazioni, ogni equazione di Lyapunov risolta con il prodotto di Kronecker (36 incognite); residuo relativo ', ' iterations, each Lyapunov equation solved with the Kronecker product (36 unknowns); relative residual ') + S(s.care.res, 2) + '.</p>';
+  $('cc-gain').innerHTML = h;
+}
+function ccCharts(o, P) {
+  const st = Math.max(1, Math.ceil(o.t.length / 1200)), ix = o.t.map((_, i) => i).filter(i => i % st === 0 || i === o.t.length - 1), x = ix.map(i => o.t[i] / 60);
+  const lab2 = [t('manovra', 'slew'), t('puntamento', 'pointing')], near = o.marks.length > 1 && o.marks[1] - o.marks[0] < 0.12 * o.T;
+  const marks = o.marks.map((m, k) => ({ x: m / 60, label: near ? (k ? lab2.join(', ') : '') : lab2[k] || '' }));
+  const lg = v => Math.log10(Math.max(v, 1e-12)), yl = v => { const p = 10 ** v; return nice(p, Math.min(8, Math.max(0, Math.ceil(-Math.log10(p)) + 1))); };
+  const base = { x, xName: 't', xLabel: 'min', xFmt: v => nice(v, 1), marks };
+  K.chart('ch-cc1', Object.assign({}, base, { title: t('Errore di puntamento', 'Pointing error'), yLabel: t('°, scala logaritmica', '°, log scale'), unit: '°', yFmt: yl,
+    series: [{ name: t('errore', 'error'), y: ix.map(i => lg(o.e[i] * R2D)), color: COL.cy }, { name: t('requisito', 'requirement'), y: x.map(() => lg(P.req * R2D)), color: COL.ic, dash: true }] }));
+  K.chart('ch-cc2', Object.assign({}, base, { title: t('Velocità angolare in assi corpo', 'Angular rate in body axes'), yLabel: '°/s', unit: '°/s',
+    series: [0, 1, 2].map(j => ({ name: 'ω' + AX[j], y: ix.map(i => o.w[j][i] * R2D), color: AXC[j] })) }));
+  const WC = [COL.cy, COL.gr, COL.vi, COL.ic];
+  K.chart('ch-cc3', Object.assign({}, base, { title: t('Momento delle ruote', 'Wheel momentum'), yLabel: 'N·m·s', unit: 'N·m·s',
+    series: o.h.map((hh, j) => ({ name: t('ruota ', 'wheel ') + (j + 1), y: ix.map(i => hh[i]), color: WC[j] })).concat([{ name: t('limite +', 'limit +'), y: x.map(() => P.hw), color: COL.tx3, dash: true }, { name: t('limite −', 'limit −'), y: x.map(() => -P.hw), color: COL.tx3, dash: true }]) }));
+  K.chart('ch-cc4', Object.assign({}, base, { title: t('Dipolo dei magnetotorquer', 'Magnetorquer dipole'), yLabel: 'A·m²', unit: 'A·m²',
+    series: [0, 1, 2].map(j => ({ name: 'm' + AX[j], y: ix.map(i => o.m[j][i]), color: AXC[j] })).concat([{ name: t('limite +', 'limit +'), y: x.map(() => P.mm), color: COL.tx3, dash: true }, { name: t('limite −', 'limit −'), y: x.map(() => -P.mm), color: COL.tx3, dash: true }]) }));
+  K.chart('ch-cc5', Object.assign({}, base, { title: t('Coppie sul corpo', 'Torques on the body'), yLabel: t('N·m, scala logaritmica', 'N·m, log scale'), unit: 'N·m', yFmt: v => 10 ** v >= 1e-3 ? yl(v) : S(10 ** v, 2),
+    series: [[o.Tw, t('ruote', 'wheels'), COL.cy], [o.Tm, t('magnetotorquer', 'magnetorquers'), COL.vi], [o.Tg, t('gradiente di gravità', 'gravity gradient'), COL.ic], [o.Td, t('altri disturbi', 'other disturbances'), COL.tx2]]
+      .map(([a, n, c]) => ({ name: n, y: ix.map(i => a[i] > 1e-12 ? Math.log10(a[i]) : NaN), color: c })) }));
+}
+
+/* ---------- vista 3D: il corpo negli assi voluti, la Terra al nadir, il campo B ---------- */
+function cc3D() {
+  if (CC.v3) return CC.v3;
+  if (!has3()) { no3D('v-cc'); return null; }
+  const V = K.scene3(THREE, 'v-cc', { fov: 34 });
+  V.camera.position.set(4.3, 1.7, 5.6);
+  if (V.controls) { V.controls.target.set(0, -0.4, 0); V.controls.minDistance = 3; V.controls.maxDistance = 14; }
+  V.camera.lookAt(0, -0.4, 0);
+  const ref = new THREE.Group(); ref.rotation.x = Math.PI / 2; V.scene.add(ref);     // assi voluti → scena: x → X, y → Z, z (nadir) → −Y
+  const E = K.earth(THREE, 3.4); ref.add(E.group); if (E.setSun) E.setSun(new THREE.Vector3(4, 3, 5));
+  ['xₒ', 'yₒ', 'zₒ'].forEach((nm, k) => {
+    const e = new THREE.Vector3(); e.setComponent(k, 2.1);
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), e]), new THREE.LineDashedMaterial({ color: 0x9aa5b1, dashSize: 0.1, gapSize: 0.07 })); ln.computeLineDistances(); ref.add(ln);
+    const s = tag3(nm, COL.tx2); s.position.copy(e).multiplyScalar(1.1); ref.add(s);
+  });
+  const body = new THREE.Group(); ref.add(body); const shape = box3(); body.add(shape);
+  const arr = AXC.map((c, k) => { const a = arrow3(c), s = tag3(AX[k], c); body.add(a, s); return { a, s }; });
+  const bA = arrow3(COL.ic, 0.012), bT = tag3('B', COL.ic); ref.add(bA, bT);
+  CC.v3 = { V, body, shape, arr, bA, bT, E };
+  return CC.v3;
+}
+function ccShape() {                      // scatola con gli stessi rapporti d'inerzia
+  const G = CC.v3, s = CC.s; if (!G || !s) return;
+  const J = s.P.J, d = [0, 1, 2].map(i => Math.sqrt(Math.max(0.05, J[(i + 1) % 3][(i + 1) % 3] + J[(i + 2) % 3][(i + 2) % 3] - J[i][i]))), m = Math.max(...d), L = d.map(x => 1.3 * x / m);
+  G.shape.scale.set(L[0], L[1], L[2]);
+  G.arr.forEach((p, k) => { const e = new THREE.Vector3(); e.setComponent(k, 1); const len = L[k] / 2 + 0.5; p.a.userData.set(e, len); p.s.position.copy(e).multiplyScalar(len + 0.17); });
+}
+function ccPose() {
+  const o = CC.o, G = CC.v3;
+  if (!o) { $('ccTl').textContent = ''; $('ccSt3').textContent = ''; if (G) { G.body.visible = G.bA.visible = G.bT.visible = false; } return; }
+  const i = Math.max(0, Math.min(o.t.length - 1, Math.round(CC.i)));
+  $('ccTl').textContent = 't = ' + nice(o.t[i] / 60, 1) + ' min';
+  $('ccSt3').textContent = ccPh(o.ph[i]) + ' · ' + t('errore ', 'error ') + ccAng(o.e[i]);
+  if (!G) return;
+  const dq = o.qd[i], bd = qrot(dq, o.b[i]), nd = o.nd[i];
+  G.body.visible = G.bA.visible = G.bT.visible = true;
+  G.body.quaternion.set(dq[0], dq[1], dq[2], dq[3]);
+  G.bA.userData.set(new THREE.Vector3(bd[0], bd[1], bd[2]), 1.6); G.bT.position.set(bd[0] * 1.8, bd[1] * 1.8, bd[2] * 1.8);
+  G.E.group.position.set(nd[0] * 5.8, nd[1] * 5.8, nd[2] * 5.8);
+}
+function ccLoop(now) {
+  CC.raf = 0;
+  if (!CC.play || !CC.o || document.hidden || tabs.get() !== 'ctl' || cmode() !== 'cc') return;
+  const dt = CC.prev ? Math.min(0.1, (now - CC.prev) / 1000) : 0; CC.prev = now;
+  const n = CC.o.t.length; CC.i += dt * n / 30;                 // tutta la simulazione in 30 s
+  if (CC.i >= n - 1) { CC.i = n - 1; CC.play = false; ccIcon(); }
+  $('ccTm').value = Math.round(CC.i); ccPose();
+  if (CC.play) CC.raf = requestAnimationFrame(ccLoop);
+}
+function ccStart() { if (!CC.raf && CC.play && CC.o) { CC.prev = 0; CC.raf = requestAnimationFrame(ccLoop); } }
+function ccIcon() { const b = $('ccPlay'); b.innerHTML = CC.play ? ICON.pause : ICON.play; b.setAttribute('aria-label', CC.play ? t('Metti in pausa', 'Pause') : t('Avvia', 'Play')); }
+
+/* ---------- analisi statistica: N prove con e senza controllo, a pezzi per non fermare la pagina ---------- */
+function ccMcIc(s, j, ctrl) {
+  const R = rng(7919 * (j + 1)), P = s.P, m = s.mc, f = () => 1 + m.SI / 100 * (2 * R.u() - 1);
+  let J = P.J;
+  for (let k = 0; k < 50; k++) {
+    const d = [P.J[0][0] * f(), P.J[1][1] * f(), P.J[2][2] * f()], c = [P.J[0][1] * f(), P.J[0][2] * f(), P.J[1][2] * f()];
+    const Jc = [[d[0], c[0], c[1]], [c[0], d[1], c[2]], [c[1], c[2], d[2]]], pm = jacobiEig(Jc).val;
+    if (pm[2] > 0 && pm[0] <= pm[1] + pm[2]) { J = Jc; break; }
+  }
+  const u = [R.u(), R.u(), R.u()], q0 = [Math.sqrt(1 - u[0]) * Math.sin(2 * Math.PI * u[1]), Math.sqrt(1 - u[0]) * Math.cos(2 * Math.PI * u[1]), Math.sqrt(u[0]) * Math.sin(2 * Math.PI * u[2]), Math.sqrt(u[0]) * Math.cos(2 * Math.PI * u[2])];
+  const w0 = [0, 1, 2].map(() => m.SW * D2R * (2 * R.u() - 1)), dd = unit3([R.g(), R.g(), R.g()]), Dm = m.SD * R.u();
+  return { q0, w0, J, D: dd.map(x => x * Dm), ctrl, seed: j + 1, lite: true, ns: 240 };
+}
+function ccMcGo() {
+  if (!CC.s || CC.mc) return;
+  const s = CC.s, list = [];
+  for (let j = 0; j < s.mc.N; j++) list.push([j, true], [j, false]);
+  CC.mc = { s, list, k: 0, sim: null, on: [], off: [], t0: performance.now(), tm: 0 };
+  $('ccGo').disabled = true; $('ccStop').disabled = false; $('ccPr').hidden = false; $('cc-mc').innerHTML = '';
+  ccMcTick();
+}
+function ccMcTick() {
+  const M = CC.mc; if (!M) return;
+  const end = performance.now() + 28;
+  while (performance.now() < end) {
+    if (!M.sim) { const [j, c] = M.list[M.k]; M.sim = ccSim(M.s.P, ccMcIc(M.s, j, c)); M.cur = c; }
+    if (M.sim.step(2000)) {
+      const o = M.sim.out; (M.cur ? M.on : M.off).push({ fin: o.finMean, max: o.finMax, settle: o.settle, h: o.hMax, m: o.mMean, t: o.t, e: o.e });
+      M.sim = null; M.k++;
+      if (M.k >= M.list.length) { ccMcEnd(); return; }
+    }
+  }
+  const fr = (M.k + (M.sim ? 0.5 : 0)) / M.list.length;
+  $('ccPr').firstElementChild.style.width = (100 * fr).toFixed(1) + '%';
+  $('ccPrT').textContent = t('Prova ', 'Run ') + Math.min(M.list.length, M.k + 1) + t(' di ', ' of ') + M.list.length + ' (' + (M.cur ? t('con il controllo', 'with control') : t('senza', 'without')) + ')';
+  M.tm = setTimeout(ccMcTick, 0);
+}
+function ccMcEnd(stopped) {
+  const M = CC.mc; if (!M) return;
+  clearTimeout(M.tm); CC.mc = null;
+  $('ccGo').disabled = false; $('ccStop').disabled = true; $('ccPr').hidden = true;
+  const n = Math.min(M.on.length, M.off.length);
+  $('ccPrT').textContent = (stopped ? t('Fermato: ', 'Stopped: ') : '') + fmt(n, 0) + t(' prove con e senza controllo in ', ' runs with and without control in ') + nice((performance.now() - M.t0) / 1000, 1) + ' s.';
+  if (n) ccMcShow(M.s, M.on.slice(0, n), M.off.slice(0, n));
+}
+function ccMcStop(clear) { if (CC.mc) { CC.mc.stop = true; ccMcEnd(true); } if (clear) { $('cc-mc').innerHTML = ''; $('ccPrT').textContent = ''; } }
+const ccPct = (a, p) => { const s = a.slice().sort((x, y) => x - y); if (!s.length) return null; const r = p * (s.length - 1), i = Math.floor(r); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (r - i); };
+function ccMcShow(s, on, off) {
+  const P = s.P, N = on.length, req = P.req, ok = a => a.filter(r => r.max <= req).length;
+  const st = (a, f) => { const v = a.map(f).filter(x => x != null && Number.isFinite(x)); return v.length ? [v.reduce((x, y) => x + y, 0) / v.length, ccPct(v, 0.95), Math.max(...v)] : null; };
+  const ea = st(on, r => r.fin), eb = st(off, r => r.fin), sa = st(on, r => r.settle), ha = st(on, r => r.h), ma = st(on, r => r.m);
+  const cell = x => '<td class="num">' + x + '</td>', A = x => x == null ? '—' : ccAng(x), mn = x => x == null ? '—' : nice(x / 60, 1) + ' min';
+  const tr = (lb, a, b) => '<tr><td>' + lb + '</td>' + cell(a) + cell(b) + '</tr>';
+  const lbs = [t('media', 'mean'), t('95° percentile', '95th percentile'), t('massimo', 'largest')];
+  let h = '<h3>' + t('Analisi statistica, ', 'Statistical analysis, ') + fmt(N, 0) + t(' prove', ' runs') + '</h3><div class="tw"><table class="tbl"><thead><tr><th></th><th class="num">' + t('con il controllo', 'with control') + '</th><th class="num">' + t('senza', 'without') + '</th></tr></thead><tbody>';
+  h += tr(t('Sotto il requisito di ', 'Below the requirement of ') + ccAng(req) + t(' alla fine', ' at the end'), fmt(ok(on), 0) + t(' su ', ' of ') + N, fmt(ok(off), 0) + t(' su ', ' of ') + N);
+  lbs.forEach((l, k) => { h += tr(t('Errore finale, ', 'Final error, ') + l, A(ea && ea[k]), A(eb && eb[k])); });
+  lbs.forEach((l, k) => { h += tr(t('Assestamento, ', 'Settling, ') + l, mn(sa && sa[k]), '—'); });
+  h += tr(t('Prove che non si assestano', 'Runs that never settle'), fmt(on.filter(r => r.settle == null).length, 0), fmt(off.filter(r => r.settle == null).length, 0));
+  if (s.ph !== 'det') h += tr(t('Momento delle ruote, massimo', 'Wheel momentum, largest'), ha ? S(ha[2], 3) + ' N·m·s (' + fmt(100 * ha[2] / P.hw, 0) + ' %)' : '—', '0');
+  h += tr(t('Dipolo medio, media delle prove', 'Mean dipole, average of the runs'), ma ? S(ma[0], 3) + ' A·m²' : '—', '0');
+  h += '</tbody></table></div><p class="hint">' + t('Errore finale: media nell\'ultimo 10 % del tempo di ogni prova. Assestamento: dopo l\'ultimo istante sopra il requisito. Ogni prova ha assetto iniziale uniforme a caso, velocità fino a ', 'Final error: mean over the last 10 % of the time of each run. Settling: after the last instant above the requirement. Each run has a uniformly random initial attitude, rates up to ') +
+    nice(s.mc.SW, 2) + t(' °/s per asse, inerzia ±', ' °/s per axis, inertia ±') + nice(s.mc.SI, 1) + t(' %, dipolo residuo fino a ', ' %, residual dipole up to ') + nice(s.mc.SD, 3) + t(' A·m² in direzione a caso; stesse condizioni con e senza controllo.', ' A·m² in a random direction; same conditions with and without control.') + '</p><div id="cc-mcch"></div>';
+  $('cc-mc').innerHTML = h;
+  CC.mcd = { on, off, req, T: P.T }; ccMcChart();
+}
+function ccMcChart() {                    // gli errori di tutte le prove, in scala logaritmica
+  const host = $('cc-mcch'), d = CC.mcd; if (!host || !d) return;
+  const W = Math.max(280, host.clientWidth - 16), H = 280, L = 56, R = 14, T = 10, B = 34, all = [];
+  d.on.concat(d.off).forEach(r => r.e.forEach(v => { if (v > 0) all.push(Math.log10(v * R2D)); }));
+  const y0 = Math.max(-5, Math.floor(Math.min(...all, Math.log10(d.req * R2D)))), y1 = Math.log10(180), x1 = d.T / 60;
+  const X = v => L + v / x1 * (W - L - R), Y = v => T + (1 - (Math.max(y0, Math.min(y1, v)) - y0) / (y1 - y0 || 1)) * (H - T - B);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + t('Errore di tutte le prove', 'Error of all runs') + '">';
+  for (let k = y0; k <= y1; k++) s += '<line class="gd" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(k) + '" y2="' + Y(k) + '"/><text x="' + (L - 6) + '" y="' + (Y(k) + 4) + '" text-anchor="end">' + nice(10 ** k, Math.max(0, -k)) + '°</text>';
+  K.ticks(0, x1, Math.max(3, Math.floor(W / 110))).out.forEach(v => { s += '<line class="gd" opacity=".6" y1="' + T + '" y2="' + (H - B) + '" x1="' + X(v) + '" x2="' + X(v) + '"/><text x="' + X(v) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + nice(v, 1) + '</text>'; });
+  s += '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end">min</text>';
+  const path = (r, c) => '<path d="' + r.e.map((v, i) => (i ? 'L' : 'M') + X(r.t[i] / 60).toFixed(1) + ' ' + Y(Math.log10(Math.max(v * R2D, 1e-9))).toFixed(1)).join('') + '" fill="none" stroke="' + c + '" stroke-opacity=".45" stroke-width="1.2"/>';
+  d.off.forEach(r => { s += path(r, COL.vi); }); d.on.forEach(r => { s += path(r, COL.cy); });
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(Math.log10(d.req * R2D)) + '" y2="' + Y(Math.log10(d.req * R2D)) + '" stroke="' + COL.ic + '" stroke-width="1.5" stroke-dasharray="5 4"/></svg>';
+  host.classList.add('chart');
+  host.innerHTML = '<div class="ttl"><b>' + t('Errore di puntamento di tutte le prove', 'Pointing error of all runs') + '</b><span>' + t('°, scala logaritmica', '°, log scale') + '</span><span style="color:' + COL.cy + '"><i></i><span style="color:var(--tx2)">' + t('con il controllo', 'with control') +
+    '</span></span><span style="color:' + COL.vi + '"><i></i><span style="color:var(--tx2)">' + t('senza', 'without') + '</span></span><span style="color:' + COL.ic + '"><i></i><span style="color:var(--tx2)">' + t('requisito', 'requirement') + '</span></span></div>' + s;
+}
+
+CM.cc = { run: runCc, ex: () => EX_CC, show: () => { ccUi(); if (cc3D()) { ccShape(); } ccPose(); ccStart(); },
+  why: () => t('Detumbling, manovra e puntamento con ruote e magnetotorquer su un\'orbita vera, poi molte prove a caso con e senza controllo.', 'Detumbling, slew and pointing with wheels and magnetorquers on a real orbit, then many random runs with and without control.') };
+$('ccCap').innerHTML = AXC.map((c, k) => '<span style="color:' + c + '"><i></i>' + AX[k] + '</span>').join('') +
+  '<span style="color:' + COL.tx2 + '"><i style="background:none;border-top:2px dashed currentColor;height:0"></i>' + t('assi voluti', 'target axes') + '</span><span style="color:' + COL.ic + '"><i></i>' + t('campo magnetico B', 'magnetic field B') + '</span>';
+$('ex-cc').onclick = () => { K.wipe('cmf-cc'); CC_SEL.forEach(id => { $(id).value = ''; }); K.fill(EX_CC); ccUi(); CC.i = 0; CC.play = !RM; ccIcon(); runCc(); };
+$('clr-cc').onclick = () => { K.wipe('cmf-cc'); runCc(); };
+['ccLaw', 'ccSe'].forEach(id => $(id).addEventListener('change', ccUi));
+$('ccPlay').onclick = () => { if (!CC.o) return; if (!CC.play && CC.i >= CC.o.t.length - 1) CC.i = 0; CC.play = !CC.play; ccIcon(); ccStart(); };
+$('ccTm').addEventListener('input', () => { CC.i = +$('ccTm').value; CC.play = false; ccIcon(); ccPose(); });
+$('ccGo').onclick = ccMcGo;
+$('ccStop').onclick = () => ccMcStop(false);
+$('ccFromDist').onclick = () => {
+  const d = solveDist(); runDist();
+  if (d.err || (d.Ts == null && d.Ta == null)) { K.msg('msg-cc', t('Nella scheda Disturbi mancano pressione solare e resistenza: dai area e braccio, poi torna qui.', 'Disturbances has no solar pressure or drag yet: give area and arm there, then come back.')); return; }
+  K.fill({ ccSx: d.Ts != null ? raw(d.Ts) : '', ccSy: '', ccSz: '', ccRx: '', ccRy: d.Ta != null ? raw(d.Ta) : '', ccRz: '' }); runCc();
+};
+ccIcon();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && tabs.get() === 'ctl' && cmode() === 'cc') ccStart(); });
+if (window.ResizeObserver) { let wm = 0; new ResizeObserver(() => { const w = $('cc-mc').clientWidth; if (w && Math.abs(w - wm) > 4) { wm = w; ccMcChart(); } }).observe($('cc-mc')); }
+
+function selfTestAnelloChiuso() {
+  const L = (name, txt, ok) => console.info('selfTest', name + ': ' + txt + ' → ' + (ok ? 'ok' : 'NON VA'));
+  const mk = o => { const P = Object.assign({ J: [[5, 0, 0], [0, 5.6, 0], [0, 0, 3.4]], D: [0, 0, 0], Tc: [0, 0, 0], env: { gg: false, mag: false }, W: arAxes('o3'), tw: 0.02, hw: 0.06, mm: 5, target: 'in', qT: [0, 0, 0, 1],
+    phases: 'point', bdot: 'bdot', kb: 0, wthr: 0.3 * D2R, slew: 'wie', sk: 0, sc: 0, sL: 0.5, skp: 0, skd: 0, K: null, unl: false, ku: 0, sens: null, dt: 0.1, T: 600, req: 0.1 * D2R }, o);
+    P.Wp = arPinv(P.W); ccOrbitSetup(P, 650, 97.99, 0, 0, dtDate('')); return P; };
+  const n = Math.sqrt(MU / (RE + 650e3) ** 3), Lm = ccLin([5, 5.6, 3.4], n, true);
+  // 1. Riccati: Q = diag(1/(1°)², 1/(0,1 °/s)²), R = I/(0,02 N·m)²; guadagno di riferimento da scipy.linalg.solve_continuous_are (script Python a parte)
+  {
+    const Q = [0, 1, 2, 3, 4, 5].map(i => [0, 1, 2, 3, 4, 5].map(j => i === j ? (i < 3 ? 1 / D2R ** 2 : 1 / (0.1 * D2R) ** 2) : 0)), R = ccEye(3).map(r => r.map(x => x / 0.02 ** 2));
+    const c = ccCare(Lm.A, Lm.B, Q, R, ccPolePlace(Lm, 0.1, 0.7));
+    const Kpy = [[1.1459054495592762, 0, -0.00028960926434993227, 11.948694844880118, 0, -3.40737612016328e-10], [0, 1.1459100789202494, 0, 0, 12.006100402894196, 0],
+      [0.00028960926439951197, 0, 1.1459148647458244, -5.010847235534236e-10, 0, 11.794256020654453]];
+    let e = 0, m = 0; Kpy.forEach((r, i) => r.forEach((x, j) => { e = Math.max(e, Math.abs(x - c.K[i][j])); m = Math.max(m, Math.abs(x)); }));
+    L('Riccati', 'Newton-Kleinman, ' + c.it + ' iterazioni, residuo relativo ' + c.res.toExponential(2) + ' (limite 1e-9); scarto da scipy ' + (e / m).toExponential(2) + ' (limite 1e-6)', c.res < 1e-9 && e / m < 1e-6 && c.pd);
+  }
+  // 2. assegnazione dei poli: det(sI − A + BK) = (s² + 2ζω_n s + ω_n²)³
+  {
+    const wn = 0.1, z = 0.8, Acl = ccLc(Lm.A, ccMM(Lm.B, ccPolePlace(Lm, wn, z)), 1, -1), cp = ccCharPoly(Acl);
+    let want = [1]; for (let k = 0; k < 3; k++) { const c = new Array(want.length + 2).fill(0); want.forEach((a, i) => [wn * wn, 2 * z * wn, 1].forEach((b, j) => { c[i + j] += a * b; })); want = c; }
+    const ec = Math.max(...cp.map((x, i) => Math.abs(x - want[i]) / Math.max(Math.abs(want[i]), 1e-300))), ev = ccEig(Acl), er = Math.max(...ev.map(p => Math.hypot(p[0] + z * wn, Math.abs(p[1]) - wn * Math.sqrt(1 - z * z))));
+    L('assegnazione dei poli', 'coefficienti del polinomio caratteristico, scarto relativo ' + ec.toExponential(2) + ' (limite 1e-9); poli −0,08 ± 0,06i, scarto ' + er.toExponential(2) + ' rad/s (radici doppie, limite 1e-6)', ec < 1e-9 && er < 1e-6);
+  }
+  // 3. senza coppie esterne il momento corpo + ruote resta fisso nello spazio
+  {
+    const P = mk({ J: [[5, 0.12, -0.05], [0.12, 5.6, 0.08], [-0.05, 0.08, 3.4]], T: 600 }); P.K = ccPD(ccLin([5, 5.6, 3.4], n, false), 0.1, 0.8);
+    const s = ccSim(P, { q0: eulToQ(20 * D2R, -10 * D2R, 15 * D2R), w0: [0.5 * D2R, -0.3 * D2R, 0.2 * D2R], cons: true, lite: true }); s.step(Infinity);
+    L('momento totale', 'PD con ruote, 600 s, passo 0,1 s: deriva relativa ' + s.out.dH.toExponential(2) + ' (limite 1e-9), ruote fino a ' + s.out.hMax.toFixed(4) + ' N·m·s', s.out.dH < 1e-9);
+  }
+  // 4. B-dot: energia media per orbita in discesa, |ω| sotto la soglia
+  {
+    const P = mk({ env: { gg: true, mag: true }, phases: 'det', mm: 1, T: 3 * 5860, J: [[5, 0.05, -0.03], [0.05, 5.6, 0.04], [-0.03, 0.04, 3.4]] });
+    P.kb = 2 * P.n * (1 + Math.sin(82.01 * D2R)) * 3.39; const no = Math.round(P.Torb / P.dt);
+    const s = ccSim(P, { q0: [0, 0, 0, 1], w0: [3 * D2R, -2 * D2R, 2.5 * D2R], energy: true, lite: true }); s.step(Infinity);
+    const E = s.out.E, m = [0, 1, 2].map(k => E.slice(k * no, (k + 1) * no).reduce((a, b) => a + b, 0) / no), wf = Math.hypot(...s.out.wEnd);
+    L('B-dot', 'energia media nelle tre orbite ' + m.map(x => x.toExponential(3)).join(', ') + ' J; |ω| finale ' + (wf * R2D).toFixed(3) + ' °/s (soglia 0,3)', m[1] < m[0] && m[2] < m[1] && wf < P.wthr);
+  }
+  // 5. anello aperto in LVLH: librazione in beccheggio a n√(3K_P), come nella scheda Stabilità
+  {
+    const P = mk({ env: { gg: true, mag: false }, target: 'lvlh', T: 4 * 5860, dt: 0.5 }), d = ccDes(P, ccEnv(P, 0).r), th0 = 0.5 * D2R;
+    const s = ccSim(P, { q0: qmul(d.q, [0, Math.sin(th0 / 2), 0, Math.cos(th0 / 2)]), w0: [0, -P.n, 0], ctrl: false, ns: 1e9 }); s.step(Infinity);
+    const o = s.out, th = o.qd.map(q => q[1]), z = [];
+    for (let i = 1; i < th.length; i++) if (th[i - 1] < 0 && th[i] >= 0) z.push(o.t[i - 1] + (o.t[i] - o.t[i - 1]) * -th[i - 1] / (th[i] - th[i - 1]));
+    const Tm = (z[z.length - 1] - z[0]) / (z.length - 1), kp = kRatios(5, 5.6, 3.4).KP, Tw = 2 * Math.PI / (P.n * Math.sqrt(3 * kp));
+    L('librazione in beccheggio', 'periodo simulato ' + Tm.toFixed(2) + ' s, 2π/(n√(3K_P)) = ' + Tw.toFixed(2) + ' s, scarto ' + Math.abs(Tm / Tw - 1).toExponential(2) + ' (ampiezza 0,5°, limite 1e-3)', z.length > 2 && Math.abs(Tm / Tw - 1) < 1e-3);
+  }
+  // 6. manovra di Wie a velocità limitata: 90° attorno a x, ω_max = 1 °/s
+  {
+    const P = mk({ phases: 'slew', T: 200, hw: 1 }), wmax = D2R, ws = 0.3, th = Math.PI / 2;
+    P.sk = ws * ws; P.sc = 2 * ws; P.sL = wmax / ws;
+    const s = ccSim(P, { q0: [Math.sin(th / 2), 0, 0, Math.cos(th / 2)], w0: [0, 0, 0], ns: 1e9 }); s.step(Infinity);
+    const o = s.out, cross = f => { for (let i = 1; i < o.e.length; i++) if (o.e[i] <= f * th) return o.t[i - 1] + (o.t[i] - o.t[i - 1]) * (o.e[i - 1] - f * th) / (o.e[i - 1] - o.e[i]); return NaN; };
+    const t10 = cross(0.9), t90 = cross(0.1), tf = cross(0.001), wpk = Math.max(...o.w[0].map(Math.abs)), a = P.tw / 5, tcf = th / wmax + wmax / a;
+    L('manovra a velocità limitata', 'dal 10 al 90 %: ' + (t90 - t10).toFixed(3) + ' s contro 0,8 θ/ω_max = ' + (0.8 * th / wmax).toFixed(3) + ' s; velocità massima ' + (wpk * R2D).toFixed(6) + ' °/s; arrivo a 0,1 % in ' + tf.toFixed(1) +
+      ' s, forma chiusa bang-coast-bang θ/ω_max + ω_max/α = ' + tcf.toFixed(1) + ' s (la legge in anello chiuso aggiunge la frenata esponenziale)', Math.abs((t90 - t10) / (0.8 * th / wmax) - 1) < 5e-3 && Math.abs(wpk / wmax - 1) < 1e-3 && tf > tcf && tf < 1.3 * tcf);
+  }
+  // 7. riuso: campo come magEci, RK4 come nella rotazione libera
+  {
+    const P = mk({}), t0 = dtDate(''); let eB = 0;
+    [0, 1234, 5000].forEach(tm => { const e = ccEnv(P, tm), u = magEci(e.r, new Date(t0.getTime() + tm * 1000)), b = unit3(e.B); eB = Math.max(eB, Math.hypot(u[0] - b[0], u[1] - b[1], u[2] - b[2])); });
+    const B0 = Math.hypot(...ccEnv(P, 0).B), r = ccEnv(P, 0).r, m = 2 * MAG / (RE + 650e3) ** 3;
+    const Pf = mk({ T: 100, dt: 0.01 }), I = [5, 5.6, 3.4], w0 = [0.2, 0.5, -0.3], s = ccSim(Pf, { q0: [0, 0, 0, 1], w0, ctrl: false, lite: true }); s.step(Infinity);
+    let w = w0.slice(), q = [0, 0, 0, 1]; for (let k = 0; k < 10000; k++) [w, q] = rk4(I, w, q, 0.01);
+    const ew = Math.hypot(w[0] - s.out.wEnd[0], w[1] - s.out.wEnd[1], w[2] - s.out.wEnd[2]), qe = s.out.qEnd, eq = Math.min(Math.hypot(q[0] - qe[0], q[1] - qe[1], q[2] - qe[2], q[3] - qe[3]), Math.hypot(q[0] + qe[0], q[1] + qe[1], q[2] + qe[2], q[3] + qe[3]));
+    L('riuso delle altre schede', 'direzione di B contro magEci ' + eB.toExponential(2) + '; |B| = ' + (B0 * 1e9).toFixed(0) + ' nT (fra ' + (m / 2 * 1e9).toFixed(0) + ' e ' + (m * 1e9).toFixed(0) + '); 10 000 passi senza coppie contro rk4: ω ' + ew.toExponential(2) + ' rad/s, q ' + eq.toExponential(2),
+      eB < 1e-9 && B0 > m / 2 * 0.999 && B0 < m * 1.001 && ew < 1e-12 && eq < 1e-12);
+  }
+}
+
 function onTabA(m) {
   if (m === 'stab') {
     if (!SB.shown && !SB.IDS.some(id => $(id).tagName === 'INPUT' && K.given(id))) { stabExample(); runStab(); }
@@ -4758,6 +5621,7 @@ const IDS = [].concat(['Ix', 'Iy', 'Iz', 'mass', 'lx', 'ly', 'lz', 'wx', 'wy', '
 IDS.push(...IDS_A);
 IDS.push(...IDS_B);
 IDS.push(...IDS_ARR);                      // configurazioni di ruote e CMG
+IDS.push(...CC_IDS);                       // controllo in anello chiuso
 const ST = K.keep(IDS);
 if (!ST) ['free', 'dist', 'ctl', 'rep'].forEach(example);
 else autoSpeed();
@@ -4839,6 +5703,7 @@ function selfTest() {
   selfTestDeterminazione();
   selfTestPropulsori();
   selfTestSchiere();
+  selfTestAnelloChiuso();
 }
 if (TEST) selfTest();
 </script>

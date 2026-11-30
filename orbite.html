@@ -199,6 +199,29 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 @media (max-width:600px){#mvw.fy{aspect-ratio:3/4}}      /* sorvolo sul telefono: iperbole sopra, triangolo sotto */
 </style>
 <style>
+/* missione con più sorvoli: tratti, barra della ricerca, tabelle */
+.mgl{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px 50px;gap:6px;align-items:center;margin:6px 0}
+.mgl.fix{grid-template-columns:minmax(0,1fr) 50px}
+.mgl.fix .tb{display:none}
+.mgl .lb{font-size:14px;color:var(--tx2);line-height:1.3}
+.mgl.hd{margin:12px 0 0}
+.mgl.hd span{font-size:12px;color:var(--tx3);text-align:right}
+.mgl.hd span.lb{text-align:left}
+.mgl input{width:100%;min-width:0;min-height:34px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:5px 7px;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:14px;text-align:right}
+.mgl input:hover{border-color:var(--tx3)}
+.mgl input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
+.mgl input::placeholder{color:var(--tx3);opacity:1}
+.mgl input.der::placeholder{color:var(--gr)}
+.mgl input.bad{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
+.mgb{margin:0 0 12px}
+.mgp{height:6px;background:var(--pn3);border-radius:2px;overflow:hidden}
+.mgp i{display:block;height:100%;width:0;background:var(--cy)}
+.mgb .bar{margin:8px 0 0}
+.mgb .note{margin:0}
+.tbl td.am{color:var(--am)}
+@media (max-width:420px){.mgl{grid-template-columns:minmax(0,1fr) 64px 64px 44px}[data-mgt] .f.dt input{font-size:12px;padding:6px 4px}}
+</style>
+<style>
 /* solo per questa pagina */
 .sy{color:var(--tx3);margin-left:2px}
 .grp{height:1px;background:var(--ln);margin:10px 0 8px}
@@ -267,7 +290,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
   <div class="ph">
     <div>
       <h1 data-en="Orbits and manoeuvres">Orbite e manovre</h1>
-      <p class="lead" data-en="Give any two numbers of an orbit: the page works out the rest, draws it, flies it and shows its ground track. Then pick a manoeuvre, from Hohmann to Lambert arcs between two orbits or planets and planetary flybys, and see how much Δv it takes. A separate tab converts times and directions: Julian day, sidereal time, azimuth and elevation.">Dai due numeri qualsiasi di un'orbita: la pagina ricava il resto, la disegna, la fa percorrere e ne mostra la traccia a terra. Poi scegli una manovra, da Hohmann agli archi di Lambert tra due orbite o tra pianeti fino al sorvolo di un pianeta, e guarda quanto Δv costa. Una scheda a parte converte tempi e direzioni: giorno giuliano, tempo siderale, azimut ed elevazione.</p>
+      <p class="lead" data-en="Give any two numbers of an orbit: the page works out the rest, draws it, flies it and shows its ground track. Then pick a manoeuvre, from Hohmann to Lambert arcs between two orbits or planets and missions with one or more planetary flybys, and see how much Δv it takes. A separate tab converts times and directions: Julian day, sidereal time, azimuth and elevation.">Dai due numeri qualsiasi di un'orbita: la pagina ricava il resto, la disegna, la fa percorrere e ne mostra la traccia a terra. Poi scegli una manovra, da Hohmann agli archi di Lambert tra due orbite o tra pianeti fino ai sorvoli di uno o più pianeti, e guarda quanto Δv costa. Una scheda a parte converte tempi e direzioni: giorno giuliano, tempo siderale, azimut ed elevazione.</p>
     </div>
   </div>
 
@@ -408,6 +431,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
           </optgroup>
           <optgroup id="og4" label="Sorvoli" data-en-label="Flybys">
           <option value="fly" data-en="Planetary flyby">Sorvolo di un pianeta</option>
+          <option value="mga" data-en="Multiple-flyby mission">Missione con più sorvoli</option>
           </optgroup>
         </select></div>
         <div class="f nou"><label for="mb" data-en="Central body">Corpo centrale</label><select id="mb">
@@ -723,6 +747,17 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
         <p data-en="Assumptions and limits: the flyby lies in the plane of the planet's orbit; burns are instantaneous; inside the sphere of influence the page ignores the atmosphere, the oblateness and the pull of the Sun, and the Laplace sphere is a conventional border. Between planets the hyperbolas are drawn in the plane that holds v∞ and the direction of the Sun, flown prograde. The launch-site check uses the DLA in the J2000 equatorial frame and leaves out the Earth's rotation during the ascent and the range limits on azimuth.">Ipotesi e limiti: il sorvolo sta nel piano dell'orbita del pianeta; le accensioni sono istantanee; dentro la sfera d'influenza la pagina trascura l'atmosfera, lo schiacciamento e l'attrazione del Sole, e la sfera di Laplace è un confine convenzionale. Tra i pianeti le iperboli sono disegnate nel piano che contiene v∞ e la direzione del Sole, percorse nel verso diretto. Il controllo del sito di lancio usa la DLA nel riferimento equatoriale J2000 e trascura la rotazione della Terra durante l'ascesa e i limiti d'azimut del poligono.</p>
         <p data-en="Self-check: Curtis, chapter 8 (Earth–Mars departure from 300 km: 3.590 km/s, e = 1.1453, β = 29.18°; Venus flyby in both senses of passage; radii of the spheres of influence; capture at Mars at the best periapsis). Earth flybys of NEAR (1998), Cassini (1999) and Rosetta (2005): from the published v∞ and altitude the page finds the published turn angles, 66.9°, 19.7° and 99.3°.">Prova interna: Curtis, capitolo 8 (partenza Terra–Marte da 300 km: 3,590 km/s, e = 1,1453, β = 29,18°; sorvolo di Venere nei due versi di passaggio; raggi delle sfere d'influenza; cattura a Marte al pericentro migliore). Sorvoli della Terra di NEAR (1998), Cassini (1999) e Rosetta (2005): da v∞ e quota pubblicati la pagina ritrova le deviazioni pubblicate, 66,9°, 19,7° e 99,3°.</p>
         <p data-en="Sources: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4th ed., chapter 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4th ed., chapter 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, chapter 8; J. D. Anderson and others, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (flyby data).">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, capitolo 8; J. D. Anderson e altri, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (dati dei sorvoli).</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Multiple-flyby missions">Missioni con più sorvoli</h2>
+        <p data-en="Patched conics, as in the MGA model of ESA's GTOP test problems. The encounter dates t₁ … tₙ fix the planet positions; each leg is a prograde Lambert arc with at most N revolutions around the Sun. At each flyby the craft arrives with v∞⁻ = v⁻ − V<sub>p</sub> and leaves with v∞⁺ = v⁺ − V<sub>p</sub>.">Coniche raccordate, come nel modello MGA dei problemi di prova GTOP dell'ESA. Le date d'incontro t₁ … tₙ fissano le posizioni dei pianeti; ogni tratto è un arco di Lambert progrado, con al massimo N giri attorno al Sole. A ogni sorvolo la sonda arriva con v∞⁻ = v⁻ − V<sub>p</sub> e riparte con v∞⁺ = v⁺ − V<sub>p</sub>.</p>
+        <div class="fx">δ = arccos(v∞⁻ · v∞⁺ / (v∞⁻ v∞⁺)) = arcsin(1/e⁻) + arcsin(1/e⁺) &nbsp;&nbsp; e<sup>±</sup> = 1 + r<sub>p</sub> (v∞<sup>±</sup>)²/μ</div>
+        <div class="fx">Δv = |√((v∞⁺)² + 2μ/r<sub>p</sub>) − √((v∞⁻)² + 2μ/r<sub>p</sub>)|</div>
+        <p data-en="The two hyperbolas share the periapsis: the page finds r<sub>p</sub> from the angle δ (Newton guarded by bisection), then the burn needed there. With equal magnitudes and r<sub>p</sub> above the minimum the flyby costs nothing. Below the minimum the trajectory cannot be flown as it is: for the search the page adds 0.01 km/s for every missing km (0.001 for the giants), as GTOP does, and flags it in amber. Total cost: departure (v∞, or the burn from a circular orbit) + flyby burns + arrival (v∞, capture into an orbit with periapsis r<sub>p</sub> and eccentricity e, or nothing if the last planet is only a pass). With more revolutions a leg has several arcs: the page picks the cheapest combination along the whole chain (dynamic programming). The side of the pass tells whether the periapsis lies in front of or behind the planet, relative to its motion.">Le due iperboli hanno lo stesso pericentro: la pagina trova r<sub>p</sub> dall'angolo δ (Newton protetto da bisezione), poi la spinta che serve lì. Con moduli uguali e r<sub>p</sub> sopra il minimo il sorvolo non costa nulla. Sotto il minimo la traiettoria così non si vola: per la ricerca la pagina aggiunge 0,01 km/s per ogni km mancante (0,001 per i giganti), come GTOP, e lo segnala in ambra. Costo totale: partenza (v∞, oppure l'accensione da un'orbita circolare) + spinte ai sorvoli + arrivo (v∞, cattura su un'orbita con pericentro r<sub>p</sub> ed eccentricità e, oppure nulla se l'ultimo pianeta è solo un passaggio). Con più giri un tratto ha più archi: la pagina sceglie la combinazione più economica lungo tutta la catena (programmazione dinamica). Il lato del passaggio dice se il pericentro sta davanti o dietro al pianeta rispetto al suo moto.</p>
+        <p data-en="Search. The unknowns are the departure date and the times of flight (D in all). The page tries 60·D points spread over the windows (Latin hypercube), evolves the best ones with self-adaptive differential evolution (rand/1/bin, each individual with its own F and CR) and restarts from a new sampling when the population stalls, up to 20,000·D trajectories; then it refines the best with the Nelder-Mead simplex at smaller and smaller steps. The work runs in 25 ms slices, so the page stays usable and you can stop it. It is random but repeatable (fixed seed); «Search again» restarts with another seed and keeps the best. No method of this kind guarantees the global minimum.">Ricerca. Le incognite sono la data di partenza e i tempi di volo (D in tutto). La pagina prova 60·D punti sparsi nelle finestre (ipercubo latino), fa evolvere i migliori con l'evoluzione differenziale auto-adattiva (rand/1/bin, F e CR propri di ogni individuo) e riparte da un nuovo campionamento quando la popolazione si ferma, fino a 20 000·D traiettorie; poi rifinisce il migliore con il simplesso di Nelder-Mead a passi sempre più piccoli. Il conto gira a pezzi di 25 ms, così la pagina resta usabile e puoi fermarlo. È casuale ma ripetibile (seme fisso); «Cerca ancora» riparte con un altro seme e tiene il migliore. Nessun metodo di questo tipo garantisce il minimo globale.</p>
+        <p data-en="Self-check: the GTOP problem «Cassini1» (Earth–Venus–Venus–Earth–Jupiter–Saturn, capture with r<sub>p</sub> = 108,950 km and e = 0.98). With the published decision vector and with GTOP's analytical ephemerides and constants the page gives 4.9307 km/s, the best known solution. With the page's Standish ephemerides the same vector costs 6.74 km/s (5.87 plus 0.87 of penalty): there the Venus–Venus leg lasts almost exactly two Venus years (Δθ = 359.99°), a nearly degenerate Lambert arc that changes a lot with the planet position, and the two ephemerides differ by 0.5–0.8° in the longitude of the Earth and Venus. With the page's ephemerides, in the same windows, the search finds 5.307 km/s. Other checks: with two planets the cost is that of «Between planets»; given v∞⁻ and v∞⁺ of a flyby computed forwards, with or without a burn, the page finds r<sub>p</sub> and the burn again; for Earth–Mars 2003 the search finds the porkchop minimum again, 5.670 km/s; for Mariner 10 with the real dates the model asks Venus for 5,741 km altitude and 5 m/s of thrust, against the 5,768 km published by NASA.">Prova interna: il problema GTOP «Cassini1» (Terra–Venere–Venere–Terra–Giove–Saturno, cattura con r<sub>p</sub> = 108 950 km ed e = 0,98). Con il vettore delle decisioni pubblicato e con le effemeridi analitiche e le costanti di GTOP la pagina dà 4,9307 km/s, la miglior soluzione nota. Con le effemeridi di Standish della pagina lo stesso vettore costa 6,74 km/s (5,87 più 0,87 di penalità): lì il tratto Venere–Venere dura quasi esattamente due anni di Venere (Δθ = 359,99°), un arco di Lambert quasi degenere che cambia molto con la posizione del pianeta, e le due effemeridi differiscono di 0,5–0,8° sulla longitudine di Terra e Venere. Con le effemeridi della pagina, nelle stesse finestre, la ricerca trova 5,307 km/s. Altre prove: con due pianeti il costo è quello di «Tra pianeti»; dati v∞⁻ e v∞⁺ di un sorvolo calcolato in avanti, con o senza spinta, la pagina ritrova r<sub>p</sub> e la spinta; per Earth–Mars 2003 la ricerca ritrova il minimo del porkchop, 5,670 km/s; per Mariner 10 con le date vere il modello chiede a Venere 5 741 km di quota e 5 m/s di spinta, contro i 5 768 km pubblicati dalla NASA.</p>
+        <p data-en="Assumptions and limits: patched conics; burns are instantaneous and only at flyby periapses, no deep-space manoeuvres (real missions use them: with their dates the model puts that thrust into the flybys); the time inside the spheres of influence is not counted; arcs are always prograde; the ephemerides are approximate, good from 1800 to 2050. A leg between the same planet that lasts a whole number of its periods (a resonant flyby, like Galileo's two-year Earth–Earth leg) has both ends at almost the same point: the Lambert arc in the plane the page picks does not describe the real orbit, which can have many inclinations. Those cases need a model with deep-space manoeuvres (MGA-1DSM).">Ipotesi e limiti: coniche raccordate; spinte istantanee e solo al pericentro dei sorvoli, nessuna manovra nello spazio profondo (le missioni vere ne usano: con le loro date il modello mette quella spinta nei sorvoli); il tempo dentro le sfere d'influenza non conta; archi sempre progradi; effemeridi approssimate, buone dal 1800 al 2050. Un tratto tra lo stesso pianeta che dura un numero intero dei suoi periodi (sorvolo risonante, come Terra–Terra in due anni per Galileo) ha i due capi quasi nello stesso punto: l'arco di Lambert nel piano che la pagina sceglie non descrive l'orbita vera, che può avere molte inclinazioni. Per questi casi serve un modello con manovre nello spazio profondo (MGA-1DSM).</p>
+        <p data-en="Sources: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4th ed., chapter 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4th ed., chapter 12; D. Izzo, «Revisiting Lambert's problem», Celestial Mechanics and Dynamical Astronomy 121, 2015; T. Vinkó, D. Izzo, «Global optimisation heuristics and test problems for preliminary spacecraft trajectory design», ESA Advanced Concepts Team, ACT-TNT-MAD-GOHTPPSTD, 2008, and ESA's GTOP database (Cassini1 problem, MGA code); J. Brest and others, «Self-adapting control parameters in differential evolution», IEEE Transactions on Evolutionary Computation 10, 2006; J. A. Nelder, R. Mead, «A simplex method for function minimization», The Computer Journal 7, 1965; NASA mission pages for Cassini (flyby dates), Mariner 10 (dates, times and distance at Venus) and Galileo.">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; D. Izzo, «Revisiting Lambert's problem», Celestial Mechanics and Dynamical Astronomy 121, 2015; T. Vinkó, D. Izzo, «Global optimisation heuristics and test problems for preliminary spacecraft trajectory design», ESA Advanced Concepts Team, ACT-TNT-MAD-GOHTPPSTD, 2008, e il database GTOP dell'ESA (problema Cassini1, codice MGA); J. Brest e altri, «Self-adapting control parameters in differential evolution», IEEE Transactions on Evolutionary Computation 10, 2006; J. A. Nelder, R. Mead, «A simplex method for function minimization», The Computer Journal 7, 1965; NASA, schede delle missioni Cassini (date dei sorvoli), Mariner 10 (date, ore e distanza a Venere) e Galileo.</p>
       </div>
       <div class="pnl">
         <h2 data-en="Central bodies">Corpi centrali</h2>
@@ -2858,12 +2893,13 @@ function showPanels(mv) {
   $('mvt').querySelectorAll('[data-mvv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mvv === MVIEW)));
   gmShow(mv);
   fyShow(mv);
+  mgShow(mv);
 }
 function runMan() {
   K.clear('fm');
   const mv = $('mv').value, msgs = [];
   showPanels(mv);
-  let B = $('mb').value === 'custom' && mv !== 'ipl' && mv !== 'fly' ? customBody(msgs) : body('mb');
+  let B = $('mb').value === 'custom' && mv !== 'ipl' && mv !== 'fly' && mv !== 'mga' ? customBody(msgs) : body('mb');
   manLabels(mv); $('mwhy').innerHTML = WHY[mv](B || BODIES.earth);
   let S = B ? MAN[mv](B, msgs) : null;
   const search = S && S.search ? S.search : null;
@@ -4178,6 +4214,465 @@ function selfTestSorvoli(ck) {
   ck('parking planes through the asymptote: two nodes', fyPlanes(dla, rla, iP).length, 2, 0, true); ck('  asymptote lies in both planes', worst, 0, 1e-12, true);
 }
 
+/* =====================================================================================================
+   Missione con più sorvoli (voce «mga» nel gruppo «Sorvoli»): coniche raccordate come nel modello MGA dei
+   problemi GTOP dell'ESA (Advanced Concepts Team). Per ogni tratto un arco di Lambert (LM.lambert, Izzo) fra
+   le posizioni dei pianeti (LM.planet, Standish); a ogni sorvolo v∞ in arrivo e in partenza: se l'angolo δ
+   fra le due e i moduli non tornano con un'iperbole sola, sorvolo con spinta al pericentro (r_p dalle due
+   iperboli, poi Δv = |√(v⁺² + 2μ/r_p) − √(v⁻² + 2μ/r_p)|), con penalità se r_p scende sotto il minimo.
+   Ricerca delle date: campionamento + evoluzione differenziale auto-adattiva con ripartenze, poi Nelder-Mead
+   in n dimensioni; gira a pezzi (setTimeout) senza bloccare la pagina.
+   Fonti: Curtis cap. 8; Vallado cap. 12; Izzo 2015; Vinkó e Izzo 2008 (GTOP); Brest e altri 2006 (jDE).
+   Prove: selfTestMga(), chiamata da selfTest().
+   ===================================================================================================== */
+/* ---------- sorvolo con spinta al pericentro: r_p dall'angolo δ fra v∞ in arrivo e in partenza, poi Δv ---------- */
+function mgPowInv(mu, vin, vout, dl) {
+  const ki = vin * vin / mu, ko = vout * vout / mu;
+  if (!(dl > 1e-12)) return { rp: Infinity, dv: Math.abs(vout - vin), eIn: Infinity, eOut: Infinity };
+  const f = rp => Math.asin(1 / (1 + ki * rp)) + Math.asin(1 / (1 + ko * rp)) - dl;
+  let lo = 0, hi = 1 / Math.max(ki, ko);
+  for (let k = 0; k < 200 && f(hi) > 0; k++) { lo = hi; hi *= 4; }
+  let rp = (lo + hi) / 2;
+  for (let k = 0; k < 200; k++) {
+    const fx = f(rp); if (fx > 0) lo = rp; else hi = rp;
+    const xi = 1 / (1 + ki * rp), xo = 1 / (1 + ko * rp), d = -ki * xi * xi / Math.sqrt(1 - xi * xi) - ko * xo * xo / Math.sqrt(1 - xo * xo);
+    let nx = rp - fx / d; if (!(nx > lo && nx < hi)) nx = (lo + hi) / 2;
+    const done = Math.abs(nx - rp) <= 1e-14 * rp || hi - lo <= 1e-14 * hi; rp = nx; if (done) break;
+  }
+  return { rp, dv: Math.abs(Math.sqrt(vout * vout + 2 * mu / rp) - Math.sqrt(vin * vin + 2 * mu / rp)), eIn: 1 + ki * rp, eOut: 1 + ko * rp };
+}
+const mgAng = (a, b) => Math.atan2(LM.norm(LM.cross(a, b)), LM.dot(a, b));
+const MG_PENV = 10;       // penalità sul v∞ di partenza oltre il limite del lanciatore: 10 km/s per km/s (scelta della pagina)
+function mgDepCost(P, v) { const d = P.dep, r = d.h != null ? d.R + d.h : 0; return { c: d.h != null ? Math.sqrt(v * v + 2 * d.mu / r) - Math.sqrt(d.mu / r) : v, pen: d.vmax != null && v > d.vmax ? MG_PENV * (v - d.vmax) : 0 }; }
+function mgArrCost(P, v) { const a = P.arr; return a.mode === 'cap' ? Math.abs(Math.sqrt(v * v + 2 * a.mu / a.rp) - Math.sqrt(a.mu * (1 + a.e) / a.rp)) : a.mode === 'vinf' ? v : 0; }
+function mgFly(P, i, St, s1, s2) {      // sorvolo al pianeta i: arco d'arrivo s1, arco di partenza s2
+  const a = LM.sub(s1.v2, St.v), b = LM.sub(s2.v1, St.v), vi = LM.norm(a), vo = LM.norm(b), dl = mgAng(a, b), X = mgPowInv(P.mu[i], vi, vo, dl);
+  return { a, b, vi, vo, dl, rp: X.rp, dv: X.dv, eIn: X.eIn, eOut: X.eOut, pen: X.rp < P.rmin[i] ? P.pk[i] * (P.rmin[i] - X.rp) : 0 };
+}
+/* ---------- costo di una traiettoria: x = [data di partenza (JD), tempi di volo dei tratti (giorni)] ---------- */
+function mgEval(P, x, full) {
+  const n = P.seq.length, jd = [x[0]];
+  for (let i = 1; i < n; i++) { if (!(x[i] > 0)) return null; jd.push(jd[i - 1] + x[i]); }
+  const S = P.seq.map((k, i) => P.eph(k, jd[i])), legs = [];
+  for (let i = 0; i < n - 1; i++) {
+    const A = S[i], B = S[i + 1], L = LM.lambert(P.mus, A.r, B.r, x[i + 1] * DAY, LM.motionNormal(A.r, B.r, 'pro', LM.cross(A.r, A.v)).n, P.N[i] || 0);
+    if (!L.sols.length) return null;
+    legs.push(L);
+  }
+  // scelta delle soluzioni di Lambert (con più giri ce ne sono più d'una per tratto): programmazione dinamica lungo la catena
+  let cur = legs[0].sols.map(s => { const d = mgDepCost(P, LM.norm(LM.sub(s.v1, S[0].v))); return { f: d.c + d.pen, prev: -1 }; });
+  const tr = [cur];
+  for (let i = 1; i < n - 1; i++) {
+    const prev = legs[i - 1].sols;
+    cur = legs[i].sols.map(s2 => { let b = { f: Infinity, prev: -1 }; prev.forEach((s1, j) => { if (!(cur[j].f < Infinity)) return; const q = mgFly(P, i, S[i], s1, s2), f = cur[j].f + q.dv + q.pen; if (f < b.f) b = { f, prev: j }; }); return b; });
+    tr.push(cur);
+  }
+  let bj = -1, bf = Infinity;
+  legs[n - 2].sols.forEach((s, j) => { const f = cur[j].f + mgArrCost(P, LM.norm(LM.sub(S[n - 1].v, s.v2))); if (f < bf) { bf = f; bj = j; } });
+  if (bj < 0 || !Number.isFinite(bf)) return null;
+  if (!full) return { f: bf };
+  const pick = []; pick[n - 2] = bj; for (let i = n - 2; i > 0; i--) pick[i - 1] = tr[i][pick[i]].prev;
+  const sol = pick.map((j, i) => Object.assign({ dth: legs[i].dth, tof: x[i + 1] }, legs[i].sols[j]));
+  const w0 = LM.sub(sol[0].v1, S[0].v), v0 = LM.norm(w0), d0 = mgDepCost(P, v0), fb = [];
+  for (let i = 1; i < n - 1; i++) fb.push(Object.assign({ i, k: P.seq[i] }, mgFly(P, i, S[i], sol[i - 1], sol[i])));
+  const vA = LM.norm(LM.sub(S[n - 1].v, sol[n - 2].v2)), cA = mgArrCost(P, vA);
+  const pen = d0.pen + fb.reduce((s, q) => s + q.pen, 0), tot = d0.c + fb.reduce((s, q) => s + q.dv, 0) + cA;
+  return { f: bf, tot, pen, jd, S, sol, dep: { v: v0, w: w0, c: d0.c, pen: d0.pen }, fb, arr: { v: vA, c: cA } };
+}
+/* ---------- ricerca: campionamento, evoluzione differenziale auto-adattiva (jDE, rand/1/bin) con ripartenze, poi Nelder-Mead ---------- */
+function mgRng(seed) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function mgEv(st, f, x) { const v = f(x); st.evals++; if (v < st.best.f) { st.best = { x: x.slice(), f: v }; st.hist.push([st.evals, v]); } return v; }
+function* mgDE(f, lo, hi, st, o) {
+  const D = lo.length, rnd = mgRng(o.seed), NP = o.np || 10 * D + 10, span = lo.map((l, i) => hi[i] - l), M = o.sample || 60 * D;
+  const lhs = m => { const P = lo.map(() => { const a = Array.from({ length: m }, (_, k) => k); for (let k = m - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }); return Array.from({ length: m }, (_, k) => lo.map((l, i) => l + span[i] * (P[i][k] + rnd()) / m)); };
+  while (st.evals < st.budget && !st.stop) {
+    let pool = lhs(M).map(x => ({ x, f: mgEv(st, f, x) }));
+    yield;
+    if (st.best.x) pool.push({ x: st.best.x.slice(), f: st.best.f });
+    pool.sort((a, b) => a.f - b.f); pool = pool.slice(0, NP);
+    const Fs = pool.map(() => 0.5), CRs = pool.map(() => 0.9);
+    let stall = 0, last = pool[0].f;
+    while (st.evals < st.budget && !st.stop) {
+      for (let i = 0; i < NP; i++) {
+        const F = rnd() < 0.1 ? 0.1 + 0.9 * rnd() : Fs[i], CR = rnd() < 0.1 ? rnd() : CRs[i];
+        let r1, r2, r3; do r1 = Math.floor(rnd() * NP); while (r1 === i); do r2 = Math.floor(rnd() * NP); while (r2 === i || r2 === r1); do r3 = Math.floor(rnd() * NP); while (r3 === i || r3 === r1 || r3 === r2);
+        const xi = pool[i].x, jr = Math.floor(rnd() * D), u = xi.slice();
+        for (let j = 0; j < D; j++) if (j === jr || rnd() < CR) {
+          let v = pool[r1].x[j] + F * (pool[r2].x[j] - pool[r3].x[j]);
+          if (v < lo[j]) v = lo[j] + rnd() * (xi[j] - lo[j]); else if (v > hi[j]) v = hi[j] - rnd() * (hi[j] - xi[j]);
+          u[j] = v;
+        }
+        const fu = mgEv(st, f, u);
+        if (fu <= pool[i].f) { pool[i] = { x: u, f: fu }; Fs[i] = F; CRs[i] = CR; }
+        yield;
+      }
+      const fb = Math.min(...pool.map(p => p.f)), fw = Math.max(...pool.map(p => p.f));
+      if (fb < last - 1e-6) { last = fb; stall = 0; } else stall++;
+      if (stall > o.stall || fw - fb < 1e-7) break;        // popolazione ferma: si riparte da un nuovo campionamento
+    }
+  }
+}
+function* mgNM(f, x0, step, maxEval, lo, hi, st) {
+  const D = x0.length, clip = x => x.map((v, i) => Math.min(hi[i], Math.max(lo[i], v)));
+  let S = [x0.slice()];
+  for (let i = 0; i < D; i++) { const p = x0.slice(); p[i] += p[i] + step[i] > hi[i] ? -step[i] : step[i]; S.push(clip(p)); }
+  let F = S.map(p => mgEv(st, f, p)), used = D + 1;
+  while (used < maxEval && !st.stop) {
+    const idx = F.map((_, i) => i).sort((a, b) => F[a] - F[b]); S = idx.map(i => S[i]); F = idx.map(i => F[i]);
+    const w = S[D], c = new Array(D).fill(0);
+    for (let k = 0; k < D; k++) for (let j = 0; j < D; j++) c[j] += S[k][j] / D;
+    let sz = 0; for (let k = 1; k <= D; k++) for (let j = 0; j < D; j++) sz = Math.max(sz, Math.abs(S[k][j] - S[0][j]));
+    if (F[D] - F[0] <= 1e-12 * (1 + Math.abs(F[0])) && sz < 1e-9) break;
+    const at = a => clip(c.map((v, j) => v + a * (w[j] - v)));
+    const xr = at(-1), fr = mgEv(st, f, xr); used++;
+    if (fr < F[0]) { const xe = at(-2), fe = mgEv(st, f, xe); used++; if (fe < fr) { S[D] = xe; F[D] = fe; } else { S[D] = xr; F[D] = fr; } }
+    else if (fr < F[D - 1]) { S[D] = xr; F[D] = fr; }
+    else {
+      const xc = at(fr < F[D] ? -0.5 : 0.5), fc = mgEv(st, f, xc); used++;
+      if (fc < Math.min(fr, F[D])) { S[D] = xc; F[D] = fc; }
+      else { for (let k = 1; k <= D; k++) { S[k] = clip(S[k].map((v, j) => S[0][j] + 0.5 * (v - S[0][j]))); F[k] = mgEv(st, f, S[k]); used++; } }
+    }
+    yield;
+  }
+}
+function* mgSearch(f, lo, hi, st, o) {
+  yield* mgDE(f, lo, hi, st, o);
+  st.phase = 'nm'; const stop = st.stop; st.stop = false;
+  for (const k of [0.02, 0.002, 2e-4, 2e-5]) { if (st.stop || !st.best.x) break; yield* mgNM(f, st.best.x, lo.map((l, i) => k * (hi[i] - l)), o.nm, lo, hi, st); }
+  st.stop = stop;
+}
+/* effemeridi analitiche dei benchmark GTOP (Pl_Eph_An.cpp): elementi medi con T in secoli da mjd2000 = −36525; solo per la prova */
+function mgGtopEph(k, mjd) {
+  const T = (mjd + 36525) / 36525, D = Math.PI / 180, p = (c, x) => c.reduce((s, v, j) => s + v * Math.pow(x, j), 0);
+  const E = {
+    venus: [0.72333160, [0.006820690, -0.000047740, 0.0000000910], [3.393630555555555560, 1.00583333333333333e-3, -9.72222222222222222e-7], [7.57796472222222222e+1, 8.9985e-1, 4.1e-4], [5.43841861111111111e+1, 5.08186111111111111e-1, -1.38638888888888889e-3], [5.8517803875e+4, 1.28605555555555556e-3], 2.12603219444444444e2],
+    earth: [1.000000230, [0.016751040, -0.000041800, -0.0000001260], [0], [0], [1.01220833333333333e+2, 1.7191750, 4.52777777777777778e-4, 3.33333333333333333e-6], [3.599904975e+4, -1.50277777777777778e-4, -3.33333333333333333e-6], 3.58475844444444444e2],
+    jupiter: [5.2025610, [0.048334750, 0.000164180, -0.00000046760, -0.00000000170], [1.308736111111111110, -5.69611111111111111e-3, 3.88888888888888889e-6], [9.94433861111111111e+1, 1.010530, 3.52222222222222222e-4, -8.51111111111111111e-6], [2.73277541666666667e+2, 5.99431666666666667e-1, 7.0405e-4, 5.07777777777777778e-6], [3.03469202388888889e+3, -7.21588888888888889e-4, 1.78444444444444444e-6], 2.25328327777777778e2],
+    saturn: [9.5547470, [0.055892320, -0.00034550, -0.0000007280, 0.000000000740], [2.492519444444444440, -3.91888888888888889e-3, -1.54888888888888889e-5, 4.44444444444444444e-8], [1.12790388888888889e+2, 8.73195138888888889e-1, -1.52180555555555556e-4, -5.30555555555555556e-6], [3.38307772222222222e+2, 1.085220694444444440, 9.78541666666666667e-4, 9.91666666666666667e-6], [1.22155146777777778e+3, -5.01819444444444444e-4, -5.19444444444444444e-6], 1.75466216666666667e2],
+  }[k];
+  const e = p(E[1], T), M = (E[6] + p(E[5], T) * T) * D, Ea = LM.keplerE(M, e), nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(Ea / 2), Math.sqrt(1 - e) * Math.cos(Ea / 2));
+  const s = LM.coe2rv({ a: E[0] * 149597870.66, e, i: p(E[2], T) * D, raan: p(E[3], T) * D, argp: p(E[4], T) * D, nu }, 1.32712428e11);
+  return s;
+}
+/* ---------- campi, ricerca, risultati, vista ---------- */
+const MG = { key: '', base: '', gen: 0, busy: false, done: false, st: null, runs: 0, view: 'auto', chartT: 0 };
+const MG_SVG = () => [C.cy, C.vi, C.ic, C.cy, C.vi], MG_CSS = ['var(--cy)', 'var(--vi)', 'var(--ic)', 'var(--cy)', 'var(--vi)'];
+WHY.mga = () => t('Una sonda va da un pianeta all\'altro passando vicino ad altri pianeti. Ogni tratto è un arco di Lambert attorno al Sole; a ogni sorvolo la pagina dice se basta la gravità del pianeta o quanta spinta serve al pericentro. Può cercare da sola le date che costano meno.', 'A spacecraft goes from one planet to another passing close to other planets. Each leg is a Lambert arc around the Sun; at each flyby the page tells whether the planet\'s gravity is enough or how much thrust is needed at periapsis. It can search for the cheapest dates by itself.');
+function mgJd(id) { const v = $(id).value; if (!v) return null; const d = Date.parse(v.length <= 10 ? v + 'T00:00:00Z' : v + 'Z'); return Number.isFinite(d) ? d / 86400000 + 2440587.5 : NaN; }
+function buildMgPanels() {
+  const s = x => ' <span class="sy">' + x + '</span>', def = ['earth', 'venus', 'earth', 'jupiter', '', ''];
+  const pls = (k, none) => (none ? '<option value="">—</option>' : '') + LM.PLANETS.map(p => '<option value="' + p + '"' + (p === k ? ' selected' : '') + '>' + plName(p) + '</option>').join('');
+  let h = '<div class="pnl" data-mv="mga"><h2>' + t('I pianeti, in ordine', 'The planets, in order') + '</h2>';
+  for (let i = 1; i <= 6; i++) h += '<div class="f nou"><label for="mgp' + i + '" id="l-mgp' + i + '"></label><select id="mgp' + i + '">' + pls(def[i - 1], i > 2) + '</select></div>';
+  h += '<p class="why">' + t('Da 2 a 6 pianeti: il primo è la partenza, l\'ultimo l\'arrivo, quelli in mezzo i sorvoli. Un pianeta può tornare più volte. La lista si ferma al primo «—».', 'From 2 to 6 planets: the first is the departure, the last the arrival, those in between the flybys. A planet can come back more than once. The list stops at the first «—».') + '</p></div>';
+  h += '<div class="pnl" data-mv="mga"><h2>' + t('Date', 'Dates') + '</h2>' +
+    '<div class="f nou"><label for="mgtm">' + t('Date', 'Dates') + '</label><select id="mgtm"><option value="opt">' + t('cerca le più economiche', 'find the cheapest') + '</option><option value="fix">' + t('le do io', 'I give them') + '</option></select></div>' +
+    '<div data-mgt="opt">' + ['mgw0|Partenza dal|Earliest departure', 'mgw1|Partenza fino al|Latest departure'].map(x => { const [id, a, b] = x.split('|'); return '<div class="f nou"><label for="' + id + '">' + t(a, b) + '</label><input id="' + id + '" type="date" min="1800-01-01" max="2200-12-31"></div>'; }).join('') + '</div>' +
+    '<div data-mgt="fix">';
+  for (let i = 1; i <= 6; i++) h += '<div class="f dt"><label for="mgd' + i + '" id="l-mgd' + i + '"></label><input id="mgd' + i + '" type="datetime-local" min="1800-01-01T00:00" max="2200-12-31T23:59"></div>';
+  h += '</div><div class="mgl hd" id="mglh"><span class="lb">' + t('Tratto', 'Leg') + '</span><span class="tb">' + t('Δt da, d', 'Δt from, d') + '</span><span class="tb">' + t('Δt a, d', 'Δt to, d') + '</span><span>' + t('giri', 'revs') + '</span></div>';
+  for (let i = 1; i <= 5; i++) h += '<div class="mgl" data-mgl="' + i + '"><label class="lb" for="mgta' + i + '" id="l-mgl' + i + '"></label><input class="tb" id="mgta' + i + '" inputmode="decimal" aria-label="' + t('Tempo di volo minimo, giorni', 'Shortest time of flight, days') + '"><input class="tb" id="mgtb' + i + '" inputmode="decimal" aria-label="' + t('Tempo di volo massimo, giorni', 'Longest time of flight, days') + '"><input id="mgn' + i + '" inputmode="numeric" placeholder="0" aria-label="' + t('Giri completi attorno al Sole, al massimo', 'Full revolutions around the Sun, at most') + '"></div>';
+  h += '<p class="why" data-mgt="opt">' + t('Date in UTC. Per ogni tratto il tempo di volo va da Δt «da» a Δt «a»; vuoti, la pagina usa da 0,3 a 2 volte il tempo di un Hohmann (da 0,5 a 2,2 periodi se il pianeta è lo stesso). Giri: quante rivoluzioni complete attorno al Sole può fare l\'arco, di base 0.', 'Dates in UTC. For each leg the time of flight goes from Δt «from» to Δt «to»; if empty, the page uses 0.3 to 2 times a Hohmann time (0.5 to 2.2 periods for the same planet). Revs: how many full revolutions around the Sun the arc may make, 0 by default.') + '</p>' +
+    '<p class="why" data-mgt="fix">' + t('Date e ore in UTC, una per pianeta, in ordine. Giri: quante rivoluzioni complete attorno al Sole può fare ogni arco, di base 0; con più soluzioni la pagina sceglie la combinazione che costa meno.', 'Dates and times in UTC, one per planet, in order. Revs: how many full revolutions around the Sun each arc may make, 0 by default; with several solutions the page picks the cheapest combination.') + '</p></div>';
+  h += '<div class="pnl" data-mv="mga"><h2>' + t('Partenza, sorvoli, arrivo', 'Departure, flybys, arrival') + '</h2>' +
+    '<div class="f nou wsel"><label for="mgdm">' + t('Partenza', 'Departure') + '</label><select id="mgdm"><option value="vinf">' + t('conta v∞', 'count v∞') + '</option><option value="park">' + t('da un\'orbita circolare', 'from a circular orbit') + '</option></select></div>' +
+    '<div data-mgd="park">' + fld('mgh0', t('Quota dell\'orbita di parcheggio', 'Parking orbit altitude'), 'km') + '</div>' +
+    fld('mgc3', t('C3 massimo del lanciatore', 'Largest launcher C3'), 'km²/s²', '—') + '<div class="grp"></div>';
+  for (let i = 2; i <= 5; i++) h += '<div data-mgh="' + i + '">' + fld('mgh' + i, '<span id="l-mgh' + i + '"></span>', 'km') + '</div>';
+  h += '<div class="grp"></div><div class="f nou wsel"><label for="mgam">' + t('Arrivo', 'Arrival') + '</label><select id="mgam"><option value="vinf">' + t('conta v∞ (incontro)', 'count v∞ (rendezvous)') + '</option><option value="cap">' + t('cattura in orbita', 'capture into orbit') + '</option><option value="none">' + t('solo passaggio, non conta', 'pass only, not counted') + '</option></select></div>' +
+    '<div data-mga="cap">' + fld('mgha', t('Orbita d\'arrivo, quota al pericentro', 'Arrival orbit, periapsis altitude'), 'km') + fld('mgea', t('Orbita d\'arrivo, eccentricità', 'Arrival orbit, eccentricity') + s('e'), '') + '</div>' +
+    '<p class="why">' + t('Partenza: conta v∞, oppure l\'accensione da un\'orbita circolare (vuota: 300 km). Il C3 massimo è un limite: oltre, la ricerca paga 10 km/s per ogni km/s in più. Quota minima dei sorvoli: di base 300 km per i pianeti rocciosi, un decimo del raggio per i giganti. Sotto il minimo la ricerca paga 0,01 km/s per km (0,001 per i giganti), come nei problemi GTOP.', 'Departure: count v∞, or the burn from a circular orbit (empty: 300 km). The largest C3 is a limit: beyond it the search pays 10 km/s for every extra km/s. Lowest flyby altitude: by default 300 km for rocky planets, a tenth of the radius for the giants. Below the minimum the search pays 0.01 km/s per km (0.001 for the giants), as in the GTOP problems.') + '</p></div>';
+  $('mexn').closest('form').querySelector('.acts').insertAdjacentHTML('beforebegin', h);
+  $('mvw').insertAdjacentHTML('beforebegin', '<div class="mgb" id="mgbar" hidden><div class="mgp" role="progressbar" aria-label="' + t('Avanzamento della ricerca', 'Search progress') + '" aria-valuemin="0" aria-valuemax="100"><i id="mgpi"></i></div>' +
+    '<div class="bar"><button class="btn sm" type="button" id="mgstop">' + t('Ferma', 'Stop') + '</button><button class="btn sm" type="button" id="mgmore" hidden>' + t('Cerca ancora', 'Search again') + '</button><span class="note" id="mgn" aria-live="polite"></span></div></div>');
+  $('fyt').insertAdjacentHTML('afterend', '<div class="tl" id="mgv" role="group" aria-label="' + t('Scala delle distanze', 'Distance scale') + '" hidden><button class="btn sm" type="button" data-mgv="lin" aria-pressed="false">' + t('scala vera', 'true scale') + '</button><button class="btn sm" type="button" data-mgv="sqrt" aria-pressed="false">' + t('scala √r', '√r scale') + '</button></div>');
+  $('msol').insertAdjacentHTML('afterend', '<div id="mgtab"></div>');
+  $('mgtm').addEventListener('change', mgShowMode); $('mgdm').addEventListener('change', mgShowMode); $('mgam').addEventListener('change', mgShowMode);
+  $('mgstop').onclick = () => { if (MG.busy && MG.st) MG.st.stop = true; };
+  $('mgmore').onclick = () => { MG.runs++; runMan(); };
+  $('mgv').addEventListener('click', e => { const b = e.target.closest('[data-mgv]'); if (!b) return; MG.view = b.dataset.mgv; drawMan(); });
+  Object.assign(SELS, { mgp1: 'earth', mgp2: 'venus', mgp3: 'earth', mgp4: 'jupiter', mgp5: '', mgp6: '', mgtm: 'opt', mgdm: 'vinf', mgam: 'vinf' });
+  for (let i = 1; i <= 6; i++) MFIELDS.push('mgd' + i);
+  for (let i = 1; i <= 5; i++) MFIELDS.push('mgta' + i, 'mgtb' + i, 'mgn' + i);
+  MFIELDS.push('mgw0', 'mgw1', 'mgh2', 'mgh3', 'mgh4', 'mgh5', 'mgh0', 'mgc3', 'mgha', 'mgea');
+}
+function mgShowMode() {
+  const fix = $('mgtm').value === 'fix';
+  document.querySelectorAll('[data-mgt]').forEach(d => { d.hidden = d.dataset.mgt !== $('mgtm').value; });
+  document.querySelectorAll('.mgl').forEach(d => d.classList.toggle('fix', fix));
+  document.querySelector('[data-mgd]').hidden = $('mgdm').value !== 'park';
+  document.querySelector('[data-mga]').hidden = $('mgam').value !== 'cap';
+}
+function mgShow(mv) {       // chiamata da showPanels
+  const on = mv === 'mga';
+  if (on) { $('mb').closest('.f').hidden = true; document.querySelector('[data-mb]').hidden = true; mgShowMode(); }
+  else if (MG.busy || MG.key) { MG.gen++; MG.busy = false; MG.key = ''; }
+  $('mgv').hidden = !on; $('mgtab').hidden = !on;
+  if (!on) $('mgbar').hidden = true;
+}
+function mgSeq() { const s = []; for (let i = 1; i <= 6; i++) { const v = $('mgp' + i).value; if (!v) break; s.push(v); } return s; }
+function mgLabels(seq) {      // etichette che dipendono dalla sequenza
+  const n = seq.length, role = i => i === 0 ? t('partenza', 'departure') : i === n - 1 ? t('arrivo', 'arrival') : t('sorvolo ', 'flyby ') + i;
+  for (let i = 1; i <= 6; i++) {
+    $('l-mgp' + i).textContent = i + (i - 1 < n ? ' · ' + role(i - 1) : '');
+    $('l-mgd' + i).textContent = (i - 1 < n ? t('Data a ', 'Date at ') + plName(seq[i - 1]) : t('Data ', 'Date ') + i) + ', UTC';
+    $('mgd' + i).closest('.f').hidden = i > n;
+  }
+  for (let i = 1; i <= 5; i++) { const on = i < n; document.querySelector('[data-mgl="' + i + '"]').hidden = !on; if (on) $('l-mgl' + i).textContent = i + ' · ' + plName(seq[i - 1]) + ' → ' + plName(seq[i]); }
+  $('mglh').hidden = n < 2;
+  for (let i = 2; i <= 5; i++) { const on = i < n; document.querySelector('[data-mgh="' + i + '"]').hidden = !on; if (on) $('l-mgh' + i).innerHTML = t('Quota minima al sorvolo ', 'Lowest altitude at flyby ') + (i - 1) + ', ' + plName(seq[i - 1]); }
+}
+function mgTofDef(k1, k2) {     // finestra di base del tempo di volo, giorni
+  const a1 = LM.planetCoe(k1, 2451545).a, a2 = LM.planetCoe(k2, 2451545).a;
+  if (k1 === k2) { const T = TAU * Math.sqrt(a1 * a1 * a1 / MU_SUN) / DAY; return [Math.round(0.5 * T), Math.round(2.2 * T)]; }
+  const tH = Math.PI * Math.sqrt(Math.pow(a1 + a2, 3) / (8 * MU_SUN)) / DAY; return [Math.round(0.3 * tH), Math.round(2 * tH)];
+}
+MAN.mga = (B0, msgs) => {
+  $('mgtab').innerHTML = '';
+  const seq = mgSeq(), n = seq.length, fix = $('mgtm').value === 'fix';
+  mgLabels(seq);
+  for (let i = n + 2; i <= 6; i++) if ($('mgp' + i).value) { msgs.push([t('La sequenza si ferma al primo «—»: i pianeti dopo non contano.', 'The sequence stops at the first «—»: the planets after it do not count.'), 'info']); break; }
+  if (n < 2) { $('mgbar').hidden = true; msgs.push([t('Scegli almeno due pianeti: partenza e arrivo.', 'Pick at least two planets: departure and arrival.')]); return null; }
+  const bad = (id, txt) => { K.bad(id); msgs.push([txt]); return null; };
+  const N = [];
+  for (let i = 1; i < n; i++) { const v = num('mgn' + i); if (Number.isNaN(v) || (v != null && !(v >= 0 && v <= 5 && v === Math.round(v)))) return bad('mgn' + i, t('I giri di un tratto sono un numero intero da 0 a 5.', 'The revolutions of a leg are a whole number from 0 to 5.')); N.push(v || 0); }
+  const rmin = [0], pk = [0];
+  for (let i = 1; i < n - 1; i++) {
+    const id = 'mgh' + (i + 1), k = seq[i], v = num(id);
+    if (Number.isNaN(v)) return bad(id, NOTNUM);
+    if (v != null && v < 0) return bad(id, t('La quota minima di un sorvolo non può essere negativa.', 'The lowest flyby altitude cannot be negative.'));
+    K.der(id, fyHmin(k), 0); rmin.push(PLR[k] + (v != null ? v : fyHmin(k))); pk.push(FY_GIANT[k] ? 0.001 : 0.01);
+  }
+  const k0 = seq[0], kA = seq[n - 1], park = $('mgdm').value === 'park', h0 = num('mgh0'), c3 = num('mgc3'), ha = num('mgha'), ea = num('mgea'), am = $('mgam').value;
+  if ([h0, c3, ha, ea].some(Number.isNaN)) { ['mgh0', 'mgc3', 'mgha', 'mgea'].forEach(id => { if (Number.isNaN(num(id))) K.bad(id); }); msgs.push([NOTNUM]); return null; }
+  if (park) { K.der('mgh0', 300, 0); if (h0 != null && h0 < 0) return bad('mgh0', t('La quota dell\'orbita di parcheggio non può essere negativa.', 'The parking orbit altitude cannot be negative.')); }
+  if (c3 != null && !(c3 > 0)) return bad('mgc3', t('Il C3 massimo deve essere maggiore di zero.', 'The largest C3 must be greater than zero.'));
+  let arr = { mode: am, mu: PLMU[kA] };
+  if (am === 'cap') {
+    K.der('mgea', 0, 0);
+    if (ha == null) { msgs.push([t('Dai la quota del pericentro dell\'orbita di cattura.', 'Give the periapsis altitude of the capture orbit.'), 'info']); return null; }
+    if (ha < 0) return bad('mgha', t('La quota del pericentro non può essere negativa.', 'The periapsis altitude cannot be negative.'));
+    if (ea != null && !(ea >= 0 && ea < 1)) return bad('mgea', t('L\'eccentricità dell\'orbita di cattura va da 0 (circolare) a meno di 1 (ellisse).', 'The capture orbit eccentricity goes from 0 (circular) to less than 1 (ellipse).'));
+    arr = Object.assign(arr, { rp: PLR[kA] + ha, e: ea || 0, h: ha });
+  }
+  const P = { seq, eph: LM.planet, mus: MU_SUN, mu: seq.map(k => PLMU[k]), rmin, pk, N, dep: { mu: PLMU[k0], R: PLR[k0], h: park ? (h0 != null ? h0 : 300) : null, vmax: c3 != null ? Math.sqrt(c3) : null, c3 }, arr };
+  const jMin = LM.jdOf(new Date(Date.UTC(1800, 0, 1))), jMax = LM.jdOf(new Date(Date.UTC(2051, 0, 1)));
+  let x = null, lo = null, hi = null;
+  if (fix) {
+    $('mgbar').hidden = true; if (MG.busy || MG.key) { MG.gen++; MG.busy = false; MG.key = ''; }
+    const d = seq.map((_, i) => mgJd('mgd' + (i + 1)));
+    if (d.some(v => v == null)) { msgs.push([t('Dai una data per ogni pianeta.', 'Give a date for each planet.'), 'info']); return null; }
+    for (let i = 0; i < n; i++) { if (Number.isNaN(d[i])) return bad('mgd' + (i + 1), t('Una data non è valida.', 'A date is not valid.')); if (i && !(d[i] > d[i - 1])) return bad('mgd' + (i + 1), t('Le date devono venire una dopo l\'altra: ', 'The dates must follow one another: ') + plName(seq[i]) + t(' viene prima di ', ' comes before ') + plName(seq[i - 1]) + '.'); }
+    x = [d[0]].concat(d.slice(1).map((v, i) => v - d[i]));
+    for (let i = 1; i < n; i++) $('l-mgl' + i).textContent += ' · ' + fmt(x[i], 1) + ' d';
+    if (d[0] < jMin || d[n - 1] > jMax) msgs.push([t('Le effemeridi approssimate valgono dal 1800 al 2050: fuori da lì l\'errore cresce.', 'The approximate ephemerides hold from 1800 to 2050: outside that the error grows.'), 'info']);
+  } else {
+    const w0 = mgJd('mgw0'), w1 = mgJd('mgw1');
+    if (w0 == null || w1 == null) { $('mgbar').hidden = true; msgs.push([t('Dai la finestra delle date di partenza.', 'Give the window of departure dates.'), 'info']); return null; }
+    if (Number.isNaN(w0) || Number.isNaN(w1)) return bad(Number.isNaN(w0) ? 'mgw0' : 'mgw1', t('Una data non è valida.', 'A date is not valid.'));
+    if (!(w1 > w0)) return bad('mgw1', t('La finestra di partenza deve finire dopo che inizia.', 'The departure window must end after it starts.'));
+    lo = [w0]; hi = [w1];
+    for (let i = 1; i < n; i++) {
+      const [a0, b0] = mgTofDef(seq[i - 1], seq[i]), a = num('mgta' + i), b = num('mgtb' + i);
+      if (Number.isNaN(a) || Number.isNaN(b)) return bad(Number.isNaN(a) ? 'mgta' + i : 'mgtb' + i, NOTNUM);
+      const A = a != null ? a : b != null ? Math.min(a0, b / 2) : a0, Bv = b != null ? b : Math.max(b0, A * 2);
+      if (!(A > 0)) return bad('mgta' + i, t('Il tempo di volo deve essere maggiore di zero.', 'The time of flight must be greater than zero.'));
+      if (!(Bv > A)) return bad('mgtb' + i, t('Nel tratto ', 'In leg ') + i + t(' il tempo di volo massimo deve superare il minimo (', ' the longest time of flight must exceed the shortest (') + fmt(A, 0) + ' d).');
+      K.der('mgta' + i, A, 0); K.der('mgtb' + i, Bv, 0); lo.push(A); hi.push(Bv);
+    }
+    if (w0 < jMin || w1 + hi.slice(1).reduce((s, v) => s + v, 0) > jMax) msgs.push([t('Le effemeridi approssimate valgono dal 1800 al 2050: fuori da lì l\'errore cresce.', 'The approximate ephemerides hold from 1800 to 2050: outside that the error grows.'), 'info']);
+    const base = JSON.stringify([seq, N, rmin, P.dep, arr, lo, hi]), key = base + '|' + MG.runs;
+    $('mgbar').hidden = false;
+    if (MG.key !== key) mgStart(P, lo, hi, key, base);
+    if (!MG.st || !MG.st.best.x) { mgProgress(); msgs.push([t('Cerco le date: la prima traiettoria compare tra un attimo.', 'Searching the dates: the first trajectory appears in a moment.'), 'info']); return { pending: true }; }
+    x = MG.st.best.x;
+  }
+  const R = mgEval(P, x, true);
+  if (!R) {
+    for (let i = 1; i < n; i++) { const A = P.eph(seq[i - 1], x[0] + x.slice(1, i).reduce((s, v) => s + v, 0)), Bp = P.eph(seq[i], x[0] + x.slice(1, i + 1).reduce((s, v) => s + v, 0)); if (!LM.lambert(MU_SUN, A.r, Bp.r, x[i] * DAY, LM.motionNormal(A.r, Bp.r, 'pro', LM.cross(A.r, A.v)).n, N[i - 1]).sols.length) { msgs.push([t('Nel tratto ', 'In leg ') + i + ' (' + plName(seq[i - 1]) + ' → ' + plName(seq[i]) + t(') non c\'è un arco di Lambert con questo tempo di volo: cambia le date.', ') there is no Lambert arc with this time of flight: change the dates.')]); return null; } }
+    msgs.push([t('Con queste date la traiettoria non si chiude: cambia le date.', 'With these dates the trajectory does not close: change the dates.')]); return null;
+  }
+  return mgResult(P, R, msgs, fix);
+};
+/* ---------- ricerca a pezzi: non blocca la pagina ---------- */
+function mgStart(P, lo, hi, key, base) {
+  const gen = ++MG.gen, prev = MG.base === base && MG.st && MG.st.best.x ? MG.st.best : null, D = lo.length;
+  MG.key = key; MG.base = base; MG.busy = true; MG.done = false;
+  const st = MG.st = { best: prev ? { x: prev.x.slice(), f: prev.f } : { x: null, f: Infinity }, evals: 0, budget: 20000 * D, hist: prev ? [[0, prev.f]] : [], stop: false, phase: 'de' };
+  const f = x => { const r = mgEval(P, x); return r ? r.f : 1e3; }, it = mgSearch(f, lo, hi, st, { seed: 20261130 + 7919 * MG.runs, stall: 40, nm: 1000 * D });
+  let shown = st.best.f, tDraw = performance.now();
+  const step = () => {
+    if (gen !== MG.gen) return;
+    const t0 = performance.now(); let r = null;
+    while (performance.now() - t0 < 25) { r = it.next(); if (r.done) break; }
+    if (r && r.done) { MG.busy = false; MG.done = true; mgProgress(); mgRedraw(); return; }
+    mgProgress();
+    if (st.best.f < shown - 1e-6 && performance.now() - tDraw > 700) { shown = st.best.f; tDraw = performance.now(); mgRedraw(); }
+    setTimeout(step, 0);
+  };
+  mgProgress(); setTimeout(step, 0);
+}
+function mgRedraw() { if ($('mv').value !== 'mga') return; const keep = MA.t; runMan(); if (MA.S) MA.t = Math.min(keep, MA.S.total); }
+function mgProgress() {
+  const st = MG.st; if (!st) return;
+  const p = MG.done ? 1 : st.phase === 'nm' ? 1 : Math.min(1, st.evals / st.budget);
+  $('mgpi').style.width = (100 * p).toFixed(1) + '%'; $('mgpi').parentNode.setAttribute('aria-valuenow', Math.round(100 * p));
+  $('mgstop').hidden = !MG.busy; $('mgmore').hidden = MG.busy;
+  const best = Number.isFinite(st.best.f) && st.best.f < 1e3 ? fmt(st.best.f, 3) + ' km/s' : '—', tried = fmt(st.evals, 0);
+  $('mgn').textContent = MG.busy ? (st.phase === 'nm' ? t('Rifinitura locale', 'Local refinement') : t('Ricerca ', 'Search ') + Math.round(100 * p) + ' %') + ' · ' + t('migliore finora ', 'best so far ') + best + ' · ' + tried + t(' traiettorie provate', ' trajectories tried')
+    : t('Fatto: ', 'Done: ') + best + ' · ' + tried + t(' traiettorie provate. «Cerca ancora» riparte da qui con un altro campionamento.', ' trajectories tried. «Search again» restarts from here with another sampling.');
+  const now = performance.now();
+  if (MG.busy && now - MG.chartT > 300 && $('mv').value === 'mga') { MG.chartT = now; const c = mgChart(); if (c) K.chart('mch', c); }
+}
+function mgChart() {     // il costo del migliore durante la ricerca
+  const st = MG.st; if (!st || st.hist.length < 1) return null;
+  const H = st.hist.filter(h => h[1] < 1e3), xs = [], ys = [];
+  if (!H.length) return null;
+  H.forEach((h, i) => { if (i) { xs.push(h[0] / 1000); ys.push(H[i - 1][1]); } xs.push(h[0] / 1000); ys.push(h[1]); });
+  xs.push(Math.max(st.evals, 1) / 1000); ys.push(st.best.f);
+  const yMax = Math.min(H[0][1], 4 * st.best.f);
+  return { title: t('La ricerca: costo del migliore trovato', 'The search: cost of the best found'), x: xs, xLabel: t('traiettorie provate, migliaia', 'trajectories tried, thousands'), yLabel: 'Δv, km/s', unit: 'km/s', xName: 'n', yMin: 0, yMax,
+    xFmt: v => fmt(v, 0), series: [{ name: t('migliore finora', 'best so far'), y: ys.map(v => v > yMax ? NaN : v), color: C.cy }] };
+}
+/* ---------- risultati ---------- */
+function mgSide(q, Vp) {     // lato del passaggio: pericentro davanti o dietro al pianeta rispetto al suo moto
+  const nn = LM.cross(q.a, q.b), k = LM.norm(nn);
+  if (!(k > 1e-9 * q.vi * q.vo) || !Number.isFinite(q.eIn)) return '—';
+  const nh = LM.mul(nn, 1 / k), u1 = LM.mul(q.a, 1 / q.vi), dIn = Math.asin(1 / q.eIn), w = LM.add(LM.mul(u1, Math.cos(dIn)), LM.mul(LM.cross(nh, u1), Math.sin(dIn))), eh = LM.mul(LM.cross(nh, w), -1);
+  return LM.dot(eh, Vp) >= 0 ? t('davanti', 'in front') : t('dietro', 'behind');
+}
+function mgResult(P, R, msgs, fix) {
+  const seq = P.seq, n = seq.length, B = SUNB, fbSum = R.fb.reduce((s, q) => s + q.dv, 0), days = R.jd[n - 1] - R.jd[0];
+  R.fb.forEach(q => {
+    if (q.pen > 0) msgs.push([t('Sorvolo ', 'Flyby ') + q.i + ' (' + plName(q.k) + t('): servirebbe il pericentro a ', '): it would need the periapsis at ') + km(q.rp - PLR[q.k]) + t(' km di quota', ' km altitude') + (q.rp < PLR[q.k] ? t(', dentro il pianeta', ', inside the planet') : '') + t(', sotto il minimo di ', ', below the minimum of ') + km(P.rmin[q.i] - PLR[q.k]) + t(' km. Così non si vola: nel totale c\'è una penalità di ', ' km. It cannot be flown like this: the total carries a penalty of ') + fmt(q.pen, 3) + ' km/s.']);
+  });
+  if (R.dep.pen > 0) msgs.push([t('Il C3 di partenza, ', 'The departure C3, ') + fmt(R.dep.v * R.dep.v, 2) + t(' km²/s², supera il limite del lanciatore (', ' km²/s², exceeds the launcher limit (') + fmt(P.dep.c3, 2) + t('): penalità di ', '): penalty of ') + fmt(R.dep.pen, 3) + ' km/s.']);
+  if (!fix && MG.busy) msgs.push([t('Ricerca in corso: vedi il migliore trovato finora.', 'Search running: you see the best found so far.'), 'info']);
+  const S = mgScene(P, R);
+  S.rows1 = [['#', t('Costo della missione', 'Mission cost')],
+    [t('Δv totale', 'Total Δv'), fmt(R.tot, 4), 'km/s', t('partenza + sorvoli con spinta + arrivo', 'departure + powered flybys + arrival'), 'key'],
+    [t('Partenza', 'Departure'), fmt(R.dep.c, 4), 'km/s', P.dep.h != null ? t('da un\'orbita circolare a ', 'from a circular orbit at ') + km(P.dep.h) + ' km' : 'v∞'],
+    [t('Sorvoli, spinta al pericentro', 'Flybys, burn at periapsis'), fmt(fbSum, 4), 'km/s', n > 2 ? R.fb.map(q => fmt(q.dv, 3)).join(' + ') : t('nessun sorvolo', 'no flyby')],
+    [t('Arrivo', 'Arrival'), fmt(R.arr.c, 4), 'km/s', P.arr.mode === 'cap' ? t('cattura, pericentro a ', 'capture, periapsis at ') + km(P.arr.h) + ' km, e = ' + fmt(P.arr.e, 3) : P.arr.mode === 'vinf' ? 'v∞ = ' + fmt(R.arr.v, 4) + ' km/s' : t('non conta; v∞ = ', 'not counted; v∞ = ') + fmt(R.arr.v, 4) + ' km/s']];
+  if (R.pen > 0) S.rows1.push([t('Penalità', 'Penalty'), fmt(R.pen, 4), 'km/s', t('totale con penalità ', 'total with penalty ') + fmt(R.f, 4) + ' km/s']);
+  S.rows1.push([t('C3 di partenza', 'Departure C3'), fmt(R.dep.v * R.dep.v, 3), 'km²/s²', 'v∞ = ' + fmt(R.dep.v, 4) + ' km/s' + (P.dep.c3 != null ? t(' · limite ', ' · limit ') + fmt(P.dep.c3, 2) : '')],
+    [t('Durata della missione', 'Mission duration'), fmt(days, 1), t('giorni', 'days'), fmt(days / 365.25, 2) + t(' anni', ' years')]);
+  S.rows2 = [];
+  if (!fix && MG.st) S.rows2.push(['#', t('Ricerca delle date', 'Date search')], [t('Migliore trovato', 'Best found'), fmt(MG.st.best.f, 4), 'km/s', t('con le penalità', 'with penalties')], [t('Traiettorie provate', 'Trajectories tried'), fmt(MG.st.evals, 0), '', MG.busy ? t('in corso', 'running') : t('finita', 'finished')]);
+  if (seq[0] === 'earth') {
+    const eps = 23.4392911 * D2R, w = R.dep.w, we = [w[0], w[1] * Math.cos(eps) - w[2] * Math.sin(eps), w[1] * Math.sin(eps) + w[2] * Math.cos(eps)];
+    let rla = Math.atan2(we[1], we[0]) * R2D; if (rla < 0) rla += 360;
+    S.rows2.push(['#', t('Asintoto di partenza', 'Departure asymptote')], [t('Declinazione', 'Declination') + ' DLA', dg(Math.asin(we[2] / R.dep.v) * R2D, 2), '°', t('rispetto all\'equatore terrestre', 'relative to the Earth\'s equator')], [t('Ascensione retta', 'Right ascension') + ' RLA', dg(rla, 2), '°']);
+  }
+  // tabelle per tratto e per incontro
+  const td = (v, c) => '<td class="num' + (c ? ' ' + c : '') + '">' + v + '</td>', date = jd => dLong(Math.round(jd * 1440) / 1440).slice(0, 16);
+  let h = '<h3 class="lsh">' + t('Tratti attorno al Sole', 'Legs around the Sun') + '</h3><div class="tblw"><table class="tbl"><thead><tr><th>' + t('tratto', 'leg') + '</th><th>' + t('partenza, UTC', 'departure, UTC') + '</th><th class="num">' + t('tempo di volo, d', 'time of flight, d') + '</th><th class="num">Δθ, °</th><th class="num">' + t('giri', 'revs') + '</th></tr></thead><tbody>';
+  R.sol.forEach((s, i) => { h += '<tr><td style="color:' + MG_CSS[i % 5] + '">' + (i + 1) + ' · ' + plName(seq[i]) + ' → ' + plName(seq[i + 1]) + '</td><td>' + date(R.jd[i]) + '</td>' + td(fmt(s.tof, 2)) + td(dg(s.dth * R2D + 360 * s.N, 2)) + td(s.N + (s.N ? ' (' + (s.branch === 'sx' ? t('a piccolo', 'small a') : t('a grande', 'large a')) + ')' : '')) + '</tr>'; });
+  h += '</tbody></table></div><h3 class="lsh">' + t('Partenza, sorvoli, arrivo', 'Departure, flybys, arrival') + '</h3><div class="tblw"><table class="tbl"><thead><tr><th></th><th>' + t('data, UTC', 'date, UTC') + '</th><th class="num">v∞⁻, km/s</th><th class="num">v∞⁺, km/s</th><th class="num">δ, °</th><th class="num">r<sub>p</sub>, km</th><th class="num">' + t('quota, km', 'altitude, km') + '</th><th class="num">Δv, km/s</th><th>' + t('lato', 'side') + '</th></tr></thead><tbody>';
+  h += '<tr><td>' + plName(seq[0]) + ' · ' + t('partenza', 'departure') + '</td><td>' + date(R.jd[0]) + '</td>' + td('—') + td(fmt(R.dep.v, 3)) + td('—') + td(P.dep.h != null ? km(P.dep.R + P.dep.h) : '—') + td(P.dep.h != null ? km(P.dep.h) : '—') + td(fmt(R.dep.c, 3)) + '<td>—</td></tr>';
+  R.fb.forEach(q => { const fin = Number.isFinite(q.rp), low = q.pen > 0 ? 'am' : ''; h += '<tr><td>' + plName(q.k) + ' · ' + t('sorvolo ', 'flyby ') + q.i + '</td><td>' + date(R.jd[q.i]) + '</td>' + td(fmt(q.vi, 3)) + td(fmt(q.vo, 3)) + td(dg(q.dl * R2D, 2)) + td(fin ? km(q.rp) : '∞', low) + td(fin ? km(q.rp - PLR[q.k]) : '∞', low) + td(fmt(q.dv, 3)) + '<td>' + mgSide(q, R.S[q.i].v) + '</td></tr>'; });
+  h += '<tr><td>' + plName(seq[n - 1]) + ' · ' + t('arrivo', 'arrival') + '</td><td>' + date(R.jd[n - 1]) + '</td>' + td(fmt(R.arr.v, 3)) + td('—') + td('—') + td(P.arr.mode === 'cap' ? km(P.arr.rp) : '—') + td(P.arr.mode === 'cap' ? km(P.arr.h) : '—') + td(fmt(R.arr.c, 3)) + '<td>—</td></tr></tbody></table></div>' +
+    '<p class="note">' + t('v∞⁻ e v∞⁺: velocità relative al pianeta in arrivo e in partenza. δ: angolo fra le due. r<sub>p</sub>: il pericentro che dà quell\'angolo con le due iperboli; Δv: la spinta che serve lì se v∞⁻ e v∞⁺ hanno moduli diversi. In ambra i pericentri sotto il minimo.', 'v∞⁻ and v∞⁺: arriving and leaving velocities relative to the planet. δ: the angle between them. r<sub>p</sub>: the periapsis that gives that angle with the two hyperbolas; Δv: the burn needed there if v∞⁻ and v∞⁺ differ in size. In amber the periapses below the minimum.') + '</p>';
+  $('mgtab').innerHTML = h;
+  S.chart = !fix && MG.st ? mgChart() : null;
+  S.note = !fix ? t('Il grafico mostra come cala il costo del migliore durante la ricerca: campionamento, evoluzione differenziale con ripartenze, poi Nelder-Mead.', 'The chart shows how the cost of the best drops during the search: sampling, differential evolution with restarts, then Nelder-Mead.') : '';
+  return S;
+}
+/* ---------- vista: attorno al Sole, visto dal nord dell'eclittica ---------- */
+function mgScene(P, R) {
+  const seq = P.seq, n = seq.length, jd0 = R.jd[0], total = (R.jd[n - 1] - jd0) * DAY, col = MG_SVG(), AU = LM.AU;
+  const S = { B: SUNB, burns: [], legs: [], curves: [], total, real: 6 + 2.5 * (n - 1) };
+  const legPts = R.sol.map((s, i) => { const P0 = R.S[i].r, L = []; for (let j = 0; j <= 180; j++) L.push(j ? LM.prop(P0, s.v1, s.tof * DAY * j / 180, P.mus).r : P0); return L; });
+  const keys = [...new Set(seq)], orbs = keys.map(k => { const o = LM.planetCoe(k, jd0), L = []; for (let j = 0; j <= 240; j++) L.push(LM.coe2rv(Object.assign({}, o, { nu: TAU * j / 240 }), MU_SUN).r); return L; });
+  const amax = Math.max(...keys.map(k => LM.planetCoe(k, jd0).a)), amin = Math.min(...keys.map(k => LM.planetCoe(k, jd0).a));
+  const sq = () => MG.view === 'sqrt' || (MG.view === 'auto' && amax / amin > 3.5);
+  const legAt = tt => { let tc = 0; for (let i = 0; i < R.sol.length; i++) { const d = R.sol[i].tof * DAY; if (tt <= tc + d || i === R.sol.length - 1) return { i, dt: Math.min(tt - tc, d) }; tc += d; } };
+  let el = {};
+  S.draw = o => {
+    const g = sv(o.svg, 'g', {}), useSq = sq(), map = p => { const r = Math.hypot(p[0], p[1]); if (!useSq || r < 1) return [p[0], p[1]]; const k = Math.sqrt(r / AU) * AU / r; return [p[0] * k, p[1] * k]; };
+    document.querySelectorAll('#mgv [data-mgv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mgv === (useSq ? 'sqrt' : 'lin'))));
+    const all = [[0, 0]]; orbs.forEach(L => L.forEach(p => all.push(map(p)))); legPts.forEach(L => L.forEach(p => all.push(map(p))));
+    const M = fyMap({ x: 0, y: 0, w: o.W, h: o.H }, all, [o.narrow ? 46 : 40, 20, o.narrow ? 58 : 44, 20]), Q = p => M.P(map(p));
+    const line = (L, at) => sv(g, 'path', Object.assign({ d: 'M' + L.map(p => { const q = Q(p); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'), fill: 'none', 'stroke-linejoin': 'round' }, at));
+    orbs.forEach(L => line(L, { stroke: C.tx3, 'stroke-width': 1, 'stroke-dasharray': '3 4', opacity: 0.8 }));
+    legPts.forEach((L, i) => line(L, { stroke: col[i % 5], 'stroke-width': 2 }));
+    const s0 = Q([0, 0]); sv(g, 'circle', { cx: s0[0].toFixed(1), cy: s0[1].toFixed(1), r: 5, fill: '#10141a', stroke: C.ic }); fyText(g, s0[0] + 9, s0[1] + 4, t('Sole', 'Sun'), 'sm');
+    const boxes = [];
+    R.S.forEach((st, i) => {      // incontri: punto, pianeta, data, Δv della spinta
+      const q = Q(st.r), dx = q[0] - s0[0], dy = q[1] - s0[1], l = Math.hypot(dx, dy) || 1, right = dx >= 0;
+      sv(g, 'circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 3.5, fill: '#000', stroke: C.tx, 'stroke-width': 1.5 });
+      let x = q[0] + dx / l * 10, y = q[1] + dy / l * 10 + 4;
+      const fb = i > 0 && i < n - 1 ? R.fb[i - 1] : null, l2 = dShort(R.jd[i]) + (fb && fb.dv >= 5e-4 ? '  Δv ' + fmt(fb.dv, 2) : ''), w = Math.max(String(i + 1).length + 3 + plName(seq[i]).length, l2.length) * 6.2 + 6;
+      x = right ? Math.min(x, o.W - w) : Math.max(x, w); y = Math.max(14, Math.min(o.H - 22, y));
+      for (let k = 0; k < 8 && boxes.some(b => Math.abs(b[0] - x) < w && Math.abs(b[1] - y) < 26); k++) y += dy >= 0 ? 15 : -15;
+      boxes.push([x, y]);
+      const tx = sv(g, 'text', { x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': right ? 'start' : 'end', class: 'sm' });
+      sv(tx, 'tspan', {}, (i + 1) + ' · ' + plName(seq[i]));
+      sv(tx, 'tspan', { x: x.toFixed(1), dy: 13 }, dShort(R.jd[i]));
+      if (fb && fb.dv >= 5e-4) sv(tx, 'tspan', { fill: C.gr, dx: 6 }, 'Δv ' + fmt(fb.dv, 2));
+    });
+    if (useSq) fyText(g, o.W - 10, o.H - (o.narrow ? 40 : 12), t('distanze dal Sole in scala √r', 'distances from the Sun on a √r scale'), 'sm', 'end');
+    el = { M, Q, pl: keys.map(k => ({ k, c: sv(g, 'circle', { r: 4, fill: C.ic, stroke: '#000', 'stroke-width': 1.5 }), tx: fyText(g, 0, 0, plName(k), 'sm') })), cr: fyCraft(g) };
+  };
+  S.move = tt => {
+    if (!el.Q) return;
+    const jd = jd0 + tt / DAY, L = legAt(tt), s = R.sol[L.i];
+    el.pl.forEach(p => { const q = el.Q(LM.planet(p.k, jd).r); fyMoveDot(p.c, q); p.tx.setAttribute('x', (q[0] + 7).toFixed(1)); p.tx.setAttribute('y', (q[1] - 7).toFixed(1)); });
+    fyMoveDot(el.cr, el.Q(L.dt > 0 ? LM.prop(R.S[L.i].r, s.v1, L.dt * DAY, P.mus).r : R.S[L.i].r));
+    $('mtl').textContent = dShort(jd) + ' · ' + t('tratto ', 'leg ') + (L.i + 1) + ', ' + plName(seq[L.i]) + ' → ' + plName(seq[L.i + 1]);
+  };
+  S.cap = R.sol.map((_, i) => [MG_CSS[i % 5], (i + 1) + ' · ' + plName(seq[i]) + ' → ' + plName(seq[i + 1])]).concat([['var(--tx3)', t('orbite dei pianeti', 'planet orbits'), 0, 1], ['var(--ic)', t('pianeti', 'planets'), 1], ['var(--gr)', t('sonda', 'spacecraft'), 1]]);
+  return S;
+}
+NEED.mga = ['mgw0|mgd1'];
+MEX.mga = [
+  { it: 'Cassini, Terra–Venere–Venere–Terra–Giove–Saturno: la pagina cerca le date nelle finestre del problema GTOP «Cassini1» dell\'ESA, con cattura a Saturno su un\'orbita con pericentro a 108 950 km dal centro ed e = 0,98', en: 'Cassini, Earth–Venus–Venus–Earth–Jupiter–Saturn: the page searches the dates in the windows of ESA\'s GTOP problem «Cassini1», with capture at Saturn into an orbit with periapsis 108,950 km from the centre and e = 0.98',
+    v: { mgp1: 'earth', mgp2: 'venus', mgp3: 'venus', mgp4: 'earth', mgp5: 'jupiter', mgp6: 'saturn', mgtm: 'opt', mgw0: '1997-04-06', mgw1: '2000-01-01', mgta1: '30', mgtb1: '400', mgta2: '100', mgtb2: '470', mgta3: '30', mgtb3: '400', mgta4: '400', mgtb4: '2000', mgta5: '1000', mgtb5: '6000', mgh2: '300', mgh3: '300', mgh4: '400', mgh5: '528508', mgam: 'cap', mgha: '48682', mgea: '0.98' } },
+  { it: 'Cassini con le date vere (NASA; ore 12 UTC dove la fonte dà solo il giorno): lancio 15 ottobre 1997, Venere 26 aprile 1998 e 24 giugno 1999, Terra 18 agosto 1999, Giove 30 dicembre 2000, Saturno 1° luglio 2004. Il modello chiede spinta soprattutto ai due passaggi da Venere: mette ogni spinta al pericentro di un sorvolo, mentre una sonda vera può accendere il motore anche lontano dai pianeti', en: 'Cassini with the real dates (NASA; 12:00 UTC where the source gives only the day): launch 15 October 1997, Venus 26 April 1998 and 24 June 1999, Earth 18 August 1999, Jupiter 30 December 2000, Saturn 1 July 2004. The model asks for thrust mostly at the two Venus passes: it puts every burn at a flyby periapsis, while a real spacecraft can also fire its engine far from the planets',
+    v: { mgp1: 'earth', mgp2: 'venus', mgp3: 'venus', mgp4: 'earth', mgp5: 'jupiter', mgp6: 'saturn', mgtm: 'fix', mgd1: '1997-10-15T12:00', mgd2: '1998-04-26T12:00', mgd3: '1999-06-24T12:00', mgd4: '1999-08-18T12:00', mgd5: '2000-12-30T10:12', mgd6: '2004-07-01T12:00', mgam: 'cap', mgha: '48682', mgea: '0.98' } },
+  { it: 'Mariner 10, Terra–Venere–Mercurio, con le date e le ore vere (NASA): con queste date il modello chiede a Venere un passaggio a 5 741 km di quota e quasi nessuna spinta; la sonda passò a 5 768 km', en: 'Mariner 10, Earth–Venus–Mercury, with the real dates and times (NASA): with these dates the model asks Venus for a pass at 5,741 km altitude and almost no thrust; the spacecraft passed at 5,768 km',
+    v: { mgp1: 'earth', mgp2: 'venus', mgp3: 'mercury', mgtm: 'fix', mgd1: '1973-11-03T05:45', mgd2: '1974-02-05T17:01', mgd3: '1974-03-29T20:47', mgp4: '', mgp5: '', mgp6: '', mgam: 'none' } },
+];
+/* ---------- prova interna della missione con più sorvoli (da selfTest) ---------- */
+function selfTestMga(ck) {
+  const sq = ['earth', 'venus', 'venus', 'earth', 'jupiter', 'saturn'], muG = { venus: 324860, earth: 398601.19, jupiter: 126.7e6, saturn: 37.9e6 }, jdU = (y, m, d, h, mi) => LM.jdOf(new Date(Date.UTC(y, m - 1, d, h || 0, mi || 0)));
+  // GTOP «Cassini1» (ESA ACT): vettore pubblicato, effemeridi e costanti di GTOP
+  const G = { seq: sq, eph: mgGtopEph, mus: 1.32712428e11, mu: sq.map(k => muG[k]), rmin: [0, 6351.8, 6351.8, 6778.1, 600000], pk: [0, 0.01, 0.01, 0.01, 0.001], N: [0, 0, 0, 0, 0], dep: { h: null, vmax: null }, arr: { mode: 'cap', mu: muG.saturn, rp: 108950, e: 0.98 } };
+  const xg = [-789.8117, 158.302027105278, 449.385873819743, 54.7489684339665, 1024.36205846918, 4552.30796805542];
+  let R = mgEval(G, xg, true);
+  ck('GTOP Cassini1, published vector, GTOP ephemerides: total [km/s] (best known 4.9307)', R.f, 4.9307, 1e-3, true);
+  ck('  launch v∞ [km/s]', R.dep.v, 2.75464, 1e-4, true); ck('  first Venus flyby, burn [km/s]', R.fb[0].dv, 1.09065, 1e-4, true); ck('  second Venus flyby, burn [km/s]', R.fb[1].dv, 0.61577, 1e-4, true); ck('  Saturn insertion [km/s]', R.arr.c, 0.46967, 1e-4, true);
+  const P = Object.assign({}, G, { eph: LM.planet, mus: MU_SUN, mu: sq.map(k => PLMU[k]), arr: { mode: 'cap', mu: PLMU.saturn, rp: 108950, e: 0.98 } });
+  ck('  same vector, page ephemerides (Standish): total with penalties [km/s], measured', mgEval(P, [2451544.5 + xg[0]].concat(xg.slice(1)), false).f, 6.7415, 2e-3, true);
+  // due pianeti: lo stesso conto di «Tra pianeti»
+  const j1 = jdU(2003, 6, 7), j2 = jdU(2003, 12, 28), c = iplCost('earth', 'mars', j1, j2, { h1: 300, h2: 300, e2: 0.5, obj: 'sum' });
+  const E2 = { seq: ['earth', 'mars'], eph: LM.planet, mus: MU_SUN, mu: [PLMU.earth, PLMU.mars], rmin: [0], pk: [0], N: [0], dep: { mu: PLMU.earth, R: PLR.earth, h: 300, vmax: null }, arr: { mode: 'cap', mu: PLMU.mars, rp: PLR.mars + 300, e: 0.5 } };
+  ck('two planets = «Between planets»: parking + capture Δv [km/s]', mgEval(E2, [j1, j2 - j1], false).f, c.obj, 1e-9, true);
+  // sorvolo senza spinta: v∞ in e out con lo stesso modulo e δ raggiungibile → r_p di partenza e Δv = 0
+  const ang = (a, b) => Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]));
+  let X = fyFlyby({ mu: 324859, rp: 6352, vin: [3, -2], Vp: [35, 0], side: 'lead' }), Q = mgPowInv(324859, fyN(X.vin), fyN(X.vout), ang(X.vin, X.vout));
+  ck('unpowered flyby back through the inverse: r_p [km]', Q.rp, 6352, 1e-9); ck('  Δv [km/s]', Q.dv, 0, 1e-9, true);
+  X = fyFlyby({ mu: PLMU.jupiter, rp: 1.1 * PLR.jupiter, vin: [0, 5], Vp: [13, 0], side: 'trail', dv: 0.5 }); Q = mgPowInv(PLMU.jupiter, 5, X.vo, X.delta);
+  ck('powered Jupiter flyby back through the inverse: r_p [km]', Q.rp, 1.1 * PLR.jupiter, 1e-9); ck('  Δv = the 0.5 km/s burn', Q.dv, 0.5, 1e-9, true);
+  Q = mgPowInv(398600.4418, 5, 6, 60 * D2R);
+  ck('hand case, Earth, v∞ 5 → 6 km/s, δ 60°: r_p [km]', Q.rp, 13323.6656, 1e-8); ck('  Δv = |√(v⁺² + 2μ/r_p) − √(v⁻² + 2μ/r_p)| [km/s]', Q.dv, 0.578948, 1e-6, true);
+  // Mariner 10 con le date vere (NASA): quota a Venere pubblicata 5 768 km
+  const M10 = { seq: ['earth', 'venus', 'mercury'], eph: LM.planet, mus: MU_SUN, mu: [PLMU.earth, PLMU.venus, PLMU.mercury], rmin: [0, 0], pk: [0, 0], N: [0, 0], dep: { h: null, vmax: null }, arr: { mode: 'none' } };
+  const d10 = [jdU(1973, 11, 3, 5, 45), jdU(1974, 2, 5, 17, 1), jdU(1974, 3, 29, 20, 47)];
+  R = mgEval(M10, [d10[0], d10[1] - d10[0], d10[2] - d10[1]], true);
+  ck('Mariner 10, real dates: Venus flyby altitude [km] (NASA 5768)', R.fb[0].rp - PLR.venus, 5768, 50, true); ck('  burn needed at Venus [km/s]', R.fb[0].dv, 0, 0.01, true);
+  // più giri: una soluzione in più non può costare di più (Galileo, Terra–Terra in due anni)
+  const GA = { seq: ['earth', 'venus', 'earth', 'earth', 'jupiter'], eph: LM.planet, mus: MU_SUN, mu: [PLMU.earth, PLMU.venus, PLMU.earth, PLMU.earth, PLMU.jupiter], rmin: [0, 0, 0, 0], pk: [0, 0, 0, 0], N: [0, 0, 0, 0], dep: { h: null, vmax: null }, arr: { mode: 'vinf', mu: PLMU.jupiter } };
+  const dg5 = [jdU(1989, 10, 18, 16, 54), jdU(1990, 2, 10, 12), jdU(1990, 12, 8, 12), jdU(1992, 12, 8, 12), jdU(1995, 12, 7, 12)], xga = [dg5[0]].concat(dg5.slice(1).map((v, i) => v - dg5[i]));
+  const f0 = mgEval(GA, xga, false).f, f1 = mgEval(Object.assign({}, GA, { N: [0, 0, 1, 0] }), xga, false).f;
+  ck('more revolutions allowed never cost more: max(0, f(N ≤ 1) − f(N = 0))', Math.max(0, f1 - f0), 0, 1e-12, true);
+  // la ricerca ritrova il minimo del porkchop di «Tra pianeti» (Mars Express 2003)
+  const MX = { seq: ['earth', 'mars'], eph: LM.planet, mus: MU_SUN, mu: [PLMU.earth, PLMU.mars], rmin: [0], pk: [0], N: [0], dep: { h: null, vmax: null }, arr: { mode: 'vinf', mu: PLMU.mars } };
+  const st = { best: { x: null, f: Infinity }, evals: 0, budget: 30000, hist: [], stop: false }, it = mgSearch(x => { const r = mgEval(MX, x); return r ? r.f : 1e3; }, [jdU(2003, 5, 1), 150], [jdU(2003, 7, 31), 250], st, { seed: 1, stall: 40, nm: 2000 });
+  while (!it.next().done);
+  ck('search, Earth–Mars 2003: smallest v∞₁ + v∞₂ [km/s] (porkchop 5.6696)', st.best.f, 5.6696, 2e-3, true);
+}
+
 /* ---------- vista, tempo, schede ---------- */
 const ICON = { play: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>' };
 function playBtn(id, on) { const b = $(id); b.innerHTML = on ? ICON.pause : ICON.play; b.setAttribute('aria-label', on ? t('Pausa', 'Pause') : t('Avvia', 'Play')); }
@@ -5081,6 +5576,7 @@ function selfTest() {
   selfTestManovreGeneriche(ck);
   gtSelfTest(ck); tiSelfTest(ck);
   selfTestSorvoli(ck);
+  selfTestMga(ck);
   console.info('selfTest', all ? 'ALL OK' : 'SOME CHECKS FAILED');
 }
 
@@ -5088,6 +5584,7 @@ function selfTest() {
 buildLamPanels();
 buildGmPanels();
 buildFyPanels();
+buildMgPanels();
 const LFIELDS = ['l1', 'l2', 'o1', 'o2'].flatMap(PT_IDS).filter(id => !/f$/.test(id)).concat(['ldt', 'lN', 'tt1', 'tt2', 'tdt', 'tw0', 'tw1', 'tf0', 'tf1', 'tdv1', 'tN', 'pd0', 'pd1', 'pa0', 'pa1', 'pvmax', 'pvamax', 'ph1', 'ph2', 'mmu', 'mR']);
 MFIELDS.push(...LFIELDS);
 const KEEP = ['body'].concat(SH, ['inc', 'raan', 'argp', 'nu'], Object.keys(SELS).filter(k => k !== 'body'), ['mv'], MFIELDS);

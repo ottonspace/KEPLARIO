@@ -281,3 +281,20 @@ La formula del rilascio radiale dello yo-yo viene dalla conservazione di momento
 | Piramide di 4 CMG, inviluppo esterno lungo x e z | Margulies e Aubrun (1978), numpy | 3,154701 e 3,265986 h |
 
 Le espressioni chiuse del ciclo limite (ampiezza, periodo, consumo) sono ricavate nel piano delle fasi e controllate con la simulazione; Sidi (cap. 7) e Wie sono citati per il metodo. I parametri della legge a pseudo-inversa robusta dei CMG sono scelte d'esempio, non valori di un libro.
+
+## 22. Laboratorio: missione con più sorvoli, controllo in anello chiuso (30 nov 2026)
+
+| Prova | Riferimento | Risultato |
+|---|---|---|
+| GTOP «Cassini1» (ESA), vettore delle decisioni pubblicato, con le effemeridi e le costanti di GTOP | 4,9307 km/s | 4,93073 km/s (ricontrollato in Python integrando gli archi) |
+| Stesso vettore con le effemeridi di Standish della pagina | — | 6,74 km/s: il tratto Venere–Venere dura quasi due anni di Venere (Δθ = 359,99°) ed è molto sensibile alle effemeridi; la ricerca con quelle della pagina trova 5,307 km/s |
+| Missione con due soli pianeti | «Tra pianeti» | scarto sotto 10⁻⁹ |
+| Mariner 10, date e ore NASA | quota al sorvolo di Venere 5 768 km | 5 741 km, con 3 m/s di spinta |
+| Equazione di Riccati (Newton–Kleinman) | scipy.linalg.solve_continuous_are | residuo 3,9·10⁻¹⁶, scarto sul guadagno 1,6·10⁻¹⁴ |
+| Assegnazione dei poli | poli chiesti | scarto 1,5·10⁻⁹ |
+| Momento totale corpo + ruote senza coppie esterne | conservazione | deriva 4,7·10⁻¹³ |
+| B-dot | energia di rotazione per orbita | 7,3·10⁻³ → 1,1·10⁻³ → 1,3·10⁻⁵ J |
+| Librazione in beccheggio ad anello aperto | n√(3K_P) | 6 333,63 s contro 6 333,51 s |
+| Manovra a velocità limitata, tratto dal 10 al 90 % | 0,8 θ/ω_max = 72,000 s | 72,003 s |
+
+I dati delle ruote e dei magnetotorquer dell'esempio del controllo in anello chiuso (RW-0.06, MT5-2) sono da controllare sulle schede tecniche.
