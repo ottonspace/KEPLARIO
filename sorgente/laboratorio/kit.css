@@ -35,6 +35,7 @@ a{color:var(--cy)}
 .kb-nav a:hover{color:var(--tx)}
 .kb-nav a[aria-current=page]{color:var(--tx);border-bottom-color:var(--cy)}
 .kb-lang{flex:none;margin-left:6px}
+/* su due righe: sul telefono, e quando le materie non stanno in una riga sola (kit.js aggiunge .kb-two) */
 @media (max-width:760px){
   .kb-in{flex-wrap:wrap;height:auto;padding:0 12px;row-gap:0}
   .kb-home{padding:13px 0}
@@ -43,6 +44,13 @@ a{color:var(--cy)}
   .kb-nav{order:5;flex-basis:100%;margin:0 -12px;padding:0 6px;border-top:1px solid var(--ln)}
   .kb-nav a{padding:11px 9px 9px}
 }
+.kb-two .kb-in{flex-wrap:wrap;height:auto;row-gap:0}
+.kb-two .kb-home{padding:13px 0}
+.kb-two .kb-sep{display:none}
+.kb-two .kb-lang{margin-left:auto}
+.kb-two .kb-nav{order:5;flex-basis:100%;margin:0 -18px;padding:0 9px;border-top:1px solid var(--ln)}
+.kb-two .kb-nav a{padding:11px 9px 9px}
+@media (max-width:760px){.kb-two .kb-nav{margin:0 -12px;padding:0 6px}}
 
 main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-bottom:20px}

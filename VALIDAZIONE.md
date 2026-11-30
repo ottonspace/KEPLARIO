@@ -237,3 +237,30 @@ Lo scarto Hermite sull'OEM da SGP4 viene dai dati: la velocità di SGP4 non è e
 
 OMM con numero di catalogo oltre 99 999: righe in forma Alpha-5 (fino a 339 999), lette anche da python-sgp4. L'aggiornamento giornaliero (`strumenti/aggiorna_tle.py`) ora scarica prima gli OMM in JSON da CelesTrak e li converte allo stesso modo (righe identiche a quelle della pagina); se non risponde, ripiega sui TLE come prima. Non provato contro CelesTrak vero (non raggiungibile da qui).
 
+
+## 20. Laboratorio: manovre, traccia a terra, tempo, sorvoli, stabilità (30 nov 2026)
+
+Ogni pagina ha la sua prova interna (`?test` nell'indirizzo, esito nella console). Valori principali:
+
+| Prova | Riferimento | Risultato |
+|---|---|---|
+| Impulso in un punto, esempio 6.8 di Curtis | e = 0,80883, r_p = 6 771,1 km, apsidi −22,05° | 0,808835; 6 771,11 km; −22,047° |
+| Orbite che si incrociano, esempio 6.7 di Curtis | Δv = 1,503 km/s, ϕ = 91,28° | 1,50284 km/s; 91,285° |
+| Linea degli apsidi comune, esempio 6.6 di Curtis | Δv = 0,9896 km/s | 0,98958 km/s |
+| Cambio di piano combinato, esempi 6.11–6.12 di Curtis | Δi alla prima accensione 2,1751°, totale 4,2207 km/s | 2,17508°; 4,22068 km/s |
+| Inclinazione e nodo insieme, trigonometria sferica | metodo vettoriale, 200 casi casuali | scarto massimo 9·10⁻¹⁵ |
+| Traccia che si ripete, TOPEX/Poseidon 127 giri in 10 giorni nodali (AVISO) | a = 7 714,428 km, periodo nodale 6 745,72 s | 7 714,396 km; 6 745,715 s |
+| Traccia che si ripete, Landsat 8 e Sentinel-2A | semiasse medio dal TLE (Brouwer) | entro 0,01 km |
+| Tempo siderale, esempio 3-5 di Vallado | 152,578787810° | 152,5787878° |
+| Azimut ed elevazione, esempio 13.b di Meeus | 248,0337°, 15,1249° | entro 0,002° (Meeus usa il tempo siderale apparente) |
+| Equazione del tempo, esempio 28.a di Meeus | 13 min 42,6 s | 13,70 min |
+| Partenza Terra–Marte da 300 km | Δv = 3,590 km/s, β = 29,18° | 3,5901 km/s; 29,176° |
+| Cattura a Marte con e = 0,5 e pericentro ottimo | r_p = 4 066 km, Δv = 1,325 km/s | 4 065,8 km; 1,3250 km/s |
+| Sorvoli reali della Terra: NEAR, Cassini, Rosetta | deviazioni 66,9°, 19,7°, 99,3° | 66,89°, 19,66°, 99,31° |
+| Stabilità a gradiente di gravità, frequenze di librazione | autovalori calcolati con numpy | entro 10⁻⁷ |
+| Curva di DeBra-Delp sulla diagonale | (3√5 − 7)/2 | coincide |
+| 12 sequenze di Eulero, angoli 3-1-3 e 1-2-3 | scipy | entro 10⁻⁵° |
+| Despin con yo-yo, rilascio tangenziale e radiale | simulazione con le equazioni di Lagrange | entro 10⁻³ s sui tempi |
+| Anello di fluido (smorzatore di nutazione) | simulazione non lineare | 0,8 % sulla costante di tempo |
+
+La formula del rilascio radiale dello yo-yo viene dalla conservazione di momento angolare ed energia (il meccanismo è quello descritto da Bush, NASA 1967) ed è controllata con la simulazione, non con un valore pubblicato. Le velocità e le quote dei sorvoli reali usate come casi di prova sono da ricontrollare sulle fonti primarie.

@@ -34,18 +34,41 @@
 .info ul{padding-left:18px;margin:6px 0}
 .info .tbl{font-size:13px}
 </style>
+<style>
+/* ---------- stabilità, ellissoidi, sequenze di Eulero, despin e smorzamento ---------- */
+.stv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.stv{grid-template-columns:1fr}}
+.stv figure{margin:0;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:10px 10px 6px;min-width:0}
+.stv figcaption{font-size:13px;color:var(--tx2);margin:0 2px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stv figcaption b{color:var(--tx);font-weight:700}
+.stv svg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.stv svg text{font-family:var(--ui);font-size:12.5px;fill:var(--tx3)}
+.stv svg .lbl{fill:var(--tx2)}
+.stv svg .num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.stleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--tx2);margin:10px 2px 0}
+.stleg span{display:inline-flex;align-items:center;gap:6px}
+.stleg svg{width:22px;height:12px;flex:none}
+.stlib{margin-top:14px;background:#000;border:1px solid var(--ln);border-radius:var(--r);position:relative}
+.stlib svg{display:block;width:100%;height:auto}
+.stlib svg text{font-family:var(--ui);font-size:12.5px;fill:var(--tx2)}
+#v-yoyo,#v-damp{aspect-ratio:auto;height:clamp(300px,46vw,440px)}
+.view .tl .btn[aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
+.f.nou.cmw{grid-template-columns:minmax(0,1fr) minmax(0,212px)}
+p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale per i messaggi K.msg(…, 'info') */
+</style>
 </head>
 <body>
 <main>
   <div class="ph">
     <div>
       <h1 data-en="Attitude and control">Assetto e controllo</h1>
-      <p class="lead" data-en="Spin a rigid body with no external torque, estimate the torques that disturb it in orbit, size wheels, magnetorquers and thrusters, convert between quaternions, Euler angles and matrices.">Fai ruotare un corpo rigido senza coppie esterne, stima le coppie che lo disturbano in orbita, dimensiona ruote, magnetotorquer e propulsori, passa da quaternioni ad angoli di Eulero e matrici.</p>
+      <p class="lead" data-en="Spin a rigid body with no external torque, check its stability in orbit, estimate the torques that disturb it, size wheels, magnetorquers, thrusters and yo-yos, convert between quaternions, Euler angles and matrices.">Fai ruotare un corpo rigido senza coppie esterne, controlla se è stabile in orbita, stima le coppie che lo disturbano, dimensiona ruote, magnetotorquer, propulsori e yo-yo, passa da quaternioni ad angoli di Eulero e matrici.</p>
     </div>
   </div>
 
   <div class="seg" role="tablist" id="seg" aria-label="Cosa calcolare" data-en-aria-label="What to calculate">
     <button role="tab" id="tb-free" data-m="free" aria-controls="m-free" aria-selected="true" data-en="Free rotation">Rotazione libera</button>
+    <button role="tab" id="tb-stab" data-m="stab" aria-controls="m-stab" aria-selected="false" data-en="Stability">Stabilità</button>
     <button role="tab" id="tb-dist" data-m="dist" aria-controls="m-dist" aria-selected="false" data-en="Disturbances">Disturbi</button>
     <button role="tab" id="tb-ctl" data-m="ctl" aria-controls="m-ctl" aria-selected="false" data-en="Control">Controllo</button>
     <button role="tab" id="tb-rep" data-m="rep" aria-controls="m-rep" aria-selected="false" data-en="Quaternions and angles">Quaternioni e angoli</button>
@@ -90,6 +113,16 @@
       <div id="msg-free"></div>
       <div id="inf-free"></div>
       <div class="view" id="v-free" role="img" aria-label="Corpo rigido che ruota: assi del corpo, momento angolare H fisso e velocità angolare ω" data-en-aria-label="Rigid body in rotation: body axes, fixed angular momentum H and angular velocity ω">
+        <div class="tl" id="fvw">
+          <button class="btn sm" type="button" data-fv="body" aria-pressed="true" data-en="body">corpo</button>
+          <button class="btn sm" type="button" data-fv="ell" aria-pressed="false" data-en="ellipsoids">ellissoidi</button>
+        </div>
+        <div class="cap" id="cap-ell" hidden>
+          <span style="color:var(--ic)"><i></i><span data-en="energy, ωᵀIω = 2T">energia, ωᵀIω = 2T</span></span>
+          <span style="color:var(--vi)"><i></i><span data-en="momentum, |Iω| = H">momento, |Iω| = H</span></span>
+          <span style="color:var(--gr)"><i></i><span data-en="polhode">polodia</span></span>
+          <span style="color:var(--tx)"><i class="dot"></i><span data-en="ω now, in body axes">ω adesso, in assi corpo</span></span>
+        </div>
         <div class="cap" id="cap-free">
           <span style="color:var(--cy)"><i></i>x</span>
           <span style="color:var(--gr)"><i></i>y</span>
@@ -109,6 +142,70 @@
       </div>
       <div class="out" id="out-free"></div>
       <div id="ch-free"></div>
+    </div>
+  </section>
+
+  <!-- ===================== stabilità ===================== -->
+  <section id="m-stab" class="lab" role="tabpanel" aria-labelledby="tb-stab" hidden>
+    <form class="stack" id="f-stab" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="Principal inertias">Inerzie principali</h2>
+        <p class="why" data-en="In body axes. Touch a point on the diagrams to move the satellite there: the pitch inertia stays as it is.">In assi corpo. Tocca un punto dei diagrammi per spostare lì il satellite: l'inerzia di beccheggio resta com'è.</p>
+        <div class="f"><label for="sIx">I<sub>x</sub></label><input id="sIx" inputmode="decimal"><span class="u">kg·m²</span></div>
+        <div class="f"><label for="sIy">I<sub>y</sub></label><input id="sIy" inputmode="decimal"><span class="u">kg·m²</span></div>
+        <div class="f"><label for="sIz">I<sub>z</sub></label><input id="sIz" inputmode="decimal"><span class="u">kg·m²</span></div>
+        <p class="sub" data-en="Body axes and the orbit frame">Assi del corpo e riferimento dell'orbita</p>
+        <div class="f nou"><label for="sax" data-en="Roll, pitch, yaw along">Rollio, beccheggio, imbardata lungo</label><select id="sax">
+          <option value="">x, y, z</option>
+          <option value="xzy">x, z, y</option>
+          <option value="yxz">y, x, z</option>
+          <option value="yzx">y, z, x</option>
+          <option value="zxy">z, x, y</option>
+          <option value="zyx">z, y, x</option>
+        </select></div>
+        <p class="hint" data-en="Roll lies along the velocity, pitch along the normal to the orbit, yaw points to the nadir (towards the Earth).">Il rollio è lungo la velocità, il beccheggio lungo la normale all'orbita, l'imbardata punta al nadir (verso la Terra).</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Circular orbit">Orbita circolare</h2>
+        <p class="why" data-en="Around the Earth. Give the altitude or the period: they set the orbital rate n. The verdicts do not need them.">Attorno alla Terra. Dai la quota o il periodo: fissano la velocità orbitale n. I verdetti non ne hanno bisogno.</p>
+        <div class="f"><label for="sh" data-en="Altitude">Quota</label><input id="sh" inputmode="decimal"><span class="u">km</span></div>
+        <div class="f"><label for="sP" data-en="Period">Periodo</label><input id="sP" inputmode="decimal"><span class="u">min</span></div>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Spin and rotor (optional)">Rotazione propria e rotore (facoltativi)</h2>
+        <p class="why" data-en="For a satellite that spins on itself, with no external torque. The rotor turns about the same axis.">Per un satellite che gira su sé stesso, senza coppie esterne. Il rotore gira attorno allo stesso asse.</p>
+        <div class="f nou"><label for="sxs" data-en="Spin axis">Asse di rotazione</label><select id="sxs">
+          <option value="" data-en="pitch">beccheggio</option>
+          <option value="x">x</option>
+          <option value="y">y</option>
+          <option value="z">z</option>
+        </select></div>
+        <div class="f"><label for="sw" data-en="Spin rate">Velocità di rotazione</label><input id="sw" inputmode="decimal"><span class="u">°/s</span></div>
+        <div class="f"><label for="shr" data-en="Rotor momentum">Momento del rotore</label><input id="shr" inputmode="decimal"><span class="u">N·m·s</span></div>
+        <p class="hint" data-en="Rotor momentum: positive in the same sense as the spin. Empty spin rate with a rotor: the body does not spin (momentum bias).">Momento del rotore: positivo nello stesso verso della rotazione. Velocità vuota con il rotore: il corpo non gira (momento di polarizzazione).</p>
+      </div>
+      <div class="acts">
+        <button class="btn" type="button" id="ex-stab" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" id="clr-stab" data-en="Clear">Svuota</button>
+      </div>
+      <p class="hint" data-en="The example is a 52 kg microsatellite at 700 km: a 50 kg body of 0.8 × 0.4 × 0.5 m (roll × pitch × yaw) and a 6 m boom of negligible mass with 2 kg at the tip, towards the Earth.">L'esempio è un microsatellite di 52 kg a 700 km: un corpo di 50 kg da 0,8 × 0,4 × 0,5 m (rollio × beccheggio × imbardata) e un'asta di 6 m, di massa trascurabile, con 2 kg in punta verso la Terra.</p>
+    </form>
+    <div>
+      <div id="msg-stab"></div>
+      <div id="inf-stab"></div>
+      <div class="stv" id="v-stab">
+        <figure>
+          <figcaption><b data-en="K<sub>R</sub>–K<sub>Y</sub> plane">Piano K<sub>R</sub>–K<sub>Y</sub></b><span id="stk-cap"></span></figcaption>
+          <svg id="sv-k" viewBox="0 0 360 352" role="img" aria-label="Piano dei rapporti d'inerzia K_R e K_Y con le regioni stabili a gradiente di gravità" data-en-aria-label="Plane of the inertia ratios K_R and K_Y with the gravity-gradient stable regions"></svg>
+        </figure>
+        <figure>
+          <figcaption><b data-en="Inertia triangle">Triangolo delle inerzie</b><span id="stt-cap"></span></figcaption>
+          <svg id="sv-t" viewBox="0 0 360 352" role="img" aria-label="Triangolo delle inerzie: le stesse regioni in funzione delle tre inerzie" data-en-aria-label="Inertia triangle: the same regions as a function of the three inertias"></svg>
+        </figure>
+      </div>
+      <div class="stleg" id="leg-stab"></div>
+      <div class="stlib" id="v-lib" role="img" aria-label="Librazione in beccheggio attorno alla verticale locale" data-en-aria-label="Pitch libration about the local vertical"></div>
+      <div class="out" id="out-stab"></div>
     </div>
   </section>
 
@@ -176,6 +273,19 @@
   <section id="m-ctl" class="lab" role="tabpanel" aria-labelledby="tb-ctl" hidden>
     <form class="stack" id="f-ctl" novalidate autocomplete="off">
       <div class="pnl">
+        <div class="f nou cmw" style="margin-top:0"><label for="cm" data-en="What do you want to do">Cosa vuoi fare</label><select id="cm">
+          <optgroup id="cmg-dim" label="Dimensionare">
+          <option value="" data-en="Actuators, first level">Attuatori, primo livello</option>
+          </optgroup>
+          <optgroup id="cmg-spin" label="Ridurre la rotazione">
+          <option value="yoyo" data-en="Despin with a yo-yo">Despin con yo-yo</option>
+          <option value="damp" data-en="Passive damping">Smorzamento passivo</option>
+          </optgroup>
+        </select></div>
+        <p class="why" id="cm-why" style="margin:8px 0 0"></p>
+      </div>
+      <div class="stack" data-cm="act" id="cmf-act">
+      <div class="pnl">
         <h2 data-en="Disturbance and orbit">Disturbo e orbita</h2>
         <p class="why" data-en="The worst torque that the control has to beat.">La coppia peggiore che il controllo deve vincere.</p>
         <div class="f"><label for="Td" data-en="Disturbance torque">Coppia di disturbo</label><input id="Td" inputmode="decimal"><span class="u">N·m</span></div>
@@ -206,8 +316,62 @@
         <button class="btn" type="button" id="clr-ctl" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="The example takes the disturbances of the 700 km satellite and a 30° slew in 60 s.">L'esempio prende i disturbi del satellite a 700 km e una manovra di 30° in 60 s.</p>
+      </div>
+      <!-- despin con yo-yo -->
+      <div class="stack" data-cm="yoyo" id="cmf-yoyo" hidden>
+        <div class="pnl">
+          <h2 data-en="Satellite and weights">Satellite e pesi</h2>
+          <p class="why" data-en="Two equal weights on two cables wound round the body. The inertia does not include the weights.">Due pesi uguali su due cavi avvolti attorno al corpo. L'inerzia è senza i pesi.</p>
+          <div class="f"><label for="yI" data-en="Inertia about the spin axis">Inerzia attorno all'asse di rotazione</label><input id="yI" inputmode="decimal"><span class="u">kg·m²</span></div>
+          <div class="f"><label for="yR" data-en="Radius where the cables are wound">Raggio dove sono avvolti i cavi</label><input id="yR" inputmode="decimal"><span class="u">m</span></div>
+          <div class="f"><label for="ym" data-en="Mass of the two weights together">Massa dei due pesi insieme</label><input id="ym" inputmode="decimal"><span class="u">kg</span></div>
+        </div>
+        <div class="pnl">
+          <h2 data-en="Spin">Rotazione</h2>
+          <p class="why" data-en="Give the final rate or the cable length; with both, the page works out the inertia.">Dai la velocità finale o la lunghezza del cavo; con tutte e due, la pagina ricava l'inerzia.</p>
+          <div class="f"><label for="yw0" data-en="Initial spin rate">Velocità iniziale</label><input id="yw0" inputmode="decimal"><span class="u">rpm</span></div>
+          <div class="f"><label for="ywf" data-en="Final spin rate">Velocità finale</label><input id="ywf" inputmode="decimal"><span class="u">rpm</span></div>
+          <div class="f"><label for="yl" data-en="Length of each cable">Lunghezza di ogni cavo</label><input id="yl" inputmode="decimal"><span class="u">m</span></div>
+          <div class="f nou"><label for="yrel" data-en="Release">Rilascio</label><select id="yrel">
+            <option value="" data-en="tangential">tangenziale</option>
+            <option value="rad" data-en="radial">radiale</option>
+          </select></div>
+          <p class="hint" data-en="Tangential: the cable lets go when it is all unwound. Radial: it is hinged at its end and swings out until it points away from the axis. Final rate and cable both empty: the page looks for the cable that stops the spin. A negative rate turns the other way.">Tangenziale: il cavo si stacca quando è tutto srotolato. Radiale: è incernierato alla sua estremità e gira finché punta fuori dall'asse. Velocità finale e cavo vuoti: la pagina cerca il cavo che ferma la rotazione. Una velocità negativa gira al contrario.</p>
+        </div>
+        <div class="acts">
+          <button class="btn" type="button" id="ex-yoyo" data-en="Fill in an example">Compila un esempio</button>
+          <button class="btn" type="button" id="clr-yoyo" data-en="Clear">Svuota</button>
+        </div>
+        <p class="hint" data-en="The example is the launch of Dawn (2007): two 1.433 kg weights on 12.15 m cables wound round the Star 48B third stage (1.245 m across), from 46 rpm to 3 rpm the other way. With these data the page works out the inertia of the part that slows down, and an unwinding time of about 4 s, as in the mission journal.">L'esempio è il lancio di Dawn (2007): due pesi da 1,433 kg su cavi di 12,15 m avvolti attorno al terzo stadio Star 48B (largo 1,245 m), da 46 giri/min a 3 giri/min al contrario. Con questi dati la pagina ricava l'inerzia della parte che rallenta e un tempo di srotolamento di circa 4 s, come nel diario della missione.</p>
+      </div>
+      <!-- smorzamento passivo della nutazione -->
+      <div class="stack" data-cm="damp" id="cmf-damp" hidden>
+        <div class="pnl">
+          <h2 data-en="Spinning satellite">Satellite che gira</h2>
+          <p class="why" data-en="Axisymmetric body. The inertias include the frozen fluid.">Corpo assialsimmetrico. Le inerzie comprendono il fluido come se fosse fermo.</p>
+          <div class="f"><label for="nIs" data-en="Spin-axis inertia I<sub>s</sub>">Inerzia attorno all'asse di rotazione I<sub>s</sub></label><input id="nIs" inputmode="decimal"><span class="u">kg·m²</span></div>
+          <div class="f"><label for="nIt" data-en="Transverse inertia I<sub>t</sub>">Inerzia trasversale I<sub>t</sub></label><input id="nIt" inputmode="decimal"><span class="u">kg·m²</span></div>
+          <div class="f"><label for="nw" data-en="Spin rate">Velocità di rotazione</label><input id="nw" inputmode="decimal"><span class="u">rpm</span></div>
+          <div class="f"><label for="nhr" data-en="Rotor momentum (dual spin)">Momento del rotore (dual-spin)</label><input id="nhr" inputmode="decimal"><span class="u">N·m·s</span></div>
+          <p class="hint" data-en="Rotor empty: a simple spinner. With a rotor and an empty rate, the body does not spin.">Rotore vuoto: un satellite che gira tutto intero. Con il rotore e la velocità vuota, il corpo non gira.</p>
+        </div>
+        <div class="pnl">
+          <h2 data-en="Fluid ring damper">Smorzatore ad anello di fluido</h2>
+          <p class="why" data-en="A ring of viscous fluid whose axis lies along a transverse body axis.">Un anello di fluido viscoso con l'asse lungo un asse trasversale del corpo.</p>
+          <div class="f"><label for="nIf" data-en="Fluid inertia about the ring axis I<sub>f</sub>">Inerzia del fluido attorno all'asse dell'anello I<sub>f</sub></label><input id="nIf" inputmode="decimal"><span class="u">kg·m²</span></div>
+          <div class="f"><label for="nc" data-en="Viscous coefficient c">Coefficiente viscoso c</label><input id="nc" inputmode="decimal"><span class="u">N·m·s</span></div>
+          <div class="f"><label for="nth" data-en="Initial nutation angle">Nutazione iniziale</label><input id="nth" inputmode="decimal"><span class="u">°</span></div>
+          <p class="hint" data-en="Empty c: the value that damps fastest. Empty angle: 5°.">c vuoto: il valore che smorza più in fretta. Angolo vuoto: 5°.</p>
+        </div>
+        <div class="acts">
+          <button class="btn" type="button" id="ex-damp" data-en="Fill in an example">Compila un esempio</button>
+          <button class="btn" type="button" id="clr-damp" data-en="Clear">Svuota</button>
+        </div>
+        <p class="hint" data-en="The example is a satellite spinning at 30 rpm about its largest-inertia axis, with 0.05 kg·m² of fluid in the ring.">L'esempio è un satellite che gira a 30 giri/min attorno all'asse di inerzia massima, con 0,05 kg·m² di fluido nell'anello.</p>
+      </div>
     </form>
     <div>
+      <div data-cm="act" id="cmo-act">
       <div id="msg-ctl"></div>
       <div class="view" id="v-ctl" role="img" aria-label="Manovra bang-bang vista dall'alto: il corpo accelera fino a metà e poi frena, la ruota gira al contrario" data-en-aria-label="Bang-bang slew seen from above: the body speeds up to half way, then brakes, while the wheel turns the other way">
         <div class="tl"><button class="btn icon" type="button" id="cplay" aria-label="Metti in pausa"></button></div>
@@ -221,6 +385,34 @@
       </div>
       <div class="out" id="out-ctl"></div>
       <div class="cols"><div id="ch-ang"></div><div id="ch-rate"></div></div>
+      </div>
+      <div data-cm="yoyo" id="cmo-yoyo" hidden>
+        <div id="msg-yoyo"></div>
+        <div class="view" id="v-yoyo" role="img" aria-label="Il satellite visto lungo l'asse di rotazione: i cavi si srotolano, il corpo rallenta e i pesi volano via" data-en-aria-label="The satellite seen along the spin axis: the cables unwind, the body slows down and the weights fly away">
+          <div class="tl"><button class="btn icon" type="button" id="yplay" aria-label="Metti in pausa"></button></div>
+          <div class="cap">
+            <span style="color:var(--tx2)"><i></i><span data-en="body">corpo</span></span>
+            <span style="color:var(--cy)"><i></i><span data-en="cables and weights">cavi e pesi</span></span>
+            <span style="color:var(--vi)"><i></i><span data-en="path of a weight">percorso di un peso</span></span>
+          </div>
+        </div>
+        <div class="out" id="out-yoyo"></div>
+        <div id="ch-yoyo"></div>
+      </div>
+      <div data-cm="damp" id="cmo-damp" hidden>
+        <div id="msg-damp"></div>
+        <div id="inf-damp"></div>
+        <div class="view" id="v-damp" role="img" aria-label="La punta dell'asse di rotazione vista lungo H: gira attorno a H e si avvicina mentre la nutazione si smorza" data-en-aria-label="The tip of the spin axis seen along H: it circles H and closes in as the nutation is damped">
+          <div class="tl"><button class="btn icon" type="button" id="dplay" aria-label="Metti in pausa"></button></div>
+          <div class="cap">
+            <span style="color:var(--ic)"><i class="dot"></i>H</span>
+            <span style="color:var(--cy)"><i></i><span data-en="tip of the spin axis">punta dell'asse di rotazione</span></span>
+            <span id="dcap"></span>
+          </div>
+        </div>
+        <div class="out" id="out-damp"></div>
+        <div class="cols"><div id="ch-damp1"></div><div id="ch-damp2"></div></div>
+      </div>
     </div>
   </section>
 
@@ -237,8 +429,16 @@
         <div class="f"><label for="q4" data-en="q<sub>4</sub> (scalar)">q<sub>4</sub> (scalare)</label><input id="q4" inputmode="decimal"><span class="u"></span></div>
       </div>
       <div class="pnl">
-        <h2 data-en="Euler angles 3-2-1">Angoli di Eulero 3-2-1</h2>
-        <p class="why" data-en="First yaw about z, then pitch about the new y, then roll about the new x.">Prima l'imbardata attorno a z, poi il beccheggio attorno al nuovo y, infine il rollio attorno al nuovo x.</p>
+        <h2 data-en="Euler angles">Angoli di Eulero</h2>
+        <div class="f nou"><label for="eseq" data-en="Sequence">Sequenza</label><select id="eseq">
+          <optgroup id="eseq-tb" label="Tait-Bryan">
+          <option value="">3-2-1</option><option value="312">3-1-2</option><option value="231">2-3-1</option><option value="213">2-1-3</option><option value="132">1-3-2</option><option value="123">1-2-3</option>
+          </optgroup>
+          <optgroup id="eseq-pe" label="Eulero proprie">
+          <option value="313">3-1-3</option><option value="323">3-2-3</option><option value="212">2-1-2</option><option value="232">2-3-2</option><option value="121">1-2-1</option><option value="131">1-3-1</option>
+          </optgroup>
+        </select></div>
+        <p class="why" id="eu-why" data-en="First yaw about z, then pitch about the new y, then roll about the new x.">Prima l'imbardata attorno a z, poi il beccheggio attorno al nuovo y, infine il rollio attorno al nuovo x.</p>
         <div class="f"><label for="psi" data-en="Yaw ψ">Imbardata ψ</label><input id="psi" inputmode="decimal"><span class="u">°</span></div>
         <div class="f"><label for="the" data-en="Pitch θ">Beccheggio θ</label><input id="the" inputmode="decimal"><span class="u">°</span></div>
         <div class="f"><label for="phi" data-en="Roll φ">Rollio φ</label><input id="phi" inputmode="decimal"><span class="u">°</span></div>
@@ -258,6 +458,20 @@
         <div class="f"><label for="ey" data-en="Axis e<sub>y</sub>">Asse e<sub>y</sub></label><input id="ey" inputmode="decimal"><span class="u"></span></div>
         <div class="f"><label for="ez" data-en="Axis e<sub>z</sub>">Asse e<sub>z</sub></label><input id="ez" inputmode="decimal"><span class="u"></span></div>
         <div class="f"><label for="ang" data-en="Angle ϑ">Angolo ϑ</label><input id="ang" inputmode="decimal"><span class="u">°</span></div>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Gibbs vector">Vettore di Gibbs</h2>
+        <p class="why" data-en="g = e tan(ϑ/2) = q<sub>1:3</sub>/q<sub>4</sub>. It goes to infinity at ϑ = 180°.">g = e tan(ϑ/2) = q<sub>1:3</sub>/q<sub>4</sub>. Va all'infinito a ϑ = 180°.</p>
+        <div class="f"><label for="g1">g<sub>1</sub></label><input id="g1" inputmode="decimal"><span class="u"></span></div>
+        <div class="f"><label for="g2">g<sub>2</sub></label><input id="g2" inputmode="decimal"><span class="u"></span></div>
+        <div class="f"><label for="g3">g<sub>3</sub></label><input id="g3" inputmode="decimal"><span class="u"></span></div>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Modified Rodrigues parameters">Parametri di Rodrigues modificati</h2>
+        <p class="why" data-en="p = e tan(ϑ/4) = q<sub>1:3</sub>/(1 + q<sub>4</sub>). The page shows the set with |p| ≤ 1; the shadow set −p/|p|² gives the same rotation.">p = e tan(ϑ/4) = q<sub>1:3</sub>/(1 + q<sub>4</sub>). La pagina mostra l'insieme con |p| ≤ 1; l'insieme ombra −p/|p|² dà la stessa rotazione.</p>
+        <div class="f"><label for="p1">p<sub>1</sub></label><input id="p1" inputmode="decimal"><span class="u"></span></div>
+        <div class="f"><label for="p2">p<sub>2</sub></label><input id="p2" inputmode="decimal"><span class="u"></span></div>
+        <div class="f"><label for="p3">p<sub>3</sub></label><input id="p3" inputmode="decimal"><span class="u"></span></div>
       </div>
       <div class="acts">
         <button class="btn" type="button" id="ex-rep" data-en="Fill in an example">Compila un esempio</button>
@@ -300,6 +514,27 @@
         <p data-en="Solid box with sides a, b, c: I<sub>x</sub> = m (b² + c²)/12, and likewise for the others. In the 3D view the inertial frame is turned so that H points up.">Parallelepipedo pieno di lati a, b, c: I<sub>x</sub> = m (b² + c²)/12, e così gli altri. Nella vista 3D il riferimento inerziale è girato in modo che H punti in alto.</p>
       </div>
       <div class="pnl">
+        <h2 data-en="Energy and momentum ellipsoids">Ellissoidi di energia e di momento</h2>
+        <p data-en="In body axes, with no external torque, ω always lies on two surfaces: the energy ellipsoid and the angular momentum ellipsoid.">In assi corpo, senza coppie esterne, ω sta sempre su due superfici: l'ellissoide dell'energia e quello del momento angolare.</p>
+        <p class="eq" data-en="ωᵀ I ω = 2T,&nbsp; semi-axes √(2T/I<sub>i</sub>)<br>|I ω|² = H²,&nbsp; semi-axes H/I<sub>i</sub>">ωᵀ I ω = 2T,&nbsp; semiassi √(2T/I<sub>i</sub>)<br>|I ω|² = H²,&nbsp; semiassi H/I<sub>i</sub></p>
+        <p data-en="T and H stay constant, so ω travels along their intersection, the polhode (Landau and Lifshitz, § 37; Hughes, ch. 4). The page works it out by integrating the Euler equations over one polhode period, and also draws the twin curve, the one of −ω. The white dot is the ω of the simulation, at the same instant as the body view.">T e H restano costanti, quindi ω percorre la loro intersezione, la polodia (Landau e Lifšic, § 37; Hughes, cap. 4). La pagina la ricava integrando le equazioni di Eulero per un periodo della polodia e disegna anche la curva gemella, quella di −ω. Il punto bianco è la ω della simulazione, nello stesso istante della vista del corpo.</p>
+        <p data-en="The three axes have the same scale, in rad/s; the view is rescaled so that the larger ellipsoid fits the frame.">Le scale dei tre assi sono uguali, in rad/s; la vista si ridimensiona perché l'ellissoide più grande stia nel riquadro.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Stability">Stabilità</h2>
+        <p data-en="Orbit axes: roll along the velocity, pitch along the orbit normal, yaw towards the nadir. With the principal inertias along these axes the ratios are those used by Hughes and by Wie for the stability diagram (the letters change from book to book):">Assi dell'orbita: rollio lungo la velocità, beccheggio lungo la normale all'orbita, imbardata verso il nadir. Con le inerzie principali lungo questi assi i rapporti sono quelli usati da Hughes e da Wie per il diagramma di stabilità (le lettere cambiano da libro a libro):</p>
+        <p class="eq">K<sub>R</sub> = (I<sub>P</sub> − I<sub>Y</sub>)/I<sub>R</sub>,&nbsp; K<sub>Y</sub> = (I<sub>P</sub> − I<sub>R</sub>)/I<sub>Y</sub>,&nbsp; K<sub>P</sub> = (I<sub>R</sub> − I<sub>Y</sub>)/I<sub>P</sub></p>
+        <p data-en="For a real body they lie between −1 and 1. With the satellite pointing at the Earth on a circular orbit, and the Euler equations linearised with the gravity-gradient torque, pitch separates while roll and yaw stay coupled:">Per un corpo vero stanno fra −1 e 1. Con il satellite che punta la Terra su un'orbita circolare, linearizzando le equazioni di Eulero con la coppia del gradiente di gravità, il beccheggio si separa e rollio e imbardata restano accoppiati:</p>
+        <p class="eq">θ̈ + 3n² K<sub>P</sub> θ = 0&nbsp; → &nbsp;ω<sub>p</sub> = n √(3K<sub>P</sub>)<br>s⁴ + n² s² (1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub>) + 4n⁴ K<sub>R</sub>K<sub>Y</sub> = 0<br>ω²/n² = ½ [(1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub>) ± √((1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub>)² − 16 K<sub>R</sub>K<sub>Y</sub>)]</p>
+        <p data-en="Pitch is stable if K<sub>P</sub> > 0, that is I<sub>R</sub> > I<sub>Y</sub>. Roll and yaw are stable if all roots are imaginary: K<sub>R</sub>K<sub>Y</sub> > 0 and 1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub> > 4√(K<sub>R</sub>K<sub>Y</sub>). In the K<sub>R</sub>–K<sub>Y</sub> plane this leaves two stable zones: the Lagrange region (I<sub>P</sub> > I<sub>R</sub> > I<sub>Y</sub>), stable even with energy loss, and the small DeBra-Delp region in the third quadrant, where stability is only gyroscopic and energy loss removes it. The other six zones are unstable in pitch, in roll-yaw or in both.">Il beccheggio è stabile se K<sub>P</sub> > 0, cioè I<sub>R</sub> > I<sub>Y</sub>. Rollio e imbardata lo sono se tutte le radici sono immaginarie: K<sub>R</sub>K<sub>Y</sub> > 0 e 1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub> > 4√(K<sub>R</sub>K<sub>Y</sub>). Nel piano K<sub>R</sub>–K<sub>Y</sub> questo lascia due zone stabili: la regione di Lagrange (I<sub>P</sub> > I<sub>R</sub> > I<sub>Y</sub>), stabile anche con perdite di energia, e la piccola regione di DeBra-Delp nel terzo quadrante, dove la stabilità è solo giroscopica e le perdite di energia la tolgono. Le altre sei zone sono instabili in beccheggio, in rollio-imbardata o in tutti e due.</p>
+        <p data-en="Inertia triangle: each body is a point with coordinates I<sub>i</sub>/(I<sub>R</sub> + I<sub>P</sub> + I<sub>Y</sub>). Real bodies lie in the inner triangle, where no fraction exceeds ½; the medians are the lines with two equal inertias. When you touch a diagram the page keeps I<sub>P</sub> and works out I<sub>R</sub> = I<sub>P</sub> (1 − K<sub>Y</sub>)/(1 − K<sub>R</sub>K<sub>Y</sub>) and I<sub>Y</sub> = I<sub>P</sub> (1 − K<sub>R</sub>)/(1 − K<sub>R</sub>K<sub>Y</sub>).">Triangolo delle inerzie: ogni corpo è un punto con coordinate I<sub>i</sub>/(I<sub>R</sub> + I<sub>P</sub> + I<sub>Y</sub>). I corpi veri stanno nel triangolo interno, dove nessuna frazione supera ½; le mediane sono le linee con due inerzie uguali. Toccando un diagramma la pagina tiene I<sub>P</sub> e ricava I<sub>R</sub> = I<sub>P</sub> (1 − K<sub>Y</sub>)/(1 − K<sub>R</sub>K<sub>Y</sub>) e I<sub>Y</sub> = I<sub>P</sub> (1 − K<sub>R</sub>)/(1 − K<sub>R</sub>K<sub>Y</sub>).</p>
+        <p data-en="Without gravity gradient, turning once per orbit about pitch: s⁴ + n² s² (1 + K<sub>R</sub>K<sub>Y</sub>) + n⁴ K<sub>R</sub>K<sub>Y</sub> = 0, with frequencies n and n√(K<sub>R</sub>K<sub>Y</sub>). Roll and yaw are stable if K<sub>R</sub>K<sub>Y</sub> > 0; pitch has no restoring torque and drifts.">Senza gradiente di gravità, girando una volta per orbita attorno al beccheggio: s⁴ + n² s² (1 + K<sub>R</sub>K<sub>Y</sub>) + n⁴ K<sub>R</sub>K<sub>Y</sub> = 0, con frequenze n e n√(K<sub>R</sub>K<sub>Y</sub>). Rollio e imbardata sono stabili se K<sub>R</sub>K<sub>Y</sub> > 0; il beccheggio non ha richiamo e deriva.</p>
+        <p data-en="Spin about axis s at rate ω, with a rotor of momentum h<sub>r</sub> along the same axis and a, b the other two axes:">Rotazione propria attorno all'asse s a velocità ω, con un rotore di momento h<sub>r</sub> lungo lo stesso asse e a, b gli altri due assi:</p>
+        <p class="eq">λ<sub>a</sub> = ((I<sub>s</sub> − I<sub>b</sub>) ω + h<sub>r</sub>)/I<sub>a</sub>,&nbsp; λ<sub>b</sub> = ((I<sub>s</sub> − I<sub>a</sub>) ω + h<sub>r</sub>)/I<sub>b</sub></p>
+        <p data-en="The rigid body is stable if λ<sub>a</sub>λ<sub>b</sub> > 0, and the nutation has frequency √(λ<sub>a</sub>λ<sub>b</sub>). If the body loses energy (antennas, propellant, dampers) both must be positive, with the positive sense given by the total momentum along the axis. With no rotor this is the major-axis rule: with losses only the largest-inertia axis stays stable. The smallest rotor momentum is max((I<sub>a</sub> − I<sub>s</sub>) ω, (I<sub>b</sub> − I<sub>s</sub>) ω) (Hughes, ch. 5 and 7; Wie).">Il corpo rigido è stabile se λ<sub>a</sub>λ<sub>b</sub> > 0, e la nutazione ha frequenza √(λ<sub>a</sub>λ<sub>b</sub>). Se il corpo perde energia (antenne, propellente, smorzatori) servono tutti e due positivi, con il verso positivo dato dal momento totale lungo l'asse. Senza rotore è la regola dell'asse maggiore: con perdite resta stabile solo l'asse di inerzia massima. Il momento minimo del rotore è max((I<sub>a</sub> − I<sub>s</sub>) ω, (I<sub>b</sub> − I<sub>s</sub>) ω) (Hughes, cap. 5 e 7; Wie).</p>
+        <p data-en="Limits: linear model for small angles, circular orbit, rigid body, no other torque; the spin is studied without gravity gradient. Energy loss inside the rotor of a dual spinner, which can destabilise it, is not computed.">Limiti: modello lineare per piccoli angoli, orbita circolare, corpo rigido, nessuna altra coppia; la rotazione propria è studiata senza gradiente di gravità. Le perdite di energia nel rotore di un dual-spin, che possono destabilizzarlo, non sono calcolate.</p>
+      </div>
+      <div class="pnl">
         <h2 data-en="Disturbances">Disturbi</h2>
         <p data-en="Largest values of each torque, as in Wertz and Larson (SMAD, § 11.1):">Valori massimi di ciascuna coppia, come in Wertz e Larson (SMAD, § 11.1):</p>
         <p class="eq">T<sub>g</sub> = 3μ/(2r³) · |I<sub>max</sub> − I<sub>min</sub>| · sin 2θ<br>T<sub>s</sub> = (F<sub>s</sub>/c) · A<sub>s</sub> · (1 + q) · cos i · (c<sub>ps</sub> − c<sub>g</sub>)<br>T<sub>a</sub> = ½ ρ V² · C<sub>d</sub> · A · (c<sub>pa</sub> − c<sub>g</sub>)<br>T<sub>m</sub> = D · B,&nbsp; B = λ M/r³</p>
@@ -322,6 +557,24 @@
         </ul>
       </div>
       <div class="pnl">
+        <h2 data-en="Yo-yo despin">Despin con yo-yo</h2>
+        <p data-en="Two weights of total mass m on cables wound at radius R round a body of inertia I (without the weights), spinning at ω₀. When the weights are let go, the cables unwind staying tangent; energy and angular momentum are conserved, so the cable unwinds at the steady speed R ω₀ (Curtis, ch. 9; Kaplan):">Due pesi di massa totale m su cavi avvolti a raggio R attorno a un corpo di inerzia I (senza i pesi), che gira a ω₀. Quando i pesi partono, i cavi si srotolano restando tangenti; l'energia e il momento angolare si conservano, così il cavo si srotola a velocità costante R ω₀ (Curtis, cap. 9; Kaplan):</p>
+        <p class="eq" data-en="K = 1 + I/(mR²),&nbsp; φ = ω₀ t = l/R<br>ω = ω₀ (K − φ²)/(K + φ²)<br>l = R √(K (ω₀ − ω)/(ω₀ + ω)),&nbsp; for ω = 0: l = R √K">K = 1 + I/(mR²),&nbsp; φ = ω₀ t = l/R<br>ω = ω₀ (K − φ²)/(K + φ²)<br>l = R √(K (ω₀ − ω)/(ω₀ + ω)),&nbsp; per ω = 0: l = R √K</p>
+        <p data-en="Tangential release: the cable lets go when it is fully unwound. The length that stops the satellite does not depend on ω₀. With a longer cable the body turns the other way, but stays above −ω₀.">Rilascio tangenziale: il cavo si stacca quando è tutto srotolato. La lunghezza che ferma il satellite non dipende da ω₀. Con un cavo più lungo il corpo gira al contrario, ma resta sopra −ω₀.</p>
+        <p data-en="Radial release: the cable is hinged at its end and, once unwound, swings on its hinge until it points away from the axis; there it lets go (Bush, NASA, 1967). With the cable radial the weights move only tangentially, and the two conservation laws give, with J = I + mR²:">Rilascio radiale: il cavo è incernierato alla sua estremità e, finito di srotolarsi, gira sul suo attacco finché punta fuori dall'asse; lì si stacca (Bush, NASA, 1967). Con il cavo radiale la velocità dei pesi è tutta tangenziale, e le due conservazioni danno, con J = I + mR²:</p>
+        <p class="eq" data-en="(R + l)² = (J ω₀ − I ω)² / (m (J ω₀² − I ω²)),&nbsp; for ω = 0: l = √(I/m + R²) − R">(R + l)² = (J ω₀ − I ω)² / (m (J ω₀² − I ω²)),&nbsp; per ω = 0: l = √(I/m + R²) − R</p>
+        <p data-en="The time of the cable swing has no closed formula: for 720 angles between tangent and radial the page works out ω and the cable rate from the two conservation laws and integrates the time. The self-test compares the result with a full simulation of the Lagrange equations. The tension in each cable while unwinding comes from I ω̇ = −2 T R.">Il tempo della rotazione del cavo non ha una formula chiusa: la pagina, per 720 angoli fra tangente e radiale, ricava ω e la velocità del cavo dalle due conservazioni e integra il tempo. La prova interna confronta il risultato con una simulazione completa delle equazioni di Lagrange. La tensione di ogni cavo durante lo srotolamento viene da I ω̇ = −2 T R.</p>
+        <p data-en="Assumptions: rigid body, massless inextensible cables, two equal symmetric weights, planar motion, instantaneous release. I is the inertia of everything that slows down with the body: on Dawn the liquid xenon in the tanks kept spinning at 39 rpm after the despin (mission journal, JPL, 2007), so the inertia worked out in the example is that of the parts that did slow down.">Ipotesi: corpo rigido, cavi senza massa e inestensibili, due pesi uguali e simmetrici, moto piano, rilascio istantaneo. I è l'inerzia di tutto ciò che rallenta insieme al corpo: su Dawn lo xeno liquido nei serbatoi continuava a girare a 39 giri/min dopo il despin (diario della missione, JPL, 2007), quindi l'inerzia ricavata nell'esempio è quella delle parti che hanno rallentato.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Passive nutation damping">Smorzamento passivo della nutazione</h2>
+        <p data-en="An axisymmetric satellite spins at ω about axis s, with an optional rotor of momentum h<sub>r</sub>. The damper is a ring of fluid whose axis lies along a transverse axis x, treated as a rigid ring of inertia I<sub>f</sub> that slides on the body with a viscous torque −c ω<sub>f</sub>. The inertias I<sub>s</sub> and I<sub>t</sub> include the fluid as if it were frozen. With h<sub>z</sub> = I<sub>s</sub> ω + h<sub>r</sub> and k = h<sub>z</sub> − I<sub>t</sub> ω, the equations linearised about the pure spin are:">Un satellite assialsimmetrico gira a ω attorno all'asse s, con un rotore facoltativo di momento h<sub>r</sub>. Lo smorzatore è un anello di fluido con l'asse lungo un asse trasversale x, trattato come un anello rigido di inerzia I<sub>f</sub> che scivola sul corpo con una coppia viscosa −c ω<sub>f</sub>. Le inerzie I<sub>s</sub> e I<sub>t</sub> comprendono il fluido come se fosse fermo. Con h<sub>z</sub> = I<sub>s</sub> ω + h<sub>r</sub> e k = h<sub>z</sub> − I<sub>t</sub> ω, le equazioni linearizzate attorno alla rotazione pura sono:</p>
+        <p class="eq">I<sub>t</sub> ω̇<sub>x</sub> + I<sub>f</sub> ω̇<sub>f</sub> + k ω<sub>y</sub> = 0<br>I<sub>t</sub> ω̇<sub>y</sub> − k ω<sub>x</sub> + ω I<sub>f</sub> ω<sub>f</sub> = 0<br>I<sub>f</sub> (ω̇<sub>x</sub> + ω̇<sub>f</sub>) = −c ω<sub>f</sub></p>
+        <p data-en="With no fluid the nutation has frequency λ = k/I<sub>t</sub> in the body. The page computes the three eigenvalues: the complex pair is the nutation, and σ = −Re gives the time constant τ = 1/σ. The optimal coefficient is the one that makes σ largest: if c is too small the fluid slides with no friction, if it is too large it turns with the body, and either way nothing is dissipated. For a small damper the optimum is close to c = I<sub>f</sub> λ, that is when the fluid time I<sub>f</sub>/c equals 1/λ.">Senza fluido la nutazione ha frequenza λ = k/I<sub>t</sub> nel corpo. La pagina calcola i tre autovalori: la coppia complessa è la nutazione, e σ = −Re dà la costante di tempo τ = 1/σ. Il coefficiente ottimo è quello che rende σ massima: se c è troppo piccolo il fluido scivola senza attrito, se è troppo grande gira insieme al corpo, e in tutti e due i casi non si dissipa niente. Per uno smorzatore piccolo l'ottimo è vicino a c = I<sub>f</sub> λ, cioè quando il tempo del fluido I<sub>f</sub>/c vale 1/λ.</p>
+        <p data-en="The sign comes from the energy method (Hughes, ch. 5; Kaplan): with constant momentum and decreasing energy, θ̇ = 2 I<sub>s</sub> I<sub>t</sub> Ṫ/(h² (I<sub>s</sub> − I<sub>t</sub>) sin 2θ). If I<sub>s</sub> > I<sub>t</sub> the nutation shrinks, if I<sub>s</sub> < I<sub>t</sub> it grows up to a flat spin. The self-test checks that, for a small ring, the eigenvalues give the same σ as this method, and that a non-linear simulation of body and ring damps at the same rate.">Il segno viene dal metodo dell'energia (Hughes, cap. 5; Kaplan): con il momento costante e l'energia che cala, θ̇ = 2 I<sub>s</sub> I<sub>t</sub> Ṫ/(h² (I<sub>s</sub> − I<sub>t</sub>) sin 2θ). Se I<sub>s</sub> > I<sub>t</sub> la nutazione cala, se I<sub>s</sub> < I<sub>t</sub> cresce fino alla rotazione piatta. La prova interna controlla che, per un anello piccolo, gli autovalori diano lo stesso σ di questo metodo, e che una simulazione non lineare di corpo e anello smorzi con la stessa rapidità.</p>
+        <p data-en="Limits: small angles; a real fluid does not move like a rigid ring (half-filled tubes, balls in a tube, sloshing), so I<sub>f</sub> and c must come from tests; the dissipation is only in the ring.">Limiti: piccoli angoli; un fluido vero non si muove come un anello rigido (tubi pieni a metà, sfere in un tubo, sciabordio), quindi I<sub>f</sub> e c vanno presi da prove; la dissipazione è solo nell'anello.</p>
+      </div>
+      <div class="pnl">
         <h2 data-en="Quaternions and angles">Quaternioni e angoli</h2>
         <p data-en="Quaternion with the scalar last: q = (e sin ϑ/2, cos ϑ/2), with e the rotation axis and ϑ the angle. q and −q give the same rotation: the page shows the one with q<sub>4</sub> ≥ 0.">Quaternione con lo scalare per ultimo: q = (e sin ϑ/2, cos ϑ/2), con e asse di rotazione e ϑ angolo. q e −q danno la stessa rotazione: la pagina mostra quello con q<sub>4</sub> ≥ 0.</p>
         <p data-en="Attitude matrix A, as in Markley and Crassidis: it takes components from the reference frame to the body, v<sub>B</sub> = A v<sub>R</sub>.">Matrice di assetto A, come in Markley e Crassidis: porta le componenti dal riferimento al corpo, v<sub>B</sub> = A v<sub>R</sub>.</p>
@@ -329,11 +582,21 @@
         <p data-en="At θ = ±90° roll and yaw blur into one angle (gimbal lock): the page sets φ = 0. From the matrix to the quaternion it uses Shepperd's method. If the matrix is not orthogonal, it first takes the nearest rotation matrix (the orthogonal factor of the polar decomposition).">A θ = ±90° rollio e imbardata si confondono in un angolo solo (blocco cardanico): la pagina pone φ = 0. Dalla matrice al quaternione usa il metodo di Shepperd. Se la matrice non è ortogonale, prima prende la matrice di rotazione più vicina (il fattore ortogonale della decomposizione polare).</p>
       </div>
       <div class="pnl">
+        <h2 data-en="Euler sequences, Gibbs vector, modified Rodrigues parameters">Sequenze di Eulero, vettore di Gibbs, Rodrigues modificati</h2>
+        <p data-en="Sequence i-j-k: first φ₁ about axis i, then φ₂ about the new j, then φ₃ about the new k. There are 6 Tait-Bryan sequences, with three different axes, and 6 proper Euler ones, with the first axis equal to the third (Markley and Crassidis, ch. 2; Shuster, 1993).">Sequenza i-j-k: prima φ₁ attorno all'asse i, poi φ₂ attorno al nuovo j, infine φ₃ attorno al nuovo k. Ci sono 6 sequenze di Tait-Bryan, con tre assi diversi, e 6 di Eulero proprie, con il primo asse uguale al terzo (Markley e Crassidis, cap. 2; Shuster, 1993).</p>
+        <p class="eq" data-en="A = R<sub>k</sub>(φ₃) R<sub>j</sub>(φ₂) R<sub>i</sub>(φ₁),&nbsp; q = q<sub>i</sub>(φ₁) ⊗ q<sub>j</sub>(φ₂) ⊗ q<sub>k</sub>(φ₃)<br>Tait-Bryan: sin φ₂ = ε A<sub>ki</sub>,&nbsp; proper Euler: cos φ₂ = A<sub>ii</sub>">A = R<sub>k</sub>(φ₃) R<sub>j</sub>(φ₂) R<sub>i</sub>(φ₁),&nbsp; q = q<sub>i</sub>(φ₁) ⊗ q<sub>j</sub>(φ₂) ⊗ q<sub>k</sub>(φ₃)<br>Tait-Bryan: sin φ₂ = ε A<sub>ki</sub>,&nbsp; Eulero proprie: cos φ₂ = A<sub>ii</sub></p>
+        <p data-en="ε is +1 if i-j-k is in cyclic order (1-2-3, 2-3-1, 3-1-2), −1 otherwise. φ₁ and φ₃ come from atan2 on two elements of row k and column i. Tait-Bryan is singular at φ₂ = ±90°, proper Euler at φ₂ = 0° and 180°: there the first and third axes coincide, only the sum (or the difference) of φ₁ and φ₃ counts and the page sets φ₃ = 0. Every rotation has two sets: the second is (φ₁ + 180°, 180° − φ₂, φ₃ + 180°) for Tait-Bryan and (φ₁ + 180°, −φ₂, φ₃ + 180°) for proper Euler.">ε vale +1 se i-j-k è in ordine ciclico (1-2-3, 2-3-1, 3-1-2), −1 altrimenti. φ₁ e φ₃ vengono da atan2 su due elementi della riga k e della colonna i. Tait-Bryan è singolare a φ₂ = ±90°, Eulero proprie a φ₂ = 0° e 180°: lì il primo e il terzo asse coincidono, conta solo la somma (o la differenza) di φ₁ e φ₃ e la pagina pone φ₃ = 0. Ogni rotazione ha due terne: la seconda è (φ₁ + 180°, 180° − φ₂, φ₃ + 180°) per Tait-Bryan e (φ₁ + 180°, −φ₂, φ₃ + 180°) per Eulero proprie.</p>
+        <p class="eq">g = e tan(ϑ/2) = q<sub>1:3</sub>/q<sub>4</sub>,&nbsp; q = (g, 1)/√(1 + |g|²)<br>p = e tan(ϑ/4) = q<sub>1:3</sub>/(1 + q<sub>4</sub>),&nbsp; q = (2p, 1 − |p|²)/(1 + |p|²)</p>
+        <p data-en="The Gibbs vector goes to infinity at ϑ = 180° (Shuster, 1993). The modified Rodrigues parameters go to infinity only at ϑ = 360°; their shadow set p<sub>s</sub> = −p/|p|², which corresponds to −q, describes the same rotation (Schaub and Junkins). The page shows the set with |p| ≤ 1 and also accepts the shadow one.">Il vettore di Gibbs va all'infinito a ϑ = 180° (Shuster, 1993). I parametri di Rodrigues modificati vanno all'infinito solo a ϑ = 360°; il loro insieme ombra p<sub>s</sub> = −p/|p|², che corrisponde a −q, descrive la stessa rotazione (Schaub e Junkins). La pagina mostra l'insieme con |p| ≤ 1 e accetta anche quello ombra.</p>
+      </div>
+      <div class="pnl">
         <h2 data-en="Limits">Limiti</h2>
         <ul>
           <li data-en="Rigid body: no flexible appendages, no moving propellant, no damping.">Corpo rigido: niente appendici flessibili, niente propellente che si muove, niente smorzamento.</li>
           <li data-en="Disturbances as largest values: spherical Earth, centred dipole field, air at rest taken from a table, no eclipses.">Disturbi come valori massimi: Terra sferica, campo di dipolo centrato, aria ferma presa da una tabella, niente eclissi.</li>
           <li data-en="Preliminary sizing: it does not replace a simulation with the closed-loop control.">Dimensionamento preliminare: non sostituisce una simulazione con il controllo in anello chiuso.</li>
+          <li data-en="Stability and damping: linear models, valid for small angles.">Stabilità e smorzamento: modelli lineari, validi per piccoli angoli.</li>
+          <li data-en="Yo-yo: massless cables and instantaneous release; what counts is the inertia of everything that really slows down.">Yo-yo: cavi senza massa e rilascio istantaneo; conta l'inerzia di tutto ciò che rallenta davvero.</li>
         </ul>
       </div>
       <div class="pnl">
@@ -347,6 +610,14 @@
           <li>G. Kopp, J. L. Lean, <i>Geophysical Research Letters</i> 38, L01706, 2011.</li>
           <li data-en="ECSS-E-ST-10-04C, <i>Space environment</i>, 2008, table G-4.">ECSS-E-ST-10-04C, <i>Space environment</i>, 2008, tabella G-4.</li>
           <li>NOAA NCEI, <i>Wandering geomagnetic poles</i> (WMM2025).</li>
+          <li>P. C. Hughes, <i>Spacecraft Attitude Dynamics</i>, Wiley, 1986.</li>
+          <li data-en="B. Wie, <i>Space Vehicle Dynamics and Control</i>, 2nd ed., AIAA, 2008.">B. Wie, <i>Space Vehicle Dynamics and Control</i>, 2ª ed., AIAA, 2008.</li>
+          <li>M. H. Kaplan, <i>Modern Spacecraft Dynamics and Control</i>, Wiley, 1976.</li>
+          <li data-en="H. D. Curtis, <i>Orbital Mechanics for Engineering Students</i>, ch. 9 (yo-yo despin).">H. D. Curtis, <i>Orbital Mechanics for Engineering Students</i>, cap. 9 (despin con yo-yo).</li>
+          <li>K. S. Bush, «Yo-yo despin mechanisms», <i>2nd Aerospace Mechanisms Symposium</i>, NASA, 1967.</li>
+          <li data-en="JPL, <i>Dawn Journal</i>, 12 September 2007 (yo-yo weights, cables and spin rates).">JPL, <i>Dawn Journal</i>, 12 settembre 2007 (pesi, cavi e velocità dello yo-yo).</li>
+          <li>M. D. Shuster, «A survey of attitude representations», <i>Journal of the Astronautical Sciences</i> 41 (4), 1993.</li>
+          <li>H. Schaub, J. L. Junkins, <i>Analytical Mechanics of Space Systems</i>, AIAA.</li>
         </ul>
       </div>
     </div>
@@ -682,6 +953,7 @@ function freeShape() {
   V.trail.material.color.set(AXC[FREE.spin]);
   $('trl').innerHTML = '<span style="color:' + AXC[FREE.spin] + '"><i class="dot"></i>' + t('traccia della punta di ', 'path of the tip of ') + AX[FREE.spin] + '</span>';
   freePose();
+  freeEll();
 }
 function freePose() {
   if (!F3 || !FREE.I) return;
@@ -731,6 +1003,7 @@ function free3D() {
   const trail = new THREE.Line(tg, new THREE.LineBasicMaterial({ color: COL.gr, transparent: true, opacity: 0.55 })); trail.frustumCulled = false; ref.add(trail);
   F3 = { V, ref, body, shape, axes, tags, H, tagH, W, tagW, ring, trail, tp, tn: 0, NT };
   V.onFrame(freeFrame);
+  freeEllInit(F3);
   freeShape();
   return F3;
 }
@@ -1026,7 +1299,7 @@ function ctlDraw() {
 }
 function ctlLoop(now) {
   CT.raf = 0;
-  if (tabs.get() !== 'ctl' || document.hidden || !CT.play) return;
+  if (tabs.get() !== 'ctl' || cmode() !== 'act' || document.hidden || !CT.play) return;
   CT.tm += Math.min(0.1, (now - (CT.prev || now)) / 1000); CT.prev = now;
   ctlDraw(); CT.raf = requestAnimationFrame(ctlLoop);
 }
@@ -1047,7 +1320,9 @@ function qFromGroup(g, v) {
     if (n < 1e-12) return { err: t('Il quaternione non può essere nullo.', 'The quaternion cannot be zero.') };
     return { q: qpos(Q.map(x => x / n)), norm: n, warn: Math.abs(n - 1) > 1e-5 ? t('Il quaternione ha norma ', 'The quaternion has norm ') + nice(n, 6) + t(': lo divido per la norma.', ': the page divides it by its norm.') : '' };
   }
-  if (g === 'e') return { q: qpos(eulToQ(v.psi * D2R, v.the * D2R, v.phi * D2R)) };
+  if (g === 'e') return { q: seqToQ(seqOf(), [v.psi * D2R, v.the * D2R, v.phi * D2R]) };
+  if (g === 'g') return { q: qpos(qnorm([v.g1, v.g2, v.g3, 1])) };
+  if (g === 'p') { const s2 = v.p1 ** 2 + v.p2 ** 2 + v.p3 ** 2; return { q: qpos([2 * v.p1 / (1 + s2), 2 * v.p2 / (1 + s2), 2 * v.p3 / (1 + s2), (1 - s2) / (1 + s2)]), shadow: s2 > 1 + 1e-12 }; }
   if (g === 'a') {
     const M = [[v.a11, v.a12, v.a13], [v.a21, v.a22, v.a23], [v.a31, v.a32, v.a33]], dt = det3(M);
     if (!(dt > 1e-9)) return { err: dt < -1e-9 ? t('Il determinante è negativo (', 'The determinant is negative (') + S(dt, 3) + t('): è una riflessione, non una rotazione.', '): it is a reflection, not a rotation.') : t('La matrice è singolare: il determinante è zero.', 'The matrix is singular: the determinant is zero.') };
@@ -1062,18 +1337,20 @@ function solveRep() {
   K.clear('f-rep');
   const ids = [].concat(...Object.values(RG)), { v, err } = readF(ids);
   if (err) return { err };
-  if (!repSrc || !hasVals(repSrc)) repSrc = ['q', 'e', 'a', 'x'].find(hasVals) || null;
-  if (!repSrc) return { err: t('Scrivi una rotazione in uno dei quattro gruppi.', 'Type a rotation in one of the four groups.') };
+  if (!repSrc || !hasVals(repSrc)) repSrc = Object.keys(RG).find(hasVals) || null;
+  if (!repSrc) return { err: t('Scrivi una rotazione in uno dei sei gruppi.', 'Type a rotation in one of the six groups.') };
   const miss = RG[repSrc].filter(id => v[id] == null);
   if (miss.length) return { err: t('Completa ', 'Complete ') + RGN[repSrc]() + ': ' + t('manca ', 'missing ') + miss.map(lab).join(', ') + '.' };
   const r = qFromGroup(repSrc, v);
   if (r.err) { RG[repSrc].forEach(id => K.bad(id)); return { err: r.err }; }
-  const q = r.q, A = qToA(q), eu = aToEul(A), ax = qToAx(q), txt = {};
+  const q = r.q, A = qToA(q), eu = aToSeq(seqOf(), A), ax = qToAx(q), txt = {};
   q.forEach((x, k) => { txt[RG.q[k]] = nice(x, 6); });
   eu.forEach((x, k) => { txt[RG.e[k]] = nice(x * R2D, 4); });
   A.forEach((row, i) => row.forEach((x, j) => { txt[RG.a[i * 3 + j]] = nice(x, 6); }));
   if (ax.e) ax.e.forEach((x, k) => { txt[RG.x[k]] = nice(x, 6); });
   txt.ang = nice(ax.ang * R2D, 4);
+  if (Math.abs(q[3]) > 1e-12) RG.g.forEach((id, k) => { txt[id] = nice(q[k] / q[3], 6); });
+  RG.p.forEach((id, k) => { txt[id] = nice(q[k] / (1 + q[3]), 6); });
   const warn = r.warn ? [r.warn] : [];
   Object.keys(RG).forEach(g => {
     if (g === repSrc) return;
@@ -1082,20 +1359,26 @@ function solveRep() {
       if (!r2 || r2.err || qdist(r2.q, q) > 1e-5) { RG[g].forEach(id => K.bad(id)); warn.push(RGN[g]().replace(/^./, c => c.toUpperCase()) + t(' non tornano con ', ' do not agree with ') + RGN[repSrc]() + t(': dovrebbero valere ', ': they should be ') + RG[g].filter(id => txt[id] != null).map(id => lab(id) + ' = ' + txt[id]).join(SEPV) + '.'); }
     } else RG[g].forEach(id => K.der(id, txt[id] != null && txt[id] !== '' ? 1 : null, txt[id] || ''));
   });
-  return { q, A, eu, ax, txt, warn, norm: r.norm, oerr: r.oerr };
+  return { q, A, eu, ax, txt, warn, norm: r.norm, oerr: r.oerr, shadow: r.shadow };
 }
 function runRep() {
   const r = solveRep(); if (booted) K.save({ m: tabs.get() });
   REP = r.err ? null : r;
   if (r.err) { K.msg('msg-rep', r.err); K.msg('inf-rep', ''); K.rows('out-rep', []); repPose(null); return; }
   K.msg('msg-rep', r.warn.join('<br>'));
-  const lock = Math.abs(Math.abs(r.eu[1]) - Math.PI / 2) < 1e-6;
-  K.msg('inf-rep', lock ? t('Beccheggio a ±90°: imbardata e rollio si confondono (blocco cardanico). La pagina pone φ = 0.', 'Pitch at ±90°: yaw and roll blur into one angle (gimbal lock). The page sets φ = 0.') : !r.ax.e ? t('Rotazione nulla: l\'asse può essere qualsiasi.', 'No rotation: any axis will do.') : '', 'info');
-  const e2 = [wrap180(r.eu[0] * R2D + 180), 180 - r.eu[1] * R2D, wrap180(r.eu[2] * R2D + 180)].map(x => wrap180(x));
+  const sq = seqOf(), lock = seqLock(sq, r.eu[1]), g180 = Math.abs(r.q[3]) <= 1e-12;
+  const lockTxt = sq === '321' ? t('Beccheggio a ±90°: imbardata e rollio si confondono (blocco cardanico). La pagina pone φ = 0.', 'Pitch at ±90°: yaw and roll blur into one angle (gimbal lock). The page sets φ = 0.') :
+    sq[0] === sq[2] ? (r.eu[1] > 1 ? t('φ₂ a 180°: il primo e il terzo asse coincidono e conta solo la differenza fra φ₁ e φ₃ (blocco cardanico). La pagina pone φ₃ = 0.', 'φ₂ at 180°: the first and third axes coincide and only the difference of φ₁ and φ₃ counts (gimbal lock). The page sets φ₃ = 0.') :
+      t('φ₂ a 0°: il primo e il terzo asse coincidono e conta solo la somma di φ₁ e φ₃ (blocco cardanico). La pagina pone φ₃ = 0.', 'φ₂ at 0°: the first and third axes coincide and only the sum of φ₁ and φ₃ counts (gimbal lock). The page sets φ₃ = 0.')) :
+      t('φ₂ a ±90°: il primo e il terzo asse coincidono e φ₁ e φ₃ si confondono (blocco cardanico). La pagina pone φ₃ = 0.', 'φ₂ at ±90°: the first and third axes coincide and φ₁ and φ₃ blur into one angle (gimbal lock). The page sets φ₃ = 0.');
+  K.msg('inf-rep', [lock ? lockTxt : '', !r.ax.e ? t('Rotazione nulla: l\'asse può essere qualsiasi.', 'No rotation: any axis will do.') : '', g180 ? t('ϑ = 180°: il vettore di Gibbs va all\'infinito e non si può scrivere; gli altri gruppi vanno bene.', 'ϑ = 180°: the Gibbs vector goes to infinity and cannot be written; the other groups are fine.') : ''].filter(Boolean).join(' '), 'info');
+  const e2 = seqOther(sq, r.eu), an = sq === '321' ? ['ψ', 'θ', 'φ'] : ['φ₁', 'φ₂', 'φ₃'];
+  const pv = r.q.slice(0, 3).map(x => x / (1 + r.q[3])), pn = pv[0] ** 2 + pv[1] ** 2 + pv[2] ** 2, ps = pn > 1e-24 ? pv.map(x => -x / pn) : null;
   const rows = [['#', t('Rotazione', 'Rotation')],
     [t('Angolo di rotazione ϑ', 'Rotation angle ϑ'), fmt(r.ax.ang * R2D, 4), '°', r.ax.e ? t('attorno all\'asse e = (', 'about the axis e = (') + r.ax.e.map(x => nice(x, 4)).join(SEPV) + ')' : t('nessuna rotazione', 'no rotation'), 'key'],
     [t('Partito da', 'Started from'), RGN[repSrc](), ''],
-    [t('Seconda terna 3-2-1', 'Second 3-2-1 set'), 'ψ ' + nice(e2[0], 2) + '°  θ ' + nice(e2[1], 2) + '°  φ ' + nice(e2[2], 2) + '°', '', t('stessa rotazione, con θ fuori da ±90°', 'same rotation, with θ beyond ±90°')],
+    [t('Seconda terna ', 'Second set ') + seqName(sq), an.map((a, k) => a + ' ' + nice(e2[k], 2) + '°').join('  '), '', sq[0] === sq[2] ? t('stessa rotazione, con φ₂ negativo', 'same rotation, with a negative φ₂') : t('stessa rotazione, con il secondo angolo fuori da ±90°', 'same rotation, with the second angle beyond ±90°')],
+    [t('Insieme ombra di p', 'Shadow set of p'), ps ? '(' + ps.map(x => nice(x, 4)).join(SEPV) + ')' : '—', '', ps ? t('−p/|p|²: stessa rotazione, |p| ≥ 1', '−p/|p|²: same rotation, |p| ≥ 1') + (r.shadow ? t('; è quello che hai scritto', '; it is the one you typed') : '') : t('a ϑ = 0 l\'insieme ombra va all\'infinito', 'at ϑ = 0 the shadow set goes to infinity')],
     [t('Quaternione opposto', 'Opposite quaternion'), '−q', '', t('descrive la stessa rotazione', 'describes the same rotation')]];
   if (r.norm != null) rows.push([t('Norma del quaternione dato', 'Norm of the given quaternion'), nice(r.norm, 8), '']);
   if (r.oerr != null) rows.push([t('Scarto di ortogonalità ‖AᵀA − I‖', 'Orthogonality error ‖AᵀA − I‖'), S(r.oerr, 3), '']);
@@ -1125,6 +1408,9 @@ function repFrame(dt) {
     const qz = a => [0, 0, Math.sin(a / 2), Math.cos(a / 2)], qy = a => [0, Math.sin(a / 2), 0, Math.cos(a / 2)], qx = a => [Math.sin(a / 2), 0, 0, Math.cos(a / 2)];
     RA.q = qmul(qmul(qz(psi * u1), qy(th * u2)), qx(phi * u3));
     $('rep-ph').textContent = k < 1 ? t('1. imbardata ψ attorno a z: ', '1. yaw ψ about z: ') + fmt(psi * u1 * R2D, 1) + '°' : k < 2 ? t('2. beccheggio θ attorno al nuovo y: ', '2. pitch θ about the new y: ') + fmt(th * u2 * R2D, 1) + '°' : t('3. rollio φ attorno al nuovo x: ', '3. roll φ about the new x: ') + fmt(phi * u3 * R2D, 1) + '°';
+    if (seqOf() !== '321') { const x = seqAx(seqOf()), A = ['x', 'y', 'z'];
+      RA.q = qmul(qmul(qAx(x[0], psi * u1), qAx(x[1], th * u2)), qAx(x[2], phi * u3));
+      $('rep-ph').textContent = k < 1 ? '1. φ₁ ' + t('attorno a ', 'about ') + A[x[0]] + ': ' + fmt(psi * u1 * R2D, 1) + '°' : k < 2 ? '2. φ₂ ' + t('attorno al nuovo ', 'about the new ') + A[x[1]] + ': ' + fmt(th * u2 * R2D, 1) + '°' : '3. φ₃ ' + t('attorno al nuovo ', 'about the new ') + A[x[2]] + ': ' + fmt(phi * u3 * R2D, 1) + '°'; }
     done = RA.s > 4.9;
   }
   if (done) { RA.mode = null; setTimeout(() => { if (!RA.mode) $('rep-ph').textContent = ''; }, 1400); }
@@ -1153,6 +1439,877 @@ function rep3D() {
   return R3;
 }
 
+/* ---------- stabilità: rapporti d'inerzia, gradiente di gravità, rotazione propria e rotore ---------- */
+// assi dell'orbita: rollio lungo la velocità, beccheggio lungo la normale all'orbita, imbardata verso il nadir
+const SB = { IDS: ['sIx', 'sIy', 'sIz', 'sax', 'sh', 'sP', 'sxs', 'sw', 'shr'], s: null, shown: false, lib: { t: 0, prev: 0, raf: 0 } };
+const KDIAG = (3 * Math.sqrt(5) - 7) / 2;          // dove la curva 1 + 3K_R + K_R K_Y = 4√(K_R K_Y) taglia la diagonale K_R = K_Y
+const kRatios = (IR, IP, IY) => ({ KR: (IP - IY) / IR, KY: (IP - IR) / IY, KP: (IR - IY) / IP });
+const k2I = (KR, KY, IP) => { const d = 1 - KR * KY; return { IR: IP * (1 - KY) / d, IY: IP * (1 - KR) / d }; };   // inerzie con I_P fissa
+const k2f = (KR, KY) => { const a = [1 - KY, 1 - KR * KY, 1 - KR], s = a[0] + a[1] + a[2]; return s < 1e-12 ? null : a.map(x => x / s); };   // frazioni [R, P, Y]
+function ddKR(KY) {                       // curva di confine nel terzo quadrante: K_R in funzione di K_Y (bisezione)
+  if (KY >= 0) return -1 / 3;
+  const g = x => 1 + 3 * x + x * KY - 4 * Math.sqrt(x * KY);
+  let a = -1, b = -1e-15;                 // g(a) < 0, g(b) > 0
+  for (let k = 0; k < 80; k++) { const m = (a + b) / 2; if (g(m) > 0) b = m; else a = m; }
+  return (a + b) / 2;
+}
+function ggClass(KR, KY, KP) {            // verdetto a gradiente di gravità, satellite che punta la Terra
+  const e = 1e-9, c = KR * KY, b = 1 + 3 * KR + KR * KY, d = b * b - 16 * c;
+  const pitch = KP > e ? 1 : KP < -e ? -1 : 0;
+  const ry = (c < -e || b < -e || d < -e) ? -1 : (c > e && b > e && d > e) ? 1 : 0;
+  let reg = 'edge';
+  if (pitch === 1 && ry === 1) reg = KR > 0 ? 'lag' : 'dd';
+  else if (pitch === -1 && ry === 1) reg = 'p';
+  else if (pitch === 1 && ry === -1) reg = 'ry';
+  else if (pitch === -1 && ry === -1) reg = 'all';
+  return { pitch, ry, b, c, d, reg };
+}
+function ggRoots(KR, KY) {                // s² = n² (−b ± √d)/2: frequenze e crescita, in unità di n
+  const b = 1 + 3 * KR + KR * KY, d = b * b - 16 * KR * KY, out = [];
+  const sq = (x, y) => { const r = Math.hypot(x, y); return [Math.sqrt(Math.max(0, (r + x) / 2)), Math.sign(y || 1) * Math.sqrt(Math.max(0, (r - x) / 2))]; };
+  if (d >= 0) [(-b + Math.sqrt(d)) / 2, (-b - Math.sqrt(d)) / 2].forEach(s2 => out.push(s2 <= 0 ? { w: Math.sqrt(-s2), g: 0 } : { w: 0, g: Math.sqrt(s2) }));
+  else { const z = sq(-b / 2, Math.sqrt(-d) / 2); out.push({ w: Math.abs(z[1]), g: z[0] }, { w: Math.abs(z[1]), g: z[0] }); }
+  return out;
+}
+function spinCheck(I, s, w, h) {          // rotazione attorno all'asse s, con un rotore di momento h lungo lo stesso asse
+  const o = [0, 1, 2].filter(k => k !== s), a = o[0], b = o[1];
+  let W = w, Hr = h; const hz = I[s] * W + Hr;
+  if (hz < 0) { W = -W; Hr = -Hr; }        // il verso del momento totale lungo l'asse diventa positivo
+  const la = ((I[s] - I[b]) * W + Hr) / I[a], lb = ((I[s] - I[a]) * W + Hr) / I[b], p = la * lb;
+  const hmin = Math.max((I[b] - I[s]) * W, (I[a] - I[s]) * W);
+  return { a, b, la, lb, p, hz: Math.abs(hz), hmin, W, rigid: p > 1e-15 ? 1 : p < -1e-15 ? -1 : 0, diss: la > 1e-15 && lb > 1e-15 };
+}
+const AXIS3 = ['x', 'y', 'z'];
+const sbMap = () => { const v = $('sax').value || 'xyz'; return { r: AXIS3.indexOf(v[0]), p: AXIS3.indexOf(v[1]), y: AXIS3.indexOf(v[2]) }; };
+const REGN = {
+  lag: () => t('regione di Lagrange', 'Lagrange region'), dd: () => t('regione di DeBra-Delp', 'DeBra-Delp region'),
+  p: () => t('instabile in beccheggio', 'unstable in pitch'), ry: () => t('instabile in rollio e imbardata', 'unstable in roll and yaw'),
+  all: () => t('instabile in beccheggio, rollio e imbardata', 'unstable in pitch, roll and yaw'), edge: () => t('sul confine fra due regioni', 'on the boundary between two regions')
+};
+
+function solveStab() {
+  K.clear('f-stab');
+  const ids = ['sIx', 'sIy', 'sIz', 'sh', 'sP', 'sw', 'shr'], { v, err } = readF(ids), warn = err ? [err] : [];
+  positive(v, ['sIx', 'sIy', 'sIz', 'sh', 'sP'], warn);
+  // orbita circolare
+  let r = null;
+  if (v.sh != null) r = RE + v.sh * 1e3; else if (v.sP != null) r = Math.cbrt(MU * (v.sP * 60 / (2 * Math.PI)) ** 2);
+  let n = null;
+  if (r != null) {
+    n = Math.sqrt(MU / r ** 3); const P = 2 * Math.PI / n;
+    K.der('sh', (r - RE) / 1e3, 1); K.der('sP', P / 60, 2);
+    if (v.sh != null && v.sP != null && Math.abs(v.sP * 60 - P) > 1e-3 * P) { K.bad('sP'); warn.push(t('Quota e periodo non tornano: a ', 'Altitude and period do not agree: at ') + fmt(v.sh, 0) + t(' km il periodo è ', ' km the period is ') + fmt(P / 60, 2) + ' min.'); }
+  }
+  const I = [v.sIx, v.sIy, v.sIz];
+  if (I.some(x => x == null)) return { err: t('Servono le tre inerzie principali.', 'The page needs the three principal inertias.'), warn, n, r };
+  const [a, b, c] = I;
+  if (a + b < c * (1 - 1e-9) || b + c < a * (1 - 1e-9) || a + c < b * (1 - 1e-9)) {
+    const k = [0, 1, 2].sort((p, q) => I[q] - I[p])[0], o = [0, 1, 2].filter(j => j !== k);
+    ['sIx', 'sIy', 'sIz'].forEach(id => K.bad(id));
+    return { err: t('Queste inerzie non sono possibili per un corpo vero: la somma di due deve essere almeno la terza, invece ', 'These inertias are impossible for a real body: any two must add up to at least the third, but ') + 'I' + AXIS3[o[0]] + ' + I' + AXIS3[o[1]] + ' = ' + S(I[o[0]] + I[o[1]]) + ' < I' + AXIS3[k] + ' = ' + S(I[k]) + ' kg·m².', warn, n, r };
+  }
+  const M = sbMap(), IR = I[M.r], IP = I[M.p], IY = I[M.y], k = kRatios(IR, IP, IY), cl = ggClass(k.KR, k.KY, k.KP);
+  // rotazione propria e rotore (facoltativi)
+  let spin = null;
+  if (v.sw != null || v.shr != null) {
+    const sv = $('sxs').value, s = sv ? AXIS3.indexOf(sv) : M.p, w = (v.sw == null ? 0 : v.sw) * D2R, h = v.shr == null ? 0 : v.shr;
+    if (v.sw == null) K.der('sw', 0, '0'); if (v.shr == null) K.der('shr', 0, '0');
+    if (w === 0 && h === 0) warn.push(t('Velocità e rotore sono zero: il satellite non gira e non c\'è niente da stabilizzare.', 'Rate and rotor are both zero: the satellite does not spin and there is nothing to stabilise.'));
+    else spin = Object.assign(spinCheck(I, s, w, h), { s, w, h });
+  }
+  return { I, M, IR, IP, IY, k, cl, n, r, spin, warn };
+}
+
+function runStab() {
+  const s = solveStab(); if (booted) K.save({ m: tabs.get() });
+  SB.s = s.err ? null : s;
+  K.msg('msg-stab', (s.err ? [s.err] : []).concat(s.warn).join('<br>'));
+  if (s.err) { K.msg('inf-stab', ''); K.rows('out-stab', []); stabDraw(); libDraw(); return; }
+  const { k, cl, n, M } = s, nm = REGN[cl.reg](), L = (x, d) => fmt(x, d == null ? 3 : d);
+  const per = w => n && w > 0 ? 2 * Math.PI / (w * n) / 60 : null;            // periodo in minuti di una frequenza w·n
+  const rows = [['#', t('Rapporti d\'inerzia', 'Inertia ratios')],
+    ['K<sub>R</sub>, ' + t('rollio', 'roll'), L(k.KR, 4), '', '(I<sub>P</sub> − I<sub>Y</sub>)/I<sub>R</sub>'],
+    ['K<sub>Y</sub>, ' + t('imbardata', 'yaw'), L(k.KY, 4), '', '(I<sub>P</sub> − I<sub>R</sub>)/I<sub>Y</sub>'],
+    ['K<sub>P</sub>, ' + t('beccheggio', 'pitch'), L(k.KP, 4), '', '(I<sub>R</sub> − I<sub>Y</sub>)/I<sub>P</sub>'],
+    [t('Assi', 'Axes'), t('rollio ', 'roll ') + AXIS3[M.r] + t(', beccheggio ', ', pitch ') + AXIS3[M.p] + t(', imbardata ', ', yaw ') + AXIS3[M.y], '', 'I<sub>R</sub> = ' + S(s.IR) + ', I<sub>P</sub> = ' + S(s.IP) + ', I<sub>Y</sub> = ' + S(s.IY) + ' kg·m²'],
+    ['#', t('Gradiente di gravità, con il satellite che punta la Terra', 'Gravity gradient, with the satellite pointing at the Earth')],
+    [t('Regione', 'Region'), nm, '', null, 'key']];
+  const pitchTxt = cl.pitch > 0 ? t('stabile', 'stable') : cl.pitch < 0 ? t('instabile', 'unstable') : t('neutro', 'neutral');
+  rows.push([t('Beccheggio', 'Pitch'), pitchTxt, '', 'K<sub>P</sub> ' + (cl.pitch > 0 ? '> 0' : cl.pitch < 0 ? '< 0' : '= 0') + t(': I<sub>R</sub> ', ': I<sub>R</sub> ') + (cl.pitch > 0 ? '>' : cl.pitch < 0 ? '<' : '=') + ' I<sub>Y</sub>', cl.pitch < 0 ? 'warn' : '']);
+  const sq4 = cl.c > 0 ? 4 * Math.sqrt(cl.c) : null;
+  rows.push([t('Rollio e imbardata', 'Roll and yaw'), cl.ry > 0 ? t('stabili', 'stable') : cl.ry < 0 ? t('instabili', 'unstable') : t('al limite', 'marginal'), '',
+    'K<sub>R</sub>K<sub>Y</sub> = ' + L(cl.c, 4) + (cl.c > 0 ? ' > 0' : cl.c < 0 ? ' < 0' : '') + '; 1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub> = ' + L(cl.b, 4) + (sq4 != null ? (cl.b > sq4 ? ' > ' : ' < ') + '4√(K<sub>R</sub>K<sub>Y</sub>) = ' + L(sq4, 4) : ''), cl.ry < 0 ? 'warn' : '']);
+  // frequenze e crescita
+  const nTxt = x => fmt(x, 3) + ' n' + (n ? ' = ' + S(x * n, 4) + ' rad/s' : '');
+  if (k.KP > 1e-12) { const w = Math.sqrt(3 * k.KP); rows.push([t('Librazione in beccheggio', 'Pitch libration'), n ? fmt(per(w), 1) : '—', n ? 'min' : '', t('periodo; ω = n√(3K<sub>P</sub>) = ', 'period; ω = n√(3K<sub>P</sub>) = ') + nTxt(w)]); }
+  else if (k.KP < -1e-12) { const g = Math.sqrt(-3 * k.KP); rows.push([t('Beccheggio: tempo di crescita', 'Pitch: growth time'), n ? fmt(1 / (g * n) / 60, 1) : '—', n ? 'min' : '', t('1/σ con σ = n√(−3K<sub>P</sub>) = ', '1/σ with σ = n√(−3K<sub>P</sub>) = ') + nTxt(g) + t(': ogni 1/σ lo scarto cresce di un fattore e', ': every 1/σ the offset grows by a factor e')]); }
+  const rr = ggRoots(k.KR, k.KY);
+  if (cl.ry > 0) rr.forEach((q, j) => rows.push([t('Modo di rollio-imbardata ', 'Roll-yaw mode ') + (j + 1), n ? fmt(per(q.w), 1) : '—', n ? 'min' : '', t('periodo; ω = ', 'period; ω = ') + nTxt(q.w)]));
+  else if (cl.ry < 0) { const g = Math.max(rr[0].g, rr[1].g), osc = cl.d < 0; rows.push([t('Rollio-imbardata: tempo di crescita', 'Roll-yaw: growth time'), n ? fmt(1 / (g * n) / 60, 1) : '—', n ? 'min' : '', (osc ? t('oscillazione che cresce; ', 'growing oscillation; ') : t('l\'assetto si allontana senza oscillare; ', 'the attitude drifts away without oscillating; ')) + 'σ = ' + nTxt(g)]); }
+  // senza gradiente di gravità: una rotazione per orbita attorno al beccheggio
+  rows.push(['#', t('Senza gradiente di gravità, girando una volta per orbita', 'Without gravity gradient, turning once per orbit')]);
+  const fr = cl.c > 0 ? t('frequenze n e n√(K<sub>R</sub>K<sub>Y</sub>) = ', 'frequencies n and n√(K<sub>R</sub>K<sub>Y</sub>) = ') + fmt(Math.sqrt(cl.c), 3) + ' n' : t('K<sub>R</sub>K<sub>Y</sub> < 0: una radice reale positiva', 'K<sub>R</sub>K<sub>Y</sub> < 0: one real positive root');
+  rows.push([t('Rollio e imbardata', 'Roll and yaw'), cl.c > 1e-12 ? (k.KR > 0 ? t('stabili', 'stable') : t('stabili se rigido', 'stable if rigid')) : cl.c < -1e-12 ? t('instabili', 'unstable') : t('al limite', 'marginal'), '', fr + (cl.c > 0 && k.KR < 0 ? t('; il beccheggio è l\'asse di inerzia minima: con perdite di energia non regge', '; pitch is the smallest-inertia axis: it does not hold if energy is lost') : ''), cl.c < -1e-12 ? 'warn' : '']);
+  rows.push([t('Beccheggio', 'Pitch'), t('deriva', 'drifts'), '', t('nessuna coppia lo riporta indietro: l\'angolo cresce in modo lineare', 'no torque brings it back: the angle grows linearly')]);
+  // satellite in rotazione e rotore
+  if (s.spin) {
+    const p = s.spin, ax = AXIS3[p.s], Iv = s.I, axn = j => AXIS3[j];
+    rows.push(['#', t('Rotazione propria attorno a ', 'Spin about ') + ax + t(', senza coppie esterne', ', no external torque')]);
+    const o = [0, 1, 2].sort((x, y) => Iv[x] - Iv[y]), rank = o.indexOf(p.s);
+    if (p.h === 0) {
+      const eq = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(x, y), symA = eq(Iv[p.s], Iv[p.a]) || eq(Iv[p.s], Iv[p.b]);
+      rows.push([t('Asse ', 'Axis ') + ax, symA ? t('con un\'inerzia uguale', 'with an equal inertia') : [t('di inerzia minima', 'of smallest inertia'), t('intermedio', 'intermediate'), t('di inerzia massima', 'of largest inertia')][rank], '', 'I' + ax + ' = ' + S(Iv[p.s]) + ' kg·m²']);
+    }
+    rows.push([t('Corpo rigido', 'Rigid body'), p.rigid > 0 ? t('stabile', 'stable') : p.rigid < 0 ? t('instabile', 'unstable') : t('al limite', 'marginal'), '', 'λ<sub>' + axn(p.a) + '</sub>λ<sub>' + axn(p.b) + '</sub> = ' + S(p.p * R2D * R2D, 4) + ' (°/s)²' + (p.rigid > 0 ? t('; nutazione nel corpo ', '; nutation in the body ') + S(Math.sqrt(p.p) * R2D, 4) + ' °/s, ' + t('periodo ', 'period ') + S(2 * Math.PI / Math.sqrt(p.p), 4) + ' s' : ''), p.rigid < 0 ? 'warn' : '', 'key']);
+    rows.push([t('Con perdite di energia sul corpo', 'With energy loss in the body'), p.diss ? t('stabile', 'stable') : t('instabile', 'unstable'), '', t('servono λ<sub>', 'needs λ<sub>') + axn(p.a) + '</sub> = ' + S(p.la * R2D, 4) + t(' °/s e λ<sub>', ' °/s and λ<sub>') + axn(p.b) + '</sub> = ' + S(p.lb * R2D, 4) + t(' °/s tutti e due positivi', ' °/s both positive'), p.diss ? '' : 'warn']);
+    if (p.W !== 0) rows.push([t('Momento minimo del rotore', 'Smallest rotor momentum'), p.hmin > 0 ? S(p.hmin, 4) : '0', 'N·m·s', p.hmin > 0 ? t('perché l\'asse ', 'for axis ') + ax + t(' regga anche con perdite di energia: max((I<sub>t</sub> − I<sub>s</sub>) ω)', ' to hold even with energy loss: max((I<sub>t</sub> − I<sub>s</sub>) ω)') : t('non serve: l\'asse è già quello di inerzia massima', 'none needed: the axis is already the largest-inertia one')]);
+    else rows.push([t('Momento di polarizzazione', 'Momentum bias'), t('stabile', 'stable'), '', t('il corpo non gira: un rotore di qualsiasi momento tiene fermo l\'asse', 'the body does not spin: a rotor of any momentum keeps the axis steady')]);
+  }
+  if (n) { rows.push(['#', t('Orbita', 'Orbit')]); rows.push([t('Velocità orbitale n', 'Orbital rate n'), S(n, 4), 'rad/s', t('periodo ', 'period ') + fmt(2 * Math.PI / n / 60, 2) + ' min, r = ' + fmt(s.r / 1e3, 1) + ' km']); }
+  K.rows('out-stab', rows);
+  // verdetto in parole
+  let msg = '';
+  if (cl.reg === 'lag') msg = t('Regione di Lagrange: il gradiente di gravità tiene il satellite allineato alla verticale locale in beccheggio, rollio e imbardata. Lo stesso vale anche con perdite di energia.', 'Lagrange region: the gravity gradient keeps the satellite aligned with the local vertical in pitch, roll and yaw. This also holds when energy is lost.');
+  else if (cl.reg === 'dd') msg = t('Regione di DeBra-Delp: stabile, ma solo per un corpo rigido senza perdite di energia, e il margine è stretto.', 'DeBra-Delp region: stable, but only for a rigid body with no energy loss, and the margin is narrow.');
+  else if (cl.reg === 'edge') msg = t('Sul confine fra due regioni: il modello lineare dà solo una stabilità al limite, e decidono i termini che trascura.', 'On the boundary between two regions: the linear model only gives marginal stability, and the terms it neglects decide.');
+  else msg = nm.replace(/^./, c => c.toUpperCase()) + (cl.reg === 'p' || cl.reg === 'all' ? t(': con I<sub>Y</sub> > I<sub>R</sub> la coppia allontana l\'asse di imbardata dalla verticale invece di riportarlo.', ': with I<sub>Y</sub> > I<sub>R</sub> the torque pushes the yaw axis away from the vertical instead of bringing it back.') : t(': rollio e imbardata si allontanano dall\'orbita.', ': roll and yaw move away from the orbit frame.'));
+  const Iv = s.I, o = [0, 1, 2].sort((x, y) => Iv[x] - Iv[y]);
+  if (cl.reg !== 'lag' && Iv[o[0]] < Iv[o[1]] * (1 - 1e-9) && Iv[o[1]] < Iv[o[2]] * (1 - 1e-9)) {
+    const best = AXIS3[o[1]] + AXIS3[o[2]] + AXIS3[o[0]], opt = [...$('sax').options].find(op => (op.value || 'xyz') === best);
+    msg += ' ' + t('Per la regione di Lagrange metti l\'asse di inerzia massima (', 'For the Lagrange region put the largest-inertia axis (') + AXIS3[o[2]] + t(') lungo la normale all\'orbita, l\'intermedio (', ') along the orbit normal, the intermediate one (') + AXIS3[o[1]] + t(') lungo la velocità e il minimo (', ') along the velocity and the smallest (') + AXIS3[o[0]] + t(') verso la Terra: scegli «', ') towards the Earth: choose «') + (opt ? opt.textContent : best) + t('».', '».');
+  }
+  K.msg('inf-stab', msg, 'info');
+  stabDraw(); libDraw();
+}
+
+/* disegno dei due diagrammi: piano K_R–K_Y (quadrato −1…1) e triangolo delle inerzie */
+const KX = x => 46 + (x + 1) / 2 * 300, KYp = y => 12 + (1 - y) / 2 * 300;
+const TV = { Y0: [30, 52], R0: [330, 52], P0: [180, 52 + 150 * Math.sqrt(3)] };   // vertici del triangolo fisico: I_Y = 0, I_R = 0, I_P = 0
+const TO = { P: [TV.Y0[0] + TV.R0[0] - TV.P0[0], TV.Y0[1] + TV.R0[1] - TV.P0[1]], R: [TV.Y0[0] + TV.P0[0] - TV.R0[0], TV.Y0[1] + TV.P0[1] - TV.R0[1]], Y: [TV.R0[0] + TV.P0[0] - TV.Y0[0], TV.R0[1] + TV.P0[1] - TV.Y0[1]] };
+const triXY = f => [f[0] * TO.R[0] + f[1] * TO.P[0] + f[2] * TO.Y[0], f[0] * TO.R[1] + f[1] * TO.P[1] + f[2] * TO.Y[1]];
+function xyTri(x, y) {                    // punto → frazioni [R, P, Y] (coordinate baricentriche)
+  const a = [TO.R[0] - TO.Y[0], TO.P[0] - TO.Y[0]], b = [TO.R[1] - TO.Y[1], TO.P[1] - TO.Y[1]], d = a[0] * b[1] - a[1] * b[0];
+  const u = ((x - TO.Y[0]) * b[1] - a[1] * (y - TO.Y[1])) / d, w = (a[0] * (y - TO.Y[1]) - (x - TO.Y[0]) * b[0]) / d;
+  return [u, w, 1 - u - w];
+}
+let SBG = null;                            // regioni (poligoni nel piano K), calcolate una volta
+function stabGeom() {
+  if (SBG) return SBG;
+  const cur = (k0, k1, n) => { const p = []; for (let j = 0; j <= n; j++) { const u = j / n, ky = -((Math.sqrt(-k0) + (Math.sqrt(-k1) - Math.sqrt(-k0)) * u) ** 2); p.push([ddKR(ky), ky]); } return p; };
+  const top = cur(-1e-9, KDIAG, 70), low = cur(KDIAG, -1, 90);
+  top[0] = [-1 / 3, 0];
+  SBG = {
+    stable: [[[0, 0], [1, 0], [1, 1]], [[0, 0], [KDIAG, KDIAG]].concat(low, [[0, -1]])],
+    pitch: [[[-1, -1], [1, 1], [-1, 1]]],
+    ry: [[[-1, 0], [0, 0], [0, 1], [-1, 1]], [[0, -1], [1, -1], [1, 0], [0, 0]], [[-1, 0]].concat(top, low.slice(1), [[-1, -1]])],
+    curve: top.concat(low.slice(1))
+  };
+  return SBG;
+}
+function polyK(p) { return p.map(q => KX(Math.max(-1, Math.min(1, q[0]))).toFixed(1) + ',' + KYp(Math.max(-1, Math.min(1, q[1]))).toFixed(1)).join(' '); }
+function polyT(p, N) {                    // poligono del piano K portato nel triangolo (lati campionati, lo spigolo (1, 1) è singolare)
+  const out = [];
+  for (let j = 0; j < p.length; j++) {
+    const a = p[j], b = p[(j + 1) % p.length], m = N || 1;
+    for (let k = 0; k < m; k++) { const u = k / m, f = k2f(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u); if (f) out.push(triXY(f)); }
+  }
+  return out.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+}
+function stabDefs() {
+  const pat = (id, c, ang) => '<pattern id="' + id + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(' + ang + ')"><line x1="0" y1="0" x2="0" y2="7" stroke="' + c + '" stroke-width="1.3" stroke-opacity=".62"/></pattern>';
+  return '<defs>' + pat('sp-p', COL.vi, 45) + pat('sp-r', COL.ic, -45) + '</defs>';
+}
+function stabLayers(map) {                // le tre famiglie di regioni, con map = polyK o polyT
+  const G = stabGeom();
+  return G.stable.map(p => '<polygon points="' + map(p, 12) + '" fill="' + COL.gr + '" fill-opacity=".22"/>').join('') +
+    G.pitch.map(p => '<polygon points="' + map(p, 12) + '" fill="url(#sp-p)"/>').join('') +
+    G.ry.map(p => '<polygon points="' + map(p, 12) + '" fill="url(#sp-r)"/>').join('');
+}
+const tag = (x, y, txt, anc, cls, extra) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + (cls ? ' class="' + cls + '"' : '') + (extra || '') + '>' + txt + '</text>';
+const bgTag = (x, y, txt, anc, w) => { const wd = w || txt.replace(/<[^>]+>/g, '').length * 7.2 + 8, x0 = anc === 'end' ? x - wd + 4 : anc === 'middle' ? x - wd / 2 : x - 4; return '<rect x="' + x0.toFixed(1) + '" y="' + (y - 13).toFixed(1) + '" width="' + wd.toFixed(1) + '" height="18" rx="3" fill="#000" fill-opacity=".78"/>' + tag(x, y, txt, anc, 'lbl'); };
+function stabDraw() {
+  const G = stabGeom(), s = SB.s;
+  // piano K_R–K_Y
+  let o = stabDefs() + '<rect x="46" y="12" width="300" height="300" fill="none" stroke="' + COL.ln2 + '"/>' + stabLayers(polyK);
+  [-0.5, 0.5].forEach(v => { o += '<line x1="' + KX(v) + '" x2="' + KX(v) + '" y1="12" y2="312" stroke="' + COL.ln + '"/><line y1="' + KYp(v) + '" y2="' + KYp(v) + '" x1="46" x2="346" stroke="' + COL.ln + '"/>'; });
+  o += '<line x1="' + KX(0) + '" x2="' + KX(0) + '" y1="12" y2="312" stroke="' + COL.tx3 + '"/><line y1="' + KYp(0) + '" y2="' + KYp(0) + '" x1="46" x2="346" stroke="' + COL.tx3 + '"/>';
+  o += '<line x1="' + KX(-1) + '" y1="' + KYp(-1) + '" x2="' + KX(1) + '" y2="' + KYp(1) + '" stroke="' + COL.tx2 + '" stroke-dasharray="5 4"/>';
+  o += '<polyline points="' + polyK(G.curve) + '" fill="none" stroke="' + COL.tx2 + '" stroke-width="1.4"/>';
+  [-1, -0.5, 0, 0.5, 1].forEach(v => { o += tag(KX(v), 328, fmt(v, v % 1 ? 1 : 0), 'middle', 'num') + tag(40, KYp(v) + 4, fmt(v, v % 1 ? 1 : 0), 'end', 'num'); });
+  o += tag(346, 346, 'K<tspan font-size="9.5" dy="3">R</tspan><tspan dy="-3"> ' + t('(rollio)', '(roll)') + '</tspan>', 'end', 'lbl');
+  o += '<text x="14" y="162" text-anchor="middle" class="lbl" transform="rotate(-90 14 162)">K<tspan font-size="9.5" dy="3">Y</tspan><tspan dy="-3"> ' + t('(imbardata)', '(yaw)') + '</tspan></text>';
+  o += bgTag(KX(0.62), KYp(0.2), 'Lagrange', 'middle') + bgTag(KX(-0.46), KYp(-0.86), 'DeBra-Delp', 'middle');
+  o += '<line x1="' + KX(-0.46) + '" y1="' + (KYp(-0.86) - 13) + '" x2="' + KX(-0.045) + '" y2="' + KYp(-0.62) + '" stroke="' + COL.tx2 + '"/>';
+  o += bgTag(KX(0.95), KYp(0.83), 'K<tspan font-size="9.5" dy="3">P</tspan><tspan dy="-3"> = 0</tspan>', 'end', 54);
+  if (s) { const x = KX(Math.max(-1, Math.min(1, s.k.KR))), y = KYp(Math.max(-1, Math.min(1, s.k.KY))); o += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9" fill="none" stroke="' + COL.cy + '" stroke-opacity=".5"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="' + COL.cy + '" stroke="#000" stroke-width="1.5"/>'; }
+  $('sv-k').innerHTML = o;
+  // triangolo delle inerzie
+  const P = q => q[0].toFixed(1) + ',' + q[1].toFixed(1), tri = [TV.Y0, TV.R0, TV.P0];
+  o = stabDefs() + stabLayers(polyT) + '<polygon points="' + tri.map(P).join(' ') + '" fill="none" stroke="' + COL.ln2 + '"/>';
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  [[TV.Y0, mid(TV.R0, TV.P0)], [TV.R0, mid(TV.Y0, TV.P0)]].forEach(l => { o += '<line x1="' + l[0][0] + '" y1="' + l[0][1] + '" x2="' + l[1][0].toFixed(1) + '" y2="' + l[1][1].toFixed(1) + '" stroke="' + COL.tx3 + '"/>'; });
+  const mP = mid(TV.Y0, TV.R0); o += '<line x1="' + TV.P0[0] + '" y1="' + TV.P0[1].toFixed(1) + '" x2="' + mP[0] + '" y2="' + mP[1] + '" stroke="' + COL.tx2 + '" stroke-dasharray="5 4"/>';
+  o += '<polyline points="' + G.curve.map(q => P(triXY(k2f(q[0], q[1])))).join(' ') + '" fill="none" stroke="' + COL.tx2 + '" stroke-width="1.4"/>';
+  o += tag(TV.Y0[0], 30, 'I<tspan font-size="9.5" dy="3">Y</tspan><tspan dy="-3"> = 0</tspan>', 'start', 'lbl') + tag(TV.Y0[0], 44, t('asta lungo l\'imbardata', 'rod along yaw'), 'start');
+  o += tag(TV.R0[0], 30, 'I<tspan font-size="9.5" dy="3">R</tspan><tspan dy="-3"> = 0</tspan>', 'end', 'lbl') + tag(TV.R0[0], 44, t('asta lungo il rollio', 'rod along roll'), 'end');
+  o += tag(TV.P0[0], TV.P0[1] + 22, 'I<tspan font-size="9.5" dy="3">P</tspan><tspan dy="-3"> = 0: ' + t('asta lungo il beccheggio', 'rod along pitch') + '</tspan>', 'middle', 'lbl');
+  o += bgTag(262, 74, t('lastra: I<tspan font-size="9.5" dy="3">P</tspan><tspan dy="-3"> = I</tspan><tspan font-size="9.5" dy="3">R</tspan><tspan dy="-3"> + I</tspan><tspan font-size="9.5" dy="3">Y</tspan>', 'plate: I<tspan font-size="9.5" dy="3">P</tspan><tspan dy="-3"> = I</tspan><tspan font-size="9.5" dy="3">R</tspan><tspan dy="-3"> + I</tspan><tspan font-size="9.5" dy="3">Y</tspan>'), 'middle', K.en ? 118 : 124);
+  const cen = triXY([1 / 3, 1 / 3, 1 / 3]); o += '<circle cx="' + cen[0].toFixed(1) + '" cy="' + cen[1].toFixed(1) + '" r="2.5" fill="' + COL.tx2 + '"/>';
+  o += bgTag(cen[0] + 10, cen[1] + 20, t('inerzie uguali', 'equal inertias'), 'start');
+  o += bgTag(118, 92, 'Lagrange', 'middle');
+  if (s) { const f = [s.IR, s.IP, s.IY], sm = f[0] + f[1] + f[2], q = triXY(f.map(x => x / sm)); o += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="9" fill="none" stroke="' + COL.cy + '" stroke-opacity=".5"/><circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5" fill="' + COL.cy + '" stroke="#000" stroke-width="1.5"/>'; }
+  $('sv-t').innerHTML = o;
+  $('stk-cap').innerHTML = s ? 'K<sub>R</sub> ' + fmt(s.k.KR, 3) + ' · K<sub>Y</sub> ' + fmt(s.k.KY, 3) : '';
+  $('stt-cap').textContent = s ? t('frazioni R · P · Y: ', 'fractions R · P · Y: ') + [s.IR, s.IP, s.IY].map(x => fmt(x / (s.IR + s.IP + s.IY), 3)).join(' · ') : '';
+}
+function stabLegend() {
+  const sw = (fill, extra) => '<svg viewBox="0 0 22 12" aria-hidden="true">' + stabDefs() + '<rect x=".5" y=".5" width="21" height="11" rx="2" fill="' + fill + '"' + (extra || '') + ' stroke="' + COL.ln2 + '"/></svg>';
+  $('leg-stab').innerHTML = '<span>' + sw(COL.gr, ' fill-opacity=".22"') + t('stabile a gradiente di gravità', 'stable under gravity gradient') + '</span>' +
+    '<span>' + sw('url(#sp-p)') + t('beccheggio instabile', 'pitch unstable') + '</span>' +
+    '<span>' + sw('url(#sp-r)') + t('rollio e imbardata instabili', 'roll and yaw unstable') + '</span>' +
+    '<span><svg viewBox="0 0 22 12" aria-hidden="true"><circle cx="11" cy="6" r="4.5" fill="' + COL.cy + '"/></svg>' + t('il tuo satellite: tocca o trascina per spostarlo', 'your satellite: touch or drag to move it') + '</span>';
+}
+/* toccando un diagramma il satellite si sposta lì: nuove inerzie di rollio e imbardata, beccheggio fisso */
+function stabPick(ev, which) {
+  const s = SB.s; if (!s) return;
+  const svg = $(which === 'k' ? 'sv-k' : 'sv-t'), pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const m = svg.getScreenCTM(); if (!m) return; const p = pt.matrixTransform(m.inverse());
+  let IR, IY;
+  if (which === 'k') {
+    const KR = Math.max(-0.995, Math.min(0.995, (p.x - 46) / 150 - 1)), KY = Math.max(-0.995, Math.min(0.995, 1 - (p.y - 12) / 150));
+    ({ IR, IY } = k2I(KR, KY, s.IP));
+  } else {
+    let f = xyTri(p.x, p.y);
+    for (let k = 0; k < 6; k++) { f = f.map(x => Math.min(0.497, Math.max(0.006, x))); const sm = f[0] + f[1] + f[2]; f = f.map(x => x / sm); }
+    IR = s.IP * f[0] / f[1]; IY = s.IP * f[2] / f[1];
+  }
+  const ids = ['sIx', 'sIy', 'sIz'], put = (k, x) => { $(ids[k]).value = raw(x); };
+  put(s.M.r, IR); put(s.M.y, IY); put(s.M.p, s.IP);
+  runStab();
+}
+['k', 't'].forEach(w => {
+  const svg = $(w === 'k' ? 'sv-k' : 'sv-t');
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture && svg.setPointerCapture(e.pointerId); SB.drag = w; stabPick(e, w); e.preventDefault(); });
+  svg.addEventListener('pointermove', e => { if (SB.drag === w) stabPick(e, w); });
+  const up = () => { SB.drag = null; }; svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+});
+
+/* librazione in beccheggio: il satellite oscilla attorno alla verticale locale (ampiezza disegnata 12°) */
+function libDraw() {
+  const host = $('v-lib'), s = SB.s;
+  if (!s) { host.innerHTML = ''; host.hidden = true; return; }
+  host.hidden = false;
+  const W = Math.max(300, Math.round(host.clientWidth || 720)), nar = W < 520, H = nar ? 226 : 190, cx = Math.round(W / 2), cy = nar ? 116 : 84, ax = W < 520 ? 40 : Math.min(150, W * 0.2), dR = Math.sqrt(Math.max(0, s.IP + s.IY - s.IR)), dY = Math.sqrt(Math.max(0, s.IR + s.IP - s.IY)), mx = Math.max(dR, dY) || 1;
+  const bw = Math.max(6, dR / mx * 100), bh = Math.max(6, dY / mx * 100), wp = s.k.KP > 1e-12 ? Math.sqrt(3 * s.k.KP) : 0, gp = s.k.KP < -1e-12 ? Math.sqrt(-3 * s.k.KP) : 0;
+  let o = '<defs><marker id="lb-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + COL.tx3 + '"/></marker></defs>';
+  o += '<path d="M0 ' + (H + 2) + ' Q ' + cx + ' ' + (H - 44) + ' ' + W + ' ' + (H + 2) + '" fill="#0b1016" stroke="' + COL.ln2 + '"/>';
+  o += '<line x1="' + cx + '" y1="10" x2="' + cx + '" y2="' + (H - 20) + '" stroke="' + COL.tx3 + '" stroke-dasharray="4 4"/>';
+  o += '<path d="M' + (cx + ax) + ' ' + cy + ' h60" stroke="' + COL.tx3 + '" marker-end="url(#lb-a)"/>';
+  o += '<text x="' + (cx + ax) + '" y="' + (cy - 10) + '">' + t('velocità (rollio)', 'velocity (roll)') + '</text><text x="' + (cx + 8) + '" y="' + (H - 26) + '">' + t('verso la Terra', 'towards the Earth') + '</text>';
+  o += '<g id="lb-b"><rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (cy - bh / 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="#161b22" stroke="' + COL.tx2 + '"/>' +
+    '<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy + bh / 2 + 16).toFixed(1) + '" stroke="' + COL.ic + '" stroke-width="2"/></g>';
+  o += '<text id="lb-t" x="14" y="24" fill="' + COL.tx + '" style="fill:var(--tx)"></text><text id="lb-s" x="14" y="44"></text>';
+  host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + o + '</svg>';
+  SB.lib.wp = wp; SB.lib.gp = gp; SB.lib.cx = cx; SB.lib.cy = cy;
+  const P = s.n && wp ? 2 * Math.PI / (wp * s.n) / 60 : null;
+  host.querySelector('#lb-t').textContent = wp ? t('Librazione in beccheggio: ampiezza disegnata 12°', 'Pitch libration: amplitude drawn 12°') : gp ? t('Beccheggio instabile: lo scarto cresce', 'Pitch unstable: the offset grows') : t('Beccheggio neutro: nessuna coppia di richiamo', 'Pitch neutral: no restoring torque');
+  host.querySelector('#lb-s').textContent = wp ? (P ? t('un\'oscillazione dura ', 'one oscillation lasts ') + fmt(P, 1) + ' min; ' + t('qui 4 s', 'here 4 s') : t('un\'oscillazione ogni ', 'one oscillation every ') + fmt(1 / wp, 3) + t(' orbite; qui 4 s', ' orbits; here 4 s')) : gp ? (s.n ? t('di un fattore e ogni ', 'by a factor e every ') + fmt(1 / (gp * s.n) / 60, 1) + ' min; ' + t('qui 1 s', 'here 1 s') : t('qui un fattore e ogni secondo', 'here a factor e every second')) : '';
+  SB.lib.t = 0; libPose(); libStart();
+}
+function libPose() {
+  const g = $('v-lib').querySelector('#lb-b'); if (!g) return;
+  const L = SB.lib; let a = 0;
+  if (L.wp) a = 12 * Math.sin(2 * Math.PI * L.t / 4); else if (L.gp) { const c = L.t % 6; a = Math.min(90, 2 * Math.exp(c)); }
+  if (RM && !L.wp && L.gp) a = 40; else if (RM && L.wp) a = 12;
+  g.setAttribute('transform', 'rotate(' + a.toFixed(2) + ' ' + L.cx + ' ' + L.cy + ')');
+}
+function libLoop(now) {
+  const L = SB.lib; L.raf = 0;
+  if (tabs.get() !== 'stab' || document.hidden || RM) return;
+  L.t += Math.min(0.1, (now - (L.prev || now)) / 1000); L.prev = now; libPose(); L.raf = requestAnimationFrame(libLoop);
+}
+function libStart() { const L = SB.lib; if (!L.raf && !RM && tabs.get() === 'stab') { L.prev = 0; L.raf = requestAnimationFrame(libLoop); } }
+
+const EX_STAB = { sIx: dc('76.83'), sIy: dc('78.83'), sIz: dc('3.333'), sh: '700' };
+function stabExample() { K.wipe('f-stab'); $('sax').value = ''; $('sxs').value = ''; K.fill(EX_STAB); }
+$('f-stab').addEventListener('submit', e => e.preventDefault());
+K.live('f-stab', runStab);
+$('ex-stab').onclick = () => { stabExample(); runStab(); };
+$('clr-stab').onclick = () => { K.wipe('f-stab'); runStab(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) libStart(); });
+stabLegend();
+if (window.ResizeObserver) { let wl = 0; new ResizeObserver(() => { const w = $('v-lib').clientWidth; if (w && Math.abs(w - wl) > 2 && SB.s) { wl = w; libDraw(); } }).observe($('v-lib')); }
+
+function selfTestStabilita() {
+  const L = (name, txt, ok) => console.info('selfTest', name + ': ' + txt + ' → ' + (ok ? 'ok' : 'NON VA'));
+  // 1. esempio della pagina: rapporti e frequenze (autovalori della dinamica linearizzata, numpy)
+  {
+    const k = kRatios(76.82852564102564, 78.82852564102564, 3.333333333333334), rr = ggRoots(k.KR, k.KY), wp = Math.sqrt(3 * k.KP);
+    const ok = Math.abs(k.KR - 0.9826453348908) < 1e-9 && Math.abs(k.KY - 0.6) < 1e-9 && Math.abs(wp - 1.6724316998808) < 1e-9 && Math.abs(rr[1].w - 1.98463365) < 1e-7 && Math.abs(rr[0].w - 0.77379099) < 1e-7;
+    L('gradiente di gravità, esempio', 'K_R ' + k.KR.toFixed(6) + ', K_Y ' + k.KY.toFixed(6) + '; ω/n beccheggio ' + wp.toFixed(6) + ' (atteso 1.672432), rollio-imbardata ' + rr[0].w.toFixed(6) + ' e ' + rr[1].w.toFixed(6) + ' (autovalori: 0.773791, 1.984634; limite 1e-7)', ok);
+  }
+  // 2. curva di DeBra-Delp: punti noti
+  {
+    const a = ddKR(KDIAG), b = ddKR(-1), c = ddKR(-0.5);
+    L('curva di DeBra-Delp', 'sulla diagonale K = ' + a.toFixed(9) + ' (atteso (3√5 − 7)/2 = ' + KDIAG.toFixed(9) + '), a K_Y = −1: ' + b.toFixed(7) + ' (atteso −0.0505103), a K_Y = −0.5: ' + c.toFixed(7) + ' (atteso −0.08)', Math.abs(a - KDIAG) < 1e-9 && Math.abs(b + 0.0505102572) < 1e-7 && Math.abs(c + 0.08) < 1e-9);
+  }
+  // 3. regioni: punti scelti nelle otto zone
+  {
+    const cases = [[0.5, 0.3, 'lag'], [0.3, 0.5, 'p'], [-0.04, -0.5, 'dd'], [-0.3, -0.5, 'ry'], [-0.5, 0.5, 'all'], [0.5, -0.5, 'ry'], [-0.12, -0.1, 'p'], [-0.6, -0.3, 'all']];
+    const got = cases.map(c => { const I = k2I(c[0], c[1], 1), k = kRatios(I.IR, 1, I.IY); return ggClass(k.KR, k.KY, k.KP).reg; });
+    L('regioni del piano K', got.join(' ') + ' (attese ' + cases.map(c => c[2]).join(' ') + ')', got.every((g, j) => g === cases[j][2]));
+  }
+  // 4. dual-spin: I = (3, 1, 2), rotazione attorno a z (intermedio) a 1 rad/s: serve h > 1 N·m·s
+  {
+    const a = spinCheck([3, 1, 2], 2, 1, 0), b = spinCheck([3, 1, 2], 2, 1, 1.2), c = spinCheck([3, 1, 2], 2, 0, 0.5);
+    L('rotore', 'senza rotore λxλy = ' + a.p.toFixed(4) + ' (atteso −1/3), h minimo ' + a.hmin + ' (atteso 1); con h = 1,2: ' + (b.diss ? 'stabile' : 'instabile') + '; corpo fermo: ' + (c.diss ? 'stabile' : 'instabile'), Math.abs(a.p + 1 / 3) < 1e-12 && a.hmin === 1 && b.diss && c.diss && a.rigid < 0);
+  }
+  // 5. passaggi fra piano K, inerzie e triangolo
+  {
+    let e = 0;
+    for (let j = 0; j < 200; j++) { const KR = -0.99 + 1.98 * ((j * 37) % 200) / 200, KY = -0.99 + 1.98 * ((j * 91) % 200) / 200, I = k2I(KR, KY, 7), k = kRatios(I.IR, 7, I.IY), f = k2f(KR, KY), q = triXY(f), f2 = xyTri(q[0], q[1]); e = Math.max(e, Math.abs(k.KR - KR), Math.abs(k.KY - KY), Math.abs(f2[0] - f[0]), Math.abs(f2[2] - f[2]), Math.abs(f[0] - I.IR / (I.IR + 7 + I.IY))); }
+    L('piano K ↔ inerzie ↔ triangolo', 'errore massimo ' + e.toExponential(2) + ' (limite 1e-12)', e < 1e-12);
+  }
+}
+
+/* ---------- rotazione libera: ellissoidi di energia e di momento nello spazio di ω ---------- */
+const FE = { mode: 'body', g: null, S: 1 };
+function freeEllInit(F) {                 // gruppo della seconda vista, nella stessa scena (z in alto come il riferimento)
+  const g = new THREE.Group(); g.rotation.x = -Math.PI / 2; g.visible = false; F.V.scene.add(g);
+  const mkE = c => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.09, depthWrite: false, side: THREE.DoubleSide })); g.add(m); return m; };
+  const ring = (c, op) => { const ls = []; for (let k = 0; k < 3; k++) { const l = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: op })); g.add(l); ls.push(l); } return ls; };
+  const eE = mkE(COL.ic), eH = mkE(COL.vi), rE = ring(COL.ic, 0.5), rH = ring(COL.vi, 0.55);
+  const line = (c, op) => { const l = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: op })); l.frustumCulled = false; g.add(l); return l; };
+  const pol = line(COL.gr, 0.95), polM = line(COL.gr, 0.3), wl = line(COL.tx2, 0.8);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff })); g.add(dot);
+  ['ωx', 'ωy', 'ωz'].forEach((nm, k) => {
+    const a = new THREE.Vector3(), b = new THREE.Vector3(); a.setComponent(k, -1.75); b.setComponent(k, 1.75);
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: 0x5b6672 })));
+    const s = tag3(nm, COL.tx2); s.position.copy(b).multiplyScalar(1.09); g.add(s);
+  });
+  FE.g = g; Object.assign(FE, { eE, eH, rE, rH, pol, polM, wl, dot });
+  F.V.onFrame(freeEllPose);
+}
+function freeEll() {                      // ridisegna ellissoidi e polodia per le inerzie e la ω iniziale correnti
+  if (!FE.g || !FREE.I) return;
+  const I = FREE.I, w0 = FREE.w0, T2 = I[0] * w0[0] ** 2 + I[1] * w0[1] ** 2 + I[2] * w0[2] ** 2, H = Math.hypot(I[0] * w0[0], I[1] * w0[1], I[2] * w0[2]);
+  const on = T2 > 0; [FE.eE, FE.eH, FE.pol, FE.polM, FE.dot, FE.wl].concat(FE.rE, FE.rH).forEach(o => { o.visible = on; });
+  if (!on) return;
+  const a = I.map(x => Math.sqrt(T2 / x)), b = I.map(x => H / x), S = 1.35 / Math.max(...a, ...b); FE.S = S;
+  FE.eE.scale.set(a[0] * S, a[1] * S, a[2] * S); FE.eH.scale.set(b[0] * S, b[1] * S, b[2] * S);
+  const sect = (ls, s) => ls.forEach((l, k) => {            // sezioni principali: piani yz, zx, xy
+    const p = [], i = (k + 1) % 3, j = (k + 2) % 3;
+    for (let q = 0; q < 96; q++) { const u = q / 96 * 2 * Math.PI, v = new THREE.Vector3(); v.setComponent(i, s[i] * S * Math.cos(u)); v.setComponent(j, s[j] * S * Math.sin(u)); p.push(v); }
+    l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(p);
+  });
+  sect(FE.rE, a); sect(FE.rH, b);
+  // polodia: ω nel corpo per un periodo (o fino a 40 giri se il periodo non è finito)
+  const wn = Math.hypot(...w0), pol = polhode(I, w0), T = pol && Number.isFinite(pol.T) ? pol.T : 40 * 2 * Math.PI / wn;
+  const N = 480, sub = Math.max(1, Math.ceil(T / N / hStep(wn))), h = T / N / sub, P = [], Pm = [];
+  let w = w0.slice();
+  for (let k = 0; k <= N; k++) { P.push(new THREE.Vector3(w[0] * S, w[1] * S, w[2] * S)); Pm.push(new THREE.Vector3(-w[0] * S, -w[1] * S, -w[2] * S)); for (let j = 0; j < sub; j++) w = rk4w(I, w, h); }
+  [[FE.pol, P], [FE.polM, Pm]].forEach(([l, p]) => { l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(p); });
+  freeEllPose();
+}
+function freeEllPose() {
+  if (!FE.g || !FE.g.visible || !FREE.I) return;
+  const w = FREE.w, S = FE.S, p = new THREE.Vector3(w[0] * S, w[1] * S, w[2] * S);
+  FE.dot.position.copy(p);
+  FE.wl.geometry.dispose(); FE.wl.geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), p]);
+}
+function freeView(m) {                    // «corpo» o «ellissoidi»
+  FE.mode = m;
+  $('fvw').querySelectorAll('[data-fv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fv === m)));
+  $('cap-free').hidden = m !== 'body'; $('cap-ell').hidden = m !== 'ell';
+  if (!F3) return;
+  F3.ref.visible = m === 'body'; if (FE.g) FE.g.visible = m === 'ell';
+  freeEll();
+}
+$('fvw').addEventListener('click', e => { const b = e.target.closest('[data-fv]'); if (b) freeView(b.dataset.fv); });
+
+/* ---------- quaternioni e angoli: le 12 sequenze di Eulero, vettore di Gibbs, parametri di Rodrigues modificati ---------- */
+RG.g = ['g1', 'g2', 'g3']; RG.p = ['p1', 'p2', 'p3'];
+RGN.g = () => t('il vettore di Gibbs', 'the Gibbs vector'); RGN.p = () => t('i parametri di Rodrigues modificati', 'the modified Rodrigues parameters');
+const seqOf = () => $('eseq').value || '321';
+const seqAx = sq => sq.split('').map(c => +c - 1);
+const seqName = sq => sq.split('').join('-');
+const qAx = (k, a) => { const q = [0, 0, 0, Math.cos(a / 2)]; q[k] = Math.sin(a / 2); return q; };
+function seqToQ(sq, a) {                  // q = q_i(a1) ⊗ q_j(a2) ⊗ q_k(a3), cioè A = R_k(a3) R_j(a2) R_i(a1)
+  const x = seqAx(sq); return qpos(qnorm(qmul(qmul(qAx(x[0], a[0]), qAx(x[1], a[1])), qAx(x[2], a[2]))));
+}
+function aToSeq(sq, A) {                  // → [a1, a2, a3] rad; alla singolarità pone a3 = 0
+  const [i, j, k] = seqAx(sq), e = (j - i + 3) % 3 === 1 ? 1 : -1, lim = 1e-10;
+  if (i !== k) {                          // Tait-Bryan: a2 fra −90° e 90°
+    const c2 = Math.hypot(A[k][k], A[k][j]), a2 = Math.atan2(Math.max(-1, Math.min(1, e * A[k][i])), c2);
+    if (c2 < lim) return [Math.atan2(e * A[j][k], A[j][j]), a2, 0];
+    return [Math.atan2(-e * A[k][j], A[k][k]), a2, Math.atan2(-e * A[j][i], A[i][i])];
+  }
+  const m = 3 - i - j, s2 = Math.hypot(A[i][j], A[i][m]), a2 = Math.atan2(s2, A[i][i]);   // Eulero proprie: a2 fra 0° e 180°
+  if (s2 < lim) return [Math.atan2(e * A[j][m], A[j][j]), a2, 0];
+  return [Math.atan2(A[i][j], -e * A[i][m]), a2, Math.atan2(A[j][i], e * A[m][i])];
+}
+const seqLock = (sq, a2) => sq[0] === sq[2] ? Math.abs(Math.sin(a2)) < 1e-6 : Math.abs(Math.cos(a2)) < 1e-6;
+function seqOther(sq, a) {                // la seconda terna che dà la stessa rotazione, in gradi
+  const w = x => wrap180(x * R2D);
+  return sq[0] === sq[2] ? [w(a[0] + Math.PI), -a[1] * R2D, w(a[2] + Math.PI)] : [w(a[0] + Math.PI), wrap180(180 - a[1] * R2D), w(a[2] + Math.PI)];
+}
+function eulLabels() {                    // etichette e spiegazione della sequenza scelta
+  const sq = seqOf(), x = seqAx(sq), ax = ['x', 'y', 'z'], lb = id => document.querySelector('label[for="' + id + '"]');
+  if (sq === '321') {
+    lb('psi').textContent = t('Imbardata ψ', 'Yaw ψ'); lb('the').textContent = t('Beccheggio θ', 'Pitch θ'); lb('phi').textContent = t('Rollio φ', 'Roll φ');
+    $('eu-why').textContent = t('Prima l\'imbardata attorno a z, poi il beccheggio attorno al nuovo y, infine il rollio attorno al nuovo x.', 'First yaw about z, then pitch about the new y, then roll about the new x.');
+  } else {
+    lb('psi').textContent = t('φ₁ attorno a ', 'φ₁ about ') + ax[x[0]]; lb('the').textContent = t('φ₂ attorno al nuovo ', 'φ₂ about the new ') + ax[x[1]]; lb('phi').textContent = t('φ₃ attorno al nuovo ', 'φ₃ about the new ') + ax[x[2]];
+    $('eu-why').textContent = t('Prima φ₁ attorno a ', 'First φ₁ about ') + ax[x[0]] + t(', poi φ₂ attorno al nuovo ', ', then φ₂ about the new ') + ax[x[1]] + t(', infine φ₃ attorno al nuovo ', ', then φ₃ about the new ') + ax[x[2]] + '. ' +
+      (sq[0] === sq[2] ? t('φ₂ va da 0° a 180°.', 'φ₂ goes from 0° to 180°.') : t('φ₂ va da −90° a 90°.', 'φ₂ goes from −90° to 90°.'));
+  }
+  $('an-eu').textContent = t('sequenza ', 'sequence ') + seqName(sq);
+}
+$('eseq-pe').label = t('Eulero proprie', 'Proper Euler');
+$('eseq').addEventListener('change', () => {   // cambiando sequenza la rotazione resta la stessa: gli angoli si riscrivono
+  if (repSrc === 'e' && REP) { const a = aToSeq(seqOf(), qToA(REP.q)); RG.e.forEach((id, k) => { $(id).value = nice(a[k] * R2D, 6); }); }
+  eulLabels();
+});
+
+function selfTestRappresentazioni() {
+  const L = (name, txt, ok) => console.info('selfTest', name + ': ' + txt + ' → ' + (ok ? 'ok' : 'NON VA'));
+  let s = 777; const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  const qd = (a, b) => Math.min(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3]), Math.hypot(a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]));
+  const Rm = (n, f) => { const c = Math.cos(f), sn = Math.sin(f), M = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], i = (n + 1) % 3, j = (n + 2) % 3; M[i][i] = c; M[j][j] = c; M[i][j] = sn; M[j][i] = -sn; return M; };
+  const mm = (X, Y) => X.map(r => [0, 1, 2].map(j => r[0] * Y[0][j] + r[1] * Y[1][j] + r[2] * Y[2][j]));
+  // 1. ogni sequenza: q → angoli → q, e A = R_k R_j R_i, su 1000 rotazioni a caso
+  {
+    const SQ = ['321', '312', '231', '213', '132', '123', '313', '323', '212', '232', '121', '131'];
+    let e1 = 0, e2 = 0, rng = 0;
+    SQ.forEach(sq => {
+      const x = seqAx(sq);
+      for (let k = 0; k < 1000; k++) {
+        const u = [rnd(), rnd(), rnd()], q = qpos([Math.sqrt(1 - u[0]) * Math.sin(2 * Math.PI * u[1]), Math.sqrt(1 - u[0]) * Math.cos(2 * Math.PI * u[1]), Math.sqrt(u[0]) * Math.sin(2 * Math.PI * u[2]), Math.sqrt(u[0]) * Math.cos(2 * Math.PI * u[2])]);
+        const A = qToA(q), a = aToSeq(sq, A); e1 = Math.max(e1, qd(q, seqToQ(sq, a)));
+        const A2 = mm(mm(Rm(x[2], a[2]), Rm(x[1], a[1])), Rm(x[0], a[0])); A2.forEach((r, i) => r.forEach((v, j) => { e2 = Math.max(e2, Math.abs(v - A[i][j])); }));
+        if (sq[0] === sq[2] ? (a[1] < 0 || a[1] > Math.PI) : Math.abs(a[1]) > Math.PI / 2 + 1e-12) rng++;
+      }
+    });
+    L('12 sequenze di Eulero', 'q → angoli → q errore massimo ' + e1.toExponential(2) + ', A = R_k R_j R_i ' + e2.toExponential(2) + ', angoli fuori intervallo ' + rng + ' (limite 1e-12)', e1 < 1e-12 && e2 < 1e-12 && rng === 0);
+  }
+  // 2. valori noti (scipy, Rotation.from_quat([0.1, 0.2, 0.3, 0.927362]).as_euler, intrinseche)
+  {
+    const q = qnorm([0.1, 0.2, 0.3, Math.sqrt(1 - 0.14)]), A = qToA(q), a313 = aToSeq('313', A).map(x => x * R2D), a123 = aToSeq('123', A).map(x => x * R2D);
+    const r313 = [81.361256, 25.841933, -45.508642], r123 = [4.160771, 25.527531, 34.909684];
+    const e = Math.max(...a313.map((x, k) => Math.abs(x - r313[k])), ...a123.map((x, k) => Math.abs(x - r123[k])));
+    L('sequenze 3-1-3 e 1-2-3', a313.map(x => x.toFixed(6)).join(', ') + ' e ' + a123.map(x => x.toFixed(6)).join(', ') + ' (scipy: ' + r313.join(', ') + ' e ' + r123.join(', ') + '; limite 1e-5°)', e < 1e-5);
+  }
+  // 3. singolarità: 1-2-1 a φ₂ = 0 e 3-2-1 a θ = 90°
+  {
+    const q1 = seqToQ('121', [0.3, 0, 0.2]), a1 = aToSeq('121', qToA(q1)), q2 = seqToQ('321', [0.4, Math.PI / 2, 0.1]), a2 = aToSeq('321', qToA(q2));
+    L('blocco cardanico', '1-2-1 a φ₂ = 0: φ₁ = ' + (a1[0] * R2D).toFixed(6) + '° (atteso 28.647890 = 0,3 + 0,2 rad), 3-2-1 a θ = 90°: ψ = ' + (a2[0] * R2D).toFixed(6) + '° (atteso 17.188734 = 0,4 − 0,1 rad)', Math.abs(a1[0] - 0.5) < 1e-9 && Math.abs(a2[0] - 0.3) < 1e-7 && seqLock('121', a1[1]) && seqLock('321', a2[1]));
+  }
+  // 4. Gibbs e Rodrigues modificati: 120° attorno a (1, 1, 1)/√3 dà g = e tan 60° = (1, 1, 1) e p = e tan 30° = (1, 1, 1)/3
+  {
+    const q = axToQ([1, 1, 1], 120 * D2R), g = q.slice(0, 3).map(x => x / q[3]), p = q.slice(0, 3).map(x => x / (1 + q[3])), ps = p.map(x => -x / (p[0] ** 2 + p[1] ** 2 + p[2] ** 2));
+    const qg = qFromGroup('g', { g1: g[0], g2: g[1], g3: g[2] }).q, qp = qFromGroup('p', { p1: p[0], p2: p[1], p3: p[2] }).q, qs = qFromGroup('p', { p1: ps[0], p2: ps[1], p3: ps[2] }).q;
+    const ok = Math.max(...g.map(x => Math.abs(x - 1))) < 1e-12 && Math.max(...p.map(x => Math.abs(x - 1 / 3))) < 1e-12 && qd(qg, q) < 1e-12 && qd(qp, q) < 1e-12 && qd(qs, q) < 1e-12;
+    L('Gibbs e Rodrigues modificati', 'g = (' + g.map(x => x.toFixed(9)).join(', ') + '), p₁ = ' + p[0].toFixed(9) + ' (atteso 1/3); ritorno da g, da p e dall\'insieme ombra: ' + Math.max(qd(qg, q), qd(qp, q), qd(qs, q)).toExponential(2), ok);
+  }
+}
+
+/* ---------- controllo: modalità del menu «Cosa vuoi fare» ----------
+   Per aggiungere una modalità: un'<option value="nome"> nel menu #cm, un <div class="stack" data-cm="nome" id="cmf-nome"> nel modulo,
+   un <div data-cm="nome" id="cmo-nome"> nella colonna dei risultati e una voce CM.nome = { run, why, ex, show } qui sotto.
+   La prima modalità ha valore vuoto, così l'indirizzo dei calcoli già salvati resta uguale. */
+const CM = {
+  act: { run: () => runCtl(), show: () => { ctlBuild(); ctlStart(); },
+    why: () => t('Ruote, magnetotorquer e propulsori per vincere i disturbi e fare una manovra.', 'Wheels, magnetorquers and thrusters to beat the disturbances and make a slew.') }
+};
+const cmode = () => $('cm').value || 'act';
+const cmFilled = {};
+function cmShow() {                       // mostra i pannelli della modalità scelta
+  const m = cmode(), c = CM[m];
+  document.querySelectorAll('#m-ctl [data-cm]').forEach(el => { el.hidden = el.dataset.cm !== m; });
+  $('cm-why').textContent = c.why();
+  const box = $('cmf-' + m);
+  if (c.ex && !cmFilled[m] && ![...box.querySelectorAll('input')].some(el => el.value.trim() !== '')) { K.fill(c.ex()); cmFilled[m] = true; }
+  if (c.show) c.show();
+}
+function runCm() { CM[cmode()].run(); }
+$('cmg-dim').label = t('Dimensionare', 'Sizing'); $('cmg-spin').label = t('Ridurre la rotazione', 'Reducing the spin');
+$('cm').addEventListener('change', () => { cmShow(); runCm(); });
+
+/* ---------- despin con yo-yo ---------- */
+// due pesi di massa totale m su cavi avvolti a raggio R; I = inerzia del corpo senza i pesi, J = I + m R²
+const RPM = 2 * Math.PI / 60;
+const yoK = (I, m, R) => 1 + I / (m * R * R);
+const yoTan = (I, m, R, w0, l) => { const k = yoK(I, m, R), p = (l / R) ** 2; return w0 * (k - p) / (k + p); };                  // rilascio tangenziale
+const yoTanL = (I, m, R, w0, wf) => R * Math.sqrt(yoK(I, m, R) * (w0 - wf) / (w0 + wf));
+const yoTanI = (m, R, w0, wf, l) => m * R * R * ((l / R) ** 2 * (w0 + wf) / (w0 - wf) - 1);
+function yoRad(I, m, R, w0, l) {          // rilascio radiale: h e T conservati, cavo radiale
+  const J = I + m * R * R, A = m * (R + l) ** 2;
+  return w0 * (J * I - Math.sqrt(A * I * J * (A - m * R * R))) / (I * (I + A));
+}
+const yoRadL = (I, m, R, w0, wf) => { const J = I + m * R * R; return Math.sqrt((J * w0 - I * wf) ** 2 / (m * (J * w0 * w0 - I * wf * wf))) - R; };
+function yoRadI(m, R, w0, wf, l) {
+  const x = wf / w0, A = m * (R + l) ** 2, mr = m * R * R, a = (1 - x) ** 2, b = 2 * mr * (1 - x) - A * (1 - x * x), c = mr * (mr - A);
+  return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+}
+function yoSwing(I, m, R, w0, l) {        // dopo lo srotolamento il cavo gira sul suo attacco da tangente (β = 0) a radiale (β = 90°)
+  const J = I + m * R * R, H0 = J * w0, E0 = J * w0 * w0, N = 720, out = { b: [], w: [], bd: [], t: [] };
+  let wp = yoTan(I, m, R, w0, l), ok = true;
+  for (let k = 0; k <= N; k++) {
+    const b = k / N * Math.PI / 2, sb = Math.sin(b), cb = Math.cos(b), P = l * (R * sb + l), rho2 = R * R + 2 * R * l * sb + l * l;
+    const a0 = H0 / (m * P), a1 = (I + m * rho2) / (m * P), p0 = l * cb * a0, p1 = l * cb * (1 - a1), q0 = l * sb * a0, q1 = R + l * sb * (1 - a1);
+    const A = I + m * (p1 * p1 + q1 * q1), B = 2 * m * (p0 * p1 + q0 * q1), C = m * (p0 * p0 + q0 * q0) - E0, D = B * B - 4 * A * C;
+    if (D < 0) { ok = false; break; }
+    const r1 = (-B + Math.sqrt(D)) / (2 * A), r2 = (-B - Math.sqrt(D)) / (2 * A), w = Math.abs(r1 - wp) < Math.abs(r2 - wp) ? r1 : r2, bd = a0 - a1 * w;
+    if (!(bd > 0)) { ok = false; break; }
+    out.b.push(b); out.w.push(w); out.bd.push(bd); wp = w;
+  }
+  if (!ok) return null;
+  out.t.push(0);
+  for (let k = 1; k < out.b.length; k++) out.t.push(out.t[k - 1] + (out.b[k] - out.b[k - 1]) * (1 / out.bd[k] + 1 / out.bd[k - 1]) / 2);
+  return out;
+}
+const YO = { st: null, play: !RM, tm: 0, prev: 0, raf: 0, el: null };
+
+function solveYoyo() {
+  K.clear('cmf-yoyo');
+  const ids = ['yI', 'yR', 'ym', 'yw0', 'ywf', 'yl'], { v, err } = readF(ids), warn = err ? [err] : [];
+  positive(v, ['yI', 'yR', 'ym', 'yl'], warn);
+  const rad = $('yrel').value === 'rad', R = v.yR, m = v.ym;
+  if (v.yw0 != null && !(v.yw0 > 0)) { K.bad('yw0'); return { err: t('La velocità iniziale deve essere maggiore di zero: il verso lo dà la finale, negativa vuol dire al contrario.', 'The initial rate must be greater than zero: the final one gives the sense, negative means the other way.'), warn }; }
+  const miss = ['yR', 'ym', 'yw0'].filter(id => v[id] == null);
+  if (miss.length) return { err: t('Mancano: ', 'Missing: ') + miss.map(lab).join(', ') + '.', warn };
+  const w0 = v.yw0 * RPM;
+  let I = v.yI, l = v.yl, wf = v.ywf != null ? v.ywf * RPM : null;
+  if (wf == null && l == null) { wf = 0; K.der('ywf', 0, '0'); }
+  if (wf != null && !(wf < w0)) { K.bad('ywf'); return { err: t('La velocità finale deve essere minore di quella iniziale (', 'The final rate must be lower than the initial one (') + nice(v.yw0, 3) + t(' giri/min).', ' rpm).'), warn }; }
+  if (I == null) {
+    if (wf == null || l == null) return { err: t('Dai l\'inerzia, oppure la velocità finale e la lunghezza del cavo insieme.', 'Give the inertia, or the final rate and the cable length together.'), warn };
+    I = rad ? yoRadI(m, R, w0, wf, l) : yoTanI(m, R, w0, wf, l);
+    if (!(I > 0) || !Number.isFinite(I)) { K.bad('yl'); K.bad('ywf'); return { err: t('Con questo cavo non si arriva a quella velocità neanche con un corpo senza inerzia: allunga il cavo o chiedi una velocità finale più alta.', 'With this cable that rate cannot be reached even by a body with no inertia: lengthen the cable or ask for a higher final rate.'), warn }; }
+    K.der('yI', I);
+  }
+  const J = I + m * R * R, wmin = rad ? -w0 * Math.sqrt(J / I) : -w0;
+  if (l == null) {
+    if (!(wf > wmin)) { K.bad('ywf'); return { err: (rad ? t('Con il rilascio radiale la velocità finale resta sopra ', 'With radial release the final rate stays above ') : t('Con il rilascio tangenziale la velocità finale resta sopra ', 'With tangential release the final rate stays above ')) + nice(wmin / RPM, 3) + t(' giri/min, il valore con un cavo infinito.', ' rpm, the value with an endless cable.'), warn }; }
+    l = rad ? yoRadL(I, m, R, w0, wf) : yoTanL(I, m, R, w0, wf); K.der('yl', l);
+  } else {
+    const wc = rad ? yoRad(I, m, R, w0, l) : yoTan(I, m, R, w0, l);
+    if (wf == null) { wf = wc; K.der('ywf', wf / RPM); }
+    else if (v.yI != null && Math.abs(wc - wf) > 5e-3 * w0) { K.bad('ywf'); warn.push(t('Inerzia, cavo e velocità finale non tornano: con questi dati la velocità finale è ', 'Inertia, cable and final rate do not agree: with these data the final rate is ') + nice(wc / RPM, 3) + t(' giri/min. Uso quella.', ' rpm. The page uses that.')); wf = wc; }
+  }
+  const sw = rad ? yoSwing(I, m, R, w0, l) : null;
+  if (rad && !sw) return { err: t('Il cavo non arriva a stare radiale: con questi dati si ferma prima. Accorcialo o usa il rilascio tangenziale.', 'The cable never gets to point outward: with these data it stops before. Shorten it or use tangential release.'), warn };
+  return { I, m, R, w0, wf, l, J, rad, sw, warn, derI: v.yI == null, derL: v.yl == null, derW: v.ywf == null };
+}
+
+function runYoyo() {
+  const s = solveYoyo(); if (booted) K.save({ m: tabs.get() });
+  K.msg('msg-yoyo', (s.err ? [s.err] : []).concat(s.warn).join('<br>'));
+  if (s.err) { K.rows('out-yoyo', []); noChart('ch-yoyo'); YO.st = null; yoBuild(); return; }
+  const { I, m, R, w0, wf, l, J, rad, sw } = s, k = yoK(I, m, R), t1 = l / (R * w0), t2 = sw ? sw.t[sw.t.length - 1] : 0, wT = yoTan(I, m, R, w0, l);
+  const rpm = x => nice(x / RPM, 3), E0 = 0.5 * J * w0 * w0, Ef = 0.5 * I * wf * wf;
+  const vrel = rad ? Math.abs(wf * (R + l) + l * sw.bd[sw.bd.length - 1]) : Math.hypot(R * wf, l * (w0 + wf));
+  const phi = Math.min(l / R, Math.sqrt(k / 3)), wdot = 4 * k * phi * w0 * w0 / (k + phi * phi) ** 2, Fc = I * wdot / (2 * R);
+  const rows = [['#', t('Risultato', 'Result')]];
+  rows.push([t('Lunghezza di ogni cavo', 'Length of each cable'), S(l, 5), 'm', rad ? t('rilascio radiale: (R + l)² = (Jω₀ − Iω)²/(m(Jω₀² − Iω²))', 'radial release: (R + l)² = (Jω₀ − Iω)²/(m(Jω₀² − Iω²))') : t('rilascio tangenziale: l = R √(K (ω₀ − ω)/(ω₀ + ω)), K = 1 + I/(mR²) = ', 'tangential release: l = R √(K (ω₀ − ω)/(ω₀ + ω)), K = 1 + I/(mR²) = ') + S(k, 4), s.derL ? 'key' : '']);
+  rows.push([t('Velocità finale', 'Final rate'), rpm(wf), t('giri/min', 'rpm'), nice(wf * R2D, 3) + ' °/s' + (wf < -1e-9 * w0 ? t(': gira al contrario', ': turning the other way') : Math.abs(wf) <= 1e-9 * w0 ? t(': fermo', ': at rest') : ''), s.derW || !s.derL ? 'key' : '']);
+  if (s.derI) rows.push([t('Inerzia ricavata', 'Inertia worked out'), S(I, 4), 'kg·m²', t('della parte che rallenta, senza i pesi', 'of the part that slows down, without the weights'), 'key']);
+  rows.push([t('Tempo di srotolamento', 'Unwinding time'), S(t1, 4), 's', t('l/(Rω₀): il cavo si srotola a velocità costante Rω₀ = ', 'l/(Rω₀): the cable unwinds at the steady speed Rω₀ = ') + S(R * w0, 3) + ' m/s']);
+  if (rad) {
+    rows.push([t('Velocità a cavo srotolato', 'Rate with the cable unwound'), rpm(wT), t('giri/min', 'rpm'), t('prima che il cavo giri sull\'attacco', 'before the cable swings on its hinge')]);
+    rows.push([t('Rotazione del cavo fino al radiale', 'Cable swing to radial'), S(t2, 4), 's', t('dalle conservazioni di h e T, passo per passo', 'from conservation of h and T, step by step')]);
+  }
+  rows.push([t('Cavo che ferma la rotazione', 'Cable that stops the spin'), S(rad ? Math.sqrt(I / m + R * R) - R : R * Math.sqrt(k), 5), 'm', rad ? '√(I/m + R²) − R' + t('; con il rilascio tangenziale ', '; with tangential release ') + S(R * Math.sqrt(k), 4) + ' m' : 'R √K' + t('; con il rilascio radiale ', '; with radial release ') + S(Math.sqrt(I / m + R * R) - R, 4) + ' m']);
+  rows.push(['#', t('Energia e pesi', 'Energy and weights')]);
+  rows.push([t('Energia di rotazione iniziale', 'Initial spin energy'), S(E0, 4), 'J', '½ (I + mR²) ω₀²']);
+  rows.push([t('Rimasta nel corpo', 'Left in the body'), S(Ef, 4), 'J', '½ I ω²']);
+  rows.push([t('Portata via dai pesi', 'Carried away by the weights'), S(E0 - Ef, 4), 'J', t('il ', 'that is ') + fmt(100 * (E0 - Ef) / E0, 1) + ' %']);
+  rows.push([t('Velocità dei pesi al rilascio', 'Weight speed at release'), S(vrel, 4), 'm/s']);
+  rows.push([t('Tensione massima di ogni cavo', 'Peak tension in each cable'), S(Fc, 4), 'N', t('durante lo srotolamento: I |ω̇|/(2R), con |ω̇| massima a lR = √(K/3) o alla fine', 'while unwinding: I |ω̇|/(2R), with the largest |ω̇| at l/R = √(K/3) or at the end').replace('lR', 'l/R')]);
+  K.rows('out-yoyo', rows);
+  // grafico della velocità del corpo
+  const ts = [], ws = [], tend = (t1 + t2) * 1.25, N = 300;
+  for (let j = 0; j <= N; j++) {
+    const tm = tend * j / N; ts.push(tm);
+    if (tm <= t1) { const p = w0 * tm; ws.push(w0 * (k - p * p) / (k + p * p) / RPM); }
+    else if (rad && tm <= t1 + t2) { const u = tm - t1; let q = 1; while (q < sw.t.length - 1 && sw.t[q] < u) q++; const f = (u - sw.t[q - 1]) / (sw.t[q] - sw.t[q - 1] || 1); ws.push((sw.w[q - 1] + f * (sw.w[q] - sw.w[q - 1])) / RPM); }
+    else ws.push(wf / RPM);
+  }
+  K.chart('ch-yoyo', { title: t('Velocità del corpo', 'Body spin rate'), x: ts, series: [{ name: 'ω', y: ws, color: COL.cy }], xLabel: t('tempo, s', 'time, s'), yLabel: t('giri/min', 'rpm'), unit: t('giri/min', 'rpm'), xName: 't', h: 210,
+    marks: [{ x: t1 + t2, label: t('rilascio', 'release'), color: COL.tx3 }].concat(rad && t2 > 0.15 * (t1 + t2) ? [{ x: t1, label: t('srotolato', 'unwound'), color: COL.tx3 }] : []) });
+  YO.st = { I, m, R, w0, wf, l, k, t1, t2, rad, sw, wT, vrel, vt: rad ? wf * (R + l) + l * sw.bd[sw.bd.length - 1] : 0 };
+  yoBuild();
+}
+/* vista: il satellite visto lungo l'asse di rotazione; tempo reale scalato in modo che lo srotolamento duri circa 4 s */
+function yoState(tm) {                    // angolo del corpo e posizioni dei due pesi al tempo tm (s)
+  const s = YO.st, R = s.R, l = s.l, k = s.k, w0 = s.w0, sk = Math.sqrt(k);
+  const th1 = p => -p + 2 * sk * Math.atan(p / sk), er = a => [Math.cos(a), Math.sin(a)], et = a => [-Math.sin(a), Math.cos(a)];
+  const out = { m: [], wr: [], cab: [] };
+  const P1 = l / R, T1 = s.t1, T2 = s.t2;
+  let th, phase;
+  const at1 = (p, j) => { const ps = th1(p) + p + j * Math.PI, e = er(ps), q = et(ps); return { tp: [R * e[0], R * e[1]], pos: [R * e[0] - R * p * q[0], R * e[1] - R * p * q[1]], ps }; };
+  const swingAt = u => { const sw = s.sw; let q = 1; while (q < sw.t.length - 1 && sw.t[q] < u) q++; const f = Math.max(0, Math.min(1, (u - sw.t[q - 1]) / (sw.t[q] - sw.t[q - 1] || 1))); return { b: sw.b[q - 1] + f * (sw.b[q] - sw.b[q - 1]), w: sw.w[q - 1] + f * (sw.w[q] - sw.w[q - 1]), q, f }; };
+  const swingTh = u => { const sw = s.sw; let a = th1(P1); for (let q = 1; q < sw.t.length && sw.t[q] <= u; q++) a += (sw.t[q] - sw.t[q - 1]) * (sw.w[q] + sw.w[q - 1]) / 2; return a; };
+  const hingePos = (thh, b, j) => { const ps = thh + P1 + j * Math.PI, e = er(ps), q = et(ps); return { tp: [R * e[0], R * e[1]], pos: [R * e[0] + l * (-Math.cos(b) * q[0] + Math.sin(b) * e[0]), R * e[1] + l * (-Math.cos(b) * q[1] + Math.sin(b) * e[1])] }; };
+  if (tm <= T1) {
+    const p = w0 * Math.max(0, tm); th = th1(p); phase = 1;
+    [0, 1].forEach(j => { const a = at1(p, j); out.m.push(a.pos); out.cab.push([a.tp, a.pos]); out.wr.push([a.ps, th + j * Math.PI + P1]); });
+  } else if (s.rad && tm <= T1 + T2) {
+    const u = tm - T1, sa = swingAt(u); th = swingTh(u); phase = 2;
+    [0, 1].forEach(j => { const a = hingePos(th, sa.b, j); out.m.push(a.pos); out.cab.push([a.tp, a.pos]); });
+  } else {
+    const dt = tm - T1 - T2; phase = 3;
+    const thr = s.rad ? swingTh(T2) : th1(P1); th = thr + s.wf * dt;
+    [0, 1].forEach(j => {
+      let p0, v;
+      if (s.rad) { const a = hingePos(thr, Math.PI / 2, j), e = er(thr + P1 + j * Math.PI); p0 = a.pos; v = [-e[1] * s.vt, e[0] * s.vt]; }
+      else { const a = at1(P1, j), e = er(a.ps), q = et(a.ps); p0 = a.pos; v = [R * s.wf * q[0] + l * (w0 + s.wf) * e[0], R * s.wf * q[1] + l * (w0 + s.wf) * e[1]]; }
+      const pos = [p0[0] + v[0] * dt, p0[1] + v[1] * dt], d = Math.hypot(v[0], v[1]) || 1;
+      out.m.push(pos); out.cab.push([[pos[0] - v[0] / d * l, pos[1] - v[1] / d * l], pos]);
+    });
+  }
+  out.th = th; out.phase = phase;
+  return out;
+}
+const YC = [0.6, 4.0, 2.6];               // secondi di animazione: attesa, srotolamento, dopo il rilascio
+function yoBuild() {
+  const host = $('v-yoyo'), old = host.querySelector(':scope > svg'); if (old) old.remove(); YO.el = null;
+  const s = YO.st; if (!s) return;
+  const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+  const Rv = Math.min(W, H) / 2 * 0.86, sc = Rv / (s.R + s.l), cx = W / 2, cy = H / 2 + 8, f = x => x.toFixed(1);
+  YO.k = (s.t1 + s.t2) / YC[1]; YO.sc = sc; YO.cx = cx; YO.cy = cy;
+  // percorso di un peso fino al rilascio e oltre
+  let path = '';
+  for (let j = 0; j <= 160; j++) { const st = yoState((s.t1 + s.t2) * 1.35 * j / 160), p = st.m[0]; path += (j ? 'L' : 'M') + f(cx + p[0] * sc) + ' ' + f(cy - p[1] * sc); }
+  const rb = Math.max(3, s.R * sc);
+  let o = '<path d="' + path + '" fill="none" stroke="' + COL.vi + '" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 3"/>';
+  o += '<g id="yo-b"><circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rb) + '" fill="#161b22" stroke="' + COL.tx2 + '"/><line x1="' + f(cx) + '" y1="' + f(cy) + '" x2="' + f(cx + rb) + '" y2="' + f(cy) + '" stroke="' + COL.tx2 + '"/></g>';
+  o += '<circle id="yo-w" cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rb + 2) + '" fill="none" stroke="' + COL.cy + '" stroke-width="2.5" stroke-opacity=".8"/>';
+  o += '<path id="yo-c" fill="none" stroke="' + COL.cy + '" stroke-width="1.4"/><g id="yo-m"><circle r="4.5" fill="' + COL.cy + '" stroke="#000" stroke-width="1.5"/><circle r="4.5" fill="' + COL.cy + '" stroke="#000" stroke-width="1.5"/></g>';
+  o += '<text id="yo-ph" x="14" y="26" font-size="14.5" fill="' + COL.tx + '"></text><text id="yo-in" x="14" y="47" font-size="12.5" fill="' + COL.tx2 + '"></text><text id="yo-sc" x="14" y="66" font-size="12.5" fill="' + COL.tx3 + '"></text>';
+  host.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + o + '</svg>');
+  const q = id => host.querySelector('#' + id);
+  YO.el = { b: q('yo-b'), w: q('yo-w'), c: q('yo-c'), m: q('yo-m').children, ph: q('yo-ph'), inn: q('yo-in'), rb };
+  q('yo-sc').textContent = t('tempo ×', 'time ×') + nice(YO.k, YO.k < 10 ? 2 : 0) + ' · ' + t('scala vera', 'true scale');
+  yoDraw();
+}
+function yoDraw() {
+  const e = YO.el, s = YO.st; if (!e || !s) return;
+  const cyc = YC[0] + YC[1] + YC[2], tau = RM && !YO.play ? YC[0] + YC[1] * 0.55 : YO.tm % cyc, tm = (tau - YC[0]) * YO.k;
+  const st = yoState(tm), sc = YO.sc, cx = YO.cx, cy = YO.cy, X = p => (cx + p[0] * sc).toFixed(1), Y = p => (cy - p[1] * sc).toFixed(1);
+  e.b.setAttribute('transform', 'rotate(' + (-st.th * R2D).toFixed(2) + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')');
+  let d = '';
+  st.cab.forEach(c => { d += 'M' + X(c[0]) + ' ' + Y(c[0]) + 'L' + X(c[1]) + ' ' + Y(c[1]); });
+  e.c.setAttribute('d', d);
+  st.m.forEach((p, j) => { e.m[j].setAttribute('cx', X(p)); e.m[j].setAttribute('cy', Y(p)); });
+  e.w.setAttribute('visibility', st.phase === 1 && tm < s.t1 * 0.999 ? 'visible' : 'hidden');
+  const wb = st.phase === 1 ? yoTan(s.I, s.m, s.R, s.w0, s.R * s.w0 * Math.max(0, tm)) : st.phase === 3 ? s.wf : null;
+  e.ph.textContent = tm <= 0 ? t('i cavi sono avvolti', 'the cables are wound') : st.phase === 1 ? t('i cavi si srotolano, il corpo rallenta', 'the cables unwind, the body slows down') : st.phase === 2 ? t('i cavi girano sull\'attacco fino al radiale', 'the cables swing on their hinges until radial') : t('rilasciati: i pesi volano via', 'released: the weights fly away');
+  e.inn.textContent = 't = ' + fmt(Math.max(0, tm), 2) + ' s' + (wb != null ? '   ω = ' + nice(wb / RPM, 2) + t(' giri/min', ' rpm') : '');
+}
+function yoLoop(now) {
+  YO.raf = 0;
+  if (tabs.get() !== 'ctl' || cmode() !== 'yoyo' || document.hidden || !YO.play) return;
+  YO.tm += Math.min(0.1, (now - (YO.prev || now)) / 1000); YO.prev = now; yoDraw(); YO.raf = requestAnimationFrame(yoLoop);
+}
+function yoStart() { if (!YO.raf && YO.play) { YO.prev = 0; YO.raf = requestAnimationFrame(yoLoop); } }
+function yplayIcon() { const b = $('yplay'); b.innerHTML = YO.play ? ICON.pause : ICON.play; b.setAttribute('aria-label', YO.play ? t('Metti in pausa', 'Pause') : t('Avvia', 'Play')); }
+const EX_YOYO = { yR: dc('0.6225'), ym: dc('2.866'), yw0: '46', ywf: '-3', yl: dc('12.15') };
+CM.yoyo = { run: runYoyo, ex: () => EX_YOYO, show: () => { yoBuild(); yoStart(); },
+  why: () => t('Due pesi su cavi avvolti portano via il momento angolare di un satellite che gira.', 'Two weights on wound cables take away the angular momentum of a spinning satellite.') };
+$('ex-yoyo').onclick = () => { K.wipe('cmf-yoyo'); $('yrel').value = ''; K.fill(EX_YOYO); runYoyo(); };
+$('clr-yoyo').onclick = () => { K.wipe('cmf-yoyo'); runYoyo(); };
+$('yplay').onclick = () => { YO.play = !YO.play; yplayIcon(); if (YO.play) yoStart(); else yoDraw(); };
+
+/* ---------- smorzamento passivo della nutazione: anello di fluido viscoso ---------- */
+// modello lineare attorno alla rotazione pura: x = [ωx, ωy, ωf], ωf = velocità del fluido rispetto al corpo attorno all'asse x
+function dampMat(It, Om, hz, If, c) {
+  const k = hz - It * Om, d = It - If;
+  return [[0, -k / d, c / d], [k / It, 0, -Om * If / It], [0, k / d, -c / If - c / d]];
+}
+function eig3(A) {                        // autovalori di una 3×3 reale: radice reale + coppia
+  const tr = A[0][0] + A[1][1] + A[2][2], m2 = A[0][0] * A[1][1] - A[0][1] * A[1][0] + A[0][0] * A[2][2] - A[0][2] * A[2][0] + A[1][1] * A[2][2] - A[1][2] * A[2][1], dt = det3(A);
+  const a = -tr, b = m2, c = -dt, p = x => ((x + a) * x + b) * x + c;        // s³ + a s² + b s + c
+  let lo = -1, hi = 1; while (p(lo) > 0) lo *= 2; while (p(hi) < 0) hi *= 2;
+  for (let k = 0; k < 200; k++) { const mid = (lo + hi) / 2; if (p(mid) > 0) hi = mid; else lo = mid; }
+  const r = (lo + hi) / 2, B = a + r, C = b + r * B, D = B * B - 4 * C;
+  return D < 0 ? { r, re: -B / 2, im: Math.sqrt(-D) / 2 } : { r, re: Math.max((-B + Math.sqrt(D)) / 2, (-B - Math.sqrt(D)) / 2), im: 0, real: true };
+}
+const dampSig = (It, Om, hz, If, c) => -eig3(dampMat(It, Om, hz, If, c)).re;      // rapidità di smorzamento σ, 1/s
+function dampOpt(It, Om, hz, If, lam) {   // c che rende σ massima (sezione aurea su log c)
+  let a = Math.log10(If * Math.abs(lam)) - 3, b = a + 6; const g = (Math.sqrt(5) - 1) / 2, f = x => dampSig(It, Om, hz, If, 10 ** x);
+  let x1 = b - g * (b - a), x2 = a + g * (b - a), f1 = f(x1), f2 = f(x2);
+  for (let k = 0; k < 90; k++) { if (f1 > f2) { b = x2; x2 = x1; f2 = f1; x1 = b - g * (b - a); f1 = f(x1); } else { a = x1; x1 = x2; f1 = f2; x2 = a + g * (b - a); f2 = f(x2); } }
+  const x = (a + b) / 2; return { c: 10 ** x, s: f(x) };
+}
+const DP = { st: null, play: !RM, tm: 0, prev: 0, raf: 0, el: null };
+function solveDamp() {
+  K.clear('cmf-damp');
+  const ids = ['nIs', 'nIt', 'nw', 'nhr', 'nIf', 'nc', 'nth'], { v, err } = readF(ids), warn = err ? [err] : [];
+  positive(v, ['nIs', 'nIt', 'nIf', 'nc', 'nth'], warn);
+  const miss = ['nIs', 'nIt', 'nIf'].filter(id => v[id] == null);
+  if (v.nw == null && v.nhr == null) miss.push('nw');
+  if (miss.length) return { err: t('Mancano: ', 'Missing: ') + miss.map(lab).join(', ') + '.', warn };
+  if (v.nIs > 2 * v.nIt * (1 + 1e-9)) { K.bad('nIs'); K.bad('nIt'); return { err: t('Un corpo assialsimmetrico vero ha I<sub>s</sub> ≤ 2 I<sub>t</sub>, invece ', 'A real axisymmetric body has I<sub>s</sub> ≤ 2 I<sub>t</sub>, but ') + S(v.nIs) + ' > 2 × ' + S(v.nIt) + ' kg·m².', warn }; }
+  if (!(v.nIf < 0.2 * v.nIt)) { K.bad('nIf'); return { err: t('Il fluido deve essere una piccola parte del satellite: qui I<sub>f</sub> = ', 'The fluid must be a small part of the satellite: here I<sub>f</sub> = ') + S(v.nIf) + t(' kg·m², tienilo sotto un quinto di I<sub>t</sub> (', ' kg·m², keep it below a fifth of I<sub>t</sub> (') + S(0.2 * v.nIt, 3) + ').', warn }; }
+  const Om = (v.nw == null ? 0 : v.nw) * RPM, hr = v.nhr == null ? 0 : v.nhr; if (v.nw == null) K.der('nw', 0, '0'); if (v.nhr == null) K.der('nhr', 0, '0');
+  let hz = v.nIs * Om + hr, sg = 1; if (hz < 0) { sg = -1; hz = -hz; }
+  const O = sg * Om, lam = (hz - v.nIt * O) / v.nIt;
+  if (Math.abs(lam) < 1e-9 * (Math.abs(O) + hz / v.nIt)) return { err: t('Con questi dati la nutazione non ha una frequenza (I<sub>s</sub> ω + h<sub>r</sub> = I<sub>t</sub> ω): il corpo si comporta come una sfera.', 'With these data the nutation has no frequency (I<sub>s</sub> ω + h<sub>r</sub> = I<sub>t</sub> ω): the body behaves like a sphere.'), warn };
+  const th0 = v.nth != null ? v.nth : 5; if (v.nth == null) K.der('nth', 5, '5');
+  const opt = lam > 0 ? dampOpt(v.nIt, O, hz, v.nIf, lam) : null;
+  const c = v.nc != null ? v.nc : opt ? opt.c : v.nIf * Math.abs(lam); if (v.nc == null) K.der('nc', c);
+  const ev = eig3(dampMat(v.nIt, O, hz, v.nIf, c));
+  return { Is: v.nIs, It: v.nIt, If: v.nIf, Om: O, hz, lam, c, cGiven: v.nc != null, opt, sig: -ev.re, ev, th0, warn };
+}
+function runDamp() {
+  const s = solveDamp(); if (booted) K.save({ m: tabs.get() });
+  K.msg('msg-damp', (s.err ? [s.err] : []).concat(s.warn).join('<br>'));
+  if (s.err) { K.msg('inf-damp', ''); K.rows('out-damp', []); noChart('ch-damp1'); noChart('ch-damp2'); DP.st = null; dampBuild(); return; }
+  const { lam, sig, opt, c, th0 } = s, grow = sig < 0, tau = 1 / Math.abs(sig), Pn = 2 * Math.PI / Math.abs(lam), Wp = s.hz / s.It;
+  const rows = [['#', t('Nutazione', 'Nutation')]];
+  rows.push([t('Frequenza di nutazione nel corpo λ', 'Body nutation rate λ'), S(Math.abs(lam) * R2D, 4), '°/s', t('(I<sub>s</sub> ω + h<sub>r</sub> − I<sub>t</sub> ω)/I<sub>t</sub>; periodo ', '(I<sub>s</sub> ω + h<sub>r</sub> − I<sub>t</sub> ω)/I<sub>t</sub>; period ') + S(Pn, 4) + ' s']);
+  rows.push([grow ? t('Costante di tempo di crescita', 'Growth time constant') : t('Costante di tempo di smorzamento', 'Damping time constant'), S(tau, 4), 's', '1/σ = ' + S(tau / 60, 3) + ' min' + t('; σ dalla parte reale degli autovalori', '; σ from the real part of the eigenvalues'), grow ? 'warn key' : 'key']);
+  if (!grow) rows.push([t('Da ', 'From ') + nice(th0, 2) + '° ' + t('a ', 'to ') + nice(th0 / 10, 3) + '°', S(tau * Math.LN10 / 60, 4), 'min', 'τ ln 10']);
+  rows.push([t('Giri di precessione in una costante di tempo', 'Precession turns in one time constant'), fmt(Wp * tau / (2 * Math.PI), 0), '', t('l\'asse gira attorno a H a ', 'the axis circles H at ') + S(Wp * R2D, 4) + ' °/s']);
+  rows.push(['#', t('Smorzatore', 'Damper')]);
+  if (opt) {
+    rows.push([t('Coefficiente ottimo', 'Optimal coefficient'), S(opt.c, 4), 'N·m·s', t('massimo di σ, costante di tempo ', 'largest σ, time constant ') + S(1 / opt.s, 4) + ' s; I<sub>f</sub> λ = ' + S(s.If * lam, 4) + t(' per uno smorzatore piccolo', ' for a small damper')]);
+    rows.push([t('Coefficiente usato', 'Coefficient used'), S(c, 4), 'N·m·s', s.cGiven ? t('il tuo: la costante di tempo è ', 'yours: the time constant is ') + fmt(tau * opt.s, 2) + t(' volte quella ottima', ' times the optimal one') : t('l\'ottimo', 'the optimum')]);
+  } else rows.push([t('Coefficiente usato', 'Coefficient used'), S(c, 4), 'N·m·s', t('nessun valore smorza: ogni c fa crescere la nutazione', 'no value damps: every c makes the nutation grow')]);
+  rows.push([t('Costante di tempo del fluido I<sub>f</sub>/c', 'Fluid time constant I<sub>f</sub>/c'), S(s.If / c, 4), 's', t('l\'ottimo è vicino a 1/λ = ', 'the optimum is close to 1/λ = ') + S(1 / Math.abs(lam), 4) + ' s']);
+  K.rows('out-damp', rows);
+  K.msg('inf-damp', grow ? t('Il satellite gira attorno all\'asse di inerzia minima (o il rotore non basta): lo smorzatore toglie energia e la nutazione cresce invece di calare, fino a una rotazione piatta. È quello che successe a Explorer 1.', 'The satellite spins about its smallest-inertia axis (or the rotor is not enough): the damper removes energy and the nutation grows instead of shrinking, up to a flat spin. This is what happened to Explorer 1.') :
+    t('La nutazione cala: dopo una costante di tempo l\'angolo è ridotto di un fattore e.', 'The nutation shrinks: after one time constant the angle is smaller by a factor e.'), 'info');
+  // θ(t) per il c usato e per l'ottimo; σ in funzione di c
+  const tE = grow ? Math.min(Math.log(90 / th0), 6) * tau : 4 * tau, ts = [], y1 = [], y2 = [];
+  for (let j = 0; j <= 240; j++) { const tm = tE * j / 240; ts.push(tm / 60); y1.push(Math.min(90, th0 * Math.exp(-sig * tm))); if (opt) y2.push(th0 * Math.exp(-opt.s * tm)); }
+  const ser = [{ name: t('c usato', 'c used'), y: y1, color: COL.cy }]; if (opt && s.cGiven) ser.push({ name: t('c ottimo', 'optimal c'), y: y2, color: COL.gr, dash: true });
+  K.chart('ch-damp1', { title: t('Angolo di nutazione', 'Nutation angle'), x: ts, series: ser, xLabel: t('tempo, min', 'time, min'), yLabel: '°', unit: '°', xName: 't', h: 210, yMin: 0 });
+  if (opt) {
+    const xs = [], ys = [], c0 = Math.log10(opt.c);
+    for (let j = 0; j <= 160; j++) { const x = c0 - 2 + 4 * j / 160; xs.push(x); ys.push(dampSig(s.It, s.Om, s.hz, s.If, 10 ** x) * 1e3); }
+    K.chart('ch-damp2', { title: t('Rapidità di smorzamento σ', 'Damping rate σ'), x: xs, series: [{ name: 'σ', y: ys, color: COL.vi }], xLabel: t('c, N·m·s', 'c, N·m·s'), yLabel: '10⁻³/s', unit: '10⁻³/s', xName: 'c', h: 210, yMin: 0, xFmt: x => S(10 ** x, 2),
+      marks: [{ x: c0, label: t('ottimo', 'optimum'), color: COL.gr }].concat(s.cGiven && Math.abs(Math.log10(c) - c0) < 2 ? [{ x: Math.log10(c), label: t('il tuo', 'yours'), color: COL.cy }] : []) });
+  } else noChart('ch-damp2');
+  DP.st = { sig, tau, th0, grow, turns: Wp * tau / (2 * Math.PI) };
+  dampBuild();
+}
+/* vista: la punta dell'asse di rotazione vista lungo H; spirale con meno giri del vero */
+const DC = [0.5, 7, 1.5];
+function dampBuild() {
+  const host = $('v-damp'), old = host.querySelector(':scope > svg'); if (old) old.remove(); DP.el = null;
+  const s = DP.st; if (!s) { $('dcap').textContent = ''; return; }
+  const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+  const cx = W / 2, cy = H / 2 + 6, Rm = Math.min(W, H) / 2 * 0.8, f = x => x.toFixed(1);
+  const th1 = s.grow ? 90 : s.th0, ang = s.grow ? Math.min(90, s.th0 * Math.exp(Math.log(90 / s.th0))) : s.th0, rad = a => Rm * Math.sin(a * D2R) / Math.sin(th1 * D2R);
+  const tE = s.grow ? Math.log(90 / s.th0) : 3, turns = 9;   // in unità di τ
+  let d = '';
+  for (let j = 0; j <= 900; j++) { const u = tE * j / 900, a = s.th0 * Math.exp((s.grow ? 1 : -1) * u), r = rad(Math.min(90, a)), ph = 2 * Math.PI * turns * j / 900; d += (j ? 'L' : 'M') + f(cx + r * Math.cos(ph)) + ' ' + f(cy - r * Math.sin(ph)); }
+  let o = '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(rad(s.th0)) + '" fill="none" stroke="' + COL.tx3 + '" stroke-dasharray="4 4"/>';
+  o += '<path d="' + d + '" fill="none" stroke="' + COL.cy + '" stroke-opacity=".28" stroke-width="1.2"/><path id="dp-tr" fill="none" stroke="' + COL.cy + '" stroke-width="1.8"/>';
+  o += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="4" fill="' + COL.ic + '"/><circle id="dp-d" r="5" fill="' + COL.cy + '" stroke="#000" stroke-width="1.5"/>';
+  o += '<text x="' + f(cx + rad(s.th0) * 0.71 + 6) + '" y="' + f(cy - rad(s.th0) * 0.71 - 6) + '" font-size="12" fill="' + COL.tx3 + '">' + nice(s.th0, 2) + '°</text>';
+  o += '<text id="dp-ph" x="14" y="26" font-size="14.5" fill="' + COL.tx + '"></text><text id="dp-in" x="14" y="47" font-size="12.5" fill="' + COL.tx2 + '"></text>';
+  host.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + o + '</svg>');
+  const q = id => host.querySelector('#' + id);
+  DP.el = { tr: q('dp-tr'), d: q('dp-d'), ph: q('dp-ph'), inn: q('dp-in'), cx, cy, rad, tE, turns };
+  $('dcap').textContent = t('spirale con ', 'spiral with ') + turns + t(' giri: in realtà ', ' turns: in reality ') + fmt(s.turns, 0) + t(' giri per costante di tempo', ' turns per time constant');
+  dampDraw();
+}
+function dampDraw() {
+  const e = DP.el, s = DP.st; if (!e || !s) return;
+  const cyc = DC[0] + DC[1] + DC[2], tau = RM && !DP.play ? DC[0] + DC[1] : DP.tm % cyc, u = Math.max(0, Math.min(1, (tau - DC[0]) / DC[1])) * e.tE;
+  const pt = w => { const a = Math.min(90, s.th0 * Math.exp((s.grow ? 1 : -1) * w)), r = e.rad(a), ph = 2 * Math.PI * e.turns * w / e.tE; return [e.cx + r * Math.cos(ph), e.cy - r * Math.sin(ph), a]; };
+  let d = ''; const n = 60;
+  for (let j = 0; j <= n; j++) { const w = Math.max(0, u - e.tE * 0.08 * (1 - j / n)), p = pt(w); d += (j ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+  const p = pt(u); e.tr.setAttribute('d', d); e.d.setAttribute('cx', p[0].toFixed(1)); e.d.setAttribute('cy', p[1].toFixed(1));
+  e.ph.textContent = s.grow ? t('la nutazione cresce', 'the nutation grows') : t('la nutazione si smorza', 'the nutation is damped');
+  e.inn.textContent = 't = ' + fmt(u * s.tau / 60, 1) + ' min   θ = ' + fmt(p[2], 2) + '°';
+}
+function dampLoop(now) {
+  DP.raf = 0;
+  if (tabs.get() !== 'ctl' || cmode() !== 'damp' || document.hidden || !DP.play) return;
+  DP.tm += Math.min(0.1, (now - (DP.prev || now)) / 1000); DP.prev = now; dampDraw(); DP.raf = requestAnimationFrame(dampLoop);
+}
+function dampStart() { if (!DP.raf && DP.play) { DP.prev = 0; DP.raf = requestAnimationFrame(dampLoop); } }
+function dplayIcon() { const b = $('dplay'); b.innerHTML = DP.play ? ICON.pause : ICON.play; b.setAttribute('aria-label', DP.play ? t('Metti in pausa', 'Pause') : t('Avvia', 'Play')); }
+const EX_DAMP = { nIs: '120', nIt: '100', nw: '30', nIf: dc('0.05'), nth: '5' };
+CM.damp = { run: runDamp, ex: () => EX_DAMP, show: () => { dampBuild(); dampStart(); },
+  why: () => t('Un anello di fluido viscoso toglie energia e spegne la nutazione di un satellite che gira.', 'A ring of viscous fluid removes energy and damps the nutation of a spinning satellite.') };
+$('ex-damp').onclick = () => { K.wipe('cmf-damp'); K.fill(EX_DAMP); runDamp(); };
+$('clr-damp').onclick = () => { K.wipe('cmf-damp'); runDamp(); };
+$('dplay').onclick = () => { DP.play = !DP.play; dplayIcon(); if (DP.play) dampStart(); else dampDraw(); };
+yplayIcon(); dplayIcon();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && tabs.get() === 'ctl') { if (cmode() === 'yoyo') yoStart(); if (cmode() === 'damp') dampStart(); } });
+if (window.ResizeObserver) {
+  let wy = 0, wd = 0;
+  new ResizeObserver(() => { const w = $('v-yoyo').clientWidth; if (w && Math.abs(w - wy) > 2) { wy = w; yoBuild(); } }).observe($('v-yoyo'));
+  new ResizeObserver(() => { const w = $('v-damp').clientWidth; if (w && Math.abs(w - wd) > 2) { wd = w; dampBuild(); } }).observe($('v-damp'));
+}
+
+function selfTestDespin() {
+  const L = (name, txt, ok) => console.info('selfTest', name + ': ' + txt + ' → ' + (ok ? 'ok' : 'NON VA'));
+  // 1. Dawn: dall'inerzia ricavata si torna a −3 giri/min; srotolamento in l/(Rω₀) ≈ 4 s (diario della missione: «dopo 4 secondi»)
+  {
+    const m = 2.866, R = 0.6225, w0 = 46 * RPM, wf = -3 * RPM, l = 12.15, I = yoTanI(m, R, w0, wf, l), w = yoTan(I, m, R, w0, l), t1 = l / (R * w0);
+    L('yo-yo Dawn', 'inerzia ' + I.toFixed(3) + ' kg·m² (numpy 370.169), ritorno ' + (w / RPM).toFixed(9) + ' giri/min, srotolamento ' + t1.toFixed(4) + ' s (atteso 4.0518)', Math.abs(I - 370.169) < 1e-3 && Math.abs(w / RPM + 3) < 1e-9 && Math.abs(t1 - 4.0518) < 1e-4);
+  }
+  // 2. cavo per fermare la rotazione: tangenziale R√K, radiale √(I/m + R²) − R; formule inverse
+  {
+    const I = 1, m = 0.1, R = 1, w0 = 1, lt = yoTanL(I, m, R, w0, 0), lr = yoRadL(I, m, R, w0, 0);
+    const e = Math.max(Math.abs(lt - Math.sqrt(11)), Math.abs(lr - (Math.sqrt(11) - 1)), Math.abs(yoTan(I, m, R, w0, lt)), Math.abs(yoRad(I, m, R, w0, lr)), Math.abs(yoRadI(m, R, w0, -0.3, 2) - 1) < 1 ? Math.abs(yoRad(yoRadI(m, R, w0, -0.3, 2), m, R, w0, 2) + 0.3) : 1);
+    L('yo-yo, cavo per fermarlo', 'tangenziale ' + lt.toFixed(9) + ' m (√11 = 3.316624790), radiale ' + lr.toFixed(9) + ' m (√11 − 1); inverse, errore ' + e.toExponential(2), e < 1e-9);
+  }
+  // 3. rilascio radiale: la rotazione del cavo passo per passo arriva allo stesso ω della formula chiusa
+  {
+    const I = 1, m = 0.1, R = 1, w0 = 1, ls = [0.6, 2.3166, 3], ts = [0.92113, 1.24980, 1.29826], tt = [];   // tempi della rotazione del cavo da una simulazione di Lagrange (scipy)
+    const er = ls.map((l, j) => { const sw = yoSwing(I, m, R, w0, l); tt.push(sw.t[sw.t.length - 1]); return Math.abs(sw.w[sw.w.length - 1] - yoRad(I, m, R, w0, l)) + Math.abs(sw.w[0] - yoTan(I, m, R, w0, l)) + Math.abs(sw.bd[0] - w0); });
+    const et = Math.max(...tt.map((x, j) => Math.abs(x - ts[j])));
+    L('yo-yo, rilascio radiale', 'ω finale passo per passo contro formula chiusa, scarto ' + Math.max(...er).toExponential(2) + ' (limite 1e-9); tempi di rotazione del cavo ' + tt.map(x => x.toFixed(5)).join(', ') + ' s (simulazione: ' + ts.join(', ') + '; limite 1e-3)', Math.max(...er) < 1e-9 && et < 1e-3);
+  }
+}
+function selfTestSmorzamento() {
+  const L = (name, txt, ok) => console.info('selfTest', name + ': ' + txt + ' → ' + (ok ? 'ok' : 'NON VA'));
+  // 1. senza smorzatore (c → 0) la frequenza è λ; con c ottimo e fluido piccolo c ≈ I_f λ e σ ≈ metodo energetico I_f λ I_s/(4 I_t (I_s − I_t))
+  {
+    const It = 100, Is = 120, Om = Math.PI, If = 0.005, hz = Is * Om, lam = (Is - It) * Om / It, e0 = eig3(dampMat(It, Om, hz, If, 1e-12)), o = dampOpt(It, Om, hz, If, lam), se = If * lam * Is / (4 * It * (Is - It));
+    L('anello di fluido, fluido piccolo', 'frequenza ' + e0.im.toFixed(6) + ' rad/s (λ = ' + lam.toFixed(6) + ', atteso circa λ(1 + I_f/(I_t − I_f))), c ottimo ' + o.c.toExponential(4) + ' (I_f λ = ' + (If * lam).toExponential(4) + '), σ ' + o.s.toExponential(4) + ' (energetico ' + se.toExponential(4) + ')', Math.abs(e0.im / lam - 1) < 1e-3 && Math.abs(o.c / (If * lam) - 1) < 0.01 && Math.abs(o.s / se - 1) < 0.01);
+  }
+  // 2. asse di inerzia minima: con lo smorzatore la nutazione cresce
+  {
+    const It = 120, Is = 100, Om = Math.PI, If = 0.05, hz = Is * Om, lam = (Is - It) * Om / It, s = dampSig(It, Om, hz, If, If * Math.abs(lam));
+    L('anello di fluido, asse minimo', 'σ = ' + s.toExponential(3) + ' 1/s (negativa: cresce)', s < 0);
+  }
+  // 3. simulazione non lineare (corpo + anello, RK4) contro l'autovalore: rapidità di smorzamento
+  {
+    const It = 10, Is = 14, Om = 3, If = 0.4, hz = Is * Om, lam = (Is - It) * Om / It, c = If * lam, s = dampSig(It, Om, hz, If, c);
+    const f = y => {                      // corpo + anello rigido di fluido: ḣ + ω × h = 0 e I_f (ω̇x + ω̇f) = −c ωf
+      const [wx, wy, wz, wf] = y, h = [It * wx + If * wf, It * wy, Is * wz], A = [wy * h[2] - wz * h[1], wz * h[0] - wx * h[2], wx * h[1] - wy * h[0]], ax = (-A[0] + c * wf) / (It - If);
+      return [ax, -A[1] / It, -A[2] / Is, -c * wf / If - ax];
+    };
+    let y = [0.02, 0, Om, 0], a1 = 0; const hh = 0.002, th = q => Math.atan2(Math.hypot(It * q[0] + If * q[3], It * q[1]), Is * q[2]), T = 3 / s, n = Math.round(T / hh);
+    for (let k = 1; k <= n; k++) { const k1 = f(y), k2 = f(y.map((v, i) => v + hh / 2 * k1[i])), k3 = f(y.map((v, i) => v + hh / 2 * k2[i])), k4 = f(y.map((v, i) => v + hh * k3[i])); y = y.map((v, i) => v + hh / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])); if (k === Math.round(n / 3)) a1 = th(y); }
+    const sm = Math.log(a1 / th(y)) / (T * 2 / 3);
+    L('anello di fluido, simulazione', 'σ dalla simulazione ' + sm.toExponential(4) + ' 1/s, dall\'autovalore ' + s.toExponential(4) + ' (limite 3 %, la simulazione misura l\'inviluppo)', Math.abs(sm / s - 1) < 0.03);
+  }
+}
+
+/* ---------- schede nuove: apertura e avvio ---------- */
+const IDS_A = SB.IDS.concat(['eseq', 'cm', 'yI', 'yR', 'ym', 'yw0', 'ywf', 'yl', 'yrel', 'nIs', 'nIt', 'nw', 'nhr', 'nIf', 'nc', 'nth']);
+function onTabA(m) {
+  if (m === 'stab') {
+    if (!SB.shown && !SB.IDS.some(id => $(id).tagName === 'INPUT' && K.given(id))) { stabExample(); runStab(); }
+    SB.shown = true; libStart();
+  }
+  if (m === 'ctl') cmShow();
+}
+function bootA(st) {
+  if (!st) { stabExample(); K.fill(EX_YOYO); K.fill(EX_DAMP); cmFilled.yoyo = cmFilled.damp = true; }
+  eulLabels(); runStab();
+  if (cmode() !== 'act') { cmShow(); runCm(); } else $('cm-why').textContent = CM.act.why();
+}
+
 /* ===================== schede, esempi, avvio ===================== */
 function onTab(m) {
   if (booted) K.save({ m });
@@ -1160,6 +2317,7 @@ function onTab(m) {
   if (m === 'dist') distView();
   if (m === 'ctl') { ctlBuild(); ctlStart(); }
   if (m === 'rep') { rep3D(); repPose(REP && REP.q); }
+  onTabA(m);
 }
 const EX = {
   free: { mass: '12', lx: dc('0.1'), ly: dc('0.2263'), lz: dc('0.366'), wx: dc('0.5'), wy: '30', wz: dc('0.5') },
@@ -1167,13 +2325,13 @@ const EX = {
   ctl: { Td: dc('5.2e-5'), hc: '700', sa: '30', st: '60', Isl: '90', acc: dc('0.1'), Lt: dc('0.5'), isp: '220', tb: '1', life: '5' },
   rep: { psi: '45', the: '20', phi: '30' }
 };
-function example(m) { K.wipe('f-' + m); K.fill(EX[m]); if (m === 'rep') repSrc = 'e'; if (m === 'free') autoSpeed(); }
-const RUN = { free: runFree, dist: runDist, ctl: runCtl, rep: runRep };
+function example(m) { K.wipe(m === 'ctl' ? 'cmf-act' : 'f-' + m); K.fill(EX[m]); if (m === 'rep') repSrc = 'e'; if (m === 'free') autoSpeed(); }
+const RUN = { free: runFree, dist: runDist, ctl: runCm, rep: runRep };
 ['free', 'dist', 'ctl', 'rep'].forEach(m => {
   $('f-' + m).addEventListener('submit', e => e.preventDefault());
   K.live('f-' + m, RUN[m]);
   $('ex-' + m).onclick = () => { example(m); RUN[m](); };
-  $('clr-' + m).onclick = () => { K.wipe('f-' + m); if (m === 'rep') repSrc = null; if (m === 'dist') distSat = null; RUN[m](); };
+  $('clr-' + m).onclick = () => { K.wipe(m === 'ctl' ? 'cmf-act' : 'f-' + m); if (m === 'rep') repSrc = null; if (m === 'dist') distSat = null; RUN[m](); };
 });
 // rotazione libera: comandi
 $('play').onclick = () => { FREE.play = !FREE.play; playIcon(); };
@@ -1201,6 +2359,7 @@ $('f-rep').addEventListener('input', e => {
 $('f-rep').addEventListener('focusin', e => {
   const g = groupOf(e.target.id); if (!g || g === repSrc || !REP || hasVals(g)) return;
   if (g === 'x' && !REP.ax.e) return;
+  if (g === 'g' && !REP.txt.g1) return;
   RG[g].forEach(id => { $(id).value = REP.txt[id] || ''; });
   if (repSrc) RG[repSrc].forEach(id => { $(id).value = ''; });
   repSrc = g; runRep();
@@ -1227,11 +2386,13 @@ $('rhoTbl').innerHTML = '<thead><tr><th>' + t('quota, km', 'altitude, km') + '</
 const IDS = [].concat(['Ix', 'Iy', 'Iz', 'mass', 'lx', 'ly', 'lz', 'wx', 'wy', 'wz'],
   ['h', 'r', 'inc', 'Imax', 'Imin', 'dI', 'th', 'As', 'cps', 'refl', 'sinc', 'Aa', 'cpa', 'Cd', 'rho', 'D', 'lam'],
   ['Td', 'hc', 'Pc', 'Bc', 'mg', 'sa', 'st', 'Isl', 'acc', 'Lt', 'isp', 'tb', 'life'], [].concat(...Object.values(RG)));
+IDS.push(...IDS_A);
 const ST = K.keep(IDS);
 if (!ST) ['free', 'dist', 'ctl', 'rep'].forEach(example);
 else autoSpeed();
 playIcon(); cplayIcon(); speedLabel();
 runDist(); runCtl(); runRep(); runFree();
+bootA(ST);
 booted = true;
 const m0 = fromSat ? 'dist' : ST && ST.get('m');
 if (m0 && m0 !== 'free' && $('m-' + m0)) tabs.set(m0); else onTab('free');
@@ -1299,6 +2460,10 @@ function selfTest() {
     const Mp = [[0.9, 0.1, 0.05], [-0.12, 1.05, 0.02], [0.03, -0.01, 0.97]], Rp = polar(Mp);
     L('rotazione più vicina', '‖RᵀR − I‖ = ' + orthErr(Rp).toExponential(2) + ', det = ' + det3(Rp).toFixed(12), orthErr(Rp) < 1e-12 && Math.abs(det3(Rp) - 1) < 1e-12);
   }
+  selfTestStabilita();
+  selfTestRappresentazioni();
+  selfTestDespin();
+  selfTestSmorzamento();
 }
 if (TEST) selfTest();
 </script>

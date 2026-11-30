@@ -55,6 +55,10 @@ const K = (() => {
       const u = new URL(location.href); u.searchParams.delete('lang'); if (u.hash === '#en' || u.hash === '#it') u.hash = '';
       location.replace(u.href);
     };
+    // le materie non stanno in una riga (inglese, finestre medie): la barra va su due righe come sul telefono
+    const nav = h.querySelector('.kb-nav');
+    const fit = () => { h.classList.remove('kb-two'); if (innerWidth > 760 && nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
+    fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     const cn = h.querySelector('[aria-current=page]'); if (cn && cn.scrollIntoView) setTimeout(() => cn.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
     const f = document.createElement('footer'); f.className = 'foot';
     f.innerHTML = '<span>' + t('Strumento didattico: non usarlo per operazioni di volo.', 'A learning tool: not for flight operations.') + '</span>' +
