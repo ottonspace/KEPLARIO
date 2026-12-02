@@ -103,6 +103,7 @@
 .pnl > .acts{margin-top:14px}
 #tisv{touch-action:pan-y;cursor:grab}
 #tisv:active{cursor:grabbing}
+@media (max-width:900px){#m-tim > .stack{display:contents}#fti{order:1}#m-tim > div:last-child{order:2}#fsy{order:3}}   /* una colonna: la sfera viene dopo i dati, il periodo sinodico in fondo */
 .view svg text.cy{fill:var(--cy)}
 .view svg text.ic{fill:var(--ic)}
 </style>
@@ -146,26 +147,26 @@
       <div class="pnl">
         <h2 data-en="Shape of the orbit">Forma dell'orbita</h2>
         <p class="why" data-en="Two independent values are enough, any pair. The empty fields show in green what the page works out.">Bastano due valori indipendenti, in qualunque coppia. I campi vuoti mostrano in verde quello che la pagina ricava.</p>
-        <div class="f"><label for="a" data-en='Semi-major axis <span class="sy">a</span>'>Semiasse maggiore <span class="sy">a</span></label><input id="a"><span class="u">km</span></div>
+        <div class="f"><label for="a" data-en='Semi-major axis <span class="sy">a</span>'>Semiasse maggiore <span class="sy">a</span></label><input id="a" inputmode="decimal"><span class="u">km</span></div>
         <div class="f"><label for="e" data-en='Eccentricity <span class="sy">e</span>'>Eccentricità <span class="sy">e</span></label><input id="e" inputmode="decimal"><span class="u"></span></div>
         <div class="grp"></div>
         <div class="f"><label for="rp"><span data-l="rp">Raggio al perigeo</span> <span class="sy">r<sub>p</sub></span></label><input id="rp" inputmode="decimal"><span class="u">km</span></div>
         <div class="f"><label for="ra"><span data-l="ra">Raggio all'apogeo</span> <span class="sy">r<sub>a</sub></span></label><input id="ra" inputmode="decimal"><span class="u">km</span></div>
-        <div class="f"><label for="hp"><span data-l="hp">Quota al perigeo</span> <span class="sy">h<sub>p</sub></span></label><input id="hp"><span class="u">km</span></div>
+        <div class="f"><label for="hp"><span data-l="hp">Quota al perigeo</span> <span class="sy">h<sub>p</sub></span></label><input id="hp" inputmode="decimal"><span class="u">km</span></div>
         <div class="f"><label for="ha"><span data-l="ha">Quota all'apogeo</span> <span class="sy">h<sub>a</sub></span></label><input id="ha" inputmode="decimal"><span class="u">km</span></div>
         <div class="grp"></div>
         <div class="f"><label for="T" data-en='Period <span class="sy">T</span>'>Periodo <span class="sy">T</span></label><input id="T" inputmode="decimal"><span class="u">min</span></div>
         <div class="f"><label for="p" data-en='Semi-latus rectum <span class="sy">p</span>'>Semilato retto <span class="sy">p</span></label><input id="p" inputmode="decimal"><span class="u">km</span></div>
-        <div class="f"><label for="eps" data-en='Specific energy <span class="sy">ε</span>'>Energia specifica <span class="sy">ε</span></label><input id="eps"><span class="u">km²/s²</span></div>
+        <div class="f"><label for="eps" data-en='Specific energy <span class="sy">ε</span>'>Energia specifica <span class="sy">ε</span></label><input id="eps" inputmode="decimal"><span class="u">km²/s²</span></div>
         <div class="f"><label for="vp"><span data-l="vp">Velocità al perigeo</span> <span class="sy">v<sub>p</sub></span></label><input id="vp" inputmode="decimal"><span class="u">km/s</span></div>
       </div>
       <div class="pnl">
         <h2 data-en="Orientation">Orientamento</h2>
         <p class="why" data-en="Used by the 3D view and by the J2 effects. An empty field counts as 0.">Serve alla vista 3D e agli effetti di J2. Un campo vuoto vale 0.</p>
         <div class="f"><label for="inc" data-en='Inclination <span class="sy">i</span>'>Inclinazione <span class="sy">i</span></label><input id="inc" inputmode="decimal" placeholder="0"><span class="u">°</span></div>
-        <div class="f"><label for="raan" data-en='Ascending node <span class="sy">Ω</span>'>Nodo ascendente <span class="sy">Ω</span></label><input id="raan" placeholder="0"><span class="u">°</span></div>
-        <div class="f"><label for="argp"><span data-l="argp">Argomento del perigeo</span> <span class="sy">ω</span></label><input id="argp" placeholder="0"><span class="u">°</span></div>
-        <div class="f"><label for="nu" data-en='True anomaly <span class="sy">ν</span>'>Anomalia vera <span class="sy">ν</span></label><input id="nu" placeholder="0"><span class="u">°</span></div>
+        <div class="f"><label for="raan" data-en='Ascending node <span class="sy">Ω</span>'>Nodo ascendente <span class="sy">Ω</span></label><input id="raan" inputmode="decimal" placeholder="0"><span class="u">°</span></div>
+        <div class="f"><label for="argp"><span data-l="argp">Argomento del perigeo</span> <span class="sy">ω</span></label><input id="argp" inputmode="decimal" placeholder="0"><span class="u">°</span></div>
+        <div class="f"><label for="nu" data-en='True anomaly <span class="sy">ν</span>'>Anomalia vera <span class="sy">ν</span></label><input id="nu" inputmode="decimal" placeholder="0"><span class="u">°</span></div>
       </div>
       <!-- traccia a terra: epoca e giri -->
       <div class="pnl">
@@ -217,6 +218,7 @@
       </div>
       <div class="bar">
         <button class="btn icon" type="button" id="oplay"></button>
+        <button class="btn sm" type="button" id="ospd" title="Velocità dell'animazione" data-en-title="Animation speed">×1</button>
         <input type="range" id="otm" min="0" max="1" step="any" value="0" aria-label="Tempo" data-en-aria-label="Time">
         <span class="t" id="otl">—</span>
       </div>
@@ -320,6 +322,7 @@
       </div>
       <div class="bar">
         <button class="btn icon" type="button" id="mplay"></button>
+        <button class="btn sm" type="button" id="mspd" title="Velocità dell'animazione" data-en-title="Animation speed">×1</button>
         <input type="range" id="mtm" min="0" max="1" step="any" value="0" aria-label="Tempo della manovra" data-en-aria-label="Manoeuvre time">
         <span class="t" id="mtl">—</span>
       </div>
@@ -567,8 +570,8 @@
         <div class="fx">Δv = √(v∞² + 2μ/r<sub>p</sub>) − √(μ(1 + e)/r<sub>p</sub>) &nbsp;&nbsp; r<sub>p,min Δv</sub> = 2μ(1 − e) / ((1 + e) v∞²) &nbsp;&nbsp; Δv<sub>min</sub> = v∞ √((1 − e)/2)</div>
         <p data-en="Arrival. The impact parameter Δ sets the periapsis. Capture into an orbit of eccentricity e costs the least at the periapsis above; that orbit always has its apoapsis at 2μ/v∞². If that periapsis falls below the surface the page says so.">Arrivo. Il parametro d'impatto Δ fissa il pericentro. La cattura in un'orbita di eccentricità e costa meno al pericentro scritto sopra; quell'orbita ha sempre l'apocentro a 2μ/v∞². Se quel pericentro cade sotto la superficie la pagina lo dice.</p>
         <p data-en="Assumptions and limits: the flyby lies in the plane of the planet's orbit; burns are instantaneous; inside the sphere of influence the page ignores the atmosphere, the oblateness and the pull of the Sun, and the Laplace sphere is a conventional border. Between planets the hyperbolas are drawn in the plane that holds v∞ and the direction of the Sun, flown prograde. The launch-site check uses the DLA in the J2000 equatorial frame and leaves out the Earth's rotation during the ascent and the range limits on azimuth.">Ipotesi e limiti: il sorvolo sta nel piano dell'orbita del pianeta; le accensioni sono istantanee; dentro la sfera d'influenza la pagina trascura l'atmosfera, lo schiacciamento e l'attrazione del Sole, e la sfera di Laplace è un confine convenzionale. Tra i pianeti le iperboli sono disegnate nel piano che contiene v∞ e la direzione del Sole, percorse nel verso diretto. Il controllo del sito di lancio usa la DLA nel riferimento equatoriale J2000 e trascura la rotazione della Terra durante l'ascesa e i limiti d'azimut del poligono.</p>
-        <p data-en="Self-check: Curtis, chapter 8 (Earth–Mars departure from 300 km: 3.590 km/s, e = 1.1453, β = 29.18°; Venus flyby in both senses of passage; radii of the spheres of influence; capture at Mars at the best periapsis). Earth flybys of NEAR (1998), Cassini (1999) and Rosetta (2005): from the published v∞ and altitude the page finds the published turn angles, 66.9°, 19.7° and 99.3°.">Prova interna: Curtis, capitolo 8 (partenza Terra–Marte da 300 km: 3,590 km/s, e = 1,1453, β = 29,18°; sorvolo di Venere nei due versi di passaggio; raggi delle sfere d'influenza; cattura a Marte al pericentro migliore). Sorvoli della Terra di NEAR (1998), Cassini (1999) e Rosetta (2005): da v∞ e quota pubblicati la pagina ritrova le deviazioni pubblicate, 66,9°, 19,7° e 99,3°.</p>
-        <p data-en="Sources: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4th ed., chapter 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4th ed., chapter 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, chapter 8; J. D. Anderson and others, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (flyby data).">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, capitolo 8; J. D. Anderson e altri, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (dati dei sorvoli).</p>
+        <p data-en="Self-check: Curtis, chapter 8 (Earth–Mars departure from 300 km: 3.590 km/s, e = 1.1453, β = 29.18°; Venus flyby in both senses of passage; radii of the spheres of influence; capture at Mars at the best periapsis). Earth flybys of NEAR (1998), Cassini (1999) and Rosetta (2005): from the published v∞ and altitude the page finds the published turn angles, 66.9°, 19.7° and 99.3° (Anderson and others, 2008); with the altitudes above the reference sphere of the gravity field it also finds the eccentricities of the table of Anderson, Campbell and Nieto (2007), 1.8137, 5.8564 and 1.312, within 3·10⁻⁴. For Rosetta that table gives a turn of 99.396°, while 2 asin(1/e) with its own e gives 99.32°: the page follows the formula.">Prova interna: Curtis, capitolo 8 (partenza Terra–Marte da 300 km: 3,590 km/s, e = 1,1453, β = 29,18°; sorvolo di Venere nei due versi di passaggio; raggi delle sfere d'influenza; cattura a Marte al pericentro migliore). Sorvoli della Terra di NEAR (1998), Cassini (1999) e Rosetta (2005): da v∞ e quota pubblicati la pagina ritrova le deviazioni pubblicate, 66,9°, 19,7° e 99,3° (Anderson e altri, 2008); con le quote sopra la sfera di riferimento del campo di gravità ritrova anche le eccentricità della tabella di Anderson, Campbell e Nieto (2007), 1,8137, 5,8564 e 1,312, entro 3·10⁻⁴. Per Rosetta quella tabella dà una deviazione di 99,396°, mentre 2 arcsin(1/e) con la sua stessa e dà 99,32°: la pagina segue la formula.</p>
+        <p data-en="Sources: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4th ed., chapter 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4th ed., chapter 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, chapter 8; J. D. Anderson and others, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (flyby data); J. D. Anderson, J. K. Campbell, M. M. Nieto, «The energy transfer process in planetary flybys», New Astronomy 12, 2007, table 2.">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; R. R. Bate, D. D. Mueller, J. E. White, «Fundamentals of Astrodynamics», Dover, 1971, capitolo 8; J. D. Anderson e altri, «Anomalous Orbital-Energy Changes Observed during Spacecraft Flybys of Earth», Physical Review Letters 100, 091102, 2008 (dati dei sorvoli); J. D. Anderson, J. K. Campbell, M. M. Nieto, «The energy transfer process in planetary flybys», New Astronomy 12, 2007, tabella 2.</p>
       </div>
       <div class="pnl">
         <h2 data-en="Multiple-flyby missions">Missioni con più sorvoli</h2>
@@ -1060,7 +1063,7 @@ let ORD = [];   // ordine in cui hai compilato i campi della forma: i primi due 
 function orderNow() { const full = SH.filter(id => $(id).value.trim() !== ''); return ORD.filter(id => full.includes(id)).concat(full.filter(id => !ORD.includes(id))); }
 $('fo').addEventListener('input', ev => { const id = ev.target.id; if (!SH.includes(id)) return; const full = ev.target.value.trim() !== ''; if (!full) ORD = ORD.filter(x => x !== id); else if (!ORD.includes(id)) ORD.push(id); });
 
-const AN = { O: null, clock: 0, play: !REDUCED, warp: 1, epoch: new Date() };
+const AN = { O: null, clock: 0, play: !REDUCED, warp: 1, spd: 1, epoch: new Date() };
 let curB = BODIES.earth, VIEW = K.has3D() && window.THREE ? '3d' : '2d';
 function words(B) {
   const pe = peW(B), ap = apW(B), L = { rp: t('Raggio al ', 'Radius at ') + pe, ra: t("Raggio all'", 'Radius at ') + ap, hp: t('Quota al ', 'Altitude at ') + pe, ha: t("Quota all'", 'Altitude at ') + ap, vp: t('Velocità al ', 'Speed at ') + pe, argp: t('Argomento del ', 'Argument of ') + pe };
@@ -2294,7 +2297,7 @@ MAN.ipl = (B0, msgs) => {
   return S;
 };
 
-const MA = { S: null, t: 0, play: !REDUCED, warp: 1 };
+const MA = { S: null, t: 0, play: !REDUCED, warp: 1, spd: 1 };
 function capMan(S, mv) {
   const it = (c, txt, dot, dash) => '<span style="color:' + c + '"><i' + (dot ? ' class="dot"' : '') + (dash ? ' style="background:none;border-top:2px dashed currentColor;height:0"' : '') + '></i>' + txt + '</span>';
   let h = '';
@@ -2326,7 +2329,7 @@ function showPanels(mv) {
   fyShow(mv);
   mgShow(mv);
 }
-function runMan() {
+function runMan(keepFrac) {
   K.clear('fm');
   const mv = $('mv').value, msgs = [];
   showPanels(mv);
@@ -2340,7 +2343,7 @@ function runMan() {
   else { PK.gen++; PK.key = ''; PK.done = false; PK.busy = false; }
   solTable(S);
   showMsgs('mmsg', msgs);
-  MA.S = S; MA.t = 0; capMan(S, mv);
+  MA.S = S; MA.t = (typeof keepFrac === 'number' && S) ? Math.max(0, Math.min(S.total, keepFrac * S.total)) : 0; capMan(S, mv);
   const tm = $('mtm');
   if (!S) {
     K.rows('mo1', []); K.rows('mo2', []); clearChart('mch'); $('mchn').textContent = '';
@@ -3623,6 +3626,12 @@ function selfTestSorvoli(ck) {
   ck('  in front: e after', fyHelio(RC, X.V2, musC).e, 0.18477, 1e-4, true); ck('  behind: e after', fyHelio(RC, fc('trail').V2, musC).e, 0.15560, 1e-4, true);
   // flyby reali alla Terra (Anderson e altri, PRL 100, 091102, 2008): v∞, quota → deviazione pubblicata
   [['NEAR 1998', 6.851, 539, 66.9], ['Cassini 1999', 16.01, 1175, 19.7], ['Rosetta 2005', 3.863, 1956, 99.3]].forEach(([n, v, h, d]) => ck(n + ' Earth flyby: turn angle [deg]', R2(fyHyp(K.MU, v, K.RE + h).delta), d, 0.06, true));
+  // le stesse tre, con la tabella 2 di Anderson, Campbell e Nieto (2007): quota sopra la sfera di riferimento del campo di gravità, v∞ ed eccentricità
+  [['NEAR 1998', 6.851, 532.485, 1.8137, 66.92], ['Cassini 1999', 16.01, 1171.505, 5.8564, 19.66], ['Rosetta 2005', 3.863, 1954.303, 1.312005, 99.396]].forEach(([n, v, h, e, d]) => {
+    const f = fyHyp(K.MU, v, K.RE + h);
+    ck(n + ': e from v∞ and altitude (Anderson 2007: ' + e + ')', f.e, e, 5e-4);
+    ck('  turn angle = 2 asin(1/e) of the table [deg] (table: ' + d + ')', R2(f.delta), 2 * Math.asin(1 / e) * 180 / Math.PI, 0.01, true);
+  });
   // sfere d'influenza (Curtis): Terra 925 000 km, Venere 616 000, Marte 577 000, Giove 48,2 milioni
   [['earth', 925e3, 2e3], ['venus', 616e3, 2e3], ['mars', 577e3, 2e3], ['jupiter', 48.2e6, 0.1e6]].forEach(([k, r, tl]) => ck('sphere of influence, ' + k + ' [km]', fySoi(LM.planetCoe(k, 2451545).a, PLMU[k]), r, tl, true));
   // partenza: Curtis, esempio 8.3 (Terra → Marte da 300 km) e Terra → Venere
@@ -3943,7 +3952,7 @@ function mgStart(P, lo, hi, key, base) {
   };
   mgProgress(); setTimeout(step, 0);
 }
-function mgRedraw() { if ($('mv').value !== 'mga') return; const keep = MA.t; runMan(); if (MA.S) MA.t = Math.min(keep, MA.S.total); }
+function mgRedraw() { if ($('mv').value !== 'mga') return; const frac = MA.S && MA.S.total > 0 ? MA.t / MA.S.total : 0; runMan(frac); }
 function mgProgress() {
   const st = MG.st; if (!st) return;
   const p = MG.done ? 1 : st.phase === 'nm' ? 1 : Math.min(1, st.evals / st.budget);
@@ -4011,13 +4020,13 @@ function mgResult(P, R, msgs, fix) {
 }
 /* ---------- vista: attorno al Sole, visto dal nord dell'eclittica ---------- */
 function mgScene(P, R) {
-  const seq = P.seq, n = seq.length, jd0 = R.jd[0], total = (R.jd[n - 1] - jd0) * DAY, col = MG_SVG(), AU = LM.AU;
-  const S = { B: SUNB, burns: [], legs: [], curves: [], total, real: 6 + 2.5 * (n - 1) };
+  const seq = P.seq, n = seq.length, jd0 = R.jd[0], daysTot = Math.max(1, R.jd[n - 1] - jd0), total = daysTot * DAY, col = MG_SVG(), AU = LM.AU;
+  const S = { B: SUNB, burns: [], legs: [], curves: [], total, real: Math.max(18, Math.min(60, 12 + daysTot / 50)) };
   const legPts = R.sol.map((s, i) => { const P0 = R.S[i].r, L = []; for (let j = 0; j <= 180; j++) L.push(j ? LM.prop(P0, s.v1, s.tof * DAY * j / 180, P.mus).r : P0); return L; });
   const keys = [...new Set(seq)], orbs = keys.map(k => { const o = LM.planetCoe(k, jd0), L = []; for (let j = 0; j <= 240; j++) L.push(LM.coe2rv(Object.assign({}, o, { nu: TAU * j / 240 }), MU_SUN).r); return L; });
   const amax = Math.max(...keys.map(k => LM.planetCoe(k, jd0).a)), amin = Math.min(...keys.map(k => LM.planetCoe(k, jd0).a));
   const sq = () => MG.view === 'sqrt' || (MG.view === 'auto' && amax / amin > 3.5);
-  const legAt = tt => { let tc = 0; for (let i = 0; i < R.sol.length; i++) { const d = R.sol[i].tof * DAY; if (tt <= tc + d || i === R.sol.length - 1) return { i, dt: Math.min(tt - tc, d) }; tc += d; } };
+  const legAt = tt => { let tc = 0; for (let i = 0; i < R.sol.length; i++) { const d = R.sol[i].tof * DAY; if (tt <= tc + d || i === R.sol.length - 1) return { i, dt: Math.max(0, Math.min(tt - tc, d)) }; tc += d; } };
   let el = {};
   S.draw = o => {
     const g = sv(o.svg, 'g', {}), useSq = sq(), map = p => { const r = Math.hypot(p[0], p[1]); if (!useSq || r < 1) return [p[0], p[1]]; const k = Math.sqrt(r / AU) * AU / r; return [p[0] * k, p[1] * k]; };
@@ -4028,10 +4037,10 @@ function mgScene(P, R) {
     orbs.forEach(L => line(L, { stroke: C.tx3, 'stroke-width': 1, 'stroke-dasharray': '3 4', opacity: 0.8 }));
     legPts.forEach((L, i) => line(L, { stroke: col[i % 5], 'stroke-width': 2 }));
     const s0 = Q([0, 0]); sv(g, 'circle', { cx: s0[0].toFixed(1), cy: s0[1].toFixed(1), r: 5, fill: '#10141a', stroke: C.ic }); fyText(g, s0[0] + 9, s0[1] + 4, t('Sole', 'Sun'), 'sm');
-    const boxes = [];
+    const boxes = [], enc = [];
     R.S.forEach((st, i) => {      // incontri: punto, pianeta, data, Δv della spinta
       const q = Q(st.r), dx = q[0] - s0[0], dy = q[1] - s0[1], l = Math.hypot(dx, dy) || 1, right = dx >= 0;
-      sv(g, 'circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 3.5, fill: '#000', stroke: C.tx, 'stroke-width': 1.5 });
+      enc.push(sv(g, 'circle', { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 3.5, fill: '#000', stroke: C.tx, 'stroke-width': 1.5 }));
       let x = q[0] + dx / l * 10, y = q[1] + dy / l * 10 + 4;
       const fb = i > 0 && i < n - 1 ? R.fb[i - 1] : null, l2 = dShort(R.jd[i]) + (fb && fb.dv >= 5e-4 ? '  Δv ' + fmt(fb.dv, 2) : ''), w = Math.max(String(i + 1).length + 3 + plName(seq[i]).length, l2.length) * 6.2 + 6;
       x = right ? Math.min(x, o.W - w) : Math.max(x, w); y = Math.max(14, Math.min(o.H - 22, y));
@@ -4043,14 +4052,16 @@ function mgScene(P, R) {
       if (fb && fb.dv >= 5e-4) sv(tx, 'tspan', { fill: C.gr, dx: 6 }, 'Δv ' + fmt(fb.dv, 2));
     });
     if (useSq) fyText(g, o.W - 10, o.H - (o.narrow ? 40 : 12), t('distanze dal Sole in scala √r', 'distances from the Sun on a √r scale'), 'sm', 'end');
-    el = { M, Q, pl: keys.map(k => ({ k, c: sv(g, 'circle', { r: 4, fill: C.ic, stroke: '#000', 'stroke-width': 1.5 }), tx: fyText(g, 0, 0, plName(k), 'sm') })), cr: fyCraft(g) };
+    el = { M, Q, enc, pl: keys.map(k => ({ k, c: sv(g, 'circle', { r: 4, fill: C.ic, stroke: '#000', 'stroke-width': 1.5 }), tx: fyText(g, 0, 0, plName(k), 'sm') })), cr: fyCraft(g) };
   };
   S.move = tt => {
     if (!el.Q) return;
     const jd = jd0 + tt / DAY, L = legAt(tt), s = R.sol[L.i];
     el.pl.forEach(p => { const q = el.Q(LM.planet(p.k, jd).r); fyMoveDot(p.c, q); p.tx.setAttribute('x', (q[0] + 7).toFixed(1)); p.tx.setAttribute('y', (q[1] - 7).toFixed(1)); });
-    fyMoveDot(el.cr, el.Q(L.dt > 0 ? LM.prop(R.S[L.i].r, s.v1, L.dt * DAY, P.mus).r : R.S[L.i].r));
-    $('mtl').textContent = dShort(jd) + ' · ' + t('tratto ', 'leg ') + (L.i + 1) + ', ' + plName(seq[L.i]) + ' → ' + plName(seq[L.i + 1]);
+    if (el.enc) el.enc.forEach((c, i) => { const hit = jd >= R.jd[i] - 0.5; c.setAttribute('stroke', hit ? C.gr : C.tx); c.setAttribute('r', hit ? '4.5' : '3.5'); });
+    const stNow = L.dt > 0 ? LM.prop(R.S[L.i].r, s.v1, L.dt, P.mus) : { r: R.S[L.i].r, v: s.v1 };
+    fyMoveDot(el.cr, el.Q(stNow.r));
+    $('mtl').textContent = dShort(jd) + ' · ' + t('tratto ', 'leg ') + (L.i + 1) + '/' + R.sol.length + ', ' + plName(seq[L.i]) + ' → ' + plName(seq[L.i + 1]) + ' · ' + fmt(LM.norm(stNow.v), 1) + ' km/s';
   };
   S.cap = R.sol.map((_, i) => [MG_CSS[i % 5], (i + 1) + ' · ' + plName(seq[i]) + ' → ' + plName(seq[i + 1])]).concat([['var(--tx3)', t('orbite dei pianeti', 'planet orbits'), 0, 1], ['var(--ic)', t('pianeti', 'planets'), 1], ['var(--gr)', t('sonda', 'spacecraft'), 1]]);
   return S;
@@ -4107,8 +4118,12 @@ function selfTestMga(ck) {
 /* ---------- vista, tempo, schede ---------- */
 const ICON = { play: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>' };
 function playBtn(id, on) { const b = $(id); b.innerHTML = on ? ICON.pause : ICON.play; b.setAttribute('aria-label', on ? t('Pausa', 'Pause') : t('Avvia', 'Play')); }
+const SPDS = [0.25, 0.5, 1, 2, 4];
+function nextSpd(cur, btn) { const v = SPDS[(SPDS.indexOf(cur) + 1) % SPDS.length]; btn.textContent = '×' + fmt(v, v === 0.25 ? 2 : v < 1 ? 1 : 0); return v; }
 $('oplay').onclick = () => { AN.play = !AN.play; playBtn('oplay', AN.play); };
 $('mplay').onclick = () => { MA.play = !MA.play; playBtn('mplay', MA.play); };
+$('ospd').onclick = () => { AN.spd = nextSpd(AN.spd, $('ospd')); };
+$('mspd').onclick = () => { MA.spd = nextSpd(MA.spd, $('mspd')); };
 $('otm').addEventListener('input', () => { if (!AN.O) return; AN.clock = +$('otm').value - AN.O.tnu; showOrb(); });
 $('mtm').addEventListener('input', () => { if (!MA.S) return; MA.t = +$('mtm').value; showMan(); });
 function setView(v) {
@@ -4120,7 +4135,11 @@ function setView(v) {
 }
 document.querySelector('#ov .tl').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; setView(b.dataset.v); K.save({ m: tabs.get(), v: VIEW }); });
 function onTab(m) { K.save({ m, v: VIEW }); if (m === 'man') drawMan(); else if (m === 'orb' && VIEW === '2d') draw2(AN.O, curB); }
-if (window.ResizeObserver) { new ResizeObserver(() => { if (VIEW === '2d') draw2(AN.O, curB); }).observe($('ov')); new ResizeObserver(() => drawMan()).observe($('mvw')); }
+if (window.ResizeObserver) {
+  let rOv = 0, rMv = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(rOv); rOv = requestAnimationFrame(() => { if (VIEW === '2d') draw2(AN.O, curB); }); }).observe($('ov'));
+  new ResizeObserver(() => { cancelAnimationFrame(rMv); rMv = requestAnimationFrame(() => drawMan()); }).observe($('mvw'));
+}
 const VIS = { ov: true, mvw: true };
 if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => { VIS[e.target.id] = e.isIntersecting; })); io.observe($('ov')); io.observe($('mvw')); }
 let last = 0;
@@ -4129,8 +4148,8 @@ function loop(now) {
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
   if (document.hidden) return;
   const m = tabs.get();
-  if (m === 'orb' && AN.O && VIS.ov) { if (AN.play) AN.clock += dt * AN.warp; showOrb(); }
-  if (m === 'man' && MA.S && VIS.mvw) { if (MA.play) MA.t = (MA.t + dt * MA.warp) % MA.S.total; showMan(); }
+  if (m === 'orb' && AN.O && VIS.ov) { if (AN.play) AN.clock += dt * AN.warp * AN.spd; showOrb(); }
+  if (m === 'man' && MA.S && VIS.mvw) { if (MA.play && !(MG.busy && $('mv').value === 'mga')) MA.t = (MA.t + dt * MA.warp * MA.spd) % MA.S.total; showMan(); }
 }
 function bodyTable() {
   const rows = Object.values(BODIES).map(B => '<tr><td>' + bName(B) + '</td><td class="num">' + fmt(B.mu, decs(B.mu)) + '</td><td class="num">' + fmt(B.R, decs(B.R)) + '</td><td class="num">' + (B.J2 ? sig(B.J2, 5) : '—') + '</td><td class="num">' + (B.year ? fmt(B.year, Math.min(4, decs(B.year))) : '—') + '</td></tr>').join('');
@@ -4405,7 +4424,7 @@ function gtLayers() {
     const fs = Math.round(10.5 * d); x.font = fs + 'px B612, "DejaVu Sans", sans-serif'; x.textBaseline = 'top';
     const lab = (s, px, py, al) => { x.textAlign = al || 'center'; const w = x.measureText(s).width, pad = 3 * d, bx = al === 'left' ? px : px - w / 2; x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(bx - pad, py - pad / 2, w + 2 * pad, fs + pad); x.fillStyle = '#9aa5b1'; x.fillText(s, px, py); };
     if (R.w > 300 * d) for (let l = -120; l <= 120; l += 60) lab((l > 0 ? '+' : '') + String(l).replace('-', '−') + '°', R.x + (l + 180) / 360 * R.w, R.y + 4 * d);
-    [60, 30, -30, -60].forEach(b => lab((b > 0 ? '+' : '') + String(b).replace('-', '−') + '°', R.x + 5 * d, R.y + (90 - b) / 180 * R.h - fs / 2, 'left'));
+    [60, 30, -30, -60].forEach(b => lab((b > 0 ? '+' : '') + String(b).replace('-', '−') + '°', Math.max(6 * d, R.x + 5 * d), R.y + (90 - b) / 180 * R.h - fs / 2, 'left'));
     const G = GT.tr;
     if (G) {
       x.lineJoin = 'round'; x.strokeStyle = C.cy; x.globalAlpha = Math.max(0.45, Math.min(1, 20 / G.N)); x.lineWidth = (G.N > 30 ? 0.8 : 1.6) * d;     // molti giri: linee sottili, si vede la mappa sotto
@@ -4463,7 +4482,7 @@ function gtShow() {
   return true;
 }
 $('gtsun').addEventListener('change', () => { GT.key = ''; gtCap(); if (VIEW === 'gt') gtShow(); });
-if (window.ResizeObserver) new ResizeObserver(() => { if (VIEW === 'gt') { GT.key = ''; gtShow(); } }).observe($('ov'));
+if (window.ResizeObserver) { let rGt = 0; new ResizeObserver(() => { cancelAnimationFrame(rGt); rGt = requestAnimationFrame(() => { if (VIEW === 'gt') { GT.key = ''; gtShow(); } }); }).observe($('ov')); }
 
 /* ===================== TRACCIA CHE SI RIPETE: k giri in m giorni nodali, con J2 ===================== */
 // k (ω⊕ − dΩ/dt) = m (dM/dt + dω/dt): la Terra fa m giri rispetto al nodo mentre il satellite ne fa k. Con i = null l'orbita è eliosincrona.
@@ -4754,34 +4773,57 @@ function tiDraw() {
   lines.forEach(([p, c, w]) => curve('front', p, c, w));
   if (day) curve('front', day, C.ic, 1, '2 4');
   tri.forEach(p => curve('front', p, C.cy, 2.4));
-  // angoli ai vertici del triangolo
-  if (tri.length) {
-    const corner = (V, A1, B1, lab) => {
-      const tg = W1 => { const d = TF.dot(V, W1); return TF.nrm([W1[0] - d * V[0], W1[1] - d * V[1], W1[2] - d * V[2]]); }, ta = tg(A1), tb = tg(B1), om = Math.acos(Math.max(-1, Math.min(1, TF.dot(ta, tb))));
-      const dir = s => { if (om < 1e-9) return ta; const f1 = Math.sin((1 - s) * om) / Math.sin(om), f2 = Math.sin(s * om) / Math.sin(om); return [f1 * ta[0] + f2 * tb[0], f1 * ta[1] + f2 * tb[1], f1 * ta[2] + f2 * tb[2]]; };
-      const at = (dd, rho) => [Math.cos(rho) * V[0] + Math.sin(rho) * dd[0], Math.cos(rho) * V[1] + Math.sin(rho) * dd[1], Math.cos(rho) * V[2] + Math.sin(rho) * dd[2]], pts = [];
-      for (let k = 0; k <= 24; k++) pts.push(at(dir(k / 24), 0.17));
-      curve('front', pts, C.cy, 1.2); curve('back', pts, C.cy, 1.2);
-      const q = P2(at(dir(0.5), 0.33));
-      sv(g, 'text', { x: q[0], y: q[1] + 4, 'text-anchor': 'middle', class: 'cy', opacity: q[2] < 0 ? 0.6 : 1 }, lab);
-    };
-    corner(Pn, [0, 0, 1], S.w, S.R.H <= 180 ? 'H' : '360°−H'); corner([0, 0, 1], Pn, S.w, S.R.A <= 180 ? 'A' : '360°−A'); corner(S.w, Pn, [0, 0, 1], 'q');
-    const side = (A1, B1, lab) => { const m = TF.nrm([A1[0] + B1[0], A1[1] + B1[1], A1[2] + B1[2]]), q = P2(m), c0 = P2([(Pn[0] + S.w[0]) / 3, (Pn[1] + S.w[1]) / 3, (Pn[2] + 1 + S.w[2]) / 3]), dx = q[0] - c0[0], dy = q[1] - c0[1], L = Math.hypot(dx, dy) || 1; sv(g, 'text', { x: q[0] + 14 * dx / L, y: q[1] + 14 * dy / L + 4, 'text-anchor': 'middle', class: 'sm cy', opacity: q[2] < 0 ? 0.6 : 1 }, lab); };
-    side(Pn, [0, 0, 1], '90°−φ'); side(S.w, Pn, '90°−δ'); side([0, 0, 1], S.w, '90°−h');
-  }
-  // punti
+  // nomi dei punti, angoli e lati del triangolo: ogni testo occupa un riquadro e, se tocca un testo già messo, si sposta
   const placed = [];
-  const dot = (v, r, fill, stroke, lab, cls, dx, dy) => {
-    const q = P2(v), op = (q[2] < 0 ? 0.55 : 1) * (v[2] < -1e-9 ? 0.6 : 1);
-    sv(g, 'circle', { cx: q[0], cy: q[1], r, fill: fill || 'none', stroke: stroke || 'none', 'stroke-width': 1.6, opacity: op });
-    if (lab) { const o = P2([v[0] * 1.12, v[1] * 1.12, v[2] * 1.12]); let lx = o[0], ly = o[1] + 4; if (Math.hypot(o[0] - q[0], o[1] - q[1]) < 9) ly = q[1] - 10; for (let k = 0; k < 4 && placed.some(p => Math.abs(p[0] - lx) < 26 && Math.abs(p[1] - ly) < 12); k++) ly += 13; placed.push([lx, ly]); sv(g, 'text', { x: lx + (dx || 0), y: ly + (dy || 0), 'text-anchor': 'middle', class: cls || null, opacity: op }, lab); }
+  const putLab = (x, y, txt, at, near) => {      // y è la linea di base; il riquadro ha il centro 4 px sopra. near: solo spostamenti piccoli, se no il testo non si scrive
+    const w = 6.8 * String(txt).length + 8, h = 14, hit = (X, Y) => placed.some(p => Math.abs(p.x - X) < (p.w + w) / 2 && Math.abs(p.y - Y) < (p.h + h) / 2);
+    const tries = [[0, 0], [0, -14], [0, 14], [18, 0], [-18, 0], [0, -28], [0, 28], [20, -14], [-20, -14], [20, 14], [-20, 14], [0, -42], [0, 42]];
+    let k = tries.slice(0, near ? 5 : tries.length).findIndex(d => !hit(x + d[0], y + d[1] - 4)); if (k < 0) { if (near) return; k = 0; }
+    const X = x + tries[k][0], Y = y + tries[k][1];
+    placed.push({ x: X, y: Y - 4, w, h }); sv(g, 'text', Object.assign({ x: X, y: Y, 'text-anchor': 'middle' }, at), txt);
   };
+  const reserve = (x, y, r) => placed.push({ x, y, w: 2 * r + 4, h: 2 * r + 4 });   // anche i punti occupano posto
+  const pts = [];
+  const dot = (v, r, fill, stroke, lab, cls) => pts.push({ v, r, fill, stroke, lab, cls });
   [[[0, 1, 0], 'N'], [[1, 0, 0], 'E'], [[0, -1, 0], 'S'], [[-1, 0, 0], t('O', 'W')]].forEach(([v, l]) => dot(v, 2.5, C_HOR, null, l, 'sm'));
   dot([0, 0, 1], 3, '#e6eaee', null, t('zenit', 'zenith'));
   dot(Pn, 3, C.ic, null, t('polo', 'pole'), 'ic');
   dot(gam, 3, C.vi, null, 'γ', 'v');
   if (!S.sunObj) dot(S.sunE, 5, null, C.ic, t('Sole', 'Sun'), 'ic');
   if (S.w) dot(S.w, 6, C.gr, '#000', S.name, 'g');
+  pts.forEach(d => { const q = P2(d.v); d.q = q; d.op = (q[2] < 0 ? 0.55 : 1) * (d.v[2] < -1e-9 ? 0.6 : 1); reserve(q[0], q[1], d.r); });
+  pts.slice().reverse().forEach(d => {       // prima l'oggetto, il Sole, il polo e lo zenit: i loro nomi stanno più vicini al punto
+    if (!d.lab) return;
+    const q = d.q, o = P2([d.v[0] * 1.12, d.v[1] * 1.12, d.v[2] * 1.12]); let lx = o[0], ly = o[1] + 4;
+    if (Math.hypot(o[0] - q[0], o[1] - q[1]) < 9) ly = q[1] - 10;
+    putLab(lx, ly, d.lab, { class: d.cls || null, opacity: d.op });
+  });
+  // angoli ai vertici del triangolo e lati: archi e scritte più piccoli quando il triangolo è stretto (oggetto vicino allo zenit o al polo)
+  if (tri.length) {
+    const Z = [0, 0, 1], ang = (A1, B1) => Math.acos(Math.max(-1, Math.min(1, TF.dot(A1, B1)))), sPZ = ang(Pn, Z), sZW = ang(Z, S.w), sWP = ang(S.w, Pn);
+    const corner = (V, A1, B1, lab, sm) => {
+      const tg = W1 => { const d = TF.dot(V, W1); return TF.nrm([W1[0] - d * V[0], W1[1] - d * V[1], W1[2] - d * V[2]]); }, ta = tg(A1), tb = tg(B1), om = Math.acos(Math.max(-1, Math.min(1, TF.dot(ta, tb))));
+      const dir = s => { if (om < 1e-9) return ta; const f1 = Math.sin((1 - s) * om) / Math.sin(om), f2 = Math.sin(s * om) / Math.sin(om); return [f1 * ta[0] + f2 * tb[0], f1 * ta[1] + f2 * tb[1], f1 * ta[2] + f2 * tb[2]]; };
+      const at = (dd, rho) => [Math.cos(rho) * V[0] + Math.sin(rho) * dd[0], Math.cos(rho) * V[1] + Math.sin(rho) * dd[1], Math.cos(rho) * V[2] + Math.sin(rho) * dd[2]], pts2 = [];
+      const rA = Math.min(0.17, 0.35 * sm), rL = Math.min(0.33, 0.7 * sm);
+      if (rA * Rr < 9) return;              // il triangolo è troppo stretto per l'arco: l'angolo resta nella tabella a destra
+      for (let k = 0; k <= 24; k++) pts2.push(at(dir(k / 24), rA));
+      curve('front', pts2, C.cy, 1.2); curve('back', pts2, C.cy, 1.2);
+      if (rL * Rr < 22) return;
+      const q = P2(at(dir(0.5), rL));
+      putLab(q[0], q[1] + 4, lab, { class: 'cy', opacity: q[2] < 0 ? 0.6 : 1 }, true);
+    };
+    corner(Pn, Z, S.w, S.R.H <= 180 ? 'H' : '360°−H', Math.min(sPZ, sWP)); corner(Z, Pn, S.w, S.R.A <= 180 ? 'A' : '360°−A', Math.min(sPZ, sZW)); corner(S.w, Pn, Z, 'q', Math.min(sWP, sZW));
+    const c0 = P2([(Pn[0] + S.w[0]) / 3, (Pn[1] + S.w[1]) / 3, (Pn[2] + 1 + S.w[2]) / 3]);
+    const side = (A1, B1, lab, len) => {
+      if (len * Rr < 30) return;            // lato troppo corto per scriverci accanto
+      const m = TF.nrm([A1[0] + B1[0], A1[1] + B1[1], A1[2] + B1[2]]), q = P2(m), dx = q[0] - c0[0], dy = q[1] - c0[1], L = Math.hypot(dx, dy) || 1;
+      putLab(q[0] + 14 * dx / L, q[1] + 14 * dy / L + 4, lab, { class: 'sm cy', opacity: q[2] < 0 ? 0.6 : 1 }, true);
+    };
+    side(Pn, Z, '90°−φ', sPZ); side(S.w, Pn, '90°−δ', sWP); side(Z, S.w, '90°−h', sZW);
+  }
+  // punti, sopra a tutto
+  pts.forEach(d => sv(g, 'circle', { cx: d.q[0], cy: d.q[1], r: d.r, fill: d.fill || 'none', stroke: d.stroke || 'none', 'stroke-width': 1.6, opacity: d.op }));
   const it = (c, txt, d) => '<span style="color:' + c + '"><i' + (d ? ' class="dot"' : '') + '></i>' + txt + '</span>';
   $('ticap').innerHTML = it(C_HOR, t('orizzonte', 'horizon')) + it(C.ic, t('equatore celeste', 'celestial equator')) + it(C.vi, t('eclittica', 'ecliptic')) + (tri.length ? it(C.cy, t('triangolo polo–zenit–oggetto', 'pole–zenith–object triangle')) : '') + (S.w ? it(C.gr, S.name, 1) : '');
 }
@@ -4790,7 +4832,7 @@ function tiDraw() {
   svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, az: TIV.az, el: TIV.el, touch: e.pointerType === 'touch' }; svg.setPointerCapture && svg.setPointerCapture(e.pointerId); });
   svg.addEventListener('pointermove', e => { if (!drag) return; TIV.user = true; TIV.az = drag.az - (e.clientX - drag.x) * 0.008; if (!drag.touch) TIV.el = Math.max(-1.2, Math.min(1.45, drag.el + (e.clientY - drag.y) * 0.006)); tiDraw(); });
   const end = () => { drag = null; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-  if (window.ResizeObserver) new ResizeObserver(() => { if (TIV.S) tiDraw(); }).observe($('tivw'));
+  if (window.ResizeObserver) { let rTi = 0; new ResizeObserver(() => { cancelAnimationFrame(rTi); rTi = requestAnimationFrame(() => { if (TIV.S) tiDraw(); }); }).observe($('tivw')); }
 })();
 
 /* ---------- periodo sinodico fra due orbite o due pianeti ---------- */
@@ -5034,7 +5076,7 @@ K.sat('sat', el => {
 });
 K.live('fo', runOrb); K.live('fm', runMan);
 $('fm').addEventListener('input', () => { LSEL = null; PK.sel = null; });
-if (window.ResizeObserver) new ResizeObserver(() => drawPork()).observe($('pkw'));
+if (window.ResizeObserver) { let rPk = 0; new ResizeObserver(() => { cancelAnimationFrame(rPk); rPk = requestAnimationFrame(() => drawPork()); }).observe($('pkw')); }
 setView(VIEW);
 runOrb(); runMan();
 gtStart(); tiStart(st);

@@ -2301,14 +2301,18 @@ function freeEllInit(F) {                 // gruppo della seconda vista, nella s
   const ring = (c, op) => { const ls = []; for (let k = 0; k < 3; k++) { const l = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: op })); g.add(l); ls.push(l); } return ls; };
   const eE = mkE(COL.ic), eH = mkE(COL.vi), rE = ring(COL.ic, 0.5), rH = ring(COL.vi, 0.55);
   const line = (c, op) => { const l = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: op })); l.frustumCulled = false; g.add(l); return l; };
-  const pol = line(COL.gr, 0.95), polM = line(COL.gr, 0.3), wl = line(COL.tx2, 0.8);
+  const pol = line(COL.gr, 0.95), polM = line(COL.gr, 0.3);
+  const wlPos = new Float32Array(6), wlGeo = new THREE.BufferGeometry();
+  wlGeo.setAttribute('position', new THREE.BufferAttribute(wlPos, 3));
+  const wl = new THREE.Line(wlGeo, new THREE.LineBasicMaterial({ color: COL.tx2, transparent: true, opacity: 0.8 }));
+  wl.frustumCulled = false; g.add(wl);
   const dot = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff })); g.add(dot);
   ['ωx', 'ωy', 'ωz'].forEach((nm, k) => {
     const a = new THREE.Vector3(), b = new THREE.Vector3(); a.setComponent(k, -1.75); b.setComponent(k, 1.75);
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: 0x5b6672 })));
     const s = tag3(nm, COL.tx2); s.position.copy(b).multiplyScalar(1.09); g.add(s);
   });
-  FE.g = g; Object.assign(FE, { eE, eH, rE, rH, pol, polM, wl, dot });
+  FE.g = g; Object.assign(FE, { eE, eH, rE, rH, pol, polM, wl, wlPos, dot });
   F.V.onFrame(freeEllPose);
 }
 function freeEll() {                      // ridisegna ellissoidi e polodia per le inerzie e la ω iniziale correnti
@@ -2336,7 +2340,8 @@ function freeEllPose() {
   if (!FE.g || !FE.g.visible || !FREE.I) return;
   const w = FREE.w, S = FE.S, p = new THREE.Vector3(w[0] * S, w[1] * S, w[2] * S);
   FE.dot.position.copy(p);
-  FE.wl.geometry.dispose(); FE.wl.geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), p]);
+  FE.wlPos[3] = p.x; FE.wlPos[4] = p.y; FE.wlPos[5] = p.z;
+  FE.wl.geometry.attributes.position.needsUpdate = true;
 }
 function freeView(m) {                    // «corpo» o «ellissoidi»
   FE.mode = m;

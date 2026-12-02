@@ -79,7 +79,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .lab{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px;align-items:start}
 .lab > *{min-width:0}
 @media (max-width:900px){.lab{grid-template-columns:1fr}}
-.stack{display:grid;gap:14px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .pnl{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px 16px}
 .pnl > h2,.pnl > h3{font-size:14px;font-weight:700;color:var(--tx);margin:0 0 4px}
 .pnl > .why{font-size:13px;color:var(--tx3);margin:0 0 10px}
@@ -173,5 +173,17 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 /* piede */
 .foot{max-width:1240px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid var(--ln);color:var(--tx3);font-size:13px;display:flex;gap:8px 20px;flex-wrap:wrap}
 .foot a{color:var(--tx2)}
+
+/* indicatori di scorrimento orizzontale su barre strette */
+.sc-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+.sc-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px);mask-image:linear-gradient(to right,transparent,#000 26px)}
+.sc-lr{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+
+/* pulsante rapido su telefono tra modulo dati e grafico/risultati */
+.kb-jmp{display:none}
+@media (max-width:900px){
+  .kb-jmp{display:inline-flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:25;padding:7px 12px;border-radius:4px;border:1px solid var(--ln2);background:rgba(16,20,26,.94);color:var(--cy);font:700 12.5px var(--ui);cursor:pointer}
+  .kb-jmp:hover,.kb-jmp:focus-visible{border-color:var(--cy);outline:2px solid var(--cy);outline-offset:2px}
+}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

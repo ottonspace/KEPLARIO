@@ -42,7 +42,10 @@ const K = (() => {
   ];
   const sky = () => en ? 'en/' : './';
   function bar(cur) {
-    const satQ = (location.search.match(/[?&](sat=\d+)/) || [])[1], q = satQ ? '?' + satQ : '';
+    const qp = new URLSearchParams(), satM = (location.search.match(/[?&]sat=([A-Za-z0-9]+)/) || [])[1];
+    if (satM) qp.set('sat', satM);
+    if (en) qp.set('lang', 'en');
+    const q = qp.toString() ? '?' + qp.toString() : '';
     const h = document.createElement('header'); h.className = 'kb';
     h.innerHTML = '<div class="kb-in"><a class="kb-home" href="' + sky() + '">Keplario</a>' +
       '<a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a><span class="kb-sep" aria-hidden="true"></span>' +
@@ -51,21 +54,75 @@ const K = (() => {
       '</nav><button class="btn sm kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div>';
     document.body.prepend(h);
     h.querySelector('.kb-lang').onclick = () => {
-      try { localStorage.setItem('atlante-lingua', en ? 'it' : 'en'); } catch (e) {}
-      const u = new URL(location.href); u.searchParams.delete('lang'); if (u.hash === '#en' || u.hash === '#it') u.hash = '';
-      location.replace(u.href);
+      const next = en ? 'it' : 'en';
+      let saved = false;
+      try { localStorage.setItem('atlante-lingua', next); saved = localStorage.getItem('atlante-lingua') === next; } catch (e) {}
+      const u = new URL(location.href);
+      if (saved) u.searchParams.delete('lang'); else u.searchParams.set('lang', next);
+      if (u.hash === '#en' || u.hash === '#it') u.hash = '';
+      // stessa pagina e stessa query: location.replace con il solo #hash cambiato non ricarica, quindi si ricarica a mano
+      if (u.pathname + u.search === location.pathname + location.search) { history.replaceState(null, '', u.href); location.reload(); }
+      else location.replace(u.href);
     };
     // le materie non stanno in una riga (inglese, finestre medie): la barra va su due righe come sul telefono
     const nav = h.querySelector('.kb-nav');
     const fit = () => { h.classList.remove('kb-two'); if (innerWidth > 760 && nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
     fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    watchScroll(nav);
     const cn = h.querySelector('[aria-current=page]'); if (cn && cn.scrollIntoView) setTimeout(() => cn.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
     const f = document.createElement('footer'); f.className = 'foot';
     f.innerHTML = '<span>' + t('Strumento didattico: non usarlo per operazioni di volo.', 'A learning tool: not for flight operations.') + '</span>' +
       '<a href="' + sky() + '">' + t('Torna al cielo', 'Back to the sky') + '</a><a href="LICENZE.txt">' + t('Licenze', 'Licences') + '</a>';
     document.body.append(f);
   }
-  function init(cur) { applyLang(); bar(cur); }
+  function watchScroll(el) {
+    if (!el) return;
+    const upd = () => {
+      const ov = el.scrollWidth > el.clientWidth + 2;
+      const l = ov && el.scrollLeft > 4, r = ov && el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      el.classList.toggle('sc-l', l && !r); el.classList.toggle('sc-r', r && !l); el.classList.toggle('sc-lr', l && r);
+    };
+    el.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    upd();
+  }
+  function mobJump() {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'kb-jmp'; btn.hidden = true;
+    document.body.append(btn);
+    const activeLab = () => {
+      const labs = [...document.querySelectorAll('.lab')].filter(s => !s.hidden && s.offsetParent !== null);
+      if (!labs.length) return null;
+      const lab = labs[0], res = lab.querySelector('.view, .chart, .out');
+      return res ? { lab, res } : null;
+    };
+    let toRes = true;
+    const sync = () => {
+      if (innerWidth > 900) { btn.hidden = true; return; }
+      const a = activeLab();
+      if (!a) { btn.hidden = true; return; }
+      const r = a.res.getBoundingClientRect();
+      btn.hidden = false;
+      toRes = r.top > innerHeight * 0.55;
+      btn.textContent = toRes ? t('Vai al grafico ↓', 'Go to plot ↓') : t('↑ Torna ai dati', '↑ Back to inputs');
+    };
+    btn.onclick = () => {
+      const a = activeLab(); if (!a) return;
+      (toRes ? a.res : a.lab).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    document.addEventListener('click', () => setTimeout(sync, 60));
+    sync();
+  }
+  function init(cur) {
+    applyLang(); bar(cur);
+    document.querySelectorAll('.seg').forEach(watchScroll);
+    mobJump();
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
 
   /* ---------- numeri ---------- */
   function num(id) {
@@ -174,13 +231,20 @@ const K = (() => {
 
   /* ---------- satelliti reali dal catalogo dell'app ---------- */
   let CAT = null;
+  // numero NORAD dal TLE: oltre 99 999 le prime cifre diventano una lettera (Alpha-5: A0000 = 100000, I e O saltate)
+  function decodeNorad(s) {
+    s = String(s || '').trim();
+    const c = s.charCodeAt(0);
+    if (c >= 65 && c <= 90) { let v = c - 55; if (c > 73) v--; if (c > 79) v--; return v * 10000 + parseInt(s.slice(1), 10); }
+    return parseInt(s, 10);
+  }
   function catalog() {
     if (CAT) return CAT;
     CAT = fetch('data/active.txt').then(r => { if (!r.ok) throw new Error('catalogo'); return r.text(); }).then(txt => {
       const L = txt.split(/\r?\n/), out = [];
       for (let k = 0; k < L.length - 2; k++) {
         if (L[k + 1].startsWith('1 ') && L[k + 2].startsWith('2 ') && !L[k].startsWith('1 ') && !L[k].startsWith('2 ')) {
-          out.push({ name: L[k].trim().replace(/^0 /, ''), l1: L[k + 1], l2: L[k + 2], norad: +L[k + 1].slice(2, 7) }); k += 2;
+          out.push({ name: L[k].trim().replace(/^0 /, ''), l1: L[k + 1], l2: L[k + 2], norad: decodeNorad(L[k + 1].slice(2, 7)) }); k += 2;
         }
       }
       return out;
@@ -226,15 +290,15 @@ const K = (() => {
     };
     q.addEventListener('focus', search); q.addEventListener('input', search);
     q.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown') { sel = Math.min(list.length - 1, sel + 1); draw(); e.preventDefault(); }
-      else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
-      else if (e.key === 'Enter') { if (list[sel >= 0 ? sel : 0]) pick(list[sel >= 0 ? sel : 0]); e.preventDefault(); }
+      if (e.key === 'ArrowDown') { if (!list.length) return; sel = Math.min(list.length - 1, sel + 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { if (!list.length) return; sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter') { if (!ul.hidden && list[sel >= 0 ? sel : 0]) { pick(list[sel >= 0 ? sel : 0]); e.preventDefault(); } }
       else if (e.key === 'Escape') close();
     });
     ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(list[+li.dataset.k]); } });
     q.addEventListener('blur', () => setTimeout(close, 120));
     // ?sat=25544 nell'indirizzo (arriva dalla scheda di un satellite nel cielo)
-    const want = +((location.search.match(/[?&]sat=(\d+)/) || [])[1] || 0);
+    const wantM = (location.search.match(/[?&]sat=([A-Za-z0-9]+)/) || [])[1], want = wantM ? decodeNorad(wantM) : 0;
     if (want) catalog().then(cat => { const s = cat.find(x => x.norad === want); if (s) pick(s); }).catch(() => {});
     return { pick };
   }
@@ -276,25 +340,32 @@ const K = (() => {
   // ECI (km) → coordinate three.js con l'asse y in alto e il raggio terrestre come unità
   const v3 = (THREE, p, unit) => new THREE.Vector3(p[0] / (unit || RE), p[2] / (unit || RE), -p[1] / (unit || RE));
   // scena pronta: renderer, camera, controlli, ridimensionamento, ciclo di disegno che si ferma fuori dallo schermo
+  // un solo contesto WebGL per pagina: il canvas passa alla vista visibile (i browser ne tengono pochi, e una pagina può avere cinque viste 3D)
+  let GL = null;
   function scene3(THREE, host, opt) {
     host = $(host); opt = opt || {};
-    const cv = document.createElement('canvas'); host.prepend(cv);
-    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    if (!GL) { const c0 = document.createElement('canvas'), r0 = new THREE.WebGLRenderer({ canvas: c0, antialias: true, alpha: true }); r0.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); GL = { cv: c0, renderer: r0, owner: null, w: 0, h: 0 }; }
+    const cv = GL.cv, renderer = GL.renderer;
+    host.prepend(cv); GL.owner = host; GL.w = 0; GL.h = 0;
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(opt.fov || 38, 1, 0.01, 2000);
     scene.add(new THREE.AmbientLight(0x8a8a9a, opt.ambient == null ? 0.9 : opt.ambient));
     const light = new THREE.DirectionalLight(0xfff1e0, 1.5); light.position.set(5, 2.5, 4); scene.add(light);
     let controls = null;
-    if (THREE.OrbitControls && opt.controls !== false) { controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; }
-    const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-    if (window.ResizeObserver) new ResizeObserver(size).observe(host); else addEventListener('resize', size);
+    if (THREE.OrbitControls && opt.controls !== false) { host.style.touchAction = 'none'; controls = new THREE.OrbitControls(camera, host); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; }
+    const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; camera.aspect = w / h; camera.updateProjectionMatrix(); if (GL.owner === host && (GL.w !== w || GL.h !== h)) { renderer.setSize(w, h, false); GL.w = w; GL.h = h; } };
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(size)).observe(host); else addEventListener('resize', size);
     size();
     let vis = true, hooks = [];
     if (window.IntersectionObserver) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(host);
     let last = performance.now();
     (function loop(now) {
       requestAnimationFrame(loop);
+      if (controls) controls.enabled = GL.owner === host;
       if (!vis || document.hidden) { last = now; return; }
+      const cw = host.clientWidth, ch = host.clientHeight;
+      if (!cw || !ch) { last = now; return; }
+      if (GL.owner !== host) { host.prepend(cv); GL.owner = host; GL.w = 0; GL.h = 0; if (controls) controls.enabled = true; }
+      if (GL.w !== cw || GL.h !== ch) size();
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       hooks.forEach(f => f(dt, now));
       if (controls) controls.update();
@@ -319,9 +390,11 @@ const K = (() => {
     host = $(host); host.classList.add('chart');
     const draw = () => {
       const W = Math.max(280, host.clientWidth - 16), H = o.h || 230, L = 56, Rm = 14, T = 10, B = 34;
-      const xs = o.x, all = [];
-      o.series.forEach(s => s.y.forEach(v => { if (Number.isFinite(v)) all.push(v); }));
-      let y0 = o.yMin != null ? o.yMin : Math.min(...all), y1 = o.yMax != null ? o.yMax : Math.max(...all);
+      const xs = o.x && o.x.length ? o.x : [0, 1];
+      let yMinD = Infinity, yMaxD = -Infinity;
+      (o.series || []).forEach(s => (s.y || []).forEach(v => { if (Number.isFinite(v)) { if (v < yMinD) yMinD = v; if (v > yMaxD) yMaxD = v; } }));
+      if (!Number.isFinite(yMinD)) { yMinD = 0; yMaxD = 1; }
+      let y0 = o.yMin != null && Number.isFinite(o.yMin) ? o.yMin : yMinD, y1 = o.yMax != null && Number.isFinite(o.yMax) ? o.yMax : yMaxD;
       if (y0 === y1) { y0 -= 1; y1 += 1; }
       const pad = (y1 - y0) * 0.06; if (o.yMin == null) y0 -= pad; if (o.yMax == null) y1 += pad;
       const x0 = xs[0], x1 = xs[xs.length - 1];
@@ -334,7 +407,10 @@ const K = (() => {
       if (o.xLabel) s += '<text x="' + (W - Rm) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(o.xLabel) + '</text>';
       if (o.yLabel) s += '<text x="' + 4 + '" y="' + (T + 2) + '" text-anchor="start" dominant-baseline="hanging" opacity="0">' + '</text>';
       (o.marks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; s += '<line x1="' + X(m.x) + '" x2="' + X(m.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + (m.color || C.tx3) + '" stroke-dasharray="3 3"/><text x="' + (X(m.x) + 4) + '" y="' + (T + 11) + '" style="fill:' + (m.color || C.tx3) + '">' + esc(m.label || '') + '</text>'; });
-      (o.bands || []).forEach(b => { s += '<rect x="' + X(b.x0) + '" width="' + Math.max(0, X(b.x1) - X(b.x0)) + '" y="' + T + '" height="' + (H - T - B) + '" fill="' + (b.color || '#fff') + '" opacity="' + (b.op || 0.06) + '"/>'; });
+      (o.bands || []).forEach(b => {
+        const bx0 = Math.max(L, Math.min(W - Rm, X(b.x0))), bx1 = Math.max(L, Math.min(W - Rm, X(b.x1)));
+        if (bx1 > bx0) s += '<rect x="' + bx0.toFixed(1) + '" width="' + (bx1 - bx0).toFixed(1) + '" y="' + T + '" height="' + (H - T - B) + '" fill="' + (b.color || '#fff') + '" opacity="' + (b.op || 0.06) + '"/>';
+      });
       o.series.forEach(se => {
         let d = '', pen = false;
         se.y.forEach((v, k) => { if (!Number.isFinite(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + X(xs[k]).toFixed(1) + ' ' + Y(Math.max(y0, Math.min(y1, v))).toFixed(1); pen = true; });
@@ -363,7 +439,7 @@ const K = (() => {
       hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', hide);
     };
     draw();
-    if (!host._ro && window.ResizeObserver) { let w = host.clientWidth; host._ro = new ResizeObserver(() => { if (host._draw && Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; host._draw(); } }); host._ro.observe(host); }
+    if (!host._ro && window.ResizeObserver) { let w = host.clientWidth, raf = 0; host._ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (host._draw && Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; host._draw(); } }); }); host._ro.observe(host); }
     host._draw = draw;
   }
 
@@ -379,12 +455,12 @@ const K = (() => {
   /* ---------- schede di modo ---------- */
   function tabs(host, onChange) {     // <div class="seg" role="tablist"><button role="tab" data-m="..." aria-controls="...">
     host = $(host); const bs = [...host.querySelectorAll('[role=tab]')];
-    const set = m => { bs.forEach(b => { const on = b.dataset.m === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; }); onChange && onChange(m); };
+    const set = m => { bs.forEach(b => { const on = b.dataset.m === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; }); onChange && onChange(m); };
     host.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) set(b.dataset.m); });
     host.addEventListener('keydown', e => { const k = bs.indexOf(document.activeElement); if (k < 0) return; let j = k; if (e.key === 'ArrowRight') j = (k + 1) % bs.length; else if (e.key === 'ArrowLeft') j = (k - 1 + bs.length) % bs.length; else return; bs[j].focus(); set(bs[j].dataset.m); e.preventDefault(); });
     return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };
   }
 
-  return { $, lang, en, t, init, applyLang, SUBJ, sky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe,
+  return { $, lang, en, t, init, applyLang, SUBJ, sky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
     MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs };
 })();

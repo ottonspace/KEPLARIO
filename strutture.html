@@ -91,7 +91,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .lab{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px;align-items:start}
 .lab > *{min-width:0}
 @media (max-width:900px){.lab{grid-template-columns:1fr}}
-.stack{display:grid;gap:14px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .pnl{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px 16px}
 .pnl > h2,.pnl > h3{font-size:14px;font-weight:700;color:var(--tx);margin:0 0 4px}
 .pnl > .why{font-size:13px;color:var(--tx3);margin:0 0 10px}
@@ -185,6 +185,18 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 /* piede */
 .foot{max-width:1240px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid var(--ln);color:var(--tx3);font-size:13px;display:flex;gap:8px 20px;flex-wrap:wrap}
 .foot a{color:var(--tx2)}
+
+/* indicatori di scorrimento orizzontale su barre strette */
+.sc-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+.sc-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px);mask-image:linear-gradient(to right,transparent,#000 26px)}
+.sc-lr{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+
+/* pulsante rapido su telefono tra modulo dati e grafico/risultati */
+.kb-jmp{display:none}
+@media (max-width:900px){
+  .kb-jmp{display:inline-flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:25;padding:7px 12px;border-radius:4px;border:1px solid var(--ln2);background:rgba(16,20,26,.94);color:var(--cy);font:700 12.5px var(--ui);cursor:pointer}
+  .kb-jmp:hover,.kb-jmp:focus-visible{border-color:var(--cy);outline:2px solid var(--cy);outline-offset:2px}
+}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -352,7 +364,7 @@ details.mp>summary:hover{color:var(--tx)}
         <p data-en="Rayleigh's method with the static deflected shape: k is the stiffness at the CG and c·mb the share of the tube mass that moves with it.">Metodo di Rayleigh con la deformata statica: k è la rigidezza nel baricentro, c·mb la parte della massa del tubo che si muove con lui.</p>
         <p class="fx">f = (1/2π)·√(k / (m + c·mb))</p>
         <p data-en="Lateral: bending plus shear. With hcg = L:">Laterale: flessione più taglio. Con hcg = L:</p>
-        <p class="fx">1/k = L³/(3EI) + L/(κGA) · c = 33/140 ≈ 0,24</p>
+        <p class="fx" data-en="1/k = L³/(3EI) + L/(κGA) · c = 33/140 ≈ 0.24">1/k = L³/(3EI) + L/(κGA) · c = 33/140 ≈ 0,24</p>
         <p data-en="with G = E / (2(1 + ν)) and κ = 0.5 for a thin tube. If the CG is above the tube (hcg > L), L³/3 becomes (hcg³ − (hcg − L)³)/3; if it is lower, only the part up to hcg works. Without shear this is the classic f = (1/2π)·√(3EI / ((m + 0.24·mb)·L³)), shown next to the result. Shear matters in short tubes.">con G = E / (2(1 + ν)) e κ = 0,5 per un tubo sottile. Se il baricentro sta sopra il tubo (hcg > L), L³/3 diventa (hcg³ − (hcg − L)³)/3; se sta più in basso lavora solo il tratto fino a hcg. Senza taglio si torna alla classica f = (1/2π)·√(3EI / ((m + 0,24·mb)·L³)), riportata accanto al risultato. Il taglio pesa nei tubi corti.</p>
         <p data-en="Axial: k = EA/L (EA/hcg if hcg &lt; L), c = 1/3. Launcher requirements apply to the satellite clamped at the interface, the same boundary condition as the model.">Assiale: k = EA/L (EA/hcg se hcg &lt; L), c = 1/3. I requisiti dei lanciatori valgono per il satellite incastrato all'interfaccia, lo stesso vincolo del modello.</p>
       </div>
@@ -362,7 +374,7 @@ details.mp>summary:hover{color:var(--tx)}
         <p data-en="Euler column. With a free top the load sits at the CG: if hcg > L the page solves x·tan x = L/(hcg − L) and uses K = π/x; if hcg &lt; L it uses K = 2·hcg/L. Type K to use your own.">Colonna di Eulero. Con la cima libera il carico sta nel baricentro: se hcg > L la pagina risolve x·tan x = L/(hcg − L) e usa K = π/x; se hcg &lt; L usa K = 2·hcg/L. Scrivi K per usare il tuo.</p>
         <p class="fx">Pcl = 2πEt² / √(3(1 − ν²))</p>
         <p data-en="Cylindrical shell under compression. Imperfections lower this load a lot; NASA SP-8007 gives the knockdown factor, valid for R/t &lt; 1500:">Guscio cilindrico compresso. Le imperfezioni abbassano molto questo carico; NASA SP-8007 dà il fattore di riduzione, valido per R/t &lt; 1500:</p>
-        <p class="fx">γ = 1 − 0,901·(1 − e^(−φ)) · φ = √(R/t) / 16</p>
+        <p class="fx" data-en="γ = 1 − 0.901·(1 − e^(−φ)) · φ = √(R/t) / 16">γ = 1 − 0,901·(1 − e^(−φ)) · φ = √(R/t) / 16</p>
         <p data-en="The allowable γ·Pcl is compared with Peq on the compressed side times KQ·KP·KM·FOSU (FOSU = 1.25 for buckling too, ECSS table 4-5). Using the compression knockdown for bending as well is on the safe side: for bending SP-8007 gives 0.731 instead of 0.901. If γ·σcl exceeds yield, the page uses yield as the limit.">Il carico ammissibile γ·Pcl si confronta con Peq sul lato compresso per KQ·KP·KM·FOSU (FOSU = 1,25 anche per l'instabilità, ECSS tab. 4-5). Usare la riduzione della compressione anche per la flessione va dalla parte della sicurezza: per la flessione SP-8007 dà 0,731 al posto di 0,901. Se γ·σcl supera lo snervamento, la pagina usa lo snervamento come limite.</p>
       </div>
       <div class="pnl">
@@ -446,7 +458,10 @@ const K = (() => {
   ];
   const sky = () => en ? 'en/' : './';
   function bar(cur) {
-    const satQ = (location.search.match(/[?&](sat=\d+)/) || [])[1], q = satQ ? '?' + satQ : '';
+    const qp = new URLSearchParams(), satM = (location.search.match(/[?&]sat=([A-Za-z0-9]+)/) || [])[1];
+    if (satM) qp.set('sat', satM);
+    if (en) qp.set('lang', 'en');
+    const q = qp.toString() ? '?' + qp.toString() : '';
     const h = document.createElement('header'); h.className = 'kb';
     h.innerHTML = '<div class="kb-in"><a class="kb-home" href="' + sky() + '">Keplario</a>' +
       '<a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a><span class="kb-sep" aria-hidden="true"></span>' +
@@ -455,21 +470,75 @@ const K = (() => {
       '</nav><button class="btn sm kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div>';
     document.body.prepend(h);
     h.querySelector('.kb-lang').onclick = () => {
-      try { localStorage.setItem('atlante-lingua', en ? 'it' : 'en'); } catch (e) {}
-      const u = new URL(location.href); u.searchParams.delete('lang'); if (u.hash === '#en' || u.hash === '#it') u.hash = '';
-      location.replace(u.href);
+      const next = en ? 'it' : 'en';
+      let saved = false;
+      try { localStorage.setItem('atlante-lingua', next); saved = localStorage.getItem('atlante-lingua') === next; } catch (e) {}
+      const u = new URL(location.href);
+      if (saved) u.searchParams.delete('lang'); else u.searchParams.set('lang', next);
+      if (u.hash === '#en' || u.hash === '#it') u.hash = '';
+      // stessa pagina e stessa query: location.replace con il solo #hash cambiato non ricarica, quindi si ricarica a mano
+      if (u.pathname + u.search === location.pathname + location.search) { history.replaceState(null, '', u.href); location.reload(); }
+      else location.replace(u.href);
     };
     // le materie non stanno in una riga (inglese, finestre medie): la barra va su due righe come sul telefono
     const nav = h.querySelector('.kb-nav');
     const fit = () => { h.classList.remove('kb-two'); if (innerWidth > 760 && nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
     fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    watchScroll(nav);
     const cn = h.querySelector('[aria-current=page]'); if (cn && cn.scrollIntoView) setTimeout(() => cn.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
     const f = document.createElement('footer'); f.className = 'foot';
     f.innerHTML = '<span>' + t('Strumento didattico: non usarlo per operazioni di volo.', 'A learning tool: not for flight operations.') + '</span>' +
       '<a href="' + sky() + '">' + t('Torna al cielo', 'Back to the sky') + '</a><a href="LICENZE.txt">' + t('Licenze', 'Licences') + '</a>';
     document.body.append(f);
   }
-  function init(cur) { applyLang(); bar(cur); }
+  function watchScroll(el) {
+    if (!el) return;
+    const upd = () => {
+      const ov = el.scrollWidth > el.clientWidth + 2;
+      const l = ov && el.scrollLeft > 4, r = ov && el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      el.classList.toggle('sc-l', l && !r); el.classList.toggle('sc-r', r && !l); el.classList.toggle('sc-lr', l && r);
+    };
+    el.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    upd();
+  }
+  function mobJump() {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'kb-jmp'; btn.hidden = true;
+    document.body.append(btn);
+    const activeLab = () => {
+      const labs = [...document.querySelectorAll('.lab')].filter(s => !s.hidden && s.offsetParent !== null);
+      if (!labs.length) return null;
+      const lab = labs[0], res = lab.querySelector('.view, .chart, .out');
+      return res ? { lab, res } : null;
+    };
+    let toRes = true;
+    const sync = () => {
+      if (innerWidth > 900) { btn.hidden = true; return; }
+      const a = activeLab();
+      if (!a) { btn.hidden = true; return; }
+      const r = a.res.getBoundingClientRect();
+      btn.hidden = false;
+      toRes = r.top > innerHeight * 0.55;
+      btn.textContent = toRes ? t('Vai al grafico ↓', 'Go to plot ↓') : t('↑ Torna ai dati', '↑ Back to inputs');
+    };
+    btn.onclick = () => {
+      const a = activeLab(); if (!a) return;
+      (toRes ? a.res : a.lab).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    document.addEventListener('click', () => setTimeout(sync, 60));
+    sync();
+  }
+  function init(cur) {
+    applyLang(); bar(cur);
+    document.querySelectorAll('.seg').forEach(watchScroll);
+    mobJump();
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
 
   /* ---------- numeri ---------- */
   function num(id) {
@@ -578,13 +647,20 @@ const K = (() => {
 
   /* ---------- satelliti reali dal catalogo dell'app ---------- */
   let CAT = null;
+  // numero NORAD dal TLE: oltre 99 999 le prime cifre diventano una lettera (Alpha-5: A0000 = 100000, I e O saltate)
+  function decodeNorad(s) {
+    s = String(s || '').trim();
+    const c = s.charCodeAt(0);
+    if (c >= 65 && c <= 90) { let v = c - 55; if (c > 73) v--; if (c > 79) v--; return v * 10000 + parseInt(s.slice(1), 10); }
+    return parseInt(s, 10);
+  }
   function catalog() {
     if (CAT) return CAT;
     CAT = fetch('data/active.txt').then(r => { if (!r.ok) throw new Error('catalogo'); return r.text(); }).then(txt => {
       const L = txt.split(/\r?\n/), out = [];
       for (let k = 0; k < L.length - 2; k++) {
         if (L[k + 1].startsWith('1 ') && L[k + 2].startsWith('2 ') && !L[k].startsWith('1 ') && !L[k].startsWith('2 ')) {
-          out.push({ name: L[k].trim().replace(/^0 /, ''), l1: L[k + 1], l2: L[k + 2], norad: +L[k + 1].slice(2, 7) }); k += 2;
+          out.push({ name: L[k].trim().replace(/^0 /, ''), l1: L[k + 1], l2: L[k + 2], norad: decodeNorad(L[k + 1].slice(2, 7)) }); k += 2;
         }
       }
       return out;
@@ -630,15 +706,15 @@ const K = (() => {
     };
     q.addEventListener('focus', search); q.addEventListener('input', search);
     q.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown') { sel = Math.min(list.length - 1, sel + 1); draw(); e.preventDefault(); }
-      else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
-      else if (e.key === 'Enter') { if (list[sel >= 0 ? sel : 0]) pick(list[sel >= 0 ? sel : 0]); e.preventDefault(); }
+      if (e.key === 'ArrowDown') { if (!list.length) return; sel = Math.min(list.length - 1, sel + 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { if (!list.length) return; sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter') { if (!ul.hidden && list[sel >= 0 ? sel : 0]) { pick(list[sel >= 0 ? sel : 0]); e.preventDefault(); } }
       else if (e.key === 'Escape') close();
     });
     ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(list[+li.dataset.k]); } });
     q.addEventListener('blur', () => setTimeout(close, 120));
     // ?sat=25544 nell'indirizzo (arriva dalla scheda di un satellite nel cielo)
-    const want = +((location.search.match(/[?&]sat=(\d+)/) || [])[1] || 0);
+    const wantM = (location.search.match(/[?&]sat=([A-Za-z0-9]+)/) || [])[1], want = wantM ? decodeNorad(wantM) : 0;
     if (want) catalog().then(cat => { const s = cat.find(x => x.norad === want); if (s) pick(s); }).catch(() => {});
     return { pick };
   }
@@ -680,25 +756,32 @@ const K = (() => {
   // ECI (km) → coordinate three.js con l'asse y in alto e il raggio terrestre come unità
   const v3 = (THREE, p, unit) => new THREE.Vector3(p[0] / (unit || RE), p[2] / (unit || RE), -p[1] / (unit || RE));
   // scena pronta: renderer, camera, controlli, ridimensionamento, ciclo di disegno che si ferma fuori dallo schermo
+  // un solo contesto WebGL per pagina: il canvas passa alla vista visibile (i browser ne tengono pochi, e una pagina può avere cinque viste 3D)
+  let GL = null;
   function scene3(THREE, host, opt) {
     host = $(host); opt = opt || {};
-    const cv = document.createElement('canvas'); host.prepend(cv);
-    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    if (!GL) { const c0 = document.createElement('canvas'), r0 = new THREE.WebGLRenderer({ canvas: c0, antialias: true, alpha: true }); r0.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); GL = { cv: c0, renderer: r0, owner: null, w: 0, h: 0 }; }
+    const cv = GL.cv, renderer = GL.renderer;
+    host.prepend(cv); GL.owner = host; GL.w = 0; GL.h = 0;
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(opt.fov || 38, 1, 0.01, 2000);
     scene.add(new THREE.AmbientLight(0x8a8a9a, opt.ambient == null ? 0.9 : opt.ambient));
     const light = new THREE.DirectionalLight(0xfff1e0, 1.5); light.position.set(5, 2.5, 4); scene.add(light);
     let controls = null;
-    if (THREE.OrbitControls && opt.controls !== false) { controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; }
-    const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-    if (window.ResizeObserver) new ResizeObserver(size).observe(host); else addEventListener('resize', size);
+    if (THREE.OrbitControls && opt.controls !== false) { host.style.touchAction = 'none'; controls = new THREE.OrbitControls(camera, host); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; }
+    const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; camera.aspect = w / h; camera.updateProjectionMatrix(); if (GL.owner === host && (GL.w !== w || GL.h !== h)) { renderer.setSize(w, h, false); GL.w = w; GL.h = h; } };
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(size)).observe(host); else addEventListener('resize', size);
     size();
     let vis = true, hooks = [];
     if (window.IntersectionObserver) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(host);
     let last = performance.now();
     (function loop(now) {
       requestAnimationFrame(loop);
+      if (controls) controls.enabled = GL.owner === host;
       if (!vis || document.hidden) { last = now; return; }
+      const cw = host.clientWidth, ch = host.clientHeight;
+      if (!cw || !ch) { last = now; return; }
+      if (GL.owner !== host) { host.prepend(cv); GL.owner = host; GL.w = 0; GL.h = 0; if (controls) controls.enabled = true; }
+      if (GL.w !== cw || GL.h !== ch) size();
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       hooks.forEach(f => f(dt, now));
       if (controls) controls.update();
@@ -723,9 +806,11 @@ const K = (() => {
     host = $(host); host.classList.add('chart');
     const draw = () => {
       const W = Math.max(280, host.clientWidth - 16), H = o.h || 230, L = 56, Rm = 14, T = 10, B = 34;
-      const xs = o.x, all = [];
-      o.series.forEach(s => s.y.forEach(v => { if (Number.isFinite(v)) all.push(v); }));
-      let y0 = o.yMin != null ? o.yMin : Math.min(...all), y1 = o.yMax != null ? o.yMax : Math.max(...all);
+      const xs = o.x && o.x.length ? o.x : [0, 1];
+      let yMinD = Infinity, yMaxD = -Infinity;
+      (o.series || []).forEach(s => (s.y || []).forEach(v => { if (Number.isFinite(v)) { if (v < yMinD) yMinD = v; if (v > yMaxD) yMaxD = v; } }));
+      if (!Number.isFinite(yMinD)) { yMinD = 0; yMaxD = 1; }
+      let y0 = o.yMin != null && Number.isFinite(o.yMin) ? o.yMin : yMinD, y1 = o.yMax != null && Number.isFinite(o.yMax) ? o.yMax : yMaxD;
       if (y0 === y1) { y0 -= 1; y1 += 1; }
       const pad = (y1 - y0) * 0.06; if (o.yMin == null) y0 -= pad; if (o.yMax == null) y1 += pad;
       const x0 = xs[0], x1 = xs[xs.length - 1];
@@ -738,7 +823,10 @@ const K = (() => {
       if (o.xLabel) s += '<text x="' + (W - Rm) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(o.xLabel) + '</text>';
       if (o.yLabel) s += '<text x="' + 4 + '" y="' + (T + 2) + '" text-anchor="start" dominant-baseline="hanging" opacity="0">' + '</text>';
       (o.marks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; s += '<line x1="' + X(m.x) + '" x2="' + X(m.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + (m.color || C.tx3) + '" stroke-dasharray="3 3"/><text x="' + (X(m.x) + 4) + '" y="' + (T + 11) + '" style="fill:' + (m.color || C.tx3) + '">' + esc(m.label || '') + '</text>'; });
-      (o.bands || []).forEach(b => { s += '<rect x="' + X(b.x0) + '" width="' + Math.max(0, X(b.x1) - X(b.x0)) + '" y="' + T + '" height="' + (H - T - B) + '" fill="' + (b.color || '#fff') + '" opacity="' + (b.op || 0.06) + '"/>'; });
+      (o.bands || []).forEach(b => {
+        const bx0 = Math.max(L, Math.min(W - Rm, X(b.x0))), bx1 = Math.max(L, Math.min(W - Rm, X(b.x1)));
+        if (bx1 > bx0) s += '<rect x="' + bx0.toFixed(1) + '" width="' + (bx1 - bx0).toFixed(1) + '" y="' + T + '" height="' + (H - T - B) + '" fill="' + (b.color || '#fff') + '" opacity="' + (b.op || 0.06) + '"/>';
+      });
       o.series.forEach(se => {
         let d = '', pen = false;
         se.y.forEach((v, k) => { if (!Number.isFinite(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + X(xs[k]).toFixed(1) + ' ' + Y(Math.max(y0, Math.min(y1, v))).toFixed(1); pen = true; });
@@ -767,7 +855,7 @@ const K = (() => {
       hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', hide);
     };
     draw();
-    if (!host._ro && window.ResizeObserver) { let w = host.clientWidth; host._ro = new ResizeObserver(() => { if (host._draw && Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; host._draw(); } }); host._ro.observe(host); }
+    if (!host._ro && window.ResizeObserver) { let w = host.clientWidth, raf = 0; host._ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (host._draw && Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; host._draw(); } }); }); host._ro.observe(host); }
     host._draw = draw;
   }
 
@@ -783,13 +871,13 @@ const K = (() => {
   /* ---------- schede di modo ---------- */
   function tabs(host, onChange) {     // <div class="seg" role="tablist"><button role="tab" data-m="..." aria-controls="...">
     host = $(host); const bs = [...host.querySelectorAll('[role=tab]')];
-    const set = m => { bs.forEach(b => { const on = b.dataset.m === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; }); onChange && onChange(m); };
+    const set = m => { bs.forEach(b => { const on = b.dataset.m === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; }); onChange && onChange(m); };
     host.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) set(b.dataset.m); });
     host.addEventListener('keydown', e => { const k = bs.indexOf(document.activeElement); if (k < 0) return; let j = k; if (e.key === 'ArrowRight') j = (k + 1) % bs.length; else if (e.key === 'ArrowLeft') j = (k - 1 + bs.length) % bs.length; else return; bs[j].focus(); set(bs[j].dataset.m); e.preventDefault(); });
     return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };
   }
 
-  return { $, lang, en, t, init, applyLang, SUBJ, sky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe,
+  return { $, lang, en, t, init, applyLang, SUBJ, sky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
     MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs };
 })();
 </script>
@@ -1154,7 +1242,7 @@ function renderIns(o, r) {
   K.rows('o-ins', sizeRows(r).concat([
     ['#', t('Guscio cilindrico, NASA SP-8007', 'Cylindrical shell, NASA SP-8007')],
     ['R/t', fmt(r.rt, 0), '', r.rt > 1500 ? t('fuori dal campo della formula (R/t < 1500)', 'outside the formula range (R/t < 1500)') : '', r.rt > 1500 ? 'warn' : ''],
-    [t('Riduzione per le imperfezioni γ', 'Knockdown factor γ'), fmt(r.gam, 3), '', 'γ = 1 − 0,901·(1 − e^(−φ)), φ = √(R/t)/16 = ' + fmt(r.phi, 3)],
+    [t('Riduzione per le imperfezioni γ', 'Knockdown factor γ'), fmt(r.gam, 3), '', t('γ = 1 − 0,901·(1 − e^(−φ)), φ = √(R/t)/16 = ', 'γ = 1 − 0.901·(1 − e^(−φ)), φ = √(R/t)/16 = ') + fmt(r.phi, 3)],
     [t('Carico critico classico Pcl', 'Classical buckling load Pcl'), kN(r.Pcl), 'kN', '2πEt² / √(3(1 − ν²))'],
     [t('Carico ammissibile', 'Allowable load'), kN(r.Pall), 'kN', r.plast ? t('γ·σcl supera lo snervamento: il limite è σy·A', 'γ·σcl is above yield: the limit is σy·A') : 'γ·Pcl'],
     comp ? [t('Carico di progetto', 'Design load'), kN(o.fsU * g.Peq), 'kN', fz(o.fsU, 3) + ' · Peq, Peq = ' + kN(g.Peq) + ' kN · ' + esc(evn(g.ev))] : null,
@@ -1241,13 +1329,14 @@ function drawLoads() {
   const tx = (x, y, s, c, a) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + c + '" font-size="' + fs + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(s) + '</text>';
   const bd = body(o), top = Math.max(o.L, bd.y1);
   const yG = H - (nar ? 102 : 112), y0 = nar ? 62 : 50;
-  const sc = Math.min((yG - y0) / top, (nar ? 0.36 : 0.26) * W / bd.w), xc = Math.round(W * (nar ? 0.32 : 0.3));
+  const sc = Math.min((yG - y0) / top, (nar ? 0.36 : 0.26) * W / bd.w);
   const Y = z => yG - z * sc, rp = Math.max(o.R * sc, 6), bw = Math.max(bd.w * sc, 2.3 * rp);
+  const gw = Math.max(1.7 * rp, bw / 2) + 12;
+  const xc = nar ? Math.round(W * 0.32) : Math.max(Math.round(W * 0.3), Math.ceil(gw + 118));
   let s = head + esc(t('Schema dei carichi: ', 'Load diagram: ') + evn(g.ev)) + '"><defs>' + [['ldc', CY], ['ldg', GR]].map(([id, c]) => '<marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + c + '"/></marker>').join('') + '</defs>';
   // satellite (dietro), tubo e interfaccia incastrata
   s += '<rect x="' + (xc - bw / 2) + '" y="' + Y(bd.y1) + '" width="' + bw + '" height="' + (bd.y1 - bd.y0) * sc + '" fill="#0e141c" stroke="' + T3 + '" stroke-dasharray="4 3"/>';
   s += '<rect x="' + (xc - rp) + '" y="' + Y(o.L) + '" width="' + 2 * rp + '" height="' + o.L * sc + '" fill="#121a24" fill-opacity=".85" stroke="' + IC + '" stroke-width="1.5"/>';
-  const gw = Math.max(1.7 * rp, bw / 2) + 12;
   s += '<line x1="' + (xc - gw) + '" x2="' + (xc + gw) + '" y1="' + yG + '" y2="' + yG + '" stroke="' + T2 + '" stroke-width="2"/>';
   for (let x = xc - gw + 8; x <= xc + gw; x += 8) s += '<line x1="' + x + '" y1="' + (yG + 2) + '" x2="' + (x - 7) + '" y2="' + (yG + 9) + '" stroke="#414b57"/>';
   // baricentro e carichi d'inerzia

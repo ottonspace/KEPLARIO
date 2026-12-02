@@ -247,7 +247,7 @@ Il sito è pronto da pubblicare sul piano legale: ogni componente ha la sua font
 
 | Cosa | Licenza | Dove |
 | --- | --- | --- |
-| Codice dell'app (pagina, service worker, strumenti, icone e copertina, anelli di Saturno) | MIT, Copyright (c) 2026 Davide Ottoninuoto | `LICENSE` |
+| Codice dell'app (pagina, service worker, strumenti, icone e copertina, anelli di Saturno) | MIT, Copyright (c) 2026 Davide Ottoni | `LICENSE` |
 | three.js, satellite.js, Astronomy Engine | MIT | `LICENZE.txt` sezioni 2 e 11, intestazioni dentro `vendor/` |
 | Carattere B612 | SIL Open Font License 1.1 | `fonts/OFL.txt`, `LICENZE.txt` sezioni 3 e 12 |
 | Texture dei pianeti | CC BY 4.0, Solar System Scope (attribuzione obbligatoria) | `tex/CREDITI.txt`, `LICENZE.txt` sezioni 4 e 13 |

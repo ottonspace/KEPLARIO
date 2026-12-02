@@ -38,7 +38,7 @@ def dati_strutturati(titolo, en=False):
          'description': DESCRIZIONE_EN if en else DESCRIZIONE, 'applicationCategory': 'EducationalApplication', 'operatingSystem': 'Any (web browser)' if en else 'Qualsiasi (browser)',
          'inLanguage': ['it', 'en'], 'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
          'featureList': (['Orbit, position and speed of ~15,000 satellites', 'Solar-system probes with ground track', 'ISS and satellite passes over your location', 'Mission design: orbit, attitude, perturbations, power, links, launch windows'] if en else ['Orbita, posizione e velocità di oltre 15 000 satelliti', 'Sonde del sistema solare con traccia a terra', 'Passaggi della ISS e dei satelliti sopra il tuo luogo', 'Progetto di missione: orbita, assetto, disturbi, potenza, collegamenti, finestre di lancio']),
-         'image': SITO + 'icone/anteprima.jpg', 'author': {'@type': 'Person', 'name': 'Davide Ottoninuoto'}}
+         'image': SITO + 'icone/anteprima.jpg', 'author': {'@type': 'Person', 'name': 'Davide Ottoni'}}
     return json.dumps(d, ensure_ascii=False).replace('</', '<\\/')
 
 
@@ -88,7 +88,7 @@ def converti(pagina):
     def testata(en):
         tit, sott, desc, url = titolo, (SOTTOTITOLO_EN if en else SOTTOTITOLO), (DESCRIZIONE_EN if en else DESCRIZIONE), SITO + ('en/' if en else '')
         return '''<!doctype html>
-<!-- Keplario. Copyright (c) 2026 Davide Ottoninuoto, licenza MIT (file LICENSE). Librerie, caratteri, texture, modelli 3D e dati di terzi:
+<!-- Keplario. Copyright (c) 2026 Davide Ottoni, licenza MIT (file LICENSE). Librerie, caratteri, texture, modelli 3D e dati di terzi:
      fonti e licenze in LICENZE.txt. -->
 <html lang="%s"%s>
 <head>
@@ -142,7 +142,7 @@ img{max-width:100%%}
         c = corpo.replace('<!--L:it-->', '').replace('<!--L:en-->', '').replace('<!--/L-->', '')
         altra = 'it' if en else 'en'
         c = c.replace('<div class="al" data-l="%s">' % altra, '<div class="al" data-l="%s" hidden>' % altra)
-        if en: c = c.replace('>Esplora il cielo</button>', '>Explore the sky</button>').replace('>Visita guidata · 6 tappe</button>', '>Guided tour · 6 stops</button>')
+        if en: c = c.replace('>Apri il planetario 3D</button>', '>Open the 3D planetarium</button>').replace('>Esplora il cielo</button>', '>Explore the sky</button>').replace('>Visita guidata · 6 tappe</button>', '>Guided tour · 6 stops</button>')
         return c
     fai = lambda en: testata(en).replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="index,follow">\n<meta name="assistente" content="%s">' % ASSISTENTE, 1) + stile + '\n</head>\n<body>\n' + lingua(en).rstrip() + '\n</body>\n</html>\n'
     return fai(False), fai(True), n, avvisi

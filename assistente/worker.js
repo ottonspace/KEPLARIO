@@ -239,7 +239,9 @@ export default {
     const msgs = b && b.messages;
     if (!Array.isArray(msgs) || !msgs.length || msgs.length > MAX_MESSAGES || msgs[msgs.length - 1].role !== 'user') return json({ error: 'messages' }, 400, h);
     for (const m of msgs) if (!m || (m.role !== 'user' && m.role !== 'assistant') || !(typeof m.content === 'string' || Array.isArray(m.content))) return json({ error: 'messages' }, 400, h);
-    const ip = req.headers.get('CF-Connecting-IP') || 'x', isQuestion = typeof msgs[msgs.length - 1].content === 'string';
+    const lastC = msgs[msgs.length - 1].content;
+    const isToolStep = Array.isArray(lastC) && lastC.length > 0 && lastC.every(x => x && x.type === 'tool_result');
+    const ip = req.headers.get('CF-Connecting-IP') || 'x', isQuestion = !isToolStep;
     // Una domanda nuova conta nei limiti giornalieri; i passaggi di calcolo della stessa domanda no (altrimenti una domanda con 5 passaggi ne consumava 5 e riempiva il limite gratuito delle scritture KV).
     const lim = isQuestion ? await limit(env, ip) : (stepOk(ip) ? null : 'ip');
     if (lim) return json({ error: 'limit', scope: lim }, 429, h);

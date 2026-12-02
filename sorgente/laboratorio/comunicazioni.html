@@ -91,7 +91,7 @@ h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
         <div class="f"><label for="d" data-en="Distance">Distanza</label><input id="d" inputmode="decimal"><span class="u">km</span></div>
       </div>
       <div class="pnl" id="pS" style="order:3">
-        <h2 id="pSt">Satellite · trasmettitore</h2>
+        <h2 id="pSt" data-en="Spacecraft · transmits">Satellite · trasmette</h2>
         <div class="f" data-tx><label for="sP" data-en="Transmit power">Potenza trasmessa</label><input id="sP" inputmode="decimal"><span class="u">W</span></div>
         <div class="f" data-tx><label for="sPd" data-en="or in dBW">oppure in dBW</label><input id="sPd" inputmode="decimal"><span class="u">dBW</span></div>
         <div class="f" data-tx><label for="sLl" data-en="Line losses (cables, switches)">Perdite di linea (cavi, commutatori)</label><input id="sLl" inputmode="decimal"><span class="u">dB</span></div>
@@ -110,7 +110,7 @@ h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
         <p class="hint" data-en="Clear sky at 10° elevation takes about 0.2 dB in S band, 0.3 dB in X band and 1–2 dB in Ka band. Rain in Ka band can take many more.">Con cielo sereno a 10° di elevazione l'atmosfera toglie circa 0,2 dB in banda S, 0,3 dB in banda X e 1–2 dB in banda Ka. La pioggia in banda Ka può toglierne molti di più.</p>
       </div>
       <div class="pnl" id="pG" style="order:5">
-        <h2 id="pGt">Stazione a terra · ricevitore</h2>
+        <h2 id="pGt" data-en="Ground station · receives">Stazione a terra · riceve</h2>
         <div class="f" data-tx hidden><label for="gP" data-en="Transmit power">Potenza trasmessa</label><input id="gP" inputmode="decimal"><span class="u">W</span></div>
         <div class="f" data-tx hidden><label for="gPd" data-en="or in dBW">oppure in dBW</label><input id="gPd" inputmode="decimal"><span class="u">dBW</span></div>
         <div class="f" data-tx hidden><label for="gLl" data-en="Line losses (cables, switches)">Perdite di linea (cavi, commutatori)</label><input id="gLl" inputmode="decimal"><span class="u">dB</span></div>
@@ -229,8 +229,8 @@ h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
           <p class="why" data-en="Circular orbit. Give the radius or the altitude, or pick a constellation.">Orbita circolare. Dai il raggio o la quota, oppure scegli una costellazione.</p>
           <div class="f wide"><label for="rpre" class="vh" data-en="Constellation">Costellazione</label>
             <select id="rpre">
-              <option value="26561.75">GPS · 26 561,75 km</option>
-              <option value="29600.318">Galileo · 29 600,318 km</option>
+              <option value="26561.75" data-en="GPS · 26 561.75 km">GPS · 26 561,75 km</option>
+              <option value="29600.318" data-en="Galileo · 29 600.318 km">Galileo · 29 600,318 km</option>
               <option value="25508">GLONASS · 25 508 km</option>
               <option value="27906">BeiDou MEO · 27 906 km</option>
               <option value="6798">ISS · 6 798 km</option>
@@ -243,9 +243,9 @@ h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
         <div class="pnl">
           <h2 data-en="Signal">Segnale</h2>
           <div class="pre" id="nbands">
-            <button class="btn sm" type="button" data-f="1575.42">L1 1575,42</button>
-            <button class="btn sm" type="button" data-f="1227.6">L2 1227,60</button>
-            <button class="btn sm" type="button" data-f="1176.45">L5 1176,45</button>
+            <button class="btn sm" type="button" data-f="1575.42" data-en="L1 1575.42">L1 1575,42</button>
+            <button class="btn sm" type="button" data-f="1227.6" data-en="L2 1227.60">L2 1227,60</button>
+            <button class="btn sm" type="button" data-f="1176.45" data-en="L5 1176.45">L5 1176,45</button>
           </div>
           <div class="f"><label for="nf" data-en="Frequency">Frequenza</label><input id="nf" inputmode="decimal"><span class="u">MHz</span></div>
           <div class="f"><label for="nte" data-en="Timing error">Errore di tempo</label><input id="nte" inputmode="decimal"><span class="u">ns</span></div>
@@ -269,7 +269,7 @@ h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
       <div class="pnl">
         <h2 data-en="The link budget, in decibels">Il bilancio del collegamento, in decibel</h2>
         <p data-en="Powers multiply, so in decibels they add up. You start from the transmitter's power and add gains and losses until you get the power received (Friis equation):">Le potenze si moltiplicano, quindi in decibel si sommano. Parti dalla potenza del trasmettitore e aggiungi guadagni e perdite fino alla potenza ricevuta (equazione di Friis):</p>
-        <p class="fm">EIRP = P − L<sub>linea</sub> + G<sub>t</sub><br>L<sub>s</sub> = 20 log₁₀(4π d f / c)<br>C = EIRP − L<sub>s</sub> − L<sub>atm</sub> − L<sub>punt</sub> − L<sub>pol</sub> + G<sub>r</sub></p>
+        <p class="fm" data-en="EIRP = P − L<sub>line</sub> + G<sub>t</sub><br>L<sub>s</sub> = 20 log₁₀(4π d f / c)<br>C = EIRP − L<sub>s</sub> − L<sub>atm</sub> − L<sub>point</sub> − L<sub>pol</sub> + G<sub>r</sub>">EIRP = P − L<sub>linea</sub> + G<sub>t</sub><br>L<sub>s</sub> = 20 log₁₀(4π d f / c)<br>C = EIRP − L<sub>s</sub> − L<sub>atm</sub> − L<sub>punt</sub> − L<sub>pol</sub> + G<sub>r</sub></p>
         <p data-en="The free-space loss L<sub>s</sub> is not absorption: it is the power spreading over a sphere of radius d, seen through an antenna whose size scales with the wavelength. It is the biggest step on the scale: 150–170 dB for a satellite in low orbit, more than 300 dB for a probe at the edge of the Solar System.">La perdita nello spazio libero L<sub>s</sub> non è un assorbimento: è la potenza che si allarga su una sfera di raggio d, vista da un'antenna che cresce con la lunghezza d'onda. È il gradino più grande della scala: 150–170 dB per un satellite in orbita bassa, oltre 300 dB per una sonda ai confini del Sistema solare.</p>
         <p data-en="A dish of diameter D with efficiency η (0.55 is a typical value) has">Una parabola di diametro D con efficienza η (0,55 è un valore tipico) ha</p>
         <p class="fm">G = η (π D f / c)²  ·  θ<sub>3dB</sub> ≈ 70° λ / D</p>
@@ -278,7 +278,7 @@ h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
       <div class="pnl">
         <h2 data-en="Noise and margin">Rumore e margine</h2>
         <p data-en="The receiver adds thermal noise with density N<sub>0</sub> = k T<sub>s</sub>, where k = 1.380649·10⁻²³ J/K is Boltzmann's constant, −228.6 dBW/(K·Hz). T<sub>s</sub> gathers the noise of the sky seen by the antenna, of the cables and of the first amplifier. G/T sums up the receiving station in one number.">Il ricevitore aggiunge rumore termico con densità N<sub>0</sub> = k T<sub>s</sub>, dove k = 1,380649·10⁻²³ J/K è la costante di Boltzmann, −228,6 dBW/(K·Hz). T<sub>s</sub> raccoglie il rumore del cielo visto dall'antenna, dei cavi e del primo amplificatore. G/T riassume la stazione che riceve in un numero solo.</p>
-        <p class="fm">C/N<sub>0</sub> = EIRP − L<sub>s</sub> − L<sub>altre</sub> + G/T + 228,6  [dB·Hz]<br>E<sub>b</sub>/N<sub>0</sub> = C/N<sub>0</sub> − 10 log₁₀ R<sub>b</sub><br>margine = E<sub>b</sub>/N<sub>0</sub> − (E<sub>b</sub>/N<sub>0</sub>)<sub>richiesto</sub> − L<sub>impl</sub></p>
+        <p class="fm" data-en="C/N<sub>0</sub> = EIRP − L<sub>s</sub> − L<sub>other</sub> + G/T + 228.6  [dB·Hz]<br>E<sub>b</sub>/N<sub>0</sub> = C/N<sub>0</sub> − 10 log₁₀ R<sub>b</sub><br>margin = E<sub>b</sub>/N<sub>0</sub> − (E<sub>b</sub>/N<sub>0</sub>)<sub>req</sub> − L<sub>impl</sub>">C/N<sub>0</sub> = EIRP − L<sub>s</sub> − L<sub>altre</sub> + G/T + 228,6  [dB·Hz]<br>E<sub>b</sub>/N<sub>0</sub> = C/N<sub>0</sub> − 10 log₁₀ R<sub>b</sub><br>margine = E<sub>b</sub>/N<sub>0</sub> − (E<sub>b</sub>/N<sub>0</sub>)<sub>richiesto</sub> − L<sub>impl</sub></p>
         <p data-en="E<sub>b</sub>/N<sub>0</sub> is the energy of one bit over the noise density. Each modulation and code needs a minimum to keep errors below a given rate; for one wrong bit in 100 000 the typical values are 9.6 dB without coding, 4.4 dB with the convolutional code r = 1/2 K = 7, about 2.5 dB with Reed-Solomon plus convolutional, about 1 dB with LDPC or turbo codes at r = 1/2. The implementation loss covers real filters, synchronisation and quantisation. A margin of 3 dB is the usual minimum; doubling the data rate takes 3 dB away.">E<sub>b</sub>/N<sub>0</sub> è l'energia di un bit divisa per la densità di rumore. Ogni modulazione e codice chiede un minimo per tenere gli errori sotto una certa frequenza; per un bit sbagliato su 100 000 i valori tipici sono 9,6 dB senza codifica, 4,4 dB con il codice convoluzionale r = 1/2 K = 7, circa 2,5 dB con Reed-Solomon più convoluzionale, circa 1 dB con codici LDPC o turbo a r = 1/2. La perdita di implementazione copre filtri reali, sincronizzazione e quantizzazione. Un margine di 3 dB è il minimo abituale; raddoppiare la velocità dei dati toglie 3 dB.</p>
         <p data-en="The page solves for the empty field by turning the budget around: each quantity enters linearly in decibels.">La pagina ricava il campo vuoto rigirando il bilancio: in decibel ogni grandezza entra in modo lineare.</p>
       </div>
@@ -804,8 +804,17 @@ function satDir(o, c, tau) {   // direzione del satellite in coordinate three.js
   return [e[0], e[2], -e[1]];
 }
 function cov3(c, force) {
-  if (!c) return;
+  if (!c) {
+    if (C3) {
+      C3.c = null; C3.key = '';
+      C3.orbit.visible = C3.sat.visible = C3.fp.visible = C3.track.visible = false;
+      $('speed').textContent = '';
+    }
+    const svg = $('cv3').querySelector('svg.cov2d'); if (svg) svg.innerHTML = '';
+    return;
+  }
   if (!C3) { if (!K.has3D()) cov2D(); return; }
+  C3.orbit.visible = C3.sat.visible = C3.fp.visible = C3.track.visible = true;
   const key = [c.h, c.eps, c.inc, SAT ? SAT.norad : 0].join('|');
   if (!force && key === C3.key) return;
   const fresh = C3.key && key.split('|').slice(2).join() !== C3.key.split('|').slice(2).join();

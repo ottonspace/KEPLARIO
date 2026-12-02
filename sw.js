@@ -10,12 +10,14 @@
    Cambia VERSIONE solo per buttare via le copie vecchie (per esempio dopo aver tolto dei file). */
 'use strict';
 
-const VERSIONE = 'atlante-v2';
+const VERSIONE = 'atlante-v5';
 const BASE = new URL('./', self.location).href;          // cartella in cui vive il sito
 const INDICE = new URL('index.html', BASE).href, INDICE_EN = new URL('en/index.html', BASE).href;
 
 const FISSI = [
-  'index.html', 'en/index.html', 'manifest.webmanifest', 'LICENZE.txt',
+  'index.html', 'en/index.html',
+  'orbite.html', 'assetto.html', 'propulsione.html', 'strutture.html', 'comunicazioni.html', 'sistemi.html', 'calcolatore.html',
+  'manifest.webmanifest', 'LICENZE.txt',
   'vendor/three.min.js', 'vendor/OrbitControls.js', 'vendor/LineSegmentsGeometry.js', 'vendor/LineGeometry.js',
   'vendor/LineMaterial.js', 'vendor/LineSegments2.js', 'vendor/Line2.js', 'vendor/GLTFLoader.js', 'vendor/satellite.min.js', 'vendor/astronomy.browser.min.js',
   'fonts/b612-latin-400-normal.woff2', 'fonts/b612-latin-700-normal.woff2',
@@ -23,7 +25,7 @@ const FISSI = [
   'icone/icona.svg', 'icone/icona-32.png', 'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png', 'icone/icona-maschera-512.png',
   'tex/day.jpg', 'tex/night.jpg', 'tex/spec.jpg', 'tex/clouds.jpg', 'tex/sun.jpg', 'tex/mercury.jpg', 'tex/venus.jpg', 'tex/moon.jpg',
   'tex/mars.jpg', 'tex/jupiter.jpg', 'tex/saturn.jpg', 'tex/ring.png', 'tex/uranus.jpg', 'tex/neptune.jpg',
-  'data/stars.json', 'data/campo_marte.json',
+  'data/stars.json', 'data/campo_marte.json', 'data/citta.txt',
   'data/gravita_terra.json', 'data/gravita_luna.json', 'data/gravita_marte.json', 'data/gravita_venere.json',
 ];
 const VARIABILI = ['data/meta.json', 'data/active.txt', 'data/probes.json', 'data/lanci.json', 'data/meteo_spaziale.json'];
@@ -89,7 +91,8 @@ self.addEventListener('fetch', ev => {
   const rel = new URL(richiesta.url).pathname.slice(new URL(BASE).pathname.length);
   if (richiesta.mode === 'navigate') {                               // apertura della pagina: index.html o la versione inglese in en/
     if (rel === '' || rel === 'index.html') ev.respondWith(primaLaRete(ev, INDICE, 4000));
-    else if (rel === 'en/' || rel === 'en' || rel === 'en/index.html') ev.respondWith(primaLaRete(ev, INDICE_EN, 4000));
+    else if (rel === 'en') ev.respondWith(Response.redirect(BASE + 'en/' + new URL(richiesta.url).search, 302));
+    else if (rel === 'en/' || rel === 'en/index.html') ev.respondWith(primaLaRete(ev, INDICE_EN, 4000));
     else if (/^[a-z]+\.html$/.test(rel)) ev.respondWith(primaLaRete(ev, richiesta.url, 4000));   // pagine del laboratorio
     return;
   }

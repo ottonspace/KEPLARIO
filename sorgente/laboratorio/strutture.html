@@ -174,7 +174,7 @@ details.mp>summary:hover{color:var(--tx)}
         <p data-en="Rayleigh's method with the static deflected shape: k is the stiffness at the CG and c·mb the share of the tube mass that moves with it.">Metodo di Rayleigh con la deformata statica: k è la rigidezza nel baricentro, c·mb la parte della massa del tubo che si muove con lui.</p>
         <p class="fx">f = (1/2π)·√(k / (m + c·mb))</p>
         <p data-en="Lateral: bending plus shear. With hcg = L:">Laterale: flessione più taglio. Con hcg = L:</p>
-        <p class="fx">1/k = L³/(3EI) + L/(κGA) · c = 33/140 ≈ 0,24</p>
+        <p class="fx" data-en="1/k = L³/(3EI) + L/(κGA) · c = 33/140 ≈ 0.24">1/k = L³/(3EI) + L/(κGA) · c = 33/140 ≈ 0,24</p>
         <p data-en="with G = E / (2(1 + ν)) and κ = 0.5 for a thin tube. If the CG is above the tube (hcg > L), L³/3 becomes (hcg³ − (hcg − L)³)/3; if it is lower, only the part up to hcg works. Without shear this is the classic f = (1/2π)·√(3EI / ((m + 0.24·mb)·L³)), shown next to the result. Shear matters in short tubes.">con G = E / (2(1 + ν)) e κ = 0,5 per un tubo sottile. Se il baricentro sta sopra il tubo (hcg > L), L³/3 diventa (hcg³ − (hcg − L)³)/3; se sta più in basso lavora solo il tratto fino a hcg. Senza taglio si torna alla classica f = (1/2π)·√(3EI / ((m + 0,24·mb)·L³)), riportata accanto al risultato. Il taglio pesa nei tubi corti.</p>
         <p data-en="Axial: k = EA/L (EA/hcg if hcg &lt; L), c = 1/3. Launcher requirements apply to the satellite clamped at the interface, the same boundary condition as the model.">Assiale: k = EA/L (EA/hcg se hcg &lt; L), c = 1/3. I requisiti dei lanciatori valgono per il satellite incastrato all'interfaccia, lo stesso vincolo del modello.</p>
       </div>
@@ -184,7 +184,7 @@ details.mp>summary:hover{color:var(--tx)}
         <p data-en="Euler column. With a free top the load sits at the CG: if hcg > L the page solves x·tan x = L/(hcg − L) and uses K = π/x; if hcg &lt; L it uses K = 2·hcg/L. Type K to use your own.">Colonna di Eulero. Con la cima libera il carico sta nel baricentro: se hcg > L la pagina risolve x·tan x = L/(hcg − L) e usa K = π/x; se hcg &lt; L usa K = 2·hcg/L. Scrivi K per usare il tuo.</p>
         <p class="fx">Pcl = 2πEt² / √(3(1 − ν²))</p>
         <p data-en="Cylindrical shell under compression. Imperfections lower this load a lot; NASA SP-8007 gives the knockdown factor, valid for R/t &lt; 1500:">Guscio cilindrico compresso. Le imperfezioni abbassano molto questo carico; NASA SP-8007 dà il fattore di riduzione, valido per R/t &lt; 1500:</p>
-        <p class="fx">γ = 1 − 0,901·(1 − e^(−φ)) · φ = √(R/t) / 16</p>
+        <p class="fx" data-en="γ = 1 − 0.901·(1 − e^(−φ)) · φ = √(R/t) / 16">γ = 1 − 0,901·(1 − e^(−φ)) · φ = √(R/t) / 16</p>
         <p data-en="The allowable γ·Pcl is compared with Peq on the compressed side times KQ·KP·KM·FOSU (FOSU = 1.25 for buckling too, ECSS table 4-5). Using the compression knockdown for bending as well is on the safe side: for bending SP-8007 gives 0.731 instead of 0.901. If γ·σcl exceeds yield, the page uses yield as the limit.">Il carico ammissibile γ·Pcl si confronta con Peq sul lato compresso per KQ·KP·KM·FOSU (FOSU = 1,25 anche per l'instabilità, ECSS tab. 4-5). Usare la riduzione della compressione anche per la flessione va dalla parte della sicurezza: per la flessione SP-8007 dà 0,731 al posto di 0,901. Se γ·σcl supera lo snervamento, la pagina usa lo snervamento come limite.</p>
       </div>
       <div class="pnl">
@@ -585,7 +585,7 @@ function renderIns(o, r) {
   K.rows('o-ins', sizeRows(r).concat([
     ['#', t('Guscio cilindrico, NASA SP-8007', 'Cylindrical shell, NASA SP-8007')],
     ['R/t', fmt(r.rt, 0), '', r.rt > 1500 ? t('fuori dal campo della formula (R/t < 1500)', 'outside the formula range (R/t < 1500)') : '', r.rt > 1500 ? 'warn' : ''],
-    [t('Riduzione per le imperfezioni γ', 'Knockdown factor γ'), fmt(r.gam, 3), '', 'γ = 1 − 0,901·(1 − e^(−φ)), φ = √(R/t)/16 = ' + fmt(r.phi, 3)],
+    [t('Riduzione per le imperfezioni γ', 'Knockdown factor γ'), fmt(r.gam, 3), '', t('γ = 1 − 0,901·(1 − e^(−φ)), φ = √(R/t)/16 = ', 'γ = 1 − 0.901·(1 − e^(−φ)), φ = √(R/t)/16 = ') + fmt(r.phi, 3)],
     [t('Carico critico classico Pcl', 'Classical buckling load Pcl'), kN(r.Pcl), 'kN', '2πEt² / √(3(1 − ν²))'],
     [t('Carico ammissibile', 'Allowable load'), kN(r.Pall), 'kN', r.plast ? t('γ·σcl supera lo snervamento: il limite è σy·A', 'γ·σcl is above yield: the limit is σy·A') : 'γ·Pcl'],
     comp ? [t('Carico di progetto', 'Design load'), kN(o.fsU * g.Peq), 'kN', fz(o.fsU, 3) + ' · Peq, Peq = ' + kN(g.Peq) + ' kN · ' + esc(evn(g.ev))] : null,
@@ -672,13 +672,14 @@ function drawLoads() {
   const tx = (x, y, s, c, a) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + c + '" font-size="' + fs + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + esc(s) + '</text>';
   const bd = body(o), top = Math.max(o.L, bd.y1);
   const yG = H - (nar ? 102 : 112), y0 = nar ? 62 : 50;
-  const sc = Math.min((yG - y0) / top, (nar ? 0.36 : 0.26) * W / bd.w), xc = Math.round(W * (nar ? 0.32 : 0.3));
+  const sc = Math.min((yG - y0) / top, (nar ? 0.36 : 0.26) * W / bd.w);
   const Y = z => yG - z * sc, rp = Math.max(o.R * sc, 6), bw = Math.max(bd.w * sc, 2.3 * rp);
+  const gw = Math.max(1.7 * rp, bw / 2) + 12;
+  const xc = nar ? Math.round(W * 0.32) : Math.max(Math.round(W * 0.3), Math.ceil(gw + 118));
   let s = head + esc(t('Schema dei carichi: ', 'Load diagram: ') + evn(g.ev)) + '"><defs>' + [['ldc', CY], ['ldg', GR]].map(([id, c]) => '<marker id="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + c + '"/></marker>').join('') + '</defs>';
   // satellite (dietro), tubo e interfaccia incastrata
   s += '<rect x="' + (xc - bw / 2) + '" y="' + Y(bd.y1) + '" width="' + bw + '" height="' + (bd.y1 - bd.y0) * sc + '" fill="#0e141c" stroke="' + T3 + '" stroke-dasharray="4 3"/>';
   s += '<rect x="' + (xc - rp) + '" y="' + Y(o.L) + '" width="' + 2 * rp + '" height="' + o.L * sc + '" fill="#121a24" fill-opacity=".85" stroke="' + IC + '" stroke-width="1.5"/>';
-  const gw = Math.max(1.7 * rp, bw / 2) + 12;
   s += '<line x1="' + (xc - gw) + '" x2="' + (xc + gw) + '" y1="' + yG + '" y2="' + yG + '" stroke="' + T2 + '" stroke-width="2"/>';
   for (let x = xc - gw + 8; x <= xc + gw; x += 8) s += '<line x1="' + x + '" y1="' + (yG + 2) + '" x2="' + (x - 7) + '" y2="' + (yG + 9) + '" stroke="#414b57"/>';
   // baricentro e carichi d'inerzia
