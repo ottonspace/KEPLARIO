@@ -148,6 +148,10 @@ button{cursor:pointer}
 .fstat{position:sticky;top:-10px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin:-8px 0 -4px;padding:8px 0 6px;background:var(--pn)}
 .fstat .num{font-size:12px;color:var(--gr)}
 .fstat .sk{padding:3px 8px;font-size:12px}
+.fstat .fbt{display:flex;gap:6px}
+#btnSee{display:none}
+.fsum{flex-basis:100%;margin:0;font-size:12px;color:var(--tx2);line-height:1.35}
+.fsum:empty{display:none}
 .hd .fc{color:var(--tx3);font-weight:400;margin:0 auto 0 -2px}
 .rg{display:flex;flex-direction:column;gap:3px;padding:8px 0 7px;border-bottom:1px solid var(--ln)}
 .rg:first-child{padding-top:4px}
@@ -451,6 +455,7 @@ table.tb th:first-child,table.tb td:first-child{text-align:left}
   .left:not(.open)>.fold{display:none}
   .results{max-height:52svh}
   #btnFilters{display:block}
+  .left.open #btnSee{display:block}
   .view{grid-column:1;grid-row:2;margin-bottom:var(--cover,0px)}
   .bottom{grid-row:3;padding-top:5px;padding-bottom:5px}
   /* the object's pane and the tools are a sheet over the view, at three heights */
@@ -526,7 +531,7 @@ table.tb th:first-child,table.tb td:first-child{text-align:left}
       <button class="sk" id="btnFilters" aria-expanded="false">Elenco</button>
     </div>
     <div class="results" id="results" hidden></div>
-    <div class="fstat" id="fstat" hidden><span class="num" id="shown"></span><button class="sk" id="btnReset" type="button">Azzera filtri</button></div>
+    <div class="fstat" id="fstat" hidden><span class="num" id="shown"></span><span class="fbt"><button class="sk" id="btnSee" type="button">Vedi sul globo</button><button class="sk" id="btnReset" type="button">Azzera filtri</button></span><p class="fsum" id="fsum"></p></div>
     <div class="fold">
       <p class="hd">Corpo centrale <b id="cName">Terra</b></p>
       <dl class="facts" id="cFacts"></dl>
@@ -566,7 +571,7 @@ table.tb th:first-child,table.tb td:first-child{text-align:left}
         <label><input type="checkbox" id="chkInset" checked> Riquadro dell'assetto</label>
         <label><input type="checkbox" id="chkTrack"> Traccia a terra dell'oggetto scelto</label>
         <label><input type="checkbox" id="chkMap"> Traccia a terra in 2D (mappa)</label>
-        <label title="Traiettoria da JPL Horizons: piena fino all'istante simulato, tratteggiata dopo, con sorvoli e arrivi"><input type="checkbox" id="chkReal" checked> Percorso reale dell'oggetto scelto</label>
+        <label title="Traiettoria da JPL Horizons: piena fino all'istante simulato, tratteggiata dopo, con sorvoli e arrivi"><input type="checkbox" id="chkReal"> Percorso reale dell'oggetto scelto</label>
         <label title="Il percorso reale di ogni sonda di cui ci sono i dati, in colore tenue"><input type="checkbox" id="chkRealAll"> Percorsi reali di tutte le sonde</label>
         <label><input type="checkbox" id="chkAxes"> Assi inerziali equatoriali</label>
       </div>
@@ -2779,7 +2784,7 @@ const I18N_EN={"Sole":"Sun","Mercurio":"Mercury","Venere":"Venus","Terra":"Earth
 /* frasi della mappa del cielo, della ricerca dei luoghi e correzioni della traduzione */ Object.assign(I18N_EN,{"Il cielo visto dal satellite, centrato su": "The sky seen from the satellite, centred on", "zenit (+x)": "zenith (+x)", "zenit": "zenith", "velocità": "velocity", "normale": "normal", "Mappa del cielo vista dal satellite": "Sky map seen from the satellite", "Sole adesso": "Sun now", "bordo: direzione opposta (180°)": "edge: opposite direction (180°)", "percorso del Sole nell'intervallo (freccia: verso del moto)": "path of the Sun over the interval (arrow: direction of motion)", "tratti in cui acceca un sensore": "stretches where it blinds a sensor", "nascosto dietro": "hidden behind", "percorso della Luna": "path of the Moon", "vista adesso (bordo chiaro: illuminato)": "seen now (light edge: sunlit)", "esclusione dal Sole": "Sun exclusion", "esclusione dalla parte illuminata": "exclusion from the sunlit limb", "esclusione dalla Luna": "Moon exclusion", "Come leggerlo: è il cielo come lo vedrebbe un osservatore sul satellite. Il centro è la direzione scelta sopra; ogni cerchio grigio è 30° più lontano, il cerchio pieno a 90° divide il cielo davanti da quello dietro, il bordo è la direzione opposta. I cerchi tratteggiati attorno al centro sono gli angoli di esclusione del sensore scelto: se il Sole entra nel cerchio giallo, il bordo illuminato del pianeta in quello azzurro o la Luna in quello grigio, il sensore è accecato (tratti rossi).": "How to read it: this is the sky as an observer on the satellite would see it. The centre is the direction chosen above; each grey circle is 30° farther away, the solid circle at 90° separates the sky in front from the sky behind, and the edge is the opposite direction. The dashed circles around the centre are the exclusion angles of the chosen sensor: if the Sun enters the yellow circle, the planet's sunlit limb the light-blue one or the Moon the grey one, the sensor is blinded (red stretches).", "Per ogni sensore montato su un asse del corpo: angolo dal Sole, che qui è il corpo centrale, confrontato con l'esclusione dal Sole. ": "For each sensor mounted on a body axis: angle from the Sun, which here is the central body, compared with the Sun exclusion. ", " e da tutto il suo disco": " and from its whole disc", " e dalla Luna": " and from the Moon", ", confrontati con gli angoli di esclusione. ": ", compared with the exclusion angles. ", "Luogo": "Place", "Cerca una città (es. Milano)": "Search for a city (e.g. London)", "Nessun luogo trovato: scrivi le coordinate qui sotto.": "No place found: type the coordinates below.", "la mia posizione": "my position", "Cerco la posizione…": "Finding the position…", "Usa la mia posizione": "Use my position", "La posizione si può chiedere solo da una pagina sicura (https): cerca la città o scrivi le coordinate.": "The position can only be requested from a secure page (https): search for the city or type the coordinates.", "Questo browser non dà la posizione: cerca la città o scrivi le coordinate.": "This browser does not give the position: search for the city or type the coordinates.", "Qui la pagina è incorporata in un'altra (per esempio un'anteprima) che non le concede la posizione: cerca la città o scrivi le coordinate; sul sito il pulsante funziona.": "Here the page is embedded in another one (for example a preview window) that does not allow it the position: search for the city or type the coordinates; on the website the button works.", "Permesso negato: consenti la posizione per questo sito nelle impostazioni del browser (sul telefono anche nelle impostazioni di sistema), oppure cerca la città.": "Permission denied: allow location for this site in the browser settings (on a phone also in the system settings), or search for the city.", "La posizione non è arrivata in tempo: riprova all'aperto o cerca la città.": "The position did not arrive in time: try again outdoors or search for the city.", "Posizione non disponibile: controlla che la localizzazione del dispositivo sia accesa, oppure cerca la città.": "Position not available: check that the device's location service is on, or search for the city.", "), senza manovre. ": "), without manoeuvres. ", " alle ": " at ", " verso ": " towards ", "prima dell'istante simulato": "before the simulated instant", "dopo dell'istante simulato": "after the simulated instant", "Per ": "For ", "Attorno al Sole": "Around the Sun", "Origine della matrice d'inerzia": "Origin of the inertia matrix", "Installa Keplario come applicazione su questo dispositivo": "Install Keplario as an app on this device", "Keplario mostra in 3D": "Keplario shows in 3D"});
 Object.assign(I18N_EN,{"I TLE si aggiornano da soli una volta al giorno. Puoi caricare a mano, o trascinare sulla vista, un file TLE (tre righe) o CCSDS:": "TLEs update themselves once a day. You can load by hand, or drop on the view, a TLE file (three lines) or a CCSDS file:", "(effemeride: diventa un oggetto da vedere e confrontare con SGP4),": "(ephemeris: becomes an object to view and compare with SGP4),", "(assetto: si applica all'oggetto scelto),": "(attitude: applied to the selected object),", "(uno stato: diventa una missione),": "(one state: becomes a mission),", "(elementi medi in KVN, XML, JSON o CSV: sostituiscono il catalogo).": "(mean elements in KVN, XML, JSON or CSV: replace the catalogue).", " arriva con ": " arrives with ", "dB, con L": "dB, with L", "missione GRAIL": "GRAIL mission", "dal Planetary Data System": "from the Planetary Data System", "; sistema tide-free": "; tide-free system", "Magellan e Pioneer Venus Orbiter": "Magellan and Pioneer Venus Orbiter"});
 /* frasi della schermata di avvio, della scheda di presentazione e delle spiegazioni dei comandi */ Object.assign(I18N_EN,{", come nelle pagine Assetto e Missione.":", as in the Attitude and Mission pages.","Info":"About","Cos'è Keplario, scorciatoie e scene pronte":"What Keplario is, shortcuts and ready-made scenes","Tempo coordinato universale":"Coordinated Universal Time","Velocità della simulazione":"Simulation speed","Data degli elementi orbitali (TLE) in uso":"Date of the orbital elements (TLE) in use","LVLH: terna con asse radiale (zenit), trasversale (verso la velocità) e normale all'orbita":"LVLH: frame with radial (zenith), along-track and orbit-normal axes","Vista 3D del sistema solare e dei satelliti in orbita. Frecce per ruotare, più e meno per lo zoom.":"3D view of the solar system and the satellites in orbit. Arrow keys rotate, plus and minus zoom."});
-/* filtri del catalogo: mission, elementi orbitali, stato */ Object.assign(I18N_EN,{"Azzera filtri":"Reset filters","Solo eliosincrone":"Sun-synchronous only","Elementi orbitali":"Orbital elements"});
+/* filtri del catalogo: mission, elementi orbitali, stato */ Object.assign(I18N_EN,{"Azzera filtri":"Reset filters","Vedi sul globo":"See on the globe","Solo eliosincrone":"Sun-synchronous only","Elementi orbitali":"Orbital elements"});
 const LANG=(()=>{ const h=(location.hash||'').slice(1).split('-'); if(h.includes('en')) return 'en'; if(h.includes('it')) return 'it';
   const q=(location.search.match(/[?&]lang=(en|it)\b/)||[])[1]; if(q) return q; if(document.documentElement.getAttribute('data-lang')==='en') return 'en';
   try{ const s=localStorage.getItem('atlante-lingua'); if(s==='en'||s==='it') return s; }catch(e){} return /^it\b/i.test(navigator.language||'it')?'it':'en'; })();
@@ -3096,7 +3101,7 @@ const axes=(function(){ const g=new THREE.Group(), mk=(v,col)=>{ g.add(new THREE
   mk(new THREE.Vector3(1,0,0),0xff5d52); mk(new THREE.Vector3(0,0,-1),0x58e07f); mk(new THREE.Vector3(0,1,0),0x35d4f2); g.visible=false; scene.add(g); return g; })();
 
 // --- point clouds (constant size on screen)
-const ptVS=LD_V+'attribute float size;attribute vec3 color;varying vec3 vC;uniform float uPR;uniform float uBoost;void main(){vC=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_PointSize=size*uPR*uBoost;'+LD_VM+'}';
+const ptVS=LD_V+'attribute float size;attribute vec3 color;varying vec3 vC;uniform float uPR;uniform float uBoost;void main(){vC=color;if(size<=0.0){gl_Position=vec4(2.0,2.0,2.0,1.0);gl_PointSize=0.0;return;}gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_PointSize=size*uPR*uBoost;'+LD_VM+'}';   // size 0 (filtered out): outside the clip volume, since many GPUs still draw a 1 px point for a size of 0
 const ptFS=LD_F+'varying vec3 vC;uniform float uAlpha;void main(){'+LD_FM+'float d=length(gl_PointCoord-0.5);if(d>0.5)discard;gl_FragColor=vec4(vC,smoothstep(0.5,0.3,d)*uAlpha);}';
 const satMat=new THREE.ShaderMaterial({uniforms:{uPR:{value:1},uBoost:{value:1},uAlpha:{value:0.95}},transparent:true,depthWrite:false,vertexShader:ptVS,fragmentShader:ptFS});
 const probeMat=new THREE.ShaderMaterial({uniforms:{uPR:{value:1},uBoost:{value:1},uAlpha:{value:1}},transparent:true,depthWrite:false,vertexShader:ptVS,fragmentShader:ptFS});
@@ -3124,7 +3129,7 @@ function fatLine(width,fade,parent,rgb,cap,dashed){ const NC=cap||N_ORB;
     // f: fraction of revolution ahead of the object (0 = here, 1 = back here): the colour fades along the direction of motion
     set(i,x,y,z,f){ const a=this.arr, o=this.o; x-=o.x; y-=o.y; z-=o.z; if(i<NC){ a[6*i]=x; a[6*i+1]=y; a[6*i+2]=z; } if(i>0){ a[6*i-3]=x; a[6*i-2]=y; a[6*i-1]=z; }
       if(fade&&f!=null){ const k=1-0.7*f, c=this.col, r=rgb[0]*k, g=rgb[1]*k, b=rgb[2]*k; if(i<NC){ c[6*i]=r; c[6*i+1]=g; c[6*i+2]=b; } if(i>0){ c[6*i-3]=r; c[6*i-2]=g; c[6*i-1]=b; } } },
-    tint(r,g,b,w,op){ const c=this.col; for(let i=0;i<c.length;i+=3){ c[i]=r; c[i+1]=g; c[i+2]=b; } mat.linewidth=w; mat.opacity=op; geo.attributes.instanceColorStart.data.needsUpdate=true; },
+    tint(r,g,b,w,op){ rgb=[r,g,b]; const c=this.col; for(let i=0;i<c.length;i+=3){ c[i]=r; c[i+1]=g; c[i+2]=b; } mat.linewidth=w; mat.opacity=op; geo.attributes.instanceColorStart.data.needsUpdate=true; },
     commit(n){ geo.instanceCount=Math.max(0,n-1); geo.attributes.instanceStart.data.needsUpdate=true; if(fade) geo.attributes.instanceColorStart.data.needsUpdate=true; if(dashed&&n>1) l.computeLineDistances(); }};
 }
 /* Sampling of one revolution, as offsets in [−½, ½] of a revolution around the object: the object sits in the middle of
@@ -3361,7 +3366,16 @@ function passes(i){ const s=sats[i]; if(!regOn[s.regime]||(grpSel!=='all'&&s.gro
   for(let j=0;j<ACT.length;j++){ const a=ACT[j], v=a.arr[i]; if(a.wrap?!(v>=a.lo||v<=a.hi):!(v>=a.lo&&v<=a.hi)) return 0; } return 1; }
 function applyFilter(){ if(tdepOn) calcDyn(DYN.r,DYN.a,DYN.v); for(let i=0;i<N;i++) vis[i]=passes(i); if(sel&&sel.t==='sat') vis[sel.i]=1; refreshSizes(); }
 function filtersActive(){ if(grpSel!=='all'||misN||ssoOn||ACT.length) return true; for(let i=0;i<regOn.length;i++) if(!regOn[i]) return true; return false; }
-function updateFstat(){ const b=$('fstat'); if(b) b.hidden=!(centre==='earth'&&N&&filtersActive()); }
+function updateFstat(){ const b=$('fstat'); if(b) b.hidden=!(centre==='earth'&&N&&filtersActive()); if(b&&!b.hidden) $('fsum').textContent=filterWords(); }
+// the filters in force, in a line: «LEO · Navigazione · Inclinazione i 97–99°»
+function filterWords(){ const o=[], lab=b=>{ const t=b.firstChild; return t&&t.nodeType===3?t.textContent.trim():b.textContent.trim(); };
+  if(regOn.some(x=>!x)) $('regimes').querySelectorAll('button[aria-pressed="true"]').forEach(b=>o.push(REG[+b.dataset.i].k));
+  if(grpSel!=='all') $('groups').querySelectorAll('button[aria-pressed="true"]').forEach(b=>o.push(lab(b)));
+  if(misN) $('missions').querySelectorAll('button[aria-pressed="true"]').forEach(b=>o.push(lab(b)));
+  for(const q of QS){ const R=RG[q.k]; if(!R||(R.lo==null&&R.hi==null)) continue; const u=q.u?(q.u==='°'?'°':' '+q.u):'';
+    o.push(L2(q.it,q.en)+' '+(R.lo!=null&&R.hi!=null?qFmtT(q,R.lo)+'–'+qFmtT(q,R.hi):R.lo!=null?'≥ '+qFmtT(q,R.lo):'≤ '+qFmtT(q,R.hi))+u); }
+  if(ssoOn) o.push(L2('solo eliosincrone','Sun-synchronous only'));
+  return o.join(' · '); }
 function setBadge(id,n){ const e=$(id); e.hidden=!n; e.textContent=n?'· '+n:''; }
 // something changed in any filter: rebuild the list of ranges in force, the counts in the fold headers, and apply
 function filtersChanged(){ ACT=[]; DYN={r:false,a:false,v:false};
@@ -3542,7 +3556,9 @@ function jumpTo(jt){ simMs=prevSim=utcMsOfJt(jt); liveLock=false; playing=false;
 
 /* ---- the real path in the 3D view: solid up to the simulated instant, dashed after it; each phase anchored on its centre body ---- */
 const RPG=new THREE.Group(); scene.add(RPG);
-const RP_ROLE={hi:{c:[0.91,0.92,0.94],w:1.8,op:0.9},lo:{c:[0.5,0.58,0.67],w:1.3,op:0.6}};
+const RP_ROLE={hi:{c:[0.82,0.87,0.93],w:1.4,op:0.85},lo:{c:[0.5,0.58,0.67],w:1.1,op:0.45}};
+// the selected path fades with age: full colour on the last stretch, down to 30% on what was flown long before (one stretch = a quarter of the phase, at least 30 days)
+const rpAge=(q,jt,ti)=>{ const A=Math.max(30,0.25*(q.t[q.m-1]-q.t[0])), x=(jt-ti)/A; return x<0?0:x>1?1:x; };
 let rpKey='', rpVis=[], rpTickN=0, lastRp=0;
 const EV_CAP=400, evPos=new Float32Array(EV_CAP*3), evCol=new Float32Array(EV_CAP*3), evSz=new Float32Array(EV_CAP);
 const evGeo=new THREE.BufferGeometry(); evGeo.setAttribute('position',new THREE.BufferAttribute(evPos,3)); evGeo.setAttribute('color',new THREE.BufferAttribute(evCol,3)); evGeo.setAttribute('size',new THREE.BufferAttribute(evSz,1)); evGeo.setDrawRange(0,0);
@@ -3565,8 +3581,8 @@ function rpRot(q){ for(let i=0;i<q.m;i++){ toEqd(q.rel[3*i],q.rel[3*i+1],q.rel[3
 const rpT=[0,0,0];
 function rpDraw(e,hi,jt){ const R=hi?RP_ROLE.hi:RP_ROLE.lo, P=rpParts(e);
   for(const q of P){ const t=q.t, m=q.m;
-    if(!q.past){ const cap=m+2; q.past=fatLine(R.w,false,RPG,R.c,cap); q.fut=fatLine(R.w,false,RPG,R.c,cap,true); }
-    if(q.role!==R){ q.past.tint(R.c[0],R.c[1],R.c[2],R.w,R.op); q.fut.tint(R.c[0],R.c[1],R.c[2],R.w,R.op*0.85); q.role=R; q.key=''; }
+    if(!q.past){ const cap=m+2; q.past=fatLine(R.w,true,RPG,R.c,cap); q.fut=fatLine(R.w,false,RPG,R.c,cap,true); }
+    if(q.role!==R){ q.past.tint(R.c[0],R.c[1],R.c[2],R.w,R.op); q.fut.tint(R.c[0],R.c[1],R.c[2],R.w*0.85,R.op*0.55); q.role=R; q.key=''; }
     if(!(Math.abs(rotMs-q.rotAt)<2.6e9)){ rpRot(q); q.key=''; }   // first time, or the equator of date has moved on (30 days)
     let idx=-1; if(jt>=t[0]){ if(jt>=t[m-1]) idx=m-1; else { let lo=0, hi2=m-1; while(hi2-lo>1){ const mid=(lo+hi2)>>1; if(t[mid]<=jt) lo=mid; else hi2=mid; } idx=lo; } }
     const inside=jt>=t[0]&&jt<=t[m-1], key=idx+'|'+(hi?jt:inside&&idx<m-1?Math.round((jt-t[idx])/(t[idx+1]-t[idx])*20):0);
@@ -3575,7 +3591,7 @@ function rpDraw(e,hi,jt){ const R=hi?RP_ROLE.hi:RP_ROLE.lo, P=rpParts(e);
       if(inside){ trjEval(q.f,jt,rpT); if(e.aux.length&&trjCorr(e,jt,cbD)){ rpT[0]+=cbD[0]; rpT[1]+=cbD[1]; rpT[2]+=cbD[2]; } toEqd(rpT[0],rpT[1],rpT[2],tA); nx=tA[0]*KM; ny=tA[2]*KM; nz=-tA[1]*KM; }
       if(hi){ if(inside){ ox=nx; oy=ny; oz=nz; } else { const j=jt<t[0]?0:m-1; ox=sx[3*j]; oy=sx[3*j+1]; oz=sx[3*j+2]; } }
       const A1=q.past, B1=q.fut; A1.begin(ox,oy,oz); B1.begin(ox,oy,oz);
-      let np=0; for(let i=0;i<=idx;i++) A1.set(np++,sx[3*i],sx[3*i+1],sx[3*i+2]); if(inside&&idx>=0) A1.set(np++,nx,ny,nz);
+      let np=0; for(let i=0;i<=idx;i++) A1.set(np++,sx[3*i],sx[3*i+1],sx[3*i+2],hi?rpAge(q,jt,t[i]):null); if(inside&&idx>=0) A1.set(np++,nx,ny,nz,hi?0:null);
       let nf=0; if(inside&&idx<m-1) B1.set(nf++,nx,ny,nz); for(let i=idx+1;i<m;i++) B1.set(nf++,sx[3*i],sx[3*i+1],sx[3*i+2]);
       A1.commit(np); B1.commit(nf); A1.line.visible=np>=2; B1.line.visible=nf>=2; } } }
 function rpSelProbe(){ return sel&&sel.t==='probe'&&sel.p.type!=='des'&&sel.p.type!=='eph'?sel.p:null; }
@@ -4417,9 +4433,11 @@ function updateHover(){
 function place(el,v,dx,dy,occ){
   tmpV.copy(v); if(occ&&behindCentre(tmpV)){ el.style.visibility='hidden'; return null; } tmpV.project(camera);
   if(!(tmpV.z<1&&Math.abs(tmpV.x)<1.02&&Math.abs(tmpV.y)<1.02)){ el.style.visibility='hidden'; return null; }
-  const x=(tmpV.x*0.5+0.5)*view.clientWidth, y=(0.5-tmpV.y*0.5)*view.clientHeight, lx=x+dx, ly=y+dy, topMin=mqPhone.matches&&el.tagName==='BUTTON'?52:6;
-  if(lx<6||lx>view.clientWidth-38||ly<topMin||ly>view.clientHeight-18){ el.style.visibility='hidden'; return null; }
-  el.style.visibility=''; el.style.transform='translate('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px)'; return [x,y];
+  const W=view.clientWidth, x=(tmpV.x*0.5+0.5)*W, y=(0.5-tmpV.y*0.5)*view.clientHeight, ly=y+dy, topMin=mqPhone.matches&&el.tagName==='BUTTON'?52:6;
+  if(el._wt!==el.textContent||!el._w){ const w=el.offsetWidth; if(w){ el._wt=el.textContent; el._w=w; } }   // width measured again only when the text changes
+  let lx=x+dx; if(dx>=0&&el._w&&lx+el._w>W-6&&x-dx-el._w>=6) lx=x-dx-el._w;   // past the right edge: on the other side of the point
+  if(lx<6||lx>W-38||ly<topMin||ly>view.clientHeight-18){ el.style.visibility='hidden'; return null; }
+  el.style.visibility=''; el.style.transform='translate('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px)'; return [lx-dx,y];   // shifted with the name, so that the callers' clash boxes follow it
 }
 const bodyLabs={};
 function buildBodyLabels(){ const box=$('labels'); for(const k of NAV.concat(JMOONS)){ const b=document.createElement('button'); b.className='blab'; b.style.setProperty('--c',BODY[k].col); b.innerHTML='<i></i>'+esc(BODY[k].name); b.tabIndex=-1;
@@ -4962,7 +4980,7 @@ function loadDesigns(){ try{ const d=JSON.parse(localStorage.getItem('atlante-mi
 function setProbes(){
   probes=baseProbes.concat(designs,imported); probeById={}; probes.forEach(p=>probeById[p.id]=p);
   pPos=new Float32Array(Math.max(1,probes.length)*3); const col=new Float32Array(pPos.length), sz=new Float32Array(Math.max(1,probes.length)).fill(5);
-  probes.forEach((p,i)=>{ const d=p.type==='des', f=p.type==='eph'; col[3*i]=f?0.21:1; col[3*i+1]=d?0.384:f?0.83:1; col[3*i+2]=d?0.831:f?0.95:1; if(d||f) sz[i]=6; if(p._pz) sz[i]=0; });
+  probes.forEach((p,i)=>{ const d=p.type==='des', f=p.type==='eph'; col[3*i]=d?0.663:f?0.21:1; col[3*i+1]=d?0.584:f?0.83:1; col[3*i+2]=f?0.95:1; /* designs in --mg #a995ff */ if(d||f) sz[i]=6; if(p._pz) sz[i]=0; });
   if(probePoints){ scene.remove(probePoints); probePoints.geometry.dispose(); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pPos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.setAttribute('size',new THREE.BufferAttribute(sz,1));
   probePoints=new THREE.Points(g,probeMat); probePoints.frustumCulled=false; probePoints.renderOrder=6; probePoints.visible=probes.length>0; scene.add(probePoints);
@@ -5820,6 +5838,7 @@ gl_FragColor=vec4(col,1.0);}`});
   apply(); addEventListener('resize',apply); })(); $('toolsClose').onclick=()=>setTools(false);
 $('tools').querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{ showToolsTab(b.dataset.tl); sheetAtLeast('half'); });
 $('btnFilters').onclick=()=>{ const o=$('left').classList.toggle('open'); $('btnFilters').setAttribute('aria-expanded',String(o)); };
+$('btnSee').onclick=()=>{ $('left').classList.remove('open'); $('btnFilters').setAttribute('aria-expanded','false'); };   // phone: close the panel and look at the satellites that pass
 $('chkTrack').onchange=()=>{ trk.line.visible=!!sel&&sel.t==='sat'&&$('chkTrack').checked; pTrk.line.visible=!!sel&&sel.t==='probe'&&sel.p.type!=='L'&&sel.p.c!=='sun'&&$('chkTrack').checked; lastOrb=0; };
 $('chkReal').onchange=$('chkRealAll').onchange=()=>{ rpKey=''; };
 $('chkMap').onchange=()=>{ lastOrb=0; if(!$('chkMap').checked) $('map2').hidden=true; };
@@ -6074,7 +6093,7 @@ function frame(now){
   for(const k in meshes){ bodyScene(k,meshes[k].position); if(BODY[k].ab) orientBody(k); }
   const gs=Math.max(696*9,tmpW.distanceTo(camera.position)*0.035); sunGlow.position.copy(tmpW); sunGlow.scale.set(gs,gs,1);
   orbitsG.position.copy(tmpW); moonOrbG.position.copy(earthAnchor.position);
-  const earthPx=R_E*pxPerUnit(earthAnchor.position.distanceTo(camera.position)); satsShown=earthPx>5;
+  const earthPx=R_E*pxPerUnit(earthAnchor.position.distanceTo(camera.position)); satsShown=earthPx*6.61>6; /* hidden only when even the geostationary ring is a few pixels wide */
   if(N){ if(jumped) propagateAll(); else if(playing&&satsShown) propagateSome(speed>60?8:5);
     if(sel&&sel.t==='sat') propOne(sel.i,jd,simMs);
     satPoints.visible=satsShown; if(satsShown) extrapolate(); }
