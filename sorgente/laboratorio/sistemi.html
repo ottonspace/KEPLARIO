@@ -284,7 +284,7 @@
         <p data-en="N batteries share the eclipse load; n = 0.9 is the battery-to-load efficiency (SMAD). The depth of discharge comes from the cycles: the page interpolates on the logarithm of the cycles between these points and keeps the end value outside them.">N batterie si dividono il carico dell'eclissi; n = 0,9 è il rendimento fra batteria e carichi (SMAD). La profondità di scarica viene dai cicli: la pagina interpola nel logaritmo dei cicli fra questi punti e fuori tiene il valore estremo.</p>
         <table class="tbl"><thead><tr><th data-en="Chemistry">Chimica</th><th class="num" data-en="Cycles">Cicli</th><th class="num">DoD</th><th data-en="Source">Fonte</th></tr></thead><tbody>
           <tr><td data-en="lithium-ion">ioni di litio</td><td class="num">60 000</td><td class="num">20 %</td><td>Saft VES 180, 2008</td></tr>
-          <tr><td data-en="lithium-ion">ioni di litio</td><td class="num" data-en="≈ 1,600 (18 years GEO)">≈ 1 600 (18 anni GEO)</td><td class="num">80 %</td><td>Saft VES 180, 2008</td></tr>
+          <tr><td data-en="lithium-ion">ioni di litio</td><td class="num" data-en="≈ 1 600 (18 years GEO)">≈ 1 600 (18 anni GEO)</td><td class="num">80 %</td><td>Saft VES 180, 2008</td></tr>
           <tr><td data-en="nickel-hydrogen">nichel-idrogeno</td><td class="num">30 000</td><td class="num">40 %</td><td>NASA GSFC PD-ED-1109</td></tr>
           <tr><td data-en="nickel-hydrogen">nichel-idrogeno</td><td class="num">1 000</td><td class="num">60 %</td><td>NASA GSFC PD-ED-1109</td></tr>
         </tbody></table>
@@ -302,8 +302,8 @@
         <p data-en="Maturity margins per unit (ESA, Margin philosophy for science assessment studies, SRE-PA/2011.097, 2012): 5 % if it is ready (categories A and B of ECSS-E-HB-10-02A), 10 % with minor changes (C), 20 % if new or heavily changed (D). On top of the dry mass with these margins goes a 20 % system margin. Power: 20 % system margin on the nominal power.">Margini di maturità per apparato (ESA, Margin philosophy for science assessment studies, SRE-PA/2011.097, 2012): 5 % se è già pronto (categorie A e B di ECSS-E-HB-10-02A), 10 % con piccole modifiche (C), 20 % se è nuovo o molto modificato (D). Sopra la massa a secco con questi margini va un margine di sistema del 20 %. Potenza: margine di sistema del 20 % sulla potenza nominale.</p>
         <p data-en="Δv: 5 % on manoeuvres computed precisely, 100 % on orbit keeping estimated for the whole life (ESA). Propellant from the rocket equation, starting from the dry mass with margins, plus 2 % residuals:">Δv: 5 % sulle manovre calcolate con precisione, 100 % sul mantenimento dell'orbita stimato per tutta la vita (ESA). Propellente con l'equazione del razzo dalla massa a secco con i margini, più il 2 % di residui:</p>
         <p class="fx" data-en="mp = 1.02 · ms · (e^(Δv / (Isp g₀)) − 1)">mp = 1,02 · ms · (e^(Δv / (Isp g₀)) − 1)</p>
-        <p data-en="«Estimate the subsystems» splits the dry mass with SMAD's typical shares (1999, appendix A), in % of the dry mass:">«Stima i sottosistemi» divide la massa a secco con le quote tipiche di SMAD (1999, appendice A), in % della massa a secco:</p>
-        <table class="tbl"><thead><tr><th></th><th class="num" data-en="no prop.">senza prop.</th><th class="num" data-en="LEO">bassa</th><th class="num" data-en="high">alta</th><th class="num" data-en="planet.">planet.</th></tr></thead><tbody id="smadT"></tbody></table>
+        <p data-en="“Estimate the subsystems” splits the dry mass with SMAD's typical shares (1999, appendix A), in % of the dry mass:">«Stima i sottosistemi» divide la massa a secco con le quote tipiche di SMAD (1999, appendice A), in % della massa a secco:</p>
+        <table class="tbl"><thead><tr><th></th><th class="num" data-en="no prop.">senza prop.</th><th class="num" data-en="LEO">bassa</th><th class="num" data-en="high">alta</th><th class="num" data-en="planetary">planet.</th></tr></thead><tbody id="smadT"></tbody></table>
       </div>
       <div class="pnl">
         <h2 data-en="Assumptions and limits">Ipotesi e limiti</h2>
@@ -490,7 +490,7 @@ function placeOrbit(m) { if (m === 'pow' || m === 'th') { const f = $('f-' + m),
 /* ---------- orbita in comune ---------- */
 let satEl = null, satAuto = '';
 function orbitIn(W, I) {
-  const h = fld('h', null, 0, v => v > 0 && v < 1e6, W, t(`La quota va da 0 a 1 000 000 km.`, `The altitude must be between 0 and 1,000,000 km.`));
+  const h = fld('h', null, 0, v => v > 0 && v < 1e6, W, t(`La quota va da 0 a 1 000 000 km.`, `The altitude must be between 0 and 1 000 000 km.`));
   const b = fld('beta', null, 1, v => v >= -90 && v <= 90, W, t(`β va da −90° a 90°.`, `β must be between −90° and 90°.`));
   const i = fld('inc', null, 2, v => v >= 0 && v <= 180, W, t(`L'inclinazione va da 0° a 180°.`, `The inclination must be between 0° and 180°.`));
   const O = fld('raan', null, 2, null, W, t(`Il nodo Ω deve essere un numero di gradi.`, `The node Ω must be a number of degrees.`));
@@ -811,7 +811,7 @@ function runBud() {
   $('t-dv').querySelectorAll('td[data-o]').forEach(td => { const d = dvRow(DV[+td.dataset.o]); td.textContent = d[1] > 0 ? fmt(d[1], 1) : ''; });
   const mp = isp != null && mt.dry > 0 ? propOf(mt.dry, dv.dv, isp, res == null ? 2 : res) : null, wet = mt.dry + (mp || 0);
   if (mt.dry > 0 && isp == null && dv.dv > 0 && !W.length) I.push(t(`Dai l'impulso specifico per avere il propellente.`, 'Give the specific impulse to get the propellant.'));
-  if (!(mt.dry > 0)) I.push(t(`Scrivi le masse dei sottosistemi, oppure il carico utile e «Stima i sottosistemi».`, 'Type the subsystem masses, or the payload and «Estimate the subsystems».'));
+  if (!(mt.dry > 0)) I.push(t(`Scrivi le masse dei sottosistemi, oppure il carico utile e «Stima i sottosistemi».`, 'Type the subsystem masses, or the payload and “Estimate the subsystems”.'));
   const segs = [];
   MASS.forEach((r, i) => { const m = pnum(r.m); if (m > 0) segs.push({ n: r.n || t('riga ', 'row ') + (i + 1), kg: m }); });
   if (mt.mar > 0) segs.push({ n: t('margini di maturità', 'maturity margins'), kg: mt.mar, pat: 'hm' });

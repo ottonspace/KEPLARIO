@@ -4,13 +4,14 @@ il campo magnetico è confrontato con la libreria ppigrf (IGRF-14), l'ombra con 
 Controlla anche il riquadro «Lancio reale» della pagina Percorso.
 
 Uso: python3 strumenti/prove/prova_disturbi.py . /tmp/schermate      (servono Playwright, numpy e ppigrf)"""
-import datetime, json, math, subprocess, sys, time, pathlib
+import datetime, json, math, sys, time, pathlib
 import numpy as np, ppigrf
 from playwright.sync_api import sync_playwright
+from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, nuova_missione
 
 SITO = pathlib.Path(sys.argv[1]).resolve(); OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True)
-URL = 'http://localhost:8783/'
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8783', '--bind', '127.0.0.1'], cwd=SITO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+PORT, srv = avvia_server(SITO, 8783)
+URL = f'http://localhost:{PORT}/'
 RE, AU, C, WE = 6378.137, 149597870.7, 299792458.0, 7.2921159e-5
 ATM = {700: (3.614e-14, 88.667), 800: (1.170e-14, 124.64), 400: (3.725e-12, 58.515), 450: (1.585e-12, 60.828), 500: (6.967e-13, 63.822), 600: (1.454e-13, 71.835), 350: (9.518e-12, 53.298)}   # Vallado, tab. 8-4
 R = {}
@@ -69,11 +70,12 @@ def frazione_sole(a, b, c, n=700):
 
 try:
     with sync_playwright() as pw:
-        br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        ctx = br.new_context(viewport={'width': 1440, 'height': 900}, locale='it-IT'); err = []
-        ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(URL) else r.abort())
+        br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
+        err = []
+        ctx = contesto(br, URL, viewport={'width': 1440, 'height': 900}, locale='it-IT')
         pg = ctx.new_page(); pg.on('pageerror', lambda e: err.append('pageerror: ' + str(e))); pg.on('console', lambda m: err.append(m.text) if m.type == 'error' else None)
-        pg.goto(URL); pg.wait_for_function('window.atlante && atlante.state().N>0 && atlante.state().P>0 && Object.keys(atlante.lanci).length>0', timeout=90000)
+        apri(pg, URL)
+        pg.wait_for_function('Object.keys(atlante.lanci).length>0', timeout=TEMPO_MAX_MS)
         ev = pg.evaluate
         # ---- 1. coppie ricalcolate a parte, per più satelliti e più assetti
         peggio = 0; tabella = []
@@ -132,7 +134,7 @@ try:
                 casi.append((rm, round(math.degrees(c - b) / math.degrees(a), 2), round(pag, 4), round(mio, 4))); assert abs(pag - mio) < 4e-3, casi[-1]
         R['ombra: (raggio km, distanza dal bordo in raggi solari, pagina, integrazione)'] = casi
         # ---- 4. missione di progetto: il gradiente entra nel bilancio ADCS
-        ev('atlante.goto("earth")'); time.sleep(0.4); pg.click('#btnNewDes'); time.sleep(1.2); ev('atlante.setTab("adcs")'); time.sleep(2.5)
+        ev('atlante.goto("earth")'); time.sleep(0.4); R['nuova missione aperta con'] = nuova_missione(pg); time.sleep(1.2); ev('atlante.setTab("adcs")'); time.sleep(2.5)
         t = ev('document.getElementById("adcs").innerText'); R['ADCS, riga del gradiente'] = next((l for l in t.replace('\n\n', '\n').split('\n') if l.startswith('Gradiente')), '')
         R['ADCS, valori'] = [l for l in t.split('\n') if 'N·m' in l][:5]
         # ---- 5. riquadro «Lancio reale»
@@ -149,12 +151,12 @@ try:
         R['sigle di sito senza coordinate'] = ev('(()=>{ const s=new Set(Object.values(atlante.lanci).map(x=>x[1])); atlante.select(25544); return [...s].filter(k=>!document.body||false).length; })()')
         pg.select_option('#tSite', 'kourou'); time.sleep(0.6); R['ISS da Kourou'] = ev('JSON.stringify(atlante.SITE)'); pg.select_option('#tSite', 'reale'); time.sleep(0.6); R['ISS di nuovo dal sito reale'] = ev('atlante.SITE.name')
         ev('atlante.goto("earth")'); time.sleep(0.3); t = lancio('atlante.probe("D1")'); R['missione di progetto'] = t[:200]
-        tel = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT')
-        tel.route('**/*', lambda r: r.continue_() if r.request.url.startswith(URL) else r.abort()); p2 = tel.new_page(); p2.goto(URL)
-        p2.wait_for_function('window.atlante && atlante.state().N>0', timeout=90000); p2.evaluate('atlante.select(40697)'); p2.evaluate('atlante.setTab("disturbi")'); time.sleep(2.5)
+        ctx.close()      # una pagina alla volta: con il disegno software due pagine vive si rubano la CPU
+        tel = contesto(br, URL, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT')
+        p2 = tel.new_page(); apri(p2, URL, attesa_sonde=False); p2.evaluate('atlante.select(40697)'); p2.evaluate('atlante.setTab("disturbi")'); time.sleep(2.5)
         p2.screenshot(path=str(OUT / '3-telefono-disturbi.png'), full_page=False); R['telefono'] = p2.evaluate('[document.documentElement.scrollWidth,innerWidth]')
         R['errori'] = err[:10]
         br.close()
 finally:
-    srv.terminate()
+    ferma_server(srv)
 print(json.dumps(R, indent=1, ensure_ascii=False))

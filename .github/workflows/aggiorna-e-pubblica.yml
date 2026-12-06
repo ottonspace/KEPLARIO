@@ -37,8 +37,14 @@ jobs:
       - name: Aggiorna i satelliti terrestri (TLE da CelesTrak)
         run: python3 strumenti/aggiorna_tle.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Catalogo dei satelliti non aggiornato, restano i dati di prima"
 
+      - name: Aggiorna le categorie di missione dei satelliti (gruppi GP di CelesTrak)
+        run: python3 strumenti/aggiorna_missioni.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Categorie di missione non aggiornate, restano i dati di prima"
+
       - name: Aggiorna le sonde (JPL Horizons)
         run: python3 strumenti/aggiorna_sonde.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Sonde non aggiornate, restano i dati di prima"
+
+      - name: Aggiorna le traiettorie reali delle sonde (JPL Horizons)
+        run: python3 strumenti/aggiorna_traiettorie.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Traiettorie delle sonde non aggiornate, restano i dati di prima"
 
       - name: Aggiorna l'attività solare e geomagnetica (F10.7 e Ap da CelesTrak, per l'atmosfera NRLMSISE-00)
         run: python3 strumenti/aggiorna_meteo_spaziale.py || echo "::warning::Indici di attività solare non aggiornati, restano quelli di prima"

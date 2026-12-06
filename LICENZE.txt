@@ -22,7 +22,7 @@ INDICE
 ========================================================================
 1. IL CODICE DI KEPLARIO
 Copyright (c) 2026 Davide Ottoni. Licenza MIT (testo alla sezione 10 e nel file LICENSE).
-Vale per: assistente/worker.js, index.html, en/index.html (la stessa pagina in inglese) e la pagina sorgente (sorgente/pagina-sorgente.html), sw.js,
+Vale per: index.html, en/index.html (la stessa pagina in inglese) e la pagina sorgente (sorgente/pagina-sorgente.html), sw.js,
 manifest.webmanifest, icone/ (marchio, icone e immagine di copertina anteprima.jpg, opere originali del progetto disegnate da
 strumenti/grafica/disegna_marchio.py; le scritte usano il carattere B612, che la licenza OFL permette di usare nei documenti creati con esso),
 strumenti/ (script di aggiornamento, conversione, preparazione dei modelli, grafica e prove), il flusso .github/workflows/,
@@ -81,14 +81,17 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
 
 ========================================================================
 6. DATI
- - Elementi orbitali dei satelliti (data/active.txt, data/meta.json) e catalogo SATCAT con date e siti di lancio (data/lanci.json):
-   CelesTrak (https://celestrak.org, T.S. Kelso), che li ricava dai dati pubblici del 18th Space Defense Squadron / Space Force
-   degli Stati Uniti. Scaricati rispettando la politica d'uso di CelesTrak (https://celestrak.org/usage-policy.php): una richiesta al giorno,
-   con identificazione del programma, e ripiego su una copia pubblica (github.com/caelo-works/tle-mirror). I dati sono ridistribuiti
+ - Elementi orbitali dei satelliti (data/active.txt, data/meta.json), catalogo SATCAT con date e siti di lancio (data/lanci.json)
+   e appartenenza ai gruppi GP per scopo (stazioni, navigazione, meteo, comunicazioni, ... ridotta al tipo di missione di ogni satellite
+   in data/missioni.json): CelesTrak (https://celestrak.org, T.S. Kelso), che li ricava dai dati pubblici del 18th Space Defense Squadron /
+   Space Force degli Stati Uniti. Scaricati rispettando la politica d'uso di CelesTrak (https://celestrak.org/usage-policy.php): una scarica
+   al giorno (una richiesta per gruppo, in formato CSV, con pausa tra l'una e l'altra), con identificazione del programma, e ripiego su una copia pubblica (github.com/caelo-works/tle-mirror). I dati sono ridistribuiti
    così come sono, con la fonte indicata, senza vendita e senza rivendicare diritti su di essi.
- - Effemeridi delle sonde (data/probes.json): JPL Horizons, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/horizons/.
+ - Effemeridi delle sonde (data/probes.json) e traiettorie reali (data/traiettorie/): JPL Horizons, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/horizons/.
    Citazione: Giorgini, J.D., et al. 1996, «JPL's On-Line Solar System Data Service», Bulletin of the AAS 28(3), 1158.
-   Qui sono sintesi calcolate (elementi medi e deriva lineare), non l'output originale; l'accuratezza è indicata nel file.
+   In probes.json sono sintesi calcolate (elementi medi e deriva lineare), non l'output originale; l'accuratezza è indicata nel file.
+   In data/traiettorie/ sono posizioni e velocità di Horizons ridotte ai punti necessari (tolleranza dichiarata nel LEGGIMI), con gli eventi
+   (sorvoli, cattura, partenza) calcolati da quei dati; scaricate con una richiesta alla volta e una pausa di almeno un secondo.
  - Stelle (data/stars.json): catalogo Hipparcos, ESA 1997, «The Hipparcos and Tycho Catalogues», ESA SP-1200
    (Perryman, M.A.C., et al. 1997, A&A 323, L49), limitato alla magnitudine 6.
  - Campo geomagnetico: coefficienti IGRF-14 (International Geomagnetic Reference Field, quattordicesima generazione),
@@ -581,7 +584,3 @@ Section 8 – Interpretation.
 Creative Commons is not a party to its public licenses. Notwithstanding, Creative Commons may elect to apply one of its public licenses to material it publishes and in those instances will be considered the “Licensor.” Except for the limited purpose of indicating that material is shared under a Creative Commons public license or as otherwise permitted by the Creative Commons policies published at creativecommons.org/policies, Creative Commons does not authorize the use of the trademark “Creative Commons” or any other trademark or logo of Creative Commons without its prior written consent including, without limitation, in connection with any unauthorized modifications to any of its public licenses or any other arrangements, understandings, or agreements concerning use of licensed material. For the avoidance of doubt, this paragraph does not form part of the public licenses.
 
 Creative Commons may be contacted at creativecommons.org.
-
-
-Assistente (facoltativo)
-Il codice del servizio dell'assistente (assistente/worker.js) è sotto licenza MIT come il resto del progetto. Quando è attivato, le domande degli utenti sono inviate a Cloudflare e al fornitore del modello scelto (per impostazione predefinita Google, con l'API Gemini; in alternativa Anthropic), che le elaborano secondo i propri termini; il progetto non conserva le domande.

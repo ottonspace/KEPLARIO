@@ -13,7 +13,7 @@ SITO = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(SITO / 'strumenti'))
 import aggiorna_sonde as S
 
-dati = json.loads((SITO / 'data' / 'probes.json').read_text())
+dati = json.loads((SITO / 'data' / 'probes.json').read_text(encoding='utf-8'))
 per_id = {p['id']: p for p in dati['probes']}
 T0 = next(p['t0'] for p in dati['probes'] if p['type'] == 'fit')      # istante da cui valgono i dati pubblicati
 
@@ -26,7 +26,7 @@ def modello(p, jt):
 
 
 # ---- 1. confronto con il JavaScript della pagina
-pagina = (SITO / 'index.html').read_text()
+pagina = (SITO / 'index.html').read_text(encoding='utf-8')
 def blocco(nome):
     i = pagina.index('function ' + nome + '(')
     j = pagina.index('\n', i)

@@ -65,12 +65,12 @@ def scrivi(giorni, mesi, fonte):
            'nota': 'f107: flusso solare a 10,7 cm osservato (sfu); f107c81: media su 81 giorni centrata; ap: Ap giornaliero. '
                    'I primi «osservati» giorni sono misure, gli altri previsioni giornaliere; «mensili»: [JD, F10.7, media 81 giorni] previsti.'}
     p = RADICE / 'data' / 'meteo_spaziale.json'
-    p.write_text(json.dumps(out, separators=(',', ':')))
+    p.write_text(json.dumps(out, separators=(',', ':')), encoding='utf-8')
     print('Scritto', p, '-', len(F), 'giorni da', d0, 'a', ultimo, '(osservati', n_oss, '),', len(M), 'mesi previsti')
 
 if __name__ == '__main__':
     if '--file' in sys.argv:
-        nomi = sys.argv[sys.argv.index('--file') + 1:]; testi = [pathlib.Path(f).read_text() for f in nomi]; fonte = ', '.join(pathlib.Path(f).name for f in nomi)
+        nomi = sys.argv[sys.argv.index('--file') + 1:]; testi = [pathlib.Path(f).read_text(encoding='utf-8') for f in nomi]; fonte = ', '.join(pathlib.Path(f).name for f in nomi)
     else:
         req = urllib.request.Request(URL, headers={'User-Agent': 'AtlanteOrbitale/1.0 (aggiornamento giornaliero, GitHub Actions)'})
         testi = [urllib.request.urlopen(req, timeout=60).read().decode('utf-8', 'replace')]; fonte = URL

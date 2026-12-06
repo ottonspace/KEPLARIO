@@ -1,0 +1,1142 @@
+#!/usr/bin/env python3
+"""Aggiorna data/traiettorie/: la traiettoria reale di ogni sonda, dal lancio all'ultima data che JPL Horizons conosce.
+
+Per ogni sonda di aggiorna_sonde.py chiede a Horizons posizione e velocità (terna ICRF, tempi TDB), le riduce ai
+soli punti che servono per ricostruirle con una cubica di Hermite (posizioni e velocità) e le salva in un file
+data/traiettorie/<SIGLA>.json, più un indice data/traiettorie/indice.json. Dai dati calcola anche gli eventi:
+sorvoli planetari (data, quota, velocità all'infinito), cattura in orbita, partenza dalla Terra (v∞ e C3).
+Niente è scritto a mano: ogni evento esce dai campioni di Horizons.
+
+Fasi del file:
+  sonde interplanetarie  attorno al Sole, dal primo istante noto alla cattura (orbiter) o all'ultima data (le altre);
+  orbiter lunari         attorno alla Terra, dal primo istante alla cattura da parte della Luna;
+  punti di Lagrange      attorno alla Terra, dal primo istante a un anno dopo.
+Dopo il campo "oggi" (giorno giuliano della generazione) i punti sono previsioni di Horizons, non misure.
+Dopo la fase principale, il file ha una fase breve attorno a ogni corpo di ogni sorvolo e di ogni cattura: posizioni e velocità rispetto
+al centro del corpo (Horizons CENTER='500@399' e simili), stessa terna ICRF e stessi tempi TDB. Dura finché la distanza sta sotto il 30 %
+della sfera d'influenza del corpo (almeno due volte il pericentro, fino alla sfera intera), al più 10 giorni per parte; per la cattura
+finisce con il file. La tolleranza è un centomillesimo della distanza dal corpo, mai meno di 0,5 km: i pericentri restano esatti.
+La fase principale non cambia (la pagina usa quella del corpo con priorità e raccorda ai bordi).
+
+Metodo, in breve:
+ 1. copertura: primo e ultimo istante che Horizons ha per la sonda (la risposta "No ephemeris ... prior to / after" lo dice);
+ 2. campionamento a passo uniforme, scelto dalla scala di tempo mediana dell'orbita (passo_base); dove la cubica fra due campioni
+    vicini sbaglierebbe più della tolleranza (errore stimato con stima_griglia) si infittisce a passo un ottavo, fino a 4 volte (raffina);
+ 3. vicino ai pianeti i campioni si infittiscono (da pochi minuti a qualche ora, secondo la quota) in finestre attorno
+    all'incontro, scaricate anche rispetto al pianeta: la quota e la v∞ escono da lì;
+ 4. si tengono solo i punti necessari: la cubica deve restare dentro la tolleranza su tutti i campioni scaricati.
+    La tolleranza è un millesimo della distanza dal pianeta vicino (così un'iperbole di sorvolo si vede bene anche da vicino)
+    e un centomillesimo della distanza dal centro della fase altrove (TOLL_PIANETA, TOLL_CENTRO); se il file supera i 200 KB
+    la tolleranza si allarga (2, 4, 8 volte) finché non ci sta.
+
+Uso:   python3 strumenti/aggiorna_traiettorie.py              (dalla cartella del sito)
+       python3 strumenti/aggiorna_traiettorie.py --solo BEPI,VGR1 --prova
+       python3 strumenti/aggiorna_traiettorie.py --in-linea https://utente.github.io/atlante
+Con --in-linea si riprendono i file del sito già pubblicato se più recenti di quelli nella cartella.
+Un file più giovane di 7 giorni non si rifà (la storia non cambia, solo la parte prevista), salvo --forza.
+Con --cache CARTELLA le risposte di Horizons si salvano lì e, se ci sono già, non si scaricano di nuovo.
+Il file nuovo sostituisce il vecchio solo se supera i controlli (formato, ricostruzione dei campioni, eventi plausibili).
+Serve solo Python 3, senza librerie aggiuntive. Esce con 0 se almeno un file è valido o recente, con 1 se non ne risulta nessuno.
+"""
+import argparse, base64, bisect, datetime, hashlib, json, math, pathlib, re, struct, sys, time, urllib.parse, urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import aggiorna_sonde as S
+
+RADICE = pathlib.Path(__file__).resolve().parent.parent
+AGENTE = 'keplario/1.0 (aggiornamento settimanale delle traiettorie)'
+API = S.API
+GM, CENTRO = S.GM, S.CENTRO
+
+# Raggi medi in km, gli stessi della tabella BDEF della pagina (sorgente/pagina-sorgente.html): se cambiano lì, vanno cambiati qui.
+RAGGIO = {'sun': 695700.0, 'mercury': 2439.7, 'venus': 6051.8, 'earth': 6378.137, 'moon': 1737.4, 'mars': 3396.19,
+          'jupiter': 71492.0, 'saturn': 60268.0, 'uranus': 25559.0, 'neptune': 24764.0}
+# Sfera d'influenza (Laplace, a·(m/M)^(2/5)), in km. Per la Luna è rispetto alla Terra.
+SFERA = {'mercury': 1.12e5, 'venus': 6.16e5, 'earth': 9.25e5, 'moon': 6.6e4, 'mars': 5.77e5, 'jupiter': 4.82e7,
+         'saturn': 5.46e7, 'uranus': 5.18e7, 'neptune': 8.68e7}
+PIANETI = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
+ID_CORPO = {'mercury': '199', 'venus': '299', 'earth': '399', 'moon': '301', 'mars': '499', 'jupiter': '599',
+            'saturn': '699', 'uranus': '799', 'neptune': '899'}
+# Passo (minuti) della tabella dei pianeti: da 1/15 a 1/10 circa della scala di tempo orbitale, basta per vedere quando una sonda si avvicina.
+PASSO_TABELLA = {'mercury': 1440, 'venus': 2880, 'earth': 2880, 'mars': 5760, 'jupiter': 14400, 'saturn': 28800, 'uranus': 43200, 'neptune': 86400}
+
+# Punti di Lagrange: numeri Horizons verificati sul nome restituito (sigla, numero, parola attesa nel nome).
+PUNTI_L = {'SOHO': ('-21', r'SOHO'), 'ACE': ('-92', r'ACE|Advanced Composition'), 'DSCOVR': ('-78', r'DSCOVR'),
+           'ADITYA': ('-156', r'Aditya'), 'JWST': ('-170', r'James Webb|JWST'), 'EUCLID': ('-680', r'Euclid')}
+# Sonde che finiscono in orbita attorno a un corpo (la fase termina alla cattura): sigla -> corpo.
+CATTURA = {'LRO': 'moon', 'CH2': 'moon', 'KPLO': 'moon', 'ARTP1': 'moon', 'ARTP2': 'moon', 'MRO': 'mars', 'ODY': 'mars', 'MEX': 'mars',
+           'TGO': 'mars', 'HOPE': 'mars', 'JUNO': 'jupiter', 'BEPI': 'mercury', 'CLIPPER': 'jupiter', 'JUICE': 'jupiter'}
+
+INIZIO_VICINO_LUNA = {'ARTP1', 'ARTP2'}     # fase che parte dal trasferimento alla Luna, non dal lancio del 2007
+ETA_MASSIMA_GIORNI = 7          # un file più giovane non si rifà
+GIORNI_L = 365.25               # durata della fase per i punti di Lagrange
+K_PASSO = 6                     # il passo base è la scala di tempo dell'orbita divisa per K_PASSO (errore della cubica ~ (1/K)^4/384, cioè 6e-6 della distanza)
+RIGHE_MAX = 60000               # righe scaricabili al massimo per una sonda a passo base
+RIGHE_RICHIESTA = 20000         # righe al massimo in una risposta di Horizons
+SCALA_PASSI = [1, 2, 5, 10, 15, 30, 60, 120, 180, 360, 720, 1440]       # passi base ammessi, in minuti
+TOLL_CENTRO = 1e-5              # tolleranza: frazione della distanza dal centro della fase (1 UA -> 1500 km)
+TOLL_PIANETA = 1e-3             # tolleranza: frazione della distanza dal pianeta vicino
+TOLL_MIN_KM = 1.0               # tolleranza minima assoluta, in km
+KB_MAX = 200                    # dimensione obiettivo di un file, in KB; se serve si allarga la tolleranza
+FATTORI_TOLL = [1, 2, 4, 8]
+
+# Fasi attorno ai corpi (una per ogni sorvolo e cattura): posizioni e velocità rispetto al centro del corpo, nella stessa terna.
+FRAZIONE_SOI = 0.3              # la fase dura finché la distanza dal corpo sta sotto questa frazione della sfera d'influenza...
+GIORNI_FASE_MAX = 10.0          # ...ma al più 10 giorni prima e 10 dopo l'evento (per la cattura, solo prima: finisce con il file)
+TOLL_FASE_REL = 1e-5            # tolleranza della fase: un centomillesimo della distanza dal corpo...
+TOLL_FASE_MIN_KM = 0.5          # ...e mai meno di 0,5 km, così i pericentri restano esatti
+RIGHE_BASE_FASE = 2000          # righe della griglia uniforme di una fase; attorno al pericentro c'è una finestra più fitta
+TOLL_PERICENTRO_KM = 3.0        # scarto ammesso fra la distanza minima di una fase e quella dell'evento (o un decimillesimo, se più grande)
+KB_SONDA_MAX = 250             # dimensione obiettivo del file intero di una sonda con le sue fasi, in KB
+
+
+# ---------------------------------------------------------------- tempo
+
+def minuto(jd):
+    """Chiave intera di un istante: minuti da JD 0. Le epoche di Horizons cadono sui minuti interi."""
+    return int(round(jd * 1440))
+
+
+def jd_da_minuto(m):
+    return m / 1440.0
+
+
+def iso_utc(adesso):
+    return adesso.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+# ---------------------------------------------------------------- Horizons con cache
+
+class Orizzonte:
+    """Richieste a Horizons, una alla volta, con pausa e risposte salvate in cache (se data una cartella)."""
+    def __init__(self, cache=None, pausa=1.0):
+        self.cache = pathlib.Path(cache) if cache else None
+        self.pausa = pausa
+        self.ultima = 0.0
+        self.richieste = 0
+        self.memo = {}
+
+    def testo(self, cmd, centro, jd_inizio, jd_fine, passo_min):
+        par = {'format': 'text', 'COMMAND': "'%s'" % cmd, 'OBJ_DATA': 'NO', 'MAKE_EPHEM': 'YES', 'EPHEM_TYPE': 'VECTORS',
+               'CENTER': "'%s'" % CENTRO[centro], 'REF_PLANE': 'FRAME', 'REF_SYSTEM': 'ICRF', 'OUT_UNITS': 'KM-S',
+               'VEC_TABLE': '2', 'VEC_CORR': 'NONE', 'VEC_LABELS': 'NO', 'CSV_FORMAT': 'YES',
+               'START_TIME': "'%s'" % S.testo_data(jd_inizio), 'STOP_TIME': "'%s'" % S.testo_data(jd_fine), 'STEP_SIZE': "'%d m'" % passo_min}
+        url = API + '?' + urllib.parse.urlencode(par, quote_via=urllib.parse.quote)
+        f = self.cache / (hashlib.sha1(url.encode()).hexdigest()[:20] + '.txt') if self.cache else None
+        if url in self.memo:
+            return self.memo[url]
+        if f is not None and f.exists():
+            return f.read_text(encoding='utf-8')
+        ultimo = None
+        for n in range(4):
+            attesa = self.pausa - (time.time() - self.ultima)
+            if attesa > 0:
+                time.sleep(attesa)
+            try:
+                rich = urllib.request.Request(url, headers={'User-Agent': AGENTE})
+                with urllib.request.urlopen(rich, timeout=180) as r:
+                    testo = r.read().decode('utf-8', 'replace')
+                self.ultima = time.time()
+                self.richieste += 1
+                if len(testo) < 300000:                     # le finestre fitte si chiedono due volte (ricerca e descrizione): la seconda è gratis
+                    self.memo[url] = testo
+                if f is not None and ('$$SOE' in testo or 'No ephemeris' in testo):
+                    self.cache.mkdir(parents=True, exist_ok=True)
+                    f.write_text(testo, encoding='utf-8')
+                return testo
+            except Exception as e:
+                ultimo = e
+                self.ultima = time.time()
+                time.sleep(5 * (n + 1))
+        raise RuntimeError('Horizons non raggiungibile: %s' % ultimo)
+
+    def tabella(self, cmd, centro, jd_inizio, jd_fine, passo_min):
+        """(nome, righe) di una sola richiesta."""
+        return S.leggi_risposta(self.testo(cmd, centro, jd_inizio, jd_fine, passo_min))
+
+    def serie(self, cmd, centro, jd_inizio, jd_fine, passo_min):
+        """(nome, righe) fra due istanti a passo uniforme, in più richieste se servono. Le righe sono (jd, x, y, z, vx, vy, vz)."""
+        m0, m1 = minuto(jd_inizio), minuto(jd_fine)
+        passo_min = int(passo_min)
+        n_tot = (m1 - m0) // passo_min + 1
+        righe, nome, i = [], '', 0
+        while i < n_tot:
+            k = min(RIGHE_RICHIESTA, n_tot - i)
+            a, b = m0 + i * passo_min, m0 + (i + k - 1) * passo_min
+            if k == 1:
+                b = a + 1                                   # Horizons vuole due istanti: il secondo si scarta
+            nome, r = self.tabella(cmd, centro, jd_da_minuto(a), jd_da_minuto(b), passo_min if k > 1 else 1)
+            righe += [x for x in r if minuto(x[0]) <= m0 + (n_tot - 1) * passo_min and (not righe or minuto(x[0]) > minuto(righe[-1][0]))]
+            i += k
+        return nome, righe
+
+    def copertura(self, cmd):
+        """(nome, primo istante, ultimo istante) in JD, dai messaggi "No ephemeris ... prior to / after" di Horizons."""
+        t = self.testo(cmd, 'sun', S.jd_di(1900, 1, 1), S.jd_di(1900, 1, 2), 1440)
+        try:
+            nome, r = S.leggi_risposta(t)
+            raise RuntimeError('Horizons ha dati nel 1900 per %s: copertura inattesa' % cmd)
+        except S.FineEffemeridi as e:
+            if e.dopo:
+                raise RuntimeError('copertura inattesa per %s' % cmd)
+            primo = math.ceil(e.jd * 1440) / 1440 + 1 / 1440
+        t = self.testo(cmd, 'sun', primo, S.jd_di(2400, 1, 1), 1000 * 1440)
+        try:
+            nome, r = S.leggi_risposta(t)
+            ultimo = r[-1][0]
+        except S.FineEffemeridi as e:
+            if not e.dopo:
+                raise RuntimeError('copertura inattesa per %s' % cmd)
+            ultimo = math.floor(e.jd * 1440) / 1440 - 2 / 1440
+            nome = None
+        if nome is None:                                    # il nome sta nella risposta con dati
+            nome, _ = self.tabella(cmd, 'sun', primo, primo + 2 / 1440, 1)
+        return nome, primo, ultimo
+
+
+# ---------------------------------------------------------------- interpolazione di Hermite
+
+def hermite(a, b, t):
+    """Stato (x, y, z, vx, vy, vz) all'istante t (JD) fra le righe a e b, con la cubica che passa per posizioni e velocità."""
+    dt = (b[0] - a[0]) * 86400.0
+    s = (t - a[0]) / (b[0] - a[0])
+    s2 = s * s
+    s3 = s2 * s
+    h00, h10, h01, h11 = 2 * s3 - 3 * s2 + 1, s3 - 2 * s2 + s, -2 * s3 + 3 * s2, s3 - s2
+    d00, d10, d01, d11 = 6 * s2 - 6 * s, 3 * s2 - 4 * s + 1, -6 * s2 + 6 * s, 3 * s2 - 2 * s
+    out = []
+    for i in (1, 2, 3):
+        out.append(h00 * a[i] + h10 * dt * a[i + 3] + h01 * b[i] + h11 * dt * b[i + 3])
+    for i in (1, 2, 3):
+        out.append((d00 * a[i] + d01 * b[i]) / dt + d10 * a[i + 3] + d11 * b[i + 3])
+    return tuple(out)
+
+
+def stato_in(righe, tempi, t):
+    """Stato alla data t da una lista di righe ordinate (con la lista dei loro tempi)."""
+    k = bisect.bisect_right(tempi, t) - 1
+    k = max(0, min(len(righe) - 2, k))
+    return hermite(righe[k], righe[k + 1], t)
+
+
+def decima(righe, toll):
+    """Indici dei punti da tenere: la cubica di Hermite fra due punti tenuti consecutivi deve riprodurre ogni campione intermedio
+    entro la sua tolleranza (toll[k], in km). Cerca il tratto più lungo possibile da ogni punto di partenza."""
+    n = len(righe)
+    if n <= 2:
+        return list(range(n))
+
+    def ok(i, j):
+        a, b = righe[i], righe[j]
+        for k in range(i + 1, j):
+            r = righe[k]
+            p = hermite(a, b, r[0])
+            if math.sqrt((p[0] - r[1]) ** 2 + (p[1] - r[2]) ** 2 + (p[2] - r[3]) ** 2) > toll[k]:
+                return False
+        return True
+
+    tenuti, i = [0], 0
+    while i < n - 1:
+        lo, hi = i + 1, None                                # il tratto fra due punti vicini è sempre buono: non ha punti in mezzo
+        passo = 2
+        while True:                                         # raddoppia finché regge
+            cand = min(n - 1, i + passo)
+            if cand <= lo:
+                break
+            if ok(i, cand):
+                lo = cand
+                if cand == n - 1:
+                    break
+                passo *= 2
+            else:
+                hi = cand
+                break
+        if hi is not None:                                  # ricerca binaria fra l'ultimo buono e il primo cattivo
+            while hi - lo > 1:
+                m = (lo + hi) // 2
+                if ok(i, m):
+                    lo = m
+                else:
+                    hi = m
+        tenuti.append(lo)
+        i = lo
+    return tenuti
+
+
+def scarto_massimo(righe, tenuti, toll):
+    """Peggior rapporto fra l'errore della cubica e la tolleranza su tutti i campioni scaricati, e l'errore massimo in km."""
+    peggio, peggio_km = 0.0, 0.0
+    for a, b in zip(tenuti, tenuti[1:]):
+        ra, rb = righe[a], righe[b]
+        for k in range(a + 1, b):
+            r = righe[k]
+            p = hermite(ra, rb, r[0])
+            e = math.sqrt((p[0] - r[1]) ** 2 + (p[1] - r[2]) ** 2 + (p[2] - r[3]) ** 2)
+            peggio = max(peggio, e / toll[k])
+            peggio_km = max(peggio_km, e)
+    return peggio, peggio_km
+
+
+def stima_griglia(righe):
+    """Stima l'errore che la cubica fa fra due campioni vicini. Per ogni campione con vicini equidistanti si ricostruisce la curva
+    senza di lui (cubica fra il precedente e il successivo) e si misura lo scarto; dimezzando il passo l'errore di una cubica scende
+    di circa 16 volte, quindi scarto/16 stima l'errore fra campioni del passo vero. Confrontata con effemeridi a passo quattro volte
+    più fitto (PSP al perielio) la stima coincide con l'errore vero entro il 15 %.
+    Restituisce {indice: errore stimato in km}."""
+    out = {}
+    for k in range(1, len(righe) - 1):
+        dt1, dt2 = righe[k][0] - righe[k - 1][0], righe[k + 1][0] - righe[k][0]
+        if abs(dt1 - dt2) > 0.02 * dt1:
+            continue
+        p = hermite(righe[k - 1], righe[k + 1], righe[k][0])
+        out[k] = math.sqrt((p[0] - righe[k][1]) ** 2 + (p[1] - righe[k][2]) ** 2 + (p[2] - righe[k][3]) ** 2) / 16.0
+    return out
+
+
+def impacchetta(righe):
+    """Righe (jd, x, y, z, vx, vy, vz) -> testo base64 di un Float64Array little-endian."""
+    piatto = [x for r in righe for x in r]
+    return base64.b64encode(struct.pack('<%dd' % len(piatto), *piatto)).decode('ascii')
+
+
+def scompatta(testo):
+    """Il contrario di impacchetta: lista di righe di 7 numeri."""
+    dati = base64.b64decode(testo)
+    v = struct.unpack('<%dd' % (len(dati) // 8), dati)
+    return [tuple(v[i:i + 7]) for i in range(0, len(v), 7)]
+
+
+# ---------------------------------------------------------------- scala di tempo e passo base
+
+def passo_base(righe_indagine, mu, salta_prima=0.0, quantile=0.5):
+    """Passo uniforme (minuti) per scaricare una fase. righe_indagine: campioni radi della fase rispetto al suo centro.
+    Per ogni intervallo si stima la distanza minima raggiunta (il pericentro dell'orbita osculante se cade nell'intervallo,
+    altrimenti la più piccola fra le distanze agli estremi), ne segue la scala di tempo sqrt(r³/μ) e il passo base è la scala mediana
+    (quantile 0,5) divisa per K_PASSO, portata alla misura della SCALA_PASSI che sta sotto. I tratti più stretti li infittisce raffina().
+    salta_prima: giorni iniziali da ignorare (la partenza ha una sua finestra fitta)."""
+    t0 = righe_indagine[0][0]
+    taus = []
+    for a, b in zip(righe_indagine, righe_indagine[1:]):
+        if a[0] < t0 + salta_prima:
+            continue
+        ra, rb = math.sqrt(a[1] ** 2 + a[2] ** 2 + a[3] ** 2), math.sqrt(b[1] ** 2 + b[2] ** 2 + b[3] ** 2)
+        rmin = min(ra, rb)
+        try:
+            el = S.elementi(a[1:4], a[4:7], mu)
+            n = math.sqrt(mu / abs(el['a']) ** 3)
+            dt = (b[0] - a[0]) * 86400
+            if el['e'] < 1:
+                M = S.avvolgi(el['M'])
+                if (-M % S.TAU) / n < dt or S.TAU / n < dt:
+                    rmin = min(rmin, el['a'] * (1 - el['e']))
+            elif el['M'] < 0 and -el['M'] / n < dt:
+                rmin = min(rmin, el['a'] * (1 - el['e']))
+        except (ValueError, ZeroDivisionError):
+            pass
+        taus.append(math.sqrt(max(rmin, 1.0) ** 3 / mu))
+    if not taus:
+        return SCALA_PASSI[-1]
+    taus.sort()
+    migliore = taus[int(quantile * (len(taus) - 1))]        # la mediana: i tratti più stretti (pericentri, orbite di raccolta) li infittisce raffina()
+    grezzo = migliore / K_PASSO / 60.0
+    scelto = SCALA_PASSI[0]
+    for p in SCALA_PASSI:
+        if p <= grezzo:
+            scelto = p
+    return scelto
+
+
+def limita_righe(passo, durata_giorni):
+    """Alza il passo (sempre su valori della scala, poi in multipli di 1440) finché le righe non superano RIGHE_MAX."""
+    while durata_giorni * 1440 / passo > RIGHE_MAX:
+        piu = [p for p in SCALA_PASSI if p > passo]
+        passo = piu[0] if piu else passo * 2
+    return passo
+
+
+# ---------------------------------------------------------------- fisica degli incontri
+
+def prodotto(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def norma(a):
+    return math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2])
+
+
+def energia(stato, mu):
+    """Energia specifica (km²/s²) a due corpi."""
+    return prodotto(stato[3:6], stato[3:6]) / 2 - mu / norma(stato[0:3])
+
+
+def minimo_distanza(rel):
+    """Avvicinamento minimo da righe rispetto a un corpo (r e v rispetto al suo centro). Cerca il passaggio da r·v<0 a r·v>=0 e
+    lo precisa con la cubica di Hermite. Restituisce (jd, stato) oppure None se non c'è un minimo interno."""
+    f = [r[1] * r[4] + r[2] * r[5] + r[3] * r[6] for r in rel]
+    miglior = None
+    for k in range(len(rel) - 1):
+        if f[k] < 0 <= f[k + 1]:
+            a, b = rel[k], rel[k + 1]
+            lo, hi = a[0], b[0]
+            for _ in range(70):
+                m = (lo + hi) / 2
+                s = hermite(a, b, m)
+                if s[0] * s[3] + s[1] * s[4] + s[2] * s[5] < 0:
+                    lo = m
+                else:
+                    hi = m
+            t = (lo + hi) / 2
+            s = hermite(a, b, t)
+            d = norma(s[0:3])
+            if miglior is None or d < miglior[2]:
+                miglior = (t, s, d)
+    return None if miglior is None else (miglior[0], miglior[1])
+
+
+def sorvolo(rel, corpo):
+    """Dati di un sorvolo da righe rispetto al corpo. Restituisce un dizionario o None (nessun minimo interno)."""
+    m = minimo_distanza(rel)
+    if m is None:
+        return None
+    t, s = m
+    rp, vp = norma(s[0:3]), norma(s[3:6])
+    E = energia(s, GM[corpo])
+    return dict(jd=t, rp=rp, vp=vp, E=E, quota=rp - RAGGIO[corpo], vinf=math.sqrt(2 * E) if E > 0 else None)
+
+
+def legata_da(rel, corpo):
+    """Indice del primo campione da cui la sonda resta legata al corpo (energia negativa dentro la sfera d'influenza) fino all'ultimo,
+    oppure None."""
+    mu, soglia = GM[corpo], SFERA[corpo]
+    k = len(rel)
+    for j in reversed(range(len(rel))):
+        r = rel[j]
+        if energia(r[1:7], mu) < 0 and norma(r[1:4]) < soglia:
+            k = j
+        else:
+            break
+    return k if len(rel) - k >= 3 else None
+
+
+def partenza_terra(geo):
+    """Partenza dalla Terra da righe geocentriche: media di v∞ sui campioni fra 1 e 3 raggi d'influenza della Terra.
+    Restituisce dict(vinf, c3, n, incertezza) o None se non ci sono campioni o l'orbita resta legata alla Terra."""
+    mu = GM['earth']
+    vs = []
+    for r in geo:
+        d = norma(r[1:4])
+        if SFERA['earth'] <= d <= 3 * SFERA['earth']:
+            vs.append(energia(r[1:7], mu))
+    if not vs or sum(vs) / len(vs) <= 0:
+        return None
+    v = [math.sqrt(2 * e) for e in vs if e > 0]
+    media = sum(v) / len(v)
+    return dict(vinf=media, c3=media * media, n=len(v), incertezza=max(v) - min(v))
+
+
+def previsto_passaggio(r, corpo, rel_pos, rel_vel):
+    """Istante (JD) in cui l'orbita osculante rispetto al corpo passa al pericentro, più vicino all'istante r[0]; oppure r[0]."""
+    try:
+        el = S.elementi(rel_pos, rel_vel, GM[corpo])
+        n = math.sqrt(GM[corpo] / abs(el['a']) ** 3)
+        M = S.avvolgi(el['M']) if el['e'] < 1 else el['M']
+        t = r[0] - M / n / 86400
+        return t if abs(t - r[0]) <= 2 else r[0]
+    except (ValueError, ZeroDivisionError):
+        return r[0]
+
+
+# ---------------------------------------------------------------- elaborazione di una sonda
+
+class Elaborazione:
+    """I dati di una fase (centro 'sun' o 'earth') e gli eventi che se ne ricavano. Ogni numero esce da una riga di Horizons."""
+    t_cattura = None
+    corpo_cattura = None
+    d_terra = None
+    salti = 0
+
+    def __init__(self, hz, cmd, centro, t_a, t_b, tabelle, log=print):
+        self.hz, self.cmd, self.centro = hz, cmd, centro
+        self.t_a, self.t_b = t_a, t_b
+        self.tabelle = tabelle                              # corpo -> (righe, tempi) nel sistema del centro della fase
+        self.finestre = []                                  # (minuto iniziale, minuto finale, passo, righe della fase)
+        self.dist = {}                                      # minuto -> distanza esatta (km) dal corpo vicino, dalle finestre
+        self.dtab = {}                                      # minuto -> distanza dalle tabelle
+        self.eventi = []
+        self.partenza = None
+        self.log = log
+
+    def limita(self, a, b):
+        return max(a, self.t_a), min(b, self.t_b)
+
+    def rel(self, corpo, a, b, passo):
+        """Righe rispetto al corpo, a passo fisso, dentro i limiti della fase."""
+        a, b = self.limita(a, b)
+        if b - a < 2 * passo / 1440:
+            return []
+        return self.hz.serie(self.cmd, corpo, a, b, passo)[1]
+
+    def finestra(self, corpo, a, b, passo):
+        """Come rel, ma registra la finestra: le sue righe sostituiranno quelle più rade della fase."""
+        a, b = self.limita(a, b)
+        if b - a < 2 * passo / 1440:
+            return []
+        rel = self.hz.serie(self.cmd, corpo, a, b, passo)[1]
+        fase = rel if corpo == self.centro else self.hz.serie(self.cmd, self.centro, a, b, passo)[1]
+        self.finestre.append((minuto(fase[0][0]), minuto(fase[-1][0]), passo, fase))
+        if corpo != self.centro:
+            for r in rel:
+                k = minuto(r[0])
+                d = norma(r[1:4])
+                if d < self.dist.get(k, 1e30):
+                    self.dist[k] = d
+        return rel
+
+    # -- incontri
+    def incontro(self, corpo, t0, escludi=None):
+        """Cerca un sorvolo del corpo intorno a t0 (±1,5 giorni, passo 10 minuti) e lo descrive con una finestra fitta
+        (passo di circa un quarto del tempo rp/vp). Restituisce il dizionario del sorvolo o None. Un incontro con energia
+        negativa (orbita legata) o con pericentro oltre la sfera d'influenza non è un sorvolo."""
+        rel = self.rel(corpo, t0 - 1.5, t0 + 1.5, 10)
+        if len(rel) < 5:
+            return None
+        s = sorvolo(rel, corpo)
+        if not s or s['E'] <= 0 or s['rp'] > SFERA[corpo]:
+            return None
+        if escludi is not None and abs(s['jd'] - escludi) < 1:
+            return None
+        self.finestra(corpo, t0 - 1.5, t0 + 1.5, 10)
+        h_f = int(max(1, min(60, round(s['rp'] / s['vp'] / 4 / 60))))
+        if h_f < 10:
+            larg = min(1.5, 300 * h_f / 1440)
+            fine = self.finestra(corpo, s['jd'] - larg, s['jd'] + larg, h_f)
+            s2 = sorvolo(fine, corpo) if fine else None
+            if s2 and s2['E'] > 0:
+                s = s2
+        s['corpo'] = corpo
+        s['passo_fitto'] = h_f
+        self.eventi.append(dict(tipo='sorvolo', corpo=corpo, jd=round(s['jd'], 6), quota_km=round(s['quota'], 1),
+                                vinf_kms=round(s['vinf'], 4), dist_km=round(s['rp'], 1)))
+        self.log('    sorvolo %-8s %s  quota %.0f km  vinf %.3f km/s' % (corpo, S.testo_data(s['jd']), s['quota'], s['vinf']))
+        return s
+
+    def distanze_tabella(self, righe):
+        """Per ogni riga, la distanza minima dai corpi delle tabelle, e la lista dei minimi locali sotto 3 raggi d'influenza:
+        (corpo, istante previsto del pericentro, istante del campione)."""
+        dmin = [1e30] * len(righe)
+        cand = []
+        for corpo, (tab, tempi) in self.tabelle.items():
+            d, rel = [], []
+            for r in righe:
+                R = stato_in(tab, tempi, r[0])
+                rp = (r[1] - R[0], r[2] - R[1], r[3] - R[2])
+                rv = (r[4] - R[3], r[5] - R[4], r[6] - R[5])
+                dd = norma(rp)
+                d.append(dd)
+                rel.append((rp, rv))
+                if dd < dmin[len(d) - 1]:
+                    dmin[len(d) - 1] = dd
+            soglia = 3 * SFERA[corpo]
+            if corpo == 'earth':
+                self.d_terra = [(r[0], dd) for r, dd in zip(righe, d)]
+            for k in range(1, len(righe) - 1):
+                if d[k] < soglia and d[k] < d[k - 1] and d[k] <= d[k + 1]:
+                    cand.append((corpo, previsto_passaggio(righe[k], corpo, rel[k][0], rel[k][1]), righe[k][0]))
+        for k, r in enumerate(righe):
+            self.dtab[minuto(r[0])] = dmin[k]
+        return cand
+
+    def episodi_terra(self):
+        """Intervalli (JD) in cui la sonda sta a meno di 3 sfere d'influenza dalla Terra, dalle righe già esaminate."""
+        out, ini, ult = [], None, None
+        for t, d in (self.d_terra or []):
+            if d < 3 * SFERA['earth']:
+                ini = t if ini is None else ini
+                ult = t
+            elif ini is not None:
+                out.append((ini, ult))
+                ini = None
+        if ini is not None:
+            out.append((ini, ult))
+        return out
+
+    def cerca_sorvoli(self, righe):
+        """Sorvoli di tutti i corpi delle tabelle lungo le righe della fase; per la fase attorno al Sole anche quelli della Luna."""
+        fatti = []
+        for corpo, tp, tk in sorted(self.distanze_tabella(righe), key=lambda c: c[2]):
+            if any(c == corpo and abs(tp - t) < 2.5 for c, t in fatti):
+                continue
+            escludi = self.t_cattura if self.t_cattura and corpo == self.corpo_cattura else None
+            s = self.incontro(corpo, tp, escludi=escludi)
+            if s is None and abs(tp - tk) > 0.3:
+                s = self.incontro(corpo, tk, escludi=escludi)
+            fatti.append((corpo, s['jd'] if s is not None else tp))
+        if self.centro == 'sun':                                        # vicino alla Terra può esserci anche la Luna: la si cerca a finestre di 3 giorni
+            for ini, fin in self.episodi_terra():
+                t0 = ini + 1.5
+                while t0 < fin + 1.5:
+                    if not any(c == 'moon' and abs(t0 - t) < 1.5 for c, t in fatti):
+                        luna = self.incontro('moon', t0)
+                        if luna:
+                            fatti.append(('moon', luna['jd']))
+                    t0 += 3.0
+        return fatti
+
+    def raffina(self, base, fattore=1, giri=4, richieste_max=80):
+        """Infittisce dove la cubica fra due campioni vicini sbaglia più della tolleranza (errore stimato con stima_griglia):
+        scarica a passo un ottavo gli intervalli segnalati e ripete, al massimo `giri` volte. Restituisce il rapporto
+        peggiore rimasto fra errore stimato e tolleranza."""
+        usate = 0
+        for giro in range(giri + 1):
+            righe, toll = self.assembla(base, fattore)
+            stime = stima_griglia(righe)
+            # Dove il passo è già di un minuto e la cubica sbaglia ancora, non è la griglia: sono i punti in cui Horizons unisce due
+            # segmenti del suo file di traiettoria (salto di posizione, sull'ordine di migliaia di km per DSCOVR, decine di migliaia per PSP).
+            # Si riportano nel registro e non contano nel rapporto.
+            salti = [k for k, e in stime.items() if e > toll[k] and (righe[k + 1][0] - righe[k][0]) * 1440 < 1.5]
+            segnalati = [k for k, e in stime.items() if e > toll[k] and k not in salti]
+            peggio = max([e / toll[k] for k, e in stime.items() if k not in salti] or [0.0])
+            if not segnalati or giro == giri:
+                for k in salti[:3]:
+                    self.log('    discontinuità nei dati di Horizons a %s (a passo di un minuto)' % S.testo_data(righe[k][0]))
+                if peggio > 1:
+                    k = max((i for i in stime if i not in salti), key=lambda i: stime[i] / toll[i])
+                    self.log('    resta un rapporto %.1f a %s (passo %.1f min, errore stimato %.0f km, tolleranza %.0f km)' % (
+                        peggio, S.testo_data(righe[k][0]), (righe[k + 1][0] - righe[k][0]) * 1440, stime[k], toll[k]))
+                self.salti = len(salti)
+                return peggio
+            interv = []
+            for k in segnalati:
+                passo = int(round((righe[k + 1][0] - righe[k][0]) * 1440))
+                if passo >= 2:
+                    dt = righe[k][0] - righe[k - 1][0]
+                    a, b = righe[k - 1][0] - dt, righe[k + 1][0] + dt
+                    if interv and a <= interv[-1][1] + 2 * dt:
+                        interv[-1][1] = b
+                        interv[-1][2] = min(interv[-1][2], max(1, passo // 8))
+                    else:
+                        interv.append([a, b, max(1, passo // 8)])
+            if interv and usate + len(interv) > richieste_max:
+                self.log('    raffinamento rinunciato: %d intervalli da infittire (%s ... %s), rapporto %.1f' % (
+                    len(interv), S.testo_data(interv[0][0]), S.testo_data(interv[-1][1]), peggio))
+            if not interv or usate + len(interv) > richieste_max:
+                return peggio
+            self.log('    raffinamento %d: %d intervalli' % (giro + 1, len(interv)))
+            for a, b, passo in interv:
+                self.finestra(self.centro, a, b, passo)
+            usate += len(interv)
+        return peggio
+
+    # -- cattura
+    def cattura(self, corpo):
+        """Cattura da parte del corpo: istante dopo il quale l'energia a due corpi resta negativa dentro la sfera d'influenza fino all'ultimo
+        campione. Si individua su campioni giornalieri e si precisa a passo di un minuto. Accorcia la fase alla cattura.
+        Restituisce dict(jd, rp, vp) o None."""
+        _, rel = self.hz.serie(self.cmd, corpo, self.t_a, self.t_b, 1440)
+        k = legata_da(rel, corpo)
+        if k is None or k == 0:
+            return None
+        a, b = rel[k - 1][0], rel[k][0]
+        passo = max(1, -(-(minuto(b) - minuto(a)) // 1440))
+        _, fine = self.hz.serie(self.cmd, corpo, a, b, passo)
+        mu, soglia = GM[corpo], SFERA[corpo]
+        j = len(fine) - 1
+        while j > 0 and energia(fine[j - 1][1:7], mu) < 0 and norma(fine[j - 1][1:4]) < soglia:
+            j -= 1
+        t_c = fine[j][0]
+        prima = [r for r in fine if r[0] <= t_c - 3 / 24] or fine[:1]
+        E = energia(prima[-1][1:7], mu)
+        self.t_b, self.t_cattura, self.corpo_cattura = t_c, t_c, corpo
+        self.eventi.append(dict(tipo='cattura', corpo=corpo, jd=round(t_c, 6), vinf_kms=round(math.sqrt(2 * E), 4) if E > 0 else None))
+        self.log('    cattura %-8s %s  vinf %s km/s' % (corpo, S.testo_data(t_c), '%.3f' % math.sqrt(2 * E) if E > 0 else 'n.d.'))
+        return dict(jd=t_c, rp=norma(fine[j][1:4]), vp=norma(fine[j][4:7]))
+
+    def avvicinamento_cattura(self, corpo, rp, vp):
+        """Finestre fitte dell'ultimo giorno e mezzo prima della cattura (la fase finisce lì)."""
+        t_c = self.t_cattura
+        self.finestra(corpo, t_c - 1.5, t_c, 10)
+        h_f = int(max(1, min(60, round(rp / vp / 4 / 60))))
+        if h_f < 10:
+            self.finestra(corpo, t_c - min(1.5, 300 * h_f / 1440), t_c, h_f)
+
+    # -- partenza
+    def finestra_partenza(self, primo):
+        """Finestre fitte nei primi giorni (se la sonda parte da vicino alla Terra) e partenza dalla Terra (v∞, C3)."""
+        if self.centro == 'sun':
+            tab, tempi = self.tabelle['earth']
+            R = stato_in(tab, tempi, primo[0])
+            d0 = math.dist(primo[1:4], R[0:3])
+        else:
+            d0 = norma(primo[1:4])
+        if d0 > 3 * SFERA['earth']:
+            return
+        rel = self.finestra('earth', self.t_a, self.t_a + 10, 30)
+        self.finestra('earth', self.t_a, self.t_a + 1.5, 5)
+        self.partenza = partenza_terra(rel)
+
+    # -- assemblaggio
+    def assembla(self, base, fattore):
+        """Righe finali (le finestre sostituiscono le righe più rade) e tolleranza di ciascuna."""
+        righe = {minuto(r[0]): r for r in base if r[0] <= self.t_b + 1e-9}
+        for a, b, passo, fase in sorted(self.finestre, key=lambda w: -w[2]):
+            for k in [k for k in righe if a <= k <= b]:
+                del righe[k]
+            for r in fase:
+                righe[minuto(r[0])] = r
+        chiavi = sorted(righe)
+        out = [righe[k] for k in chiavi]
+        mancanti = [r for r in out if minuto(r[0]) not in self.dist and minuto(r[0]) not in self.dtab]
+        if mancanti and self.tabelle:
+            self.distanze_tabella(mancanti)
+        toll = []
+        for k, r in zip(chiavi, out):
+            d = self.dist.get(k, self.dtab.get(k, 1e30))
+            toll.append(max(TOLL_MIN_KM, fattore * min(TOLL_CENTRO * norma(r[1:4]), TOLL_PIANETA * d)))
+        return out, toll
+
+
+# ---------------------------------------------------------------- documento
+
+def jd_adesso(adesso):
+    return S.jd_di(adesso.year, adesso.month, adesso.day, adesso.hour + adesso.minute / 60 + adesso.second / 3600)
+
+
+def costruisci_documento(sigla, nome, cmd, centro, righe, eventi, partenza, adesso, fasi_corpo=()):
+    """Il dizionario da scrivere (contratto: versione 1). La prima fase è quella principale (attorno al Sole, o alla Terra per gli orbiter
+    lunari e i punti di Lagrange); dopo vengono le fasi attorno ai corpi dei sorvoli e delle catture, in ordine di tempo:
+    fasi_corpo è una lista di dict(corpo, punti)."""
+    nome = re.sub(r'\s*\(-?\d+\)\s*$', '', nome).strip()          # Horizons aggiunge il numero fra parentesi
+    ev = sorted(eventi, key=lambda e: (e.get('jd', e.get('da', 0)), e['tipo']))
+    fasi = [{'centro': centro, 'da': righe[0][0], 'a': righe[-1][0], 'n': len(righe), 'dati': impacchetta(righe)}]
+    for f in sorted(fasi_corpo, key=lambda f: f['punti'][0][0]):
+        fasi.append({'centro': f['corpo'], 'da': f['punti'][0][0], 'a': f['punti'][-1][0], 'n': len(f['punti']), 'dati': impacchetta(f['punti'])})
+    return {'versione': 1, 'id': sigla, 'nome': nome, 'cmd': cmd, 'generato': iso_utc(adesso), 'fonte': 'JPL Horizons',
+            'terna': 'ICRF', 'tempi': 'TDB',
+            'fasi': fasi,
+            'eventi': ev,
+            'partenza': None if partenza is None else {'jd': righe[0][0], 'vinf_kms': round(partenza['vinf'], 4), 'c3_km2s2': round(partenza['c3'], 3),
+                                                      'incertezza_kms': round(partenza['incertezza'], 4)},
+            'oggi': round(jd_adesso(adesso), 6)}
+
+
+def controlla_documento(doc):
+    """Elenco dei problemi di un documento (vuoto se è buono)."""
+    p = []
+    try:
+        if doc.get('versione') != 1 or doc.get('terna') != 'ICRF' or doc.get('tempi') != 'TDB':
+            p.append('intestazione sbagliata')
+        for k in ('id', 'nome', 'cmd', 'generato', 'fonte'):
+            if not isinstance(doc.get(k), str) or not doc[k]:
+                p.append('manca %s' % k)
+        if not isinstance(doc.get('oggi'), (int, float)):
+            p.append('manca oggi')
+        fasi = doc['fasi']
+        if not fasi:
+            p.append('nessuna fase')
+        punti_fasi = []
+        for n_fase, f in enumerate(fasi):
+            if f['centro'] not in RAGGIO:
+                p.append('centro sconosciuto')
+            righe = scompatta(f['dati'])
+            punti_fasi.append(righe)
+            if len(righe) != f['n'] or len(righe) < 2:
+                p.append('numero di punti sbagliato')
+                continue
+            if any(not all(math.isfinite(x) for x in r) for r in righe):
+                p.append('numeri non finiti')
+            if any(b[0] <= a[0] for a, b in zip(righe, righe[1:])):
+                p.append('tempi non crescenti')
+            if abs(righe[0][0] - f['da']) > 1e-9 or abs(righe[-1][0] - f['a']) > 1e-9:
+                p.append('da/a non coincidono con i punti')
+            if n_fase:                                        # una fase attorno a un corpo sta dentro la copertura della principale
+                if f['centro'] == 'sun' or f['da'] < fasi[0]['da'] - 1e-6 or f['a'] > fasi[0]['a'] + 1e-6:
+                    p.append('fase attorno a %s fuori dalla copertura principale' % f['centro'])
+        for ev in doc['eventi']:
+            if 'jd' in ev and not (fasi[0]['da'] - 1e-6 <= ev['jd'] <= fasi[0]['a'] + 1e-6):
+                p.append('evento %s fuori dalla fase' % ev['tipo'])
+        for ev in doc['eventi']:
+            if ev['tipo'] == 'sorvolo':
+                if ev['corpo'] not in RAGGIO or not (ev['quota_km'] > -0.1 * RAGGIO[ev['corpo']]) or not (0 < ev['vinf_kms'] < 100):
+                    p.append('sorvolo non plausibile: %s' % ev)
+            elif ev['tipo'] == 'cattura':
+                if ev['corpo'] not in RAGGIO or (ev['vinf_kms'] is not None and not (0 < ev['vinf_kms'] < 100)):
+                    p.append('cattura non plausibile: %s' % ev)
+            if ev['tipo'] in ('sorvolo', 'cattura'):
+                # ogni sorvolo e ogni cattura ha la sua fase attorno al corpo; per il sorvolo la distanza minima della fase coincide con quella dell'evento
+                giuste = [righe for f, righe in zip(fasi[1:], punti_fasi[1:])
+                          if f['centro'] == ev['corpo'] and f['da'] - 1e-6 <= ev['jd'] <= f['a'] + 2e-3]
+                if not giuste:
+                    p.append('manca la fase attorno a %s per l\'evento %s' % (ev.get('corpo'), ev['tipo']))
+                elif ev['tipo'] == 'sorvolo':
+                    dmin = pericentro_fase(giuste[0], ev['jd'])
+                    if dmin is None or abs(dmin - ev['dist_km']) > max(TOLL_PERICENTRO_KM, 1e-4 * ev['dist_km']):
+                        p.append('distanza minima della fase attorno a %s (%s) diversa da quella dell\'evento (%.1f km)' % (
+                            ev['corpo'], 'n.d.' if dmin is None else '%.1f km' % dmin, ev['dist_km']))
+        pa = doc.get('partenza')
+        if pa is not None and not (0 < pa['vinf_kms'] < 100 and abs(pa['c3_km2s2'] - pa['vinf_kms'] ** 2) < 0.01 * pa['vinf_kms'] ** 2 + 0.01):
+            p.append('partenza non plausibile')
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        p.append('formato non valido (%s)' % e)
+    return p
+
+
+# ---------------------------------------------------------------- fasi attorno ai corpi
+
+def istante_distanza(a, b, soglia):
+    """Istante fra le righe a e b in cui la distanza dal centro passa per la soglia (bisezione sulla cubica di Hermite)."""
+    lo, hi = a[0], b[0]
+    sotto = norma(a[1:4]) < soglia
+    for _ in range(60):
+        m = (lo + hi) / 2
+        if (norma(hermite(a, b, m)[0:3]) < soglia) == sotto:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def finestra_fase(hz, cmd, corpo, t_ev, cov_a, cov_b, rp, cattura=False):
+    """(inizio, fine) in JD della fase attorno al corpo per un evento all'istante t_ev. La fase comprende il tratto continuo, attorno
+    all'evento, in cui la sonda sta sotto la soglia: FRAZIONE_SOI della sfera d'influenza, ma almeno due volte il pericentro (fino alla
+    sfera intera) perché anche i sorvoli lontani abbiano un tratto; al più GIORNI_FASE_MAX per parte. Dentro la copertura [cov_a, cov_b]
+    della fase principale. Per la cattura finisce all'istante della cattura (dove finisce il file). Restituisce None se mancano dati."""
+    soglia = min(SFERA[corpo], max(FRAZIONE_SOI * SFERA[corpo], 2 * rp))
+    if cattura:                                       # la cattura può avvenire al bordo della sfera (THEMIS attorno alla Luna): la soglia la comprende
+        soglia = max(soglia, 1.05 * rp)
+    a0 = jd_da_minuto(minuto(max(cov_a, t_ev - GIORNI_FASE_MAX)))
+    b0 = jd_da_minuto(minuto(t_ev if cattura else min(cov_b, t_ev + GIORNI_FASE_MAX)))
+    passo = 30 if corpo == 'moon' else 60
+    passo = max(1, min(passo, int((b0 - a0) * 1440 / 6)))
+    rel = hz.serie(cmd, corpo, a0, b0, passo)[1]
+    if len(rel) < 4:
+        return None
+    d = [norma(r[1:4]) for r in rel]
+    vicini = [k for k in range(len(rel)) if abs(rel[k][0] - t_ev) <= 1.0] or [min(range(len(rel)), key=lambda k: abs(rel[k][0] - t_ev))]
+    k0 = min(vicini, key=lambda k: d[k])
+    if d[k0] >= soglia:
+        return None
+    i = j = k0
+    while i > 0 and d[i - 1] < soglia:
+        i -= 1
+    while j < len(rel) - 1 and d[j + 1] < soglia:
+        j += 1
+    t_in = rel[0][0] if i == 0 else istante_distanza(rel[i - 1], rel[i], soglia)
+    t_out = rel[-1][0] if j == len(rel) - 1 else istante_distanza(rel[j], rel[j + 1], soglia)
+    t_in = max(cov_a, jd_da_minuto(math.ceil(t_in * 1440)))
+    t_out = min(cov_b, jd_da_minuto(math.floor(t_out * 1440)))
+    if cattura:
+        t_out = min(cov_b, jd_da_minuto(minuto(t_ev)))
+    return (t_in, t_out) if t_out - t_in > 4 / 1440 else None
+
+
+def unisci_finestre(finestre):
+    """Unisce le finestre dello stesso corpo che si sovrappongono. finestre: lista di dict(corpo, da, a, eventi=[(tp, rp, vp, tipo)]).
+    Restituisce la lista unita, in ordine di tempo."""
+    out = []
+    for f in sorted(finestre, key=lambda f: (f['corpo'], f['da'])):
+        if out and out[-1]['corpo'] == f['corpo'] and f['da'] <= out[-1]['a']:
+            out[-1]['a'] = max(out[-1]['a'], f['a'])
+            out[-1]['eventi'] += f['eventi']
+        else:
+            out.append(dict(f, eventi=list(f['eventi'])))
+    return sorted(out, key=lambda f: f['da'])
+
+
+def intervalli_fase(righe, segnalati):
+    """Intervalli [inizio, fine, passo] da infittire attorno ai campioni segnalati (campione prima e dopo compresi), uniti se vicini."""
+    out = []
+    for k in segnalati:
+        passo = int(round((righe[k + 1][0] - righe[k][0]) * 1440))
+        if passo < 2:
+            continue
+        dt = righe[k][0] - righe[k - 1][0]
+        a, b = righe[k - 1][0] - dt, righe[k + 1][0] + dt
+        if out and a <= out[-1][1] + 2 * dt:
+            out[-1][1] = b
+            out[-1][2] = min(out[-1][2], max(1, passo // 8))
+        else:
+            out.append([a, b, max(1, passo // 8)])
+    return out
+
+
+def campiona_fase(hz, cmd, corpo, t_in, t_out, eventi, log=print, richieste_max=40):
+    """Campioni (righe rispetto al corpo) di una fase attorno a un corpo, e la loro tolleranza in km.
+    Griglia uniforme da RIGHE_BASE_FASE righe, con una finestra a passo fitto (un sesto del tempo rp/vp, almeno un minuto) attorno
+    a ogni evento; dove la cubica fra due campioni vicini sbaglierebbe più della tolleranza si infittisce ancora (fino a 4 giri)."""
+    t_in, t_out = jd_da_minuto(minuto(t_in)), jd_da_minuto(minuto(t_out))
+    span = (t_out - t_in) * 1440
+    hb = max(1, math.ceil(span / RIGHE_BASE_FASE))
+    righe = {minuto(r[0]): r for r in hz.serie(cmd, corpo, t_in, t_out, hb)[1]}
+    if max(righe) < minuto(t_out):                       # la griglia uniforme può finire prima della fine della fase: si aggiunge l'ultimo istante
+        for r in hz.serie(cmd, corpo, t_out, t_out, 1)[1]:
+            righe[minuto(r[0])] = r
+
+    def infittisci(a, b, passo):
+        a, b = max(a, t_in), min(b, t_out)
+        if (b - a) * 1440 < 2 * passo:
+            return
+        rr = hz.serie(cmd, corpo, jd_da_minuto(minuto(a)), jd_da_minuto(minuto(b)), passo)[1]
+        if len(rr) < 2:
+            return
+        for k in [k for k in righe if minuto(rr[0][0]) <= k <= minuto(rr[-1][0])]:
+            del righe[k]
+        for r in rr:
+            righe[minuto(r[0])] = r
+
+    for tp, rp, vp, tipo in eventi:
+        tau = rp / vp
+        h_f = max(1, int(tau / 6 / 60))
+        if h_f < hb:
+            larg = min(span / 2880, 40 * tau / 86400)
+            infittisci(tp - larg, tp if tipo == 'cattura' else tp + larg, h_f)
+    usate = 0
+    for giro in range(5):
+        rr = [righe[k] for k in sorted(righe)]
+        toll = [max(TOLL_FASE_MIN_KM, TOLL_FASE_REL * norma(r[1:4])) for r in rr]
+        stime = stima_griglia(rr)
+        segn = [k for k, e in stime.items() if e > toll[k]]
+        interv = intervalli_fase(rr, segn)
+        if not interv or giro == 4 or usate + len(interv) > richieste_max:
+            peggio = max([e / toll[k] for k, e in stime.items() if (rr[k + 1][0] - rr[k][0]) * 1440 >= 1.5] or [0.0])   # a un minuto: salti di Horizons, non griglia
+            return rr, toll, peggio
+        for a, b, passo in interv:
+            infittisci(a, b, passo)
+        usate += len(interv)
+    return rr, toll, 0.0
+
+
+def pericentro_fase(punti, t):
+    """Distanza minima dal centro vicino all'istante t, ricostruita dai punti tenuti con la cubica di Hermite, o None."""
+    k = min(range(len(punti)), key=lambda i: abs(punti[i][0] - t))
+    m = minimo_distanza(punti[max(0, k - 2):k + 3])
+    return None if m is None else norma(m[1][0:3])
+
+
+def costruisci_fasi_corpo(hz, cmd, bersagli, cov_a, cov_b, log=print):
+    """Fasi attorno ai corpi per gli eventi di una sonda. bersagli: lista di (corpo, jd, rp km, vp km/s, tipo 'sorvolo' o 'cattura').
+    Restituisce la lista di dict(corpo, da, a, eventi, righe, toll) con i campioni già scaricati (la decimazione si fa dopo)."""
+    finestre = []
+    for corpo, tp, rp, vp, tipo in bersagli:
+        if corpo not in SFERA:
+            continue
+        w = finestra_fase(hz, cmd, corpo, tp, cov_a, cov_b, rp, cattura=(tipo == 'cattura'))
+        if w is None:
+            log('    nessuna fase attorno a %s per l\'evento del %s' % (corpo, S.testo_data(tp)))
+            continue
+        finestre.append(dict(corpo=corpo, da=w[0], a=w[1], eventi=[(tp, rp, vp, tipo)]))
+    fasi = []
+    for f in unisci_finestre(finestre):
+        righe, toll, peggio = campiona_fase(hz, cmd, f['corpo'], f['da'], f['a'], f['eventi'], log)
+        fasi.append(dict(f, righe=righe, toll=toll, griglia=peggio))
+    return fasi
+
+
+def decima_fasi(fasi, fattore):
+    """Punti tenuti di ogni fase con la tolleranza moltiplicata per `fattore`. Aggiunge a ogni fase 'punti', 'kb' e 'confronti'
+    (per ogni evento: istante, distanza dall'evento in km, distanza ricavata dai punti della fase in km o None)."""
+    out = []
+    for f in fasi:
+        toll = [fattore * t for t in f['toll']]
+        tenuti = decima(f['righe'], toll)
+        peggio, _ = scarto_massimo(f['righe'], tenuti, toll)
+        if peggio > 1 + 1e-9:
+            raise RuntimeError('la fase attorno a %s supera la tolleranza (%.3f)' % (f['corpo'], peggio))
+        punti = [f['righe'][i] for i in tenuti]
+        confronti = [(tp, rp, pericentro_fase(punti, tp) if tipo == 'sorvolo' else None, tipo) for tp, rp, vp, tipo in f['eventi']]
+        out.append(dict(f, punti=punti, kb=len(impacchetta(punti)) / 1024, confronti=confronti))
+    return out
+
+
+def elabora(hz, s, adesso, tabelle, log=print):
+    """Traiettoria di una sonda di aggiorna_sonde.SONDE. Restituisce (documento, riepilogo) oppure solleva un errore."""
+    sigla = s['id']
+    cmd, atteso = (s['cmd'], s['nome']) if s['tipo'] != 'L' else PUNTI_L[sigla]
+    nome, cov_a, cov_b = hz.copertura(cmd)
+    if not re.search(atteso, nome, re.I):
+        raise RuntimeError('Horizons ha restituito «%s», non la sonda attesa' % nome)
+    corpo_c = CATTURA.get(sigla)
+    centro = 'earth' if s['tipo'] == 'L' or corpo_c == 'moon' else 'sun'
+    t_a = jd_da_minuto(minuto(cov_a))
+    t_b = jd_da_minuto(minuto(cov_b))
+    if s['tipo'] == 'L':
+        t_b = min(t_b, t_a + GIORNI_L)
+    log('  %s: copertura %s -> %s' % (nome, S.testo_data(t_a), S.testo_data(t_b)))
+    if sigla in INIZIO_VICINO_LUNA:
+        # THEMIS B e C girano due anni attorno alla Terra (orbite di circa un giorno) prima del trasferimento alla Luna: la fase
+        # comincia cinque giorni prima del primo avvicinamento a meno di 2 sfere d'influenza lunari
+        _, rl = hz.serie(cmd, 'moon', t_a, t_b, 1440)
+        k = next((i for i, r in enumerate(rl) if norma(r[1:4]) < 2 * SFERA['moon']), None)
+        if k is not None:
+            t_a = max(t_a, jd_da_minuto(minuto(rl[k][0] - 5)))
+            log('    la fase comincia al primo avvicinamento alla Luna: %s' % S.testo_data(t_a))
+    el = Elaborazione(hz, cmd, centro, t_a, t_b, tabelle, log)
+    cat = el.cattura(corpo_c) if corpo_c else None
+    if corpo_c and cat is None:
+        log('    nessuna cattura da parte di %s nei dati: la fase arriva all\'ultima data' % corpo_c)
+    span = el.t_b - el.t_a
+    if centro == 'earth':                                    # tabella della Luna rispetto alla Terra, per capire quando la sonda le si avvicina
+        passo_luna = 360 if span > 3 else 30
+        _, luna = hz.serie('301', 'earth', el.t_a, el.t_b, passo_luna)
+        el.tabelle = {'moon': (luna, [r[0] for r in luna])}
+    # passo base dalla scala di tempo dell'orbita
+    p_sv = max(1, math.ceil(span * 1440 / 400))
+    _, sv = hz.serie(cmd, centro, el.t_a, el.t_b, p_sv)
+    passo = limita_righe(passo_base(sv, GM[centro], 5.0 if centro == 'earth' else 0.0), span)
+    _, base = hz.serie(cmd, centro, el.t_a, el.t_b, passo)
+    if minuto(base[-1][0]) < minuto(el.t_b) - 1 and cat is None:
+        _, coda = hz.serie(cmd, centro, el.t_b - 1 / 1440, el.t_b, 1)
+        base.append(coda[-1])
+    log('    passo base %d min, %d righe' % (passo, len(base)))
+    el.finestra_partenza(base[0])
+    if cat:
+        el.avvicinamento_cattura(corpo_c, cat['rp'], cat['vp'])
+    el.cerca_sorvoli(base)
+    rapporto = el.raffina(base)
+    # punti da tenere
+    for f in FATTORI_TOLL:
+        righe, toll = el.assembla(base, f)
+        tenuti = decima(righe, toll)
+        punti = [righe[i] for i in tenuti]
+        kb = len(impacchetta(punti)) / 1024
+        if kb <= KB_MAX:
+            break
+    peggio, peggio_km = scarto_massimo(righe, tenuti, toll)
+    if peggio > 1 + 1e-9:
+        raise RuntimeError('la ricostruzione supera la tolleranza (%.3f)' % peggio)
+    el.eventi.append(dict(tipo='inizio', jd=round(righe[0][0], 6)))
+    # fasi attorno ai corpi, una per ogni sorvolo e cattura
+    bersagli = []
+    for e in el.eventi:
+        if e['tipo'] == 'sorvolo':
+            bersagli.append((e['corpo'], e['jd'], e['dist_km'], math.sqrt(e['vinf_kms'] ** 2 + 2 * GM[e['corpo']] / e['dist_km']), 'sorvolo'))
+        elif e['tipo'] == 'cattura' and cat:
+            bersagli.append((e['corpo'], e['jd'], cat['rp'], cat['vp'], 'cattura'))
+    fasi_c = costruisci_fasi_corpo(hz, cmd, bersagli, punti[0][0], punti[-1][0], log)
+    fattore_c = 1
+    for fattore_c in FATTORI_TOLL:
+        fasi_d = decima_fasi(fasi_c, fattore_c)
+        if kb + sum(x['kb'] for x in fasi_d) <= KB_SONDA_MAX:
+            break
+    for x in fasi_d:
+        for tp, rp, dmin, tipo in x['confronti']:
+            log('    fase %-8s %s -> %s  %d punti  %.1f KB  %s' % (x['corpo'], S.testo_data(x['da']), S.testo_data(x['a']), len(x['punti']), x['kb'],
+                'cattura' if tipo == 'cattura' else 'pericentro %.2f km (evento %.2f km, scarto %+.2f)' % (dmin, rp, dmin - rp) if dmin is not None else 'pericentro n.d.'))
+    doc = costruisci_documento(sigla, nome, cmd, centro, punti, el.eventi, el.partenza, adesso, fasi_d)
+    riep = dict(passo=passo, righe=len(righe), punti=len(punti), kb=kb, fattore=f, scarto_km=peggio_km, griglia=rapporto,
+                partenza=el.partenza, eventi=el.eventi, fasi=fasi_d, fattore_fasi=fattore_c)
+    return doc, riep
+
+
+def tabelle_pianeti(hz, t_a, t_b, log=print):
+    """Posizioni eliocentriche dei pianeti sull'intervallo, a passo grosso (bastano per vedere quando una sonda si avvicina)."""
+    out = {}
+    for corpo in PIANETI:
+        _, righe = hz.serie(ID_CORPO[corpo], 'sun', t_a, t_b, PASSO_TABELLA[corpo])
+        out[corpo] = (righe, [r[0] for r in righe])
+    return out
+
+
+# ---------------------------------------------------------------- programma
+
+def leggi_file(f):
+    try:
+        return json.loads(f.read_text(encoding='utf-8'))
+    except Exception:
+        return None
+
+
+def eta_giorni(doc, adesso):
+    try:
+        t = datetime.datetime.strptime(doc['generato'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+        return (adesso - t).total_seconds() / 86400
+    except Exception:
+        return 1e9
+
+
+def scrivi_indice(cartella, adesso):
+    sonde = {}
+    for f in sorted(cartella.glob('*.json')):
+        if f.name == 'indice.json':
+            continue
+        d = leggi_file(f)
+        if d and not controlla_documento(d):
+            sonde[d['id']] = {'da': d['fasi'][0]['da'], 'a': d['fasi'][0]['a'], 'kb': round(f.stat().st_size / 1024, 1)}
+    (cartella / 'indice.json').write_text(json.dumps({'versione': 1, 'generato': iso_utc(adesso), 'sonde': sonde}, separators=(',', ':')) + '\n', encoding='utf-8')
+    return sonde
+
+
+def riprendi(base, cartella, ids):
+    """Copia nella cartella i file del sito in linea più recenti di quelli locali (e validi)."""
+    for i in ids:
+        try:
+            rich = urllib.request.Request(base.rstrip('/') + '/data/traiettorie/%s.json' % i, headers={'User-Agent': AGENTE})
+            with urllib.request.urlopen(rich, timeout=90) as r:
+                doc = json.loads(r.read().decode('utf-8'))
+            locale = leggi_file(cartella / (i + '.json'))
+            if (locale and str(doc.get('generato', '')) <= str(locale.get('generato', ''))) or controlla_documento(doc) or doc.get('id') != i:
+                continue
+            cartella.mkdir(parents=True, exist_ok=True)
+            (cartella / (i + '.json')).write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n', encoding='utf-8')
+            print('Ripresa dal sito in linea la traiettoria %s del %s' % (i, doc['generato']))
+        except Exception as e:
+            print('Sito in linea: nessuna traiettoria %s da riprendere (%s)' % (i, e))
+            if 'HTTP Error 404' in str(e):
+                break
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--cartella', default=str(RADICE / 'data' / 'traiettorie'), help='cartella dei file (predefinita: data/traiettorie/ del sito)')
+    ap.add_argument('--solo', default='', help='sigle da aggiornare, separate da virgola (predefinito: tutte)')
+    ap.add_argument('--prova', action='store_true', help='calcola e stampa, ma non scrive nulla')
+    ap.add_argument('--forza', action='store_true', help='rifà anche i file più giovani di 7 giorni')
+    ap.add_argument('--in-linea', default='', metavar='INDIRIZZO', help='indirizzo del sito già pubblicato, da cui riprendere i file se più recenti')
+    ap.add_argument('--cache', default='', metavar='CARTELLA', help='salva qui le risposte di Horizons e le riusa se già presenti')
+    arg = ap.parse_args(argv)
+    cartella = pathlib.Path(arg.cartella)
+    solo = {x.strip().upper() for x in arg.solo.split(',') if x.strip()}
+    sonde = [s for s in S.SONDE if not solo or s['id'] in solo]
+    adesso = datetime.datetime.now(datetime.timezone.utc)
+    if arg.in_linea and not arg.prova:
+        riprendi(arg.in_linea, cartella, [s['id'] for s in sonde])
+    da_fare = []
+    for s in sonde:
+        d = leggi_file(cartella / (s['id'] + '.json'))
+        if d and not controlla_documento(d) and eta_giorni(d, adesso) < ETA_MASSIMA_GIORNI and not arg.forza and not arg.prova:
+            print('%-8s file di %.1f giorni fa: lo tengo' % (s['id'], eta_giorni(d, adesso)))
+        else:
+            da_fare.append(s)
+    hz = Orizzonte(arg.cache or None)
+    riuscite, fallite, validi = 0, 0, len(sonde) - len(da_fare)
+    if da_fare:
+        try:
+            cop = {s['id']: hz.copertura(s['cmd'] if s['tipo'] != 'L' else PUNTI_L[s['id']][0]) for s in da_fare}
+            tabelle = tabelle_pianeti(hz, min(c[1] for c in cop.values()) - 5, max(c[2] for c in cop.values()) + 5)
+        except Exception as e:
+            print('Horizons non ha dato le tabelle dei pianeti (%s): i file esistenti restano come sono.' % e)
+            return 1 if not validi else 0
+        for s in da_fare:
+            print('%s' % s['id'])
+            try:
+                doc, riep = elabora(hz, s, adesso, tabelle)
+                problemi = controlla_documento(doc)
+                if problemi:
+                    raise RuntimeError('; '.join(problemi))
+                kb = len(json.dumps(doc, separators=(',', ':'))) / 1024
+                print('  %d punti, %.1f KB, passo base %d min, scarto massimo %.2f km, griglia %.2f della tolleranza' % (riep['punti'], kb, riep['passo'], riep['scarto_km'], riep['griglia']))
+                riuscite += 1
+                if not arg.prova:
+                    cartella.mkdir(parents=True, exist_ok=True)
+                    (cartella / (s['id'] + '.json')).write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n', encoding='utf-8')
+            except Exception as e:
+                fallite += 1
+                print('  NON aggiornata (%s): %s' % ('resta il file di prima' if (cartella / (s['id'] + '.json')).exists() else 'nessun file', e))
+    print('%d traiettorie aggiornate, %d non aggiornate, %d già recenti. Richieste a Horizons: %d.' % (riuscite, fallite, validi, hz.richieste))
+    if not arg.prova and cartella.exists() and (riuscite or validi):
+        ind = scrivi_indice(cartella, adesso)
+        print('Indice: %d sonde, %.0f KB in tutto' % (len(ind), sum(v['kb'] for v in ind.values())))
+    return 0 if (riuscite or validi) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

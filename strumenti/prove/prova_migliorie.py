@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 """Prova delle migliorie: numeri della pagina Percorso contro valori calcolati a parte, leggi di controllo, margini ADCS."""
-import json, math, subprocess, sys, time, pathlib
+import json, math, sys, time, pathlib
 from playwright.sync_api import sync_playwright
+from comune import ARGOMENTI_CHROMIUM, apri, avvia_server, contesto, ferma_server, nuova_missione
 
 SITO = pathlib.Path(sys.argv[1]).resolve(); OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True)
-URL = 'http://localhost:8781/'
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8781', '--bind', '127.0.0.1'], cwd=SITO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+PORT, srv = avvia_server(SITO, 8781)
+URL = f'http://localhost:{PORT}/'
 MU, RE, AU, MUS = 398600.4418, 6378.137, 149597870.7, 132712440041.279
 R = {}
 def vv(mu, r, a): return math.sqrt(mu * (2 / r - 1 / a))
 try:
     with sync_playwright() as pw:
-        br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        ctx = br.new_context(viewport={'width': 1440, 'height': 900}, locale='it-IT'); err = []
-        ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(URL) else r.abort())
+        br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
+        err = []
+        ctx = contesto(br, URL, viewport={'width': 1440, 'height': 900}, locale='it-IT')
         pg = ctx.new_page(); pg.on('pageerror', lambda e: err.append('pageerror: ' + str(e))); pg.on('console', lambda m: err.append(m.text) if m.type == 'error' else None)
-        pg.goto(URL); pg.wait_for_function('window.atlante && atlante.state().N>0 && atlante.state().P>0', timeout=90000)
+        apri(pg, URL)
         ev = pg.evaluate
         # ---- 1. GTO + apogeo da Kourou e da Cape Canaveral
         r0, rg = RE + 200, 42164.17
@@ -76,7 +77,7 @@ try:
         pg.select_option('#tSite', 'kourou'); time.sleep(0.3)
         R['impostazioni salvate'] = ev('localStorage.getItem("atlante-percorso")')
         # ---- 7. missione nuova: margini ADCS
-        ev('atlante.goto("earth")'); time.sleep(0.5); pg.click('#btnNewDes'); time.sleep(1.5)
+        ev('atlante.goto("earth")'); time.sleep(0.5); R['nuova missione aperta con'] = nuova_missione(pg); time.sleep(1.5)
         R['schede progetto'] = ev('[...document.querySelectorAll(".tabs button")].map(b=>b.textContent)')
         ev('atlante.setTab("adcs")'); time.sleep(2.5); a2 = ev('document.getElementById("adcs").innerText')
         pg.fill('#gM', '4'); pg.dispatch_event('#gM', 'change'); time.sleep(2.0); a4 = ev('document.getElementById("adcs").innerText')
@@ -99,12 +100,12 @@ try:
         assert R['B-dot']['omega_dopo'] < 0.85 * R['B-dot']['omega_iniziale']      # quanto scende dipende da quanti secondi simulati entrano nella prova
         for i in range(3): pg.fill('#aW%d' % i, '0'); pg.dispatch_event('#aW%d' % i, 'change')
         # telefono: nessuno scorrimento orizzontale con la pagina Percorso aperta
-        tel = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT')
-        tel.route('**/*', lambda r: r.continue_() if r.request.url.startswith(URL) else r.abort()); p2 = tel.new_page(); p2.goto(URL)
-        p2.wait_for_function('window.atlante && atlante.state().N>0', timeout=90000); p2.evaluate('atlante.select(25544)'); p2.evaluate('atlante.setTab("percorso")'); time.sleep(2.5)
+        ctx.close()      # la pagina del computer, con la simulazione veloce, toglie la CPU a quella del telefono (disegno software)
+        tel = contesto(br, URL, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT')
+        p2 = tel.new_page(); apri(p2, URL, attesa_sonde=False); p2.evaluate('atlante.select(25544)'); p2.evaluate('atlante.setTab("percorso")'); time.sleep(2.5)
         p2.screenshot(path=str(OUT / '5-telefono-percorso.png')); R['telefono'] = p2.evaluate('[document.documentElement.scrollWidth,innerWidth]')
         R['errori'] = err[:10]
         br.close()
 finally:
-    srv.terminate()
+    ferma_server(srv)
 print(json.dumps(R, indent=1, ensure_ascii=False))

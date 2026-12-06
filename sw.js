@@ -2,7 +2,7 @@
    Tiene una copia del sito sul dispositivo, così l'app si apre anche senza rete.
 
    - Pagine (index.html e quelle del laboratorio, come orbite.html): prima la rete, la copia locale se la rete manca.
-   - Dati che cambiano (data/active.txt, meta.json, probes.json, lanci.json, meteo_spaziale.json): prima la rete, la copia locale se la rete manca.
+   - Dati che cambiano (data/active.txt, meta.json, missioni.json, probes.json, lanci.json, meteo_spaziale.json, sonde_storie.json, traiettorie/): prima la rete, la copia locale se la rete manca.
    - Tutto il resto (librerie, caratteri, texture, stelle, icone): subito la copia locale,
      che viene poi rinfrescata in sottofondo per l'apertura successiva. I modelli 3D (modelli/) si copiano
      al primo uso: senza rete si vedono quelli già aperti almeno una volta.
@@ -10,7 +10,7 @@
    Cambia VERSIONE solo per buttare via le copie vecchie (per esempio dopo aver tolto dei file). */
 'use strict';
 
-const VERSIONE = 'atlante-v5';
+const VERSIONE = 'atlante-v6';
 const BASE = new URL('./', self.location).href;          // cartella in cui vive il sito
 const INDICE = new URL('index.html', BASE).href, INDICE_EN = new URL('en/index.html', BASE).href;
 
@@ -28,8 +28,10 @@ const FISSI = [
   'data/stars.json', 'data/campo_marte.json', 'data/citta.txt',
   'data/gravita_terra.json', 'data/gravita_luna.json', 'data/gravita_marte.json', 'data/gravita_venere.json',
 ];
-const VARIABILI = ['data/meta.json', 'data/active.txt', 'data/probes.json', 'data/lanci.json', 'data/meteo_spaziale.json'];
-const eVariabile = rel => VARIABILI.includes(rel);
+const VARIABILI = ['data/meta.json', 'data/active.txt', 'data/missioni.json', 'data/probes.json', 'data/lanci.json', 'data/meteo_spaziale.json',
+  'data/sonde_storie.json', 'data/traiettorie/indice.json'];
+// Le traiettorie reali delle sonde (data/traiettorie/<ID>.json, circa 0,9 MB in tutto) si rigenerano ogni tanto: anche loro prima la rete.
+const eVariabile = rel => VARIABILI.includes(rel) || /^data\/traiettorie\/[A-Za-z0-9_-]+\.json$/.test(rel);
 
 const chiave = url => { const u = new URL(url); return u.origin + u.pathname; };   // senza ?query e #frammento
 
@@ -50,6 +52,15 @@ self.addEventListener('install', ev => {
       const url = new URL(rel, BASE).href;
       try { const r = await fetch(url, { cache: 'no-cache' }); if (r.status === 200) await cache.put(chiave(url), r); } catch (e) {}
     }));
+    // Traiettorie reali: i file elencati nell'indice si copiano subito, così il Cielo mostra i percorsi veri anche senza rete.
+    try {
+      const ind = await cache.match(chiave(new URL('data/traiettorie/indice.json', BASE).href));
+      const ids = ind ? Object.keys((await ind.json()).sonde || {}).filter(id => /^[A-Za-z0-9_-]+$/.test(id)) : [];
+      await Promise.all(ids.map(async id => {
+        const url = new URL('data/traiettorie/' + id + '.json', BASE).href;
+        try { const r = await fetch(url, { cache: 'no-cache' }); if (r.status === 200) await cache.put(chiave(url), r); } catch (e) {}
+      }));
+    } catch (e) {}
     await self.skipWaiting();
   })());
 });

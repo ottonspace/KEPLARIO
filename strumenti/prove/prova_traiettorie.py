@@ -1,0 +1,376 @@
+#!/usr/bin/env python3
+"""Prove di strumenti/aggiorna_traiettorie.py senza rete.   Uso: python3 strumenti/prove/prova_traiettorie.py
+
+1. Decimazione con la cubica di Hermite su un'orbita kepleriana sintetica: tutti i campioni entro la tolleranza, e fuori dai campioni.
+2. Impacchettamento base64 (Float64 little-endian) e ritorno.
+3. Sorvolo su un'iperbole sintetica: quota e v∞ esatte; un'orbita legata non è un sorvolo.
+4. Cattura: l'energia che diventa negativa e resta tale; istante e v∞ d'arrivo.
+5. Partenza dalla Terra: v∞ e C3 da una fuga sintetica.
+6. Passo base dalla scala di tempo dell'orbita; copertura letta dai messaggi di Horizons.
+7. Una sonda intera con un "Horizons" finto: eventi, file valido, ricostruzione dei campioni.
+8. Formato del file e dei controlli.
+"""
+import json, math, pathlib, sys
+
+SITO = pathlib.Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(SITO / 'strumenti'))
+import aggiorna_traiettorie as T
+import aggiorna_sonde as S
+
+MU_T, MU_M = S.GM['earth'], S.GM['mars']
+
+
+# ---------------------------------------------------------------- orbite sintetiche
+def stato_kepler(q, e, mu, t, i=0.3, O=0.7, w=1.1):
+    """Stato (x, y, z, vx, vy, vz) in km e km/s dopo t secondi dal pericentro, orbita di pericentro q ed eccentricità e (ellisse o iperbole)."""
+    if e < 1:
+        a = q / (1 - e)
+        n = math.sqrt(mu / a ** 3)
+        E = S.kepler_e(n * t, e)
+        r = a * (1 - e * math.cos(E))
+        px, py = a * (math.cos(E) - e), a * math.sqrt(1 - e * e) * math.sin(E)
+        k = math.sqrt(mu * a) / r
+        vx, vy = -k * math.sin(E), k * math.sqrt(1 - e * e) * math.cos(E)
+    else:
+        a = q / (e - 1)
+        n = math.sqrt(mu / a ** 3)
+        H = S.kepler_h(n * t, e)
+        px, py = a * (e - math.cosh(H)), a * math.sqrt(e * e - 1) * math.sinh(H)
+        dH = n / (e * math.cosh(H) - 1)
+        vx, vy = -a * math.sinh(H) * dH, a * math.sqrt(e * e - 1) * math.cosh(H) * dH
+    p = S.ruota(px, py, i, O, w)
+    v = S.ruota(vx, vy, i, O, w)
+    return p + v
+
+
+def righe_kepler(q, e, mu, t0, t1, passo_s, jd_p):
+    """Righe (jd, stato) da t0 a t1 secondi dal pericentro, una ogni passo_s secondi; jd_p è l'istante del pericentro."""
+    n = int((t1 - t0) / passo_s) + 1
+    return [(jd_p + (t0 + k * passo_s) / 86400,) + stato_kepler(q, e, mu, t0 + k * passo_s) for k in range(n)]
+
+
+def iperbole(rp, vinf, mu):
+    e = 1 + rp * vinf * vinf / mu
+    return rp, e
+
+
+# ---------------------------------------------------------------- 1. decimazione
+mu = MU_T
+q, e = 8000.0, 0.6
+righe = righe_kepler(q, e, mu, 0, 5 * 2 * math.pi * math.sqrt((q / (1 - e)) ** 3 / mu), 60, 2460000.5)
+toll = [1.0] * len(righe)
+tenuti = T.decima(righe, toll)
+peggio, peggio_km = T.scarto_massimo(righe, tenuti, toll)
+assert tenuti[0] == 0 and tenuti[-1] == len(righe) - 1
+assert peggio <= 1.0 and len(tenuti) < len(righe) / 8, (peggio, len(tenuti), len(righe))
+# fuori dai campioni: istanti a metà strada, confrontati con la soluzione esatta
+peggio_fuori = 0.0
+for a, b in zip(tenuti, tenuti[1:]):
+    for k in range(a, b):
+        t_mezzo = (righe[k][0] + righe[k + 1][0]) / 2
+        esatto = stato_kepler(q, e, mu, (t_mezzo - 2460000.5) * 86400)
+        h = T.hermite(righe[a], righe[b], t_mezzo)
+        peggio_fuori = max(peggio_fuori, math.dist(h[:3], esatto[:3]))
+assert peggio_fuori < 3.0, peggio_fuori
+# con tolleranza più larga ne bastano meno; con una stretta di più
+assert len(T.decima(righe, [50.0] * len(righe))) < len(tenuti) < len(T.decima(righe, [0.01] * len(righe)))
+# il primo e l'ultimo punto restano anche con tolleranza enorme
+assert T.decima(righe, [1e12] * len(righe)) == [0, len(righe) - 1]
+print('1. Decimazione di Hermite: %d campioni -> %d punti, errore sui campioni %.2f km (tolleranza 1), fuori dai campioni %.2f km: ok' % (len(righe), len(tenuti), peggio_km, peggio_fuori))
+
+# ---------------------------------------------------------------- 2. base64
+pezzi = [righe[i] for i in tenuti]
+assert T.scompatta(T.impacchetta(pezzi)) == pezzi                       # uguali bit per bit
+assert len(T.impacchetta(pezzi)) == (len(pezzi) * 7 * 8 + 2) // 3 * 4
+strano = [(2460000.5, -1.5e9, 3.25, 0.0, -29.78, 1e-12, 12345.678901234567)]
+assert T.scompatta(T.impacchetta(strano)) == strano
+import struct
+assert struct.unpack('<d', __import__('base64').b64decode(T.impacchetta(strano))[:8])[0] == 2460000.5   # little-endian
+print('2. Base64 di Float64 little-endian, andata e ritorno esatta: ok')
+
+# ---------------------------------------------------------------- 3. sorvolo
+JD_P = 2459000.0
+for rp, vinf in [(RP := T.RAGGIO['earth'] + 559.0, 8.9), (6900.0, 3.0), (T.RAGGIO['jupiter'] + 280000.0, 11.0)]:
+    corpo = 'jupiter' if rp > 1e5 else 'earth'
+    q_, e_ = iperbole(rp, vinf, S.GM[corpo])
+    tau = rp / math.sqrt(vinf ** 2 + 2 * S.GM[corpo] / rp)
+    rel = righe_kepler(q_, e_, S.GM[corpo], -40 * tau, 40 * tau, tau / 3, JD_P)
+    s = T.sorvolo(rel, corpo)
+    assert abs(s['rp'] - rp) < 1e-4 * rp and abs(s['vinf'] - vinf) < 1e-6, (s, rp, vinf)
+    assert abs(s['quota'] - (rp - T.RAGGIO[corpo])) < 1e-4 * rp
+    assert abs(s['jd'] - JD_P) < 1e-3 / 86400 * tau + 1e-7, (s['jd'] - JD_P) * 86400
+print('3a. Sorvolo su iperbole sintetica: quota e v∞ esatte (559 km sulla Terra con 8,9 km/s: v∞ %.6f)' % s['vinf'] if False else '3a. Sorvolo su iperbole sintetica: pericentro, quota, v∞ e istante esatti: ok')
+# un'orbita legata non è un sorvolo (energia negativa), un'orbita che si allontana soltanto non ha minimo interno
+q_, e_ = 8000.0, 0.5
+legata = righe_kepler(q_, e_, MU_T, -20000, 20000, 60, JD_P)
+assert T.sorvolo(legata, 'earth')['E'] < 0 and T.sorvolo(legata, 'earth')['vinf'] is None
+q_, e_ = iperbole(7000.0, 4.0, MU_T)
+solo_uscita = righe_kepler(q_, e_, MU_T, 100, 40000, 60, JD_P)
+assert T.sorvolo(solo_uscita, 'earth') is None
+print('3b. Orbita legata: energia negativa e nessuna v∞; solo uscita: nessun minimo interno: ok')
+
+# ---------------------------------------------------------------- 4. cattura (con un "Horizons" finto)
+class Finto:
+    """Fa le veci di Orizzonte: stati calcolati al volo. La sonda arriva a Marte su un'iperbole e al pericentro si lega (ellisse)."""
+    richieste = 0
+
+    def __init__(self, jd_p, rp, vinf, e_dopo=0.9, moto_pianeta=(1.0e-3, 2.0e-3, 0.5e-3)):
+        self.jd_p, self.rp, self.vinf, self.e_dopo = jd_p, rp, vinf, e_dopo
+        self.q_i, self.e_i = iperbole(rp, vinf, MU_M)
+        self.V = moto_pianeta                                # km/s, il pianeta si muove di moto uniforme
+        self.cache = None
+
+    def rel(self, t_jd):
+        s = (t_jd - self.jd_p) * 86400
+        return stato_kepler(self.q_i, self.e_i, MU_M, s) if s < 0 else stato_kepler(self.rp, self.e_dopo, MU_M, s)
+
+    def pianeta(self, t_jd):
+        s = (t_jd - 2460000.5) * 86400
+        return (1.5e8 + self.V[0] * s, 1.0e8 + self.V[1] * s, 0.2e8 + self.V[2] * s) + self.V
+
+    def serie(self, cmd, centro, a, b, passo):
+        Finto.richieste += 1
+        m0, m1 = T.minuto(a), T.minuto(b)
+        righe = []
+        for m in range(m0, m1 + 1, int(passo)):
+            t = T.jd_da_minuto(m)
+            r = self.rel(t)
+            if centro in ('sun',):
+                P = self.pianeta(t)
+                r = tuple(r[i] + P[i] for i in range(6))
+            righe.append((t,) + tuple(r))
+        return 'Sonda finta', righe
+
+    def copertura(self, cmd):
+        return 'Sonda finta', self.jd_p - 20, self.jd_p + 20
+
+
+t_p = T.jd_da_minuto(T.minuto(2460100.25))
+finto = Finto(t_p, T.RAGGIO['mars'] + 300.0, 2.6)
+el = T.Elaborazione(finto, '-74', 'sun', t_p - 20, t_p + 20, {}, log=lambda *a: None)
+cat = el.cattura('mars')
+assert cat is not None and abs(cat['jd'] - t_p) <= 1.5 / 1440, (cat, t_p)
+ev = el.eventi[0]
+assert ev['tipo'] == 'cattura' and ev['corpo'] == 'mars' and abs(ev['vinf_kms'] - 2.6) < 1e-3, ev
+assert el.t_b == cat['jd'] and abs(cat['rp'] - (T.RAGGIO['mars'] + 300.0)) < 5.0
+# una sonda che non si lega mai non ha cattura
+sfuggente = Finto(t_p, T.RAGGIO['mars'] + 300.0, 2.6, e_dopo=1.5)
+el2 = T.Elaborazione(sfuggente, '-74', 'sun', t_p - 20, t_p + 20, {}, log=lambda *a: None)
+assert el2.cattura('mars') is None and not el2.eventi
+# fuori dalla sfera d'influenza l'energia negativa non basta
+rel = [(0.0 + k, 6e5, 0.0, 0.0, 0.1, 0.0, 0.0) for k in range(10)]
+assert T.legata_da(rel, 'mars') is None
+rel = [(0.0 + k, 1e4, 0.0, 0.0, 0.1, 0.0, 0.0) for k in range(10)]
+assert T.legata_da(rel, 'mars') == 0
+print('4. Cattura: energia che diventa negativa e resta tale, istante entro 1,5 minuti, v∞ d\'arrivo 2,600; nessuna cattura se resta iperbolica: ok')
+
+# ---------------------------------------------------------------- 5. partenza
+q_, e_ = iperbole(6700.0, 4.0, MU_T)
+fuga = righe_kepler(q_, e_, MU_T, 0, 12 * 86400, 1800, JD_P)
+pa = T.partenza_terra(fuga)
+assert pa and abs(pa['vinf'] - 4.0) < 1e-6 and abs(pa['c3'] - 16.0) < 1e-5 and pa['n'] >= 5 and pa['incertezza'] < 1e-6, pa
+assert T.partenza_terra(righe_kepler(8000.0, 0.5, MU_T, 0, 20000, 600, JD_P)) is None       # resta legata alla Terra: nessuna partenza
+print('5. Partenza dalla Terra: v∞ %.6f km/s, C3 %.5f km²/s² (attesi 4 e 16), %d campioni fra 1 e 3 sfere: ok' % (pa['vinf'], pa['c3'], pa['n']))
+
+# ---------------------------------------------------------------- 6. passo base e copertura
+mu_sole = S.GM['sun']
+cerchio = [(2460000.5 + 5 * k,) + stato_kepler(1.5e8, 0.0, mu_sole, 5 * 86400 * k, i=0.0, O=0.0, w=0.0) for k in range(60)]
+assert T.passo_base(cerchio, mu_sole) == 1440                                  # orbita a 1 UA: basta un giorno
+q_, e_ = 0.05 * 1.496e8, 0.9
+vicino = [(2460000.5 + 7 * k,) + stato_kepler(q_, e_, mu_sole, 7 * 86400 * k) for k in range(120)]
+p_vicino = T.passo_base(vicino, mu_sole, quantile=0)
+assert 30 <= p_vicino <= 120, p_vicino                                         # pericentro a 0,05 UA: ore, non giorni
+assert T.passo_base(vicino, mu_sole) >= p_vicino                               # la mediana è meno severa del minimo; il resto lo fa raffina()
+# stima dell'errore fra campioni: coincide con l'errore vero di una cubica su campioni quattro volte più radi
+fitto = righe_kepler(8000.0, 0.6, MU_T, 0, 20000, 120, 2460000.5)
+radi = fitto[::4]
+stima = T.stima_griglia(radi)
+vero = {k: max(math.dist(T.hermite(radi[k - 1], radi[k], fitto[4 * (k - 1) + j][0])[:3], fitto[4 * (k - 1) + j][1:4]) for j in (1, 2, 3)) for k in range(1, len(radi))}
+k_peggio = max(stima, key=stima.get)
+assert 0.3 < stima[k_peggio] / max(vero[k_peggio], vero.get(k_peggio + 1, 0)) < 3.0, (stima[k_peggio], vero[k_peggio])
+assert T.limita_righe(1, 100) <= 1440 and 100 * 1440 / T.limita_righe(1, 100) <= T.RIGHE_MAX
+assert T.limita_righe(60, 10) == 60
+
+
+class FintoTesto(T.Orizzonte):
+    def __init__(self, risposte):
+        super().__init__(None, 0)
+        self.risposte = list(risposte)
+
+    def testo(self, *a, **k):
+        return self.risposte.pop(0)
+
+
+tab = ('Target body name: Sonda di prova (-99)    {source: x}\n$$SOE\n'
+       '2460000.500000000, A.D. 2023-Feb-25 00:00:00.0000, 1.0E+08, 2.0E+08, 3.0E+07, 1.0E+00, 2.0E+00, 3.0E-01,\n'
+       '2460000.501388889, A.D. 2023-Feb-25 00:02:00.0000, 1.0E+08, 2.0E+08, 3.0E+07, 1.0E+00, 2.0E+00, 3.0E-01,\n$$EOE\n')
+fh = FintoTesto(['No ephemeris for target "Sonda di prova" prior to A.D. 2005-AUG-12 12:42:30.0000 TDB',
+                 'No ephemeris for target "Sonda di prova" after A.D. 2027-JAN-18 14:20:00.0000 TDB', tab])
+nome, primo, ultimo = fh.copertura('-99')
+assert nome.startswith('Sonda di prova') and abs(primo - (S.jd_di(2005, 8, 12, 12 + 44 / 60))) < 1 / 1440 + 1e-9, (primo, S.testo_data(primo))
+assert abs(ultimo - (S.jd_di(2027, 1, 18, 14 + 18 / 60))) < 1 / 1440 + 1e-9, S.testo_data(ultimo)
+print('6. Passo base (1 UA: 1 giorno; pericentro a 0,05 UA: %d min) e copertura letta dai messaggi di Horizons: ok' % p_vicino)
+
+# ---------------------------------------------------------------- 7. una sonda intera con un Horizons finto
+class FintoSonda(Finto):
+    """Sorvolo della Terra e poi cattura attorno a Marte, in un'unica sonda; il Sole fa da centro."""
+    def __init__(self):
+        self.t_terra = T.jd_da_minuto(T.minuto(2460300.0))
+        self.t_marte = T.jd_da_minuto(T.minuto(2460500.0))
+        self.q_t, self.e_t = iperbole(T.RAGGIO['earth'] + 559.0, 9.0, MU_T)
+        self.q_m, self.e_m = iperbole(T.RAGGIO['mars'] + 300.0, 2.6, MU_M)
+        self.richieste = 0
+        self.log = []
+
+    @staticmethod
+    def lineare(t, base, v):
+        s = (t - 2460000.5) * 86400
+        return tuple(base[i] + v[i] * s for i in range(3)) + tuple(v)
+
+    def corpo(self, nome, t):
+        if nome == 'earth':
+            return self.lineare(t, (1.4e8, 3.0e7, 1.0e7), (-5.0, 28.0, 3.0))
+        if nome == 'mars':
+            return self.lineare(t, (2.0e8, -9.0e7, -3.0e7), (8.0, 20.0, 1.0))
+        if nome == 'moon':
+            return (4.0e5, 0.0, 0.0, 0.0, 1.0, 0.0)           # la Luna è lontana: nessun sorvolo
+        return (0, 0, 0, 0, 0, 0)
+
+    def sonda_sole(self, t):
+        # in volo fra i due corpi: Terra prima, Marte dopo; la posizione è quella del corpo vicino più lo stato relativo iperbolico
+        if t < (self.t_terra + self.t_marte) / 2:
+            P, rel = self.corpo('earth', t), stato_kepler(self.q_t, self.e_t, MU_T, (t - self.t_terra) * 86400)
+        else:
+            s = (t - self.t_marte) * 86400
+            P = self.corpo('mars', t)
+            rel = stato_kepler(self.q_m, self.e_m, MU_M, s) if s < 0 else stato_kepler(self.q_m / (self.e_m - 1) * (1 - 0.9), 0.9, MU_M, s)
+        return tuple(P[i] + rel[i] for i in range(6))
+
+    def serie(self, cmd, centro, a, b, passo):
+        self.richieste += 1
+        out = []
+        for m in range(T.minuto(a), T.minuto(b) + 1, int(passo)):
+            t = T.jd_da_minuto(m)
+            if centro == 'sun':
+                st = self.sonda_sole(t)
+            else:
+                st = tuple(self.sonda_sole(t)[i] - self.corpo(centro, t)[i] for i in range(6))
+            out.append((t,) + st)
+        return 'Sonda finta', out
+
+    def copertura(self, cmd):
+        return 'Sonda finta (-99)', self.t_terra - 60, self.t_marte + 40
+
+
+class SoleFinto(FintoSonda):
+    pass
+
+
+fh = FintoSonda()
+tabelle = {}
+t_ini, t_fin = fh.t_terra - 60, fh.t_marte + 40
+for corpo in ('earth', 'mars'):
+    righe_t = [(T.jd_da_minuto(m),) + fh.corpo(corpo, T.jd_da_minuto(m)) for m in range(T.minuto(t_ini) - 7200, T.minuto(t_fin) + 7200, 1440)]
+    tabelle[corpo] = (righe_t, [r[0] for r in righe_t])
+el = T.Elaborazione(fh, '-99', 'sun', t_ini, t_fin, tabelle, log=lambda *a: None)
+cat = el.cattura('mars')
+assert cat and abs(cat['jd'] - fh.t_marte) < 1.5 / 1440
+base = fh.serie('-99', 'sun', el.t_a, el.t_b, 1440)[1]
+el.avvicinamento_cattura('mars', cat['rp'], cat['vp'])
+el.cerca_sorvoli(base)
+righe_f, toll_f = el.assembla(base, 1)
+tenuti_f = T.decima(righe_f, toll_f)
+peggio, _ = T.scarto_massimo(righe_f, tenuti_f, toll_f)
+assert peggio <= 1.0
+voli = [x for x in el.eventi if x['tipo'] == 'sorvolo']
+assert len(voli) == 1 and voli[0]['corpo'] == 'earth', el.eventi
+v = voli[0]
+assert abs(v['quota_km'] - 559.0) < 0.5 and abs(v['vinf_kms'] - 9.0) < 1e-3 and abs(v['jd'] - fh.t_terra) < 2 / 1440, v
+assert any(x['tipo'] == 'cattura' for x in el.eventi) and righe_f[-1][0] == cat['jd']
+# vicino a Terra e Marte i punti sono molto più fitti che in mezzo: la tolleranza segue la distanza dal pianeta
+punti_f = [righe_f[i] for i in tenuti_f]
+vicino_t = sum(1 for r in punti_f if abs(r[0] - fh.t_terra) < 0.5)
+lontano = sum(1 for r in punti_f if 40 < abs(r[0] - fh.t_terra) < 90)
+assert vicino_t >= 10 and lontano <= 6, (vicino_t, lontano)
+# fasi attorno ai corpi: una per il sorvolo della Terra e una per la cattura a Marte, dentro la copertura della fase principale
+bersagli = [(x['corpo'], x['jd'], x['dist_km'], math.sqrt(x['vinf_kms'] ** 2 + 2 * T.GM[x['corpo']] / x['dist_km']), 'sorvolo') for x in voli]
+bersagli.append(('mars', cat['jd'], cat['rp'], cat['vp'], 'cattura'))
+fasi_c = T.costruisci_fasi_corpo(fh, '-99', bersagli, punti_f[0][0], punti_f[-1][0], log=lambda *a: None)
+fasi_d = T.decima_fasi(fasi_c, 1)
+assert [x['corpo'] for x in fasi_d] == ['earth', 'mars'], [x['corpo'] for x in fasi_d]
+for x in fasi_d:
+    assert punti_f[0][0] <= x['punti'][0][0] < x['punti'][-1][0] <= punti_f[-1][0]                    # dentro la copertura principale
+    assert x['griglia'] <= 1.0 and len(x['punti']) < len(x['righe']) / 3                                # la griglia basta e la decimazione serve
+terra_f, marte_f = fasi_d
+d_terra = T.pericentro_fase(terra_f['punti'], v['jd'])
+assert abs(d_terra - v['dist_km']) < 0.5 and abs(d_terra - (T.RAGGIO['earth'] + 559.0)) < 0.5, (d_terra, v['dist_km'])      # pericentro esatto
+assert abs(marte_f['punti'][-1][0] - cat['jd']) < 1e-9 and marte_f['confronti'][0][3] == 'cattura'                         # la cattura chiude la fase
+assert (terra_f['punti'][-1][0] - terra_f['punti'][0][0]) * 86400 * 9.0 < 2 * 0.3 * T.SFERA['earth'] * 1.2             # entro il 30 % della sfera d'influenza
+for x, centro_f in ((terra_f, 'earth'), (marte_f, 'mars')):                                                          # fra i punti tenuti la cubica resta vicina al vero
+    scarto = 0.0
+    for k in range(60):
+        t = x['punti'][0][0] + (x['punti'][-1][0] - x['punti'][0][0]) * (k + 0.37) / 60
+        i = max(0, min(len(x['punti']) - 2, max(j for j, p in enumerate(x['punti']) if p[0] <= t)))
+        veri = fh.serie('-99', centro_f, t, t + 1 / 1440, 1)[1][0]
+        scarto = max(scarto, math.dist(T.hermite(x['punti'][i], x['punti'][i + 1], veri[0])[0:3], veri[1:4]))
+    assert scarto < 3.0, (centro_f, scarto)
+# unione delle finestre dello stesso corpo, finestre che non si toccano restano separate
+uni = T.unisci_finestre([dict(corpo='earth', da=10.0, a=12.0, eventi=[(11.0, 7e3, 12.0, 'sorvolo')]), dict(corpo='moon', da=10.5, a=11.0, eventi=[(10.7, 3e3, 1.0, 'sorvolo')]),
+                         dict(corpo='earth', da=11.5, a=13.0, eventi=[(12.0, 8e3, 12.0, 'sorvolo')]), dict(corpo='earth', da=20.0, a=21.0, eventi=[(20.5, 7e3, 12.0, 'sorvolo')])])
+assert [(u['corpo'], u['da'], u['a'], len(u['eventi'])) for u in uni] == [('earth', 10.0, 13.0, 2), ('moon', 10.5, 11.0, 1), ('earth', 20.0, 21.0, 1)], uni
+# ricostruzione dalla forma impacchettata: ogni campione scaricato è riprodotto
+doc = T.costruisci_documento('PROVA', 'Sonda finta (-99)', '-99', 'sun', punti_f, el.eventi + [dict(tipo='inizio', jd=righe_f[0][0])], None,
+                             __import__('datetime').datetime(2026, 12, 4, 5, 0, 0), fasi_d)
+assert T.controlla_documento(doc) == [], T.controlla_documento(doc)
+ric = T.scompatta(doc['fasi'][0]['dati'])
+peggio_rapporto = 0.0
+for k, r in enumerate(righe_f):
+    j = max(0, min(len(ric) - 2, [x[0] for x in ric].index(max(x[0] for x in ric if x[0] <= r[0] + 1e-12)) if r[0] <= ric[-1][0] else len(ric) - 2))
+    h = T.hermite(ric[j], ric[j + 1], r[0])
+    peggio_rapporto = max(peggio_rapporto, math.dist(h[:3], r[1:4]) / toll_f[k])
+assert peggio_rapporto <= 1.0 + 1e-9, peggio_rapporto
+print('7. Sonda intera con Horizons finto: sorvolo della Terra (quota 559,0 km, v∞ 9,000), cattura a Marte, %d campioni -> %d punti, ricostruzione entro la tolleranza: ok' % (len(righe_f), len(punti_f)))
+print('7b. Fasi attorno ai corpi: Terra %d punti (pericentro %.3f km contro %.3f dell\'evento), Marte %d punti fino alla cattura; dentro la copertura principale, finestre unite correttamente: ok'
+      % (len(terra_f['punti']), d_terra, v['dist_km'], len(marte_f['punti'])))
+
+# ---------------------------------------------------------------- 8. formato e controlli
+assert list(doc) == ['versione', 'id', 'nome', 'cmd', 'generato', 'fonte', 'terna', 'tempi', 'fasi', 'eventi', 'partenza', 'oggi']
+assert doc['nome'] == 'Sonda finta' and doc['fonte'] == 'JPL Horizons' and doc['terna'] == 'ICRF' and doc['tempi'] == 'TDB'
+assert doc['generato'] == '2026-12-04T05:00:00Z' and doc['partenza'] is None
+f0 = doc['fasi'][0]
+assert list(f0) == ['centro', 'da', 'a', 'n', 'dati'] and f0['centro'] == 'sun' and f0['n'] == len(punti_f)
+assert [e['jd'] for e in doc['eventi']] == sorted(e['jd'] for e in doc['eventi'])
+for e in doc['eventi']:
+    assert e['tipo'] in ('inizio', 'sorvolo', 'cattura')
+    if e['tipo'] == 'sorvolo':
+        assert {'corpo', 'jd', 'quota_km', 'vinf_kms'} <= set(e)
+testo = json.dumps(doc, separators=(',', ':'))
+assert json.loads(testo) == doc and '\n' not in testo
+doc_p = dict(doc, partenza={'jd': f0['da'], 'vinf_kms': 4.0, 'c3_km2s2': 16.0, 'incertezza_kms': 0.01})
+assert T.controlla_documento(doc_p) == []
+import copy
+def guasto(f):
+    d = copy.deepcopy(doc)
+    f(d)
+    return T.controlla_documento(d)
+assert guasto(lambda d: d.update(versione=2))
+assert guasto(lambda d: d['fasi'][0].update(n=d['fasi'][0]['n'] + 1))
+assert guasto(lambda d: d['fasi'][0].update(da=d['fasi'][0]['da'] + 1))
+assert guasto(lambda d: d['eventi'].append(dict(tipo='sorvolo', corpo='earth', jd=f0['da'] - 5, quota_km=500.0, vinf_kms=5.0)))
+assert guasto(lambda d: d['eventi'].append(dict(tipo='sorvolo', corpo='earth', jd=f0['da'] + 1, quota_km=-6000.0, vinf_kms=5.0)))   # sotto la superficie
+assert guasto(lambda d: d['eventi'].append(dict(tipo='sorvolo', corpo='terra', jd=f0['da'] + 1, quota_km=500.0, vinf_kms=5.0)))
+assert guasto(lambda d: d['fasi'][0].update(dati=T.impacchetta(list(reversed(T.scompatta(d['fasi'][0]['dati'])))) ))     # tempi non crescenti
+assert guasto(lambda d: d.update(partenza={'jd': 1.0, 'vinf_kms': 4.0, 'c3_km2s2': 99.0}))
+assert guasto(lambda d: d.pop('fasi'))
+# fasi attorno ai corpi: formato e controlli
+assert [x['centro'] for x in doc['fasi']] == ['sun', 'earth', 'mars'] and all(list(x) == ['centro', 'da', 'a', 'n', 'dati'] for x in doc['fasi'])
+assert doc['fasi'][1]['da'] >= f0['da'] and doc['fasi'][2]['a'] <= f0['a'] + 1e-9
+assert guasto(lambda d: d['fasi'].pop(1))                                                                  # sorvolo senza la sua fase
+assert guasto(lambda d: d['fasi'].pop(2))                                                                  # cattura senza la sua fase
+assert guasto(lambda d: d['fasi'][1].update(centro='sun'))                                                 # una fase attorno al Sole non è una fase di corpo
+assert guasto(lambda d: d['fasi'][1].update(centro='venus'))                                               # il corpo non è quello dell'evento
+assert guasto(lambda d: [e.update(dist_km=e['dist_km'] + 200.0) for e in d['eventi'] if e['tipo'] == 'sorvolo'])      # distanza minima diversa da quella della fase
+assert guasto(lambda d: d['fasi'][1].update(da=f0['da'] - 5.0))                                           # fuori dalla copertura principale (e da/a non coincidono)
+assert [e for e in doc['eventi'] if e['tipo'] == 'sorvolo'][0]['dist_km'] > T.RAGGIO['earth']
+print('8. Formato del file (contratto versione 1) e controlli: ok')
+print('Tutte le prove passate.')

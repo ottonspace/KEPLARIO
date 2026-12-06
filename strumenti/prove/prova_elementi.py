@@ -1,15 +1,12 @@
 """Prova degli elementi orbitali mostrati nella pagina Orbita: python3 strumenti/prove/prova_elementi.py 25544,41866,23802 [osc|mean]
-Serve il sito sulla porta 8765 (python -m http.server dalla cartella del sito), apre la pagina in Chromium (playwright) a un istante fisso
-e confronta gli elementi osculanti (stato SGP4 → elementi) e medi (am, em, im, Om, om, mm, nm di python-sgp4) con quelli mostrati.
+Usa il server già in ascolto sulla porta 8765 (o su KEPLARIO_PORTA), altrimenti ne avvia uno dalla cartella del sito; apre la pagina in
+Chromium (playwright, con la rete bloccata tranne il sito) a un istante fisso e confronta gli elementi osculanti (stato SGP4 → elementi)
+e medi (am, em, im, Om, om, mm, nm di python-sgp4) con quelli mostrati. Servono playwright e sgp4.
 Reads the Orbit page for a set of satellites in the browser at a fixed simulated instant and checks it against python-sgp4."""
-import sys, json, math, subprocess, socket, time, pathlib
-def serve():
-    s=socket.socket()
-    if s.connect_ex(('127.0.0.1',8765))!=0:
-        subprocess.Popen([sys.executable,'-m','http.server','8765','--bind','127.0.0.1'],cwd=str(pathlib.Path(__file__).resolve().parents[2]),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(0.8)
-    s.close()
+import sys, json, math, pathlib
 from playwright.sync_api import sync_playwright
 from sgp4.api import Satrec, jday
+from comune import ARGOMENTI_CHROMIUM, apri, avvia_server, contesto, ferma_server
 MU=398600.4418; RE=6378.137
 T0=1794697200000  # fixed simulated instant (ms)
 def num(t):
@@ -26,11 +23,12 @@ def elems(r,v):
     nu=math.degrees(math.acos(max(-1,min(1,sum(a_*b for a_,b in zip(ev,r))/(e*rm))))); nu=360-nu if rv<0 else nu
     return dict(a=a,e=e,i=i,O=O,w=w,nu=nu,T=2*math.pi*math.sqrt(a**3/MU)/60,hp=a*(1-e)-RE,ha=a*(1+e)-RE,h=hm)
 IDS=[int(x) for x in sys.argv[1].split(',')]; mode=sys.argv[2] if len(sys.argv)>2 else 'osc'
-serve()
-with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-gl=swiftshader']); pg=b.new_page(viewport={'width':1440,'height':900})
+PORT,srv=avvia_server(pathlib.Path(__file__).resolve().parents[2],8765); URL='http://127.0.0.1:%d/'%PORT
+def main():
+  with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGOMENTI_CHROMIUM); pg=contesto(b,URL,viewport={'width':1440,'height':900},locale='it-IT').new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-    pg.goto('http://127.0.0.1:8765/index.html#it'); pg.wait_for_function('window.atlante && atlante.sats && atlante.sats.length>1000',timeout=90000)
+    apri(pg,URL,attesa_sonde=False); pg.wait_for_function('atlante.sats && atlante.sats.length>1000',timeout=120000)
     pg.click('#btnPlay'); pg.evaluate('t=>atlante.setTime(t)',T0); pg.wait_for_timeout(300)
     for nid in IDS:
         ok=pg.evaluate('n=>{atlante.select(n); return atlante.state().sel===n}',nid)
@@ -58,3 +56,5 @@ with sync_playwright() as p:
         print(nid,tle[0].strip(),'|',d['eAnomL'],'\n   ',' '.join(out))
     for e in errs: print('ERR',e)
     b.close()
+try: main()
+finally: ferma_server(srv)

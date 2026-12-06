@@ -88,7 +88,9 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | --- | --- | --- | --- |
 | Satelliti terrestri | `data/active.txt`, `data/meta.json` | CelesTrak, con una copia su GitHub come riserva | `strumenti/aggiorna_tle.py`, ogni giorno |
 | Data e sito reali dei lanci | `data/lanci.json` | catalogo SATCAT di CelesTrak | `strumenti/aggiorna_tle.py`, ogni giorno |
+| Tipo di missione dei satelliti | `data/missioni.json` | gruppi GP di CelesTrak, più i nomi delle costellazioni | `strumenti/aggiorna_missioni.py`, ogni giorno |
 | Sonde oltre l'orbita terrestre | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno |
+| Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni |
 | Pianeti e lune | calcolati nella pagina | Astronomy Engine | niente da aggiornare |
 | Stelle, texture | `data/stars.json`, `tex/` | fissi | niente da aggiornare |
 
@@ -97,16 +99,122 @@ dei TLE, nome della sonda restituito da Horizons, scarto del modello dalle effem
 fonte non risponde, il sito resta con i dati di prima. Se il catalogo pubblicato ha più di 36 ore,
 la pagina chiede i TLE direttamente a CelesTrak dal browser di chi la apre.
 
-I due strumenti si possono lanciare anche a mano, dalla cartella del sito:
+Gli strumenti si possono lanciare anche a mano, dalla cartella del sito:
 
 ```
 python3 strumenti/aggiorna_tle.py
+python3 strumenti/aggiorna_missioni.py         # serve data/active.txt; con --prova non scrive nulla
 python3 strumenti/aggiorna_sonde.py            # tutte le sonde, circa due minuti
 python3 strumenti/aggiorna_sonde.py --solo MRO,JUNO --prova
+python3 strumenti/prove/prova_missioni.py      # prova senza rete
+python3 strumenti/aggiorna_traiettorie.py --solo BEPI,VGR1 --prova    # una sonda, senza scrivere
+python3 strumenti/aggiorna_traiettorie.py --forza --cache tmp/horizons  # tutte, salvando le risposte
+python3 strumenti/prove/prova_traiettorie.py   # prova senza rete
 ```
 
 Per aggiungere una sonda: una riga nella tabella `SONDE` di `strumenti/aggiorna_sonde.py`
 (sigla, numero Horizons, tipo) e la sua scheda nella tabella `PINFO` della pagina.
+Se finisce in orbita attorno a un corpo, anche una riga in `CATTURA` di `strumenti/aggiorna_traiettorie.py`.
+
+### Traiettorie reali
+
+Ogni file `data/traiettorie/<SIGLA>.json` contiene la traiettoria vera di una sonda dal primo istante che
+Horizons conosce fino all'ultimo (previsioni comprese: i punti dopo il campo `oggi` non sono misure).
+Terna ICRF, tempi TDB, unità km e km/s. Le fasi sono attorno al Sole per le sonde interplanetarie, attorno alla Terra
+per gli orbiter lunari (fino alla cattura da parte della Luna) e per i punti di Lagrange (un anno).
+I punti sono un Float64Array little-endian in base64, sette numeri per punto: `jd, x, y, z, vx, vy, vz`.
+Fra due punti si ricostruisce la curva con una cubica di Hermite (posizioni e velocità).
+Gli eventi (sorvolo con data, quota e velocità all'infinito, cattura, partenza dalla Terra con C3) escono dai campioni
+di Horizons, non sono scritti a mano; il sorvolo porta anche `dist_km`, la partenza `incertezza_kms`.
+Quota = distanza dal centro meno il raggio medio del corpo. La tolleranza di ricostruzione è un millesimo della
+distanza dal pianeta vicino (un centomillesimo di quella dal centro della fase altrove), così i sorvoli restano precisi.
+Un file è sostituito solo se ha formato valido e la ricostruzione resta nella tolleranza su ogni campione scaricato.
+A volte Horizons ha un salto di posizione dove unisce due segmenti del suo file (migliaia di km per DSCOVR,
+decine di migliaia per Parker Solar Probe, nel 2025): i file lo riportano com'è e lo script lo scrive nel registro.
+
+**Fasi attorno ai corpi.** Dopo la fase principale (indice 0, invariata), il file ha una fase breve per ogni sorvolo e ogni cattura,
+con lo stesso formato: `{centro, da, a, n, dati}`, dove `centro` è `earth`, `moon`, `venus`, `mercury`, `mars`, `jupiter`, `saturn`,
+`uranus` o `neptune`. Posizioni e velocità sono rispetto al centro del corpo (Horizons `CENTER='500@399'` e simili), nella stessa terna ICRF
+e con gli stessi tempi TDB. La fase sta sempre dentro la copertura della principale, e si ordinano per `da`. La pagina può usarla con la
+priorità sulla principale e raccordarsi ai bordi.
+- Durata: finché la distanza dal corpo resta sotto il 30 % della sua sfera d'influenza (almeno il doppio del pericentro, fino alla sfera
+  intera, perché anche i sorvoli lontani abbiano un tratto), al più 10 giorni prima e 10 dopo l'evento. Sorvoli dello stesso corpo
+  che si sovrappongono stanno in una sola fase. Per la cattura la fase finisce all'istante della cattura, dove finisce il file, e può
+  sforare di poco la soglia se la cattura avviene al bordo della sfera (THEMIS attorno alla Luna).
+- Tolleranza: un centomillesimo della distanza dal corpo, mai meno di 0,5 km. La distanza minima ricostruita dai punti coincide con
+  `dist_km` dell'evento entro 0,5 km nei sorvoli vicini (al massimo 20 km, su 2,3 milioni di km, per New Horizons a Giove).
+- Peso: da 0,1 a 13 KB per sonda (Solar Orbiter, BepiColombo e Voyager 2 i più pesanti). Il file di una sonda resta sotto i 250 KB (Parker Solar Probe, 186 KB).
+- Controlli: un file senza la fase di un suo sorvolo o di una sua cattura, o con una distanza minima diversa da quella dell'evento
+  (più di 3 km o un decimillesimo), non è valido e viene rifatto.
+
+### Tipo di missione
+
+`data/missioni.json` dice a quale tipo di missione appartiene ogni satellite attivo, così la pagina può filtrarli.
+Le categorie sono: stazioni (`stazioni`), comunicazioni (`com`), navigazione (`nav`), meteo (`meteo`),
+osservazione ottica (`ottica`), radar (`radar`), osservazione della Terra senza sensore noto (`eo`),
+scienza (`scienza`), tecnologia e istruzione (`tec`), militari (`mil`) e altro (`altro`).
+Ogni satellite sta in una sola categoria. Se potrebbe stare in più d'una, vince la prima di questa lista:
+stazioni, nav, meteo, radar, ottica, eo, scienza, mil, com, tec, altro. I satelliti che non rientrano in nessuna
+non sono nel file: la pagina li mostra come «non classificati».
+
+Da dove vengono i dati:
+
+- **Gruppi di CelesTrak.** CelesTrak tiene elenchi di satelliti per scopo (`stations`, `gnss`, `weather`, `military`,
+  `starlink`, `science` e altri). Lo strumento scarica una volta ogni gruppo e lo assegna a una categoria,
+  secondo la tabella `GRUPPI` in `strumenti/aggiorna_missioni.py`. Il gruppo `tdrss` elenca chi usa il sistema TDRSS,
+  quindi si tengono solo i satelliti TDRS. Il gruppo `sarsat` vale solo `altro`: se un satellite GPS o meteo porta un
+  ricevitore di soccorso, resta GPS o meteo.
+- **Ottica e radar.** CelesTrak non dice che sensore ha un satellite per osservare la Terra. Lo strumento lo ricava dal
+  nome, solo per le costellazioni di cui il sensore è noto con certezza: per esempio `SENTINEL-1` è radar (SAR),
+  `SENTINEL-2` è ottico. Le tabelle sono `TABELLA_RADAR` e `TABELLA_OTTICA`; ogni riga ha un commento con operatore e
+  sensore. Contano anche i satelliti che non stanno in nessun gruppo, ma non tolgono mai un satellite da stazioni,
+  navigazione o meteo. Le famiglie che mescolano i due tipi (GAOFEN, YAOGAN, SENTINEL-3, SENTINEL-6 e simili) restano in `eo`.
+  Per aggiungere una costellazione: una riga in una delle due tabelle, e solo se sai che sensore porta.
+
+Se un gruppo non si scarica, il file si scrive lo stesso: i satelliti di quel gruppo restano nella categoria che avevano
+e il gruppo compare in `gruppi_mancanti`. Se i gruppi che mancano sono più di quattro, o i satelliti classificati sono troppo pochi,
+il file vecchio resta com'è. Lo strumento rispetta la politica d'uso di CelesTrak: una richiesta per gruppo, una pausa di un secondo
+tra l'una e l'altra, nessuna richiesta se il file ha meno di due ore, e uno stop alla prima risposta diversa da 200.
+
+## Filtri dei satelliti nel Cielo
+
+Nella colonna sinistra, accanto a Regime orbitale e Famiglia, ci sono due filtri.
+
+- **Missione:** caselle a scelta multipla (stazioni e voli con equipaggio, comunicazioni, navigazione, meteorologia, osservazione
+  ottica, radar (SAR), altra osservazione della Terra, scienza e geodesia, tecnologia e didattica, militari, altri servizi, non
+  classificati), ciascuna con il numero di satelliti. Vengono da `data/missioni.json` (vedi «Tipo di missione»); se il file manca,
+  il tipo si ricava dalla famiglia.
+- **Elementi orbitali:** intervalli «da/a» per inclinazione, eccentricità, semiasse, quota di perigeo e di apogeo, periodo, Ω, ω,
+  velocità adesso e anno di lancio, con istogramma e cursori (sopra una barra compaiono l'intervallo e il numero di satelliti),
+  più «Solo eliosincrone».
+
+I filtri si combinano (devono valere tutti), il satellite scelto resta sempre visibile, e «In vista X / N» con «Azzera filtri»
+compaiono quando un filtro è attivo. Elementi medi del TLE (SGP4) nella terna TEME; Ω e ω all'istante simulato con la deriva
+secolare dovuta a J2; velocità dall'ultimo stato SGP4. Per Ω e ω un «da» maggiore di «a» è un intervallo che passa per 0°.
+Eliosincrona vuol dire precessione del nodo entro ±0,05 °/giorno da 0,9856 °/giorno. I filtri non vengono salvati.
+
+## Percorsi reali delle sonde nel Cielo
+
+Per le sonde con un file in `data/traiettorie/` (vedi «Traiettorie reali») il Cielo mostra il percorso vero.
+
+- La sonda sta dove era, o dove sarà secondo la traiettoria pianificata; prima del lancio non compare. Fuori dalle date del file
+  torna il modello semplificato di `data/probes.json`.
+- Nel 3D il percorso è continuo fino all'istante simulato e tratteggiato dopo. Partenza, sorvoli e «Catturata da…» sono etichette
+  che portano l'orologio a quel momento. Nel riquadro Vista si sceglie il percorso della sonda scelta o di tutte.
+- «Catturata da…» è l'istante in cui l'energia rispetto al corpo diventa negativa: l'accensione di inserimento può cadere
+  qualche giorno dopo (BepiColombo: 19 novembre 2026 dalle effemeridi, 21 novembre per l'ESA).
+- Scheda Traiettoria → Percorso: i numeri veri, il confronto con il trasferimento ideale di Hohmann (linea grigia tratteggiata),
+  la vista dall'alto animata e «Perché non il trasferimento ideale». I testi stanno in `data/sonde_storie.json`, con le fonti:
+  ogni numero lì dentro è stato controllato su una pagina aperta. Se correggi un testo, tieni la fonte.
+- I tempi dei file (TDB) diventano UTC con i secondi intercalari dal 1972.
+- I pianeti disegnati sono quelli di Astronomy Engine (VSOP87), che si scostano da JPL da 400 a 1300 km per Terra e Venere e di
+  circa 26 000 km per Giove. Per questo, dentro le fasi attorno ai corpi, la sonda è disegnata come «pianeta disegnato + vettore
+  relativo di Horizons»: la quota ai sorvoli coincide con quella del file entro 0,3 km (Juno, Lucy, BepiColombo, Solar Orbiter,
+  Hayabusa2, Voyager 1). La correzione sfuma nel primo e nell'ultimo 10 % della fase, senza salti. Senza fasi la pagina funziona lo stesso.
+- Il service worker tratta `data/traiettorie/*.json`, `indice.json` e `sonde_storie.json` come dati variabili (prima la rete,
+  copia locale se manca) e li copia all'installazione (circa 1 MB).
+
+Il pulsante «Missioni» nella barra in alto apre il pannello con le tue missioni e le finestre di lancio.
 
 ## Forme reali dei veicoli
 
@@ -234,7 +342,6 @@ fonts/                  carattere B612
 icone/                  marchio, icone dell'app e immagine di copertina (copertina.svg → anteprima.jpg)
 LICENSE                 licenza MIT del codice dell'app
 sorgente/               la pagina sorgente dell'app e, in laboratorio/, quelle del laboratorio
-assistente/             il servizio dell'assistente (worker.js) e le istruzioni per attivarlo
 sitemap.xml             l'elenco delle pagine per i motori di ricerca (generato dalla conversione)
 strumenti/              aggiornamento dei dati, conversione della pagina, prove
 .github/workflows/      aggiornamento giornaliero e pubblicazione su GitHub Pages

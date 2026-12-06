@@ -26,8 +26,6 @@ DESCRIZIONE = ('Satelliti e sonde in orbita in scala reale e in tempo reale: orb
 DESCRIZIONE_EN = ('Satellites and probes in orbit at true scale and in real time: orbits, attitude, launch windows and mission design. Free, on computer and phone.')
 # indirizzo pubblico del sito (GitHub Pages): serve ai motori di ricerca e alle anteprime dei link; cambialo se il sito si sposta
 SITO = 'https://ottonspace.github.io/KEPLARIO/'
-# Indirizzo del servizio dell'assistente (vedi assistente/LEGGIMI-assistente.md). Vuoto = assistente nascosto.
-ASSISTENTE = 'https://keplario-assistente.davide-ottoninuoto.workers.dev'
 SOTTOTITOLO = 'il planetario delle orbite'
 SOTTOTITOLO_EN = 'the orbit planetarium'
 
@@ -144,7 +142,7 @@ img{max-width:100%%}
         c = c.replace('<div class="al" data-l="%s">' % altra, '<div class="al" data-l="%s" hidden>' % altra)
         if en: c = c.replace('>Apri il planetario 3D</button>', '>Open the 3D planetarium</button>').replace('>Esplora il cielo</button>', '>Explore the sky</button>').replace('>Visita guidata · 6 tappe</button>', '>Guided tour · 6 stops</button>')
         return c
-    fai = lambda en: testata(en).replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="index,follow">\n<meta name="assistente" content="%s">' % ASSISTENTE, 1) + stile + '\n</head>\n<body>\n' + lingua(en).rstrip() + '\n</body>\n</html>\n'
+    fai = lambda en: testata(en) + stile + '\n</head>\n<body>\n' + lingua(en).rstrip() + '\n</body>\n</html>\n'
     return fai(False), fai(True), n, avvisi
 
 
