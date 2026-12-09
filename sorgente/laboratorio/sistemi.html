@@ -139,6 +139,7 @@
       </div>
       <div class="acts">
         <button class="btn" type="button" id="ex-pow" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" id="ssky" data-en="Open in 3D Sky">Apri nel Cielo 3D</button>
         <button class="btn" type="button" id="clr-pow" data-en="Clear">Svuota</button>
       </div>
     </form>
@@ -885,6 +886,11 @@ if (window.ResizeObserver) { new ResizeObserver(drawPow).observe($('view-pow'));
 if (window.IntersectionObserver) new IntersectionObserver(es => { PV.vis = es[0].isIntersecting; }).observe($('view-pow'));
 const IDS = ['h', 'beta', 'inc', 'raan', 'date', 'Pd', 'Pe', 'reg', 'cell', 'eta', 'Id', 'th', 'dg', 'life', 'spw', 'Aa', 'chem', 'cyc', 'dod', 'nb', 'nt', 'vb', 'cap',
   'coat', 'al', 'em', 'shape', 'dim', 'qh', 'qc', 'sh', 'sc', 'ah', 'ac', 'irh', 'irc', 'ms', 'cp', 'lim', 'tmin', 'tmax', 'pay', 'mtyp', 'msys', 'isp', 'res', 'lv', 'pmar'];
+const sskyBtn = $('ssky');
+if (sskyBtn) sskyBtn.onclick = () => {
+  const h = K.num('h') || 550, inc = K.num('inc') || 97.6;
+  K.openInSky({ c: 'earth', a: K.RE + h, e: 1e-5, i: inc, raan: 0, argp: 0, nu: 0, nm: K.t('Missione da Sistemi', 'Systems Mission') });
+};
 const st0 = K.keep(IDS);
 if (st0) {
   const ld = (k, f, kk, ok) => { const v = st0.get(k); const a = v ? des(v, f) : [blank(kk)]; a.forEach(r => { if (ok && !ok.includes(r.k)) r.k = ok[ok.length === 3 && ok[0] === '5' && ok[1] === '10' ? 2 : 0]; }); return a; };

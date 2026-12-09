@@ -199,8 +199,8 @@ Per le sonde con un file in `data/traiettorie/` (vedi «Traiettorie reali») il 
 
 - La sonda sta dove era, o dove sarà secondo la traiettoria pianificata; prima del lancio non compare. Fuori dalle date del file
   torna il modello semplificato di `data/probes.json`.
-- Il percorso non è disegnato nel 3D (tolto a dicembre 2026: in assi fissi le orbite attorno ai punti di Lagrange e alla Luna
-  sembravano sbagliate). Si vede solo nel disegno 2D della scheda Traiettoria → Percorso.
+- Nel 3D il percorso è continuo fino all'istante simulato e tratteggiato dopo. Partenza, sorvoli e «Catturata da…» sono etichette
+  che portano l'orologio a quel momento. Nel riquadro Vista si sceglie il percorso della sonda scelta o di tutte.
 - «Catturata da…» è l'istante in cui l'energia rispetto al corpo diventa negativa: l'accensione di inserimento può cadere
   qualche giorno dopo (BepiColombo: 19 novembre 2026 dalle effemeridi, 21 novembre per l'ESA).
 - Scheda Traiettoria → Percorso: i numeri veri, il confronto con il trasferimento ideale di Hohmann (linea grigia tratteggiata),

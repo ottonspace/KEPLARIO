@@ -701,13 +701,16 @@ def jd_adesso(adesso):
     return S.jd_di(adesso.year, adesso.month, adesso.day, adesso.hour + adesso.minute / 60 + adesso.second / 3600)
 
 
-def costruisci_documento(sigla, nome, cmd, centro, righe, eventi, partenza, adesso, fasi_corpo=()):
+def costruisci_documento(sigla, nome, cmd, centro, righe, eventi, partenza, adesso, fasi_corpo=(), fasi_extra=()):
     """Il dizionario da scrivere (contratto: versione 1). La prima fase è quella principale (attorno al Sole, o alla Terra per gli orbiter
-    lunari e i punti di Lagrange); dopo vengono le fasi attorno ai corpi dei sorvoli e delle catture, in ordine di tempo:
-    fasi_corpo è una lista di dict(corpo, punti)."""
+    lunari e i punti di Lagrange); possono seguire eventuali fasi non sovrapposte sullo stesso centro (sonde L1/L2 longeve) e poi le fasi
+    attorno ai corpi dei sorvoli e delle catture, in ordine di tempo: fasi_corpo è una lista di dict(corpo, punti)."""
     nome = re.sub(r'\s*\(-?\d+\)\s*$', '', nome).strip()          # Horizons aggiunge il numero fra parentesi
     ev = sorted(eventi, key=lambda e: (e.get('jd', e.get('da', 0)), e['tipo']))
     fasi = [{'centro': centro, 'da': righe[0][0], 'a': righe[-1][0], 'n': len(righe), 'dati': impacchetta(righe)}]
+    for rr in fasi_extra:
+        if len(rr) >= 2:
+            fasi.append({'centro': centro, 'da': rr[0][0], 'a': rr[-1][0], 'n': len(rr), 'dati': impacchetta(rr)})
     for f in sorted(fasi_corpo, key=lambda f: f['punti'][0][0]):
         fasi.append({'centro': f['corpo'], 'da': f['punti'][0][0], 'a': f['punti'][-1][0], 'n': len(f['punti']), 'dati': impacchetta(f['punti'])})
     return {'versione': 1, 'id': sigla, 'nome': nome, 'cmd': cmd, 'generato': iso_utc(adesso), 'fonte': 'JPL Horizons',
@@ -734,6 +737,8 @@ def controlla_documento(doc):
         if not fasi:
             p.append('nessuna fase')
         punti_fasi = []
+        c0 = fasi[0]['centro'] if fasi else None
+        fine_c0 = fasi[0]['a'] if fasi else 0.0
         for n_fase, f in enumerate(fasi):
             if f['centro'] not in RAGGIO:
                 p.append('centro sconosciuto')
@@ -748,8 +753,14 @@ def controlla_documento(doc):
                 p.append('tempi non crescenti')
             if abs(righe[0][0] - f['da']) > 1e-9 or abs(righe[-1][0] - f['a']) > 1e-9:
                 p.append('da/a non coincidono con i punti')
-            if n_fase:                                        # una fase attorno a un corpo sta dentro la copertura della principale
-                if f['centro'] == 'sun' or f['da'] < fasi[0]['da'] - 1e-6 or f['a'] > fasi[0]['a'] + 1e-6:
+            if n_fase:
+                if f['centro'] == c0:
+                    if c0 != 'sun' and f['da'] > fine_c0 + 1e-6:
+                        # estensione operativa non sovrapposta sul centro primario (sonde L1/L2 longeve)
+                        fine_c0 = f['a']
+                    else:
+                        p.append('fase sul centro principale sovrapposta o non valida (%s)' % f['centro'])
+                elif f['centro'] == 'sun' or f['da'] < fasi[0]['da'] - 1e-6 or f['a'] > fine_c0 + 1e-6:
                     p.append('fase attorno a %s fuori dalla copertura principale' % f['centro'])
         for ev in doc['eventi']:
             if 'jd' in ev and not (fasi[0]['da'] - 1e-6 <= ev['jd'] <= fasi[0]['a'] + 1e-6):
@@ -957,9 +968,17 @@ def elabora(hz, s, adesso, tabelle, log=print):
     corpo_c = CATTURA.get(sigla)
     centro = 'earth' if s['tipo'] == 'L' or corpo_c == 'moon' else 'sun'
     t_a = jd_da_minuto(minuto(cov_a))
-    t_b = jd_da_minuto(minuto(cov_b))
+    t_b_cov = jd_da_minuto(minuto(cov_b))
+    t_b = t_b_cov
+    finestra_L_recente = None
     if s['tipo'] == 'L':
-        t_b = min(t_b, t_a + GIORNI_L)
+        # Sonde L1/L2: se la copertura dura al massimo 6 anni (es. JWST, Euclid, Aditya-L1) la teniamo tutta in una fase;
+        # per missioni pluridecennali (SOHO, ACE, DSCOVR) teniamo il primo anno + una seconda fase operativa recente fino a cov_b.
+        if t_b_cov - t_a > 6 * GIORNI_L:
+            t_b = min(t_b_cov, t_a + GIORNI_L)
+            t2_a = jd_da_minuto(minuto(max(t_b + 1.0, jd_adesso(adesso) - 400.0)))
+            if t_b_cov - t2_a > 2.0:
+                finestra_L_recente = (t2_a, t_b_cov)
     log('  %s: copertura %s -> %s' % (nome, S.testo_data(t_a), S.testo_data(t_b)))
     if sigla in INIZIO_VICINO_LUNA:
         # THEMIS B e C girano due anni attorno alla Terra (orbite di circa un giorno) prima del trasferimento alla Luna: la fase
@@ -1021,7 +1040,27 @@ def elabora(hz, s, adesso, tabelle, log=print):
         for tp, rp, dmin, tipo in x['confronti']:
             log('    fase %-8s %s -> %s  %d punti  %.1f KB  %s' % (x['corpo'], S.testo_data(x['da']), S.testo_data(x['a']), len(x['punti']), x['kb'],
                 'cattura' if tipo == 'cattura' else 'pericentro %.2f km (evento %.2f km, scarto %+.2f)' % (dmin, rp, dmin - rp) if dmin is not None else 'pericentro n.d.'))
-    doc = costruisci_documento(sigla, nome, cmd, centro, punti, el.eventi, el.partenza, adesso, fasi_d)
+    fasi_extra = []
+    if finestra_L_recente is not None:
+        t2_a, t2_b = finestra_L_recente
+        span2 = t2_b - t2_a
+        p_sv2 = max(1, math.ceil(span2 * 1440 / 400))
+        _, sv2 = hz.serie(cmd, centro, t2_a, t2_b, p_sv2)
+        passo2 = limita_righe(passo_base(sv2, GM[centro], 5.0), span2)
+        _, base2 = hz.serie(cmd, centro, t2_a, t2_b, passo2)
+        if minuto(base2[-1][0]) < minuto(t2_b) - 1:
+            _, coda2 = hz.serie(cmd, centro, t2_b - 1 / 1440, t2_b, 1)
+            base2.append(coda2[-1])
+        el2 = Elaborazione(hz, cmd, centro, t2_a, t2_b, {}, log)
+        for f2 in FATTORI_TOLL:
+            r2, toll2 = el2.assembla(base2, f2)
+            ten2 = decima(r2, toll2)
+            punti2 = [r2[i] for i in ten2]
+            if len(impacchetta(punti2)) / 1024 <= KB_MAX:
+                break
+        fasi_extra.append(punti2)
+        log('    fase recente L %s -> %s  %d punti' % (S.testo_data(punti2[0][0]), S.testo_data(punti2[-1][0]), len(punti2)))
+    doc = costruisci_documento(sigla, nome, cmd, centro, punti, el.eventi, el.partenza, adesso, fasi_d, fasi_extra)
     riep = dict(passo=passo, righe=len(righe), punti=len(punti), kb=kb, fattore=f, scarto_km=peggio_km, griglia=rapporto,
                 partenza=el.partenza, eventi=el.eventi, fasi=fasi_d, fattore_fasi=fattore_c)
     return doc, riep
@@ -1060,16 +1099,25 @@ def scrivi_indice(cartella, adesso):
             continue
         d = leggi_file(f)
         if d and not controlla_documento(d):
-            sonde[d['id']] = {'da': d['fasi'][0]['da'], 'a': d['fasi'][0]['a'], 'kb': round(f.stat().st_size / 1024, 1)}
+            c0 = d['fasi'][0]['centro']
+            sonde[d['id']] = {'da': d['fasi'][0]['da'], 'a': max(x['a'] for x in d['fasi'] if x['centro'] == c0), 'kb': round(f.stat().st_size / 1024, 1)}
     (cartella / 'indice.json').write_text(json.dumps({'versione': 1, 'generato': iso_utc(adesso), 'sonde': sonde}, separators=(',', ':')) + '\n', encoding='utf-8')
     return sonde
 
 
 def riprendi(base, cartella, ids):
     """Copia nella cartella i file del sito in linea più recenti di quelli locali (e validi)."""
+    base_url = base.rstrip('/') + '/data/traiettorie/'
+    try:
+        rich_ind = urllib.request.Request(base_url + 'indice.json', headers={'User-Agent': AGENTE})
+        with urllib.request.urlopen(rich_ind, timeout=90) as r:
+            json.loads(r.read().decode('utf-8'))
+    except Exception as e:
+        print('Sito in linea: indice traiettorie non disponibile (%s)' % e)
+        return
     for i in ids:
         try:
-            rich = urllib.request.Request(base.rstrip('/') + '/data/traiettorie/%s.json' % i, headers={'User-Agent': AGENTE})
+            rich = urllib.request.Request(base_url + '%s.json' % i, headers={'User-Agent': AGENTE})
             with urllib.request.urlopen(rich, timeout=90) as r:
                 doc = json.loads(r.read().decode('utf-8'))
             locale = leggi_file(cartella / (i + '.json'))
@@ -1080,8 +1128,6 @@ def riprendi(base, cartella, ids):
             print('Ripresa dal sito in linea la traiettoria %s del %s' % (i, doc['generato']))
         except Exception as e:
             print('Sito in linea: nessuna traiettoria %s da riprendere (%s)' % (i, e))
-            if 'HTTP Error 404' in str(e):
-                break
 
 
 def main(argv=None):
@@ -1109,13 +1155,24 @@ def main(argv=None):
     hz = Orizzonte(arg.cache or None)
     riuscite, fallite, validi = 0, 0, len(sonde) - len(da_fare)
     if da_fare:
+        cop = {}
+        for s in da_fare:
+            try:
+                cop[s['id']] = hz.copertura(s['cmd'] if s['tipo'] != 'L' else PUNTI_L[s['id']][0])
+            except Exception as e:
+                fallite += 1
+                print('%s\n  NON aggiornata (copertura Horizons fallita: %s)' % (s['id'], e))
+        if not cop:
+            print('Nessuna copertura ottenuta da Horizons: i file esistenti restano come sono.')
+            return 1 if not validi else 0
         try:
-            cop = {s['id']: hz.copertura(s['cmd'] if s['tipo'] != 'L' else PUNTI_L[s['id']][0]) for s in da_fare}
             tabelle = tabelle_pianeti(hz, min(c[1] for c in cop.values()) - 5, max(c[2] for c in cop.values()) + 5)
         except Exception as e:
             print('Horizons non ha dato le tabelle dei pianeti (%s): i file esistenti restano come sono.' % e)
             return 1 if not validi else 0
         for s in da_fare:
+            if s['id'] not in cop:
+                continue
             print('%s' % s['id'])
             try:
                 doc, riep = elabora(hz, s, adesso, tabelle)

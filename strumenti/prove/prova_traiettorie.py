@@ -373,4 +373,51 @@ assert guasto(lambda d: [e.update(dist_km=e['dist_km'] + 200.0) for e in d['even
 assert guasto(lambda d: d['fasi'][1].update(da=f0['da'] - 5.0))                                           # fuori dalla copertura principale (e da/a non coincidono)
 assert [e for e in doc['eventi'] if e['tipo'] == 'sorvolo'][0]['dist_km'] > T.RAGGIO['earth']
 print('8. Formato del file (contratto versione 1) e controlli: ok')
+
+# ---------------------------------------------------------------- 9. resilienza riprendi(), copertura per sonda e L1/L2 multi-anno
+import datetime, io, tempfile, urllib.error, urllib.request
+with tempfile.TemporaryDirectory() as tmp:
+    cart = pathlib.Path(tmp)
+    # 9a. riprendi() non interrompe il ciclo quando una sonda nuova dà 404
+    doc_b = copy.deepcopy(doc)
+    doc_b['id'] = 'BBB'
+    doc_b['generato'] = '2026-12-08T00:00:00Z'
+    class _Resp(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    chiamate = []
+    def _fake_open(req, timeout=90):
+        u = req.full_url if hasattr(req, 'full_url') else str(req)
+        chiamate.append(u)
+        if u.endswith('indice.json'):
+            return _Resp(b'{"versione":1,"sonde":{"BBB":{}}}')
+        if u.endswith('AAA.json'):
+            raise urllib.error.HTTPError(u, 404, 'Not Found', {}, None)
+        if u.endswith('BBB.json'):
+            return _Resp(json.dumps(doc_b).encode('utf-8'))
+        raise urllib.error.HTTPError(u, 404, 'Not Found', {}, None)
+    orig_open = urllib.request.urlopen
+    try:
+        urllib.request.urlopen = _fake_open
+        T.riprendi('https://example.invalid', cart, ['AAA', 'BBB'])
+    finally:
+        urllib.request.urlopen = orig_open
+    assert any(u.endswith('BBB.json') for u in chiamate), 'riprendi ha interrotto il ciclo dopo il 404 su AAA'
+    assert (cart / 'BBB.json').exists(), 'BBB.json non scaricato dopo il 404 su AAA'
+
+    # 9b. documento con due fasi non sovrapposte su centro='earth' (sonde L1/L2 longeve)
+    r_l1 = [[2450000.0 + k * 5.0, 1.5e6, 2e5 * math.sin(k * 0.2), 1e5 * math.cos(k * 0.2), 0.1, 0.2, 0.05] for k in range(20)]
+    r_l2 = [[2460500.0 + k * 5.0, 1.5e6, 2e5 * math.sin(k * 0.2), 1e5 * math.cos(k * 0.2), 0.1, 0.2, 0.05] for k in range(20)]
+    doc_l = T.costruisci_documento('SOHO', 'SOHO', '-21', 'earth', r_l1, [{'tipo': 'inizio', 'jd': r_l1[0][0]}], None,
+                                   datetime.datetime(2026, 12, 8, tzinfo=datetime.timezone.utc), (), [r_l2])
+    assert T.controlla_documento(doc_l) == [], T.controlla_documento(doc_l)
+    (cart / 'SOHO.json').write_text(json.dumps(doc_l), encoding='utf-8')
+    ind = T.scrivi_indice(cart, datetime.datetime(2026, 12, 8, tzinfo=datetime.timezone.utc))
+    assert abs(ind['SOHO']['a'] - r_l2[-1][0]) < 1e-9, ind['SOHO']
+    # due fasi sovrapposte sullo stesso centro devono continuare a fallire
+    r_bad = [[2450010.0 + k * 5.0, 1.5e6, 0.0, 0.0, 0.0, 0.1, 0.0] for k in range(5)]
+    doc_bad = T.costruisci_documento('SOHO', 'SOHO', '-21', 'earth', r_l1, [{'tipo': 'inizio', 'jd': r_l1[0][0]}], None,
+                                     datetime.datetime(2026, 12, 8, tzinfo=datetime.timezone.utc), (), [r_bad])
+    assert T.controlla_documento(doc_bad), 'fasi sovrapposte sullo stesso centro devono fallire'
+print('9. Resilienza riprendi(), copertura L1/L2 multi-fase e controlli indice: ok')
 print('Tutte le prove passate.')

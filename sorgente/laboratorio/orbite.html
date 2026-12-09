@@ -178,6 +178,7 @@
       </div>
       <div class="acts">
         <button class="btn" type="button" id="oex" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" id="osky" data-en="Open in 3D Sky">Apri nel Cielo 3D</button>
         <button class="btn" type="button" id="oclr" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" id="oexn" aria-live="polite"></p>
@@ -5066,6 +5067,17 @@ const LFIELDS = ['l1', 'l2', 'o1', 'o2'].flatMap(PT_IDS).filter(id => !/f$/.test
 MFIELDS.push(...LFIELDS);
 const KEEP = ['body'].concat(SH, ['inc', 'raan', 'argp', 'nu'], Object.keys(SELS).filter(k => k !== 'body'), ['mv'], MFIELDS);
 KEEP.push('gep', 'gtn', 'gtsun', 'rgk', 'rgm', 'rge', 'rgi', 'rgs', 'tiob', 'tieq', 'syb', 'syu', 'syp1', 'sya1', 'syT1', 'syp2', 'sya2', 'syT2', ...TIF);
+const oskyBtn = $('osky');
+if (oskyBtn) oskyBtn.onclick = () => {
+  const aV = K.num('a'), hpV = K.num('hp'), haV = K.num('ha'), eV = K.num('e');
+  let a = aV, e = eV;
+  if (!(a > 0) && hpV != null && haV != null) { a = K.RE + 0.5 * (hpV + haV); e = Math.abs(haV - hpV) / (2 * a); }
+  else if (!(a > 0) && hpV != null && e != null && e < 1) a = (K.RE + hpV) / (1 - e);
+  else if (!(a > 0) && hpV != null) { a = K.RE + hpV; e = 1e-5; }
+  if (!(a > K.RE)) a = K.RE + 550;
+  if (!(e >= 0 && e < 1)) e = 1e-5;
+  K.openInSky({ c: 'earth', a, e, i: K.num('inc') || 51.6, raan: K.num('raan') || 0, argp: K.num('argp') || 0, nu: K.num('nu') || 0, nm: ($('satQ') && $('satQ').value.trim()) || K.t('Orbita da Laboratorio', 'Lab Orbit') });
+};
 const st = K.keep(KEEP);
 if (!st || !SH.some(id => st.has(id))) fillOrb(OEX[0]);
 if (!st || !MFIELDS.some(id => st.has(id))) fillMan(MEX[$('mv').value][0]);

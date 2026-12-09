@@ -34,7 +34,8 @@ a{color:var(--cy)}
 .kb-nav a{color:var(--tx2);text-decoration:none;font-size:14px;padding:14px 9px 12px;white-space:nowrap;border-bottom:2px solid transparent}
 .kb-nav a:hover{color:var(--tx)}
 .kb-nav a[aria-current=page]{color:var(--tx);border-bottom-color:var(--cy)}
-.kb-lang{flex:none;margin-left:6px}
+.kb-link{flex:none;margin-left:6px}
+.kb-lang{flex:none;margin-left:4px}
 /* su due righe: sul telefono, e quando le materie non stanno in una riga sola (kit.js aggiunge .kb-two) */
 @media (max-width:760px){
   .kb-in{flex-wrap:wrap;height:auto;padding:0 12px;row-gap:0}
