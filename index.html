@@ -262,7 +262,7 @@ a.chip:focus-visible{outline:2px solid var(--mg);outline-offset:1px}
 .hv-labs a:hover,.hv-labs a:focus-visible{border-color:var(--cy)}
 .hv-labs b{font-size:12.5px;font-weight:700;color:var(--tx)}
 .hv-labs a:hover b{color:var(--cy)}
-.hv-labs span{font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hv-labs span{font-size:11px;line-height:1.3;color:var(--tx3)}
 .hv-foot{border-top:1px solid var(--ln);padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--tx3)}
 .hv-foot a{color:var(--cy);text-decoration:none}
 .hv-foot a:hover{text-decoration:underline}
@@ -4175,8 +4175,8 @@ function sceneHash(){
   const tbPart=tab==='ing'&&typeof ING==='object'&&ING.sub?'ing_'+ING.sub:tab;
   return id+'-t'+Math.round(simMs/1000)+'-'+tbPart+(flt?'-'+flt:''); }
 window.addEventListener('hashchange',fromHash);
-function selLines(){ const o=sel, has=!!o;
-  orb.line.visible=has&&o.t==='sat'; trk.line.visible=has&&o.t==='sat'&&$('chkTrack').checked; pTrk.line.visible=has&&o.t==='probe'&&o.p.type!=='L'&&o.p.c!=='sun'&&$('chkTrack').checked; nadLine.visible=has&&(o.t==='sat'||o.p.c!=='sun'); pOrb.line.visible=has&&o.t==='probe';
+function selLines(){ const o=sel, has=!!o, inI=app.classList.contains('intro');
+  orb.line.visible=has&&o.t==='sat'&&!inI; trk.line.visible=has&&o.t==='sat'&&$('chkTrack').checked&&!inI; pTrk.line.visible=has&&o.t==='probe'&&o.p.type!=='L'&&o.p.c!=='sun'&&$('chkTrack').checked&&!inI; nadLine.visible=has&&(o.t==='sat'||o.p.c!=='sun')&&!inI; pOrb.line.visible=has&&o.t==='probe'&&!inI;
   if(selPre()){ pTrk.line.visible=false; nadLine.visible=false; pOrb.line.visible=false; } }
 function select(o,quiet){ if(o&&o.t==='probe') o.p.pre=notYet(o.p,jtOf(jdOf(simMs)));
   if(sel&&sel.t==='sat'&&sel.i<N){ const s=sats[sel.i], i=sel.i; sel=null; vis[i]=passes(i); }
@@ -5765,12 +5765,12 @@ function kbView(e){ if(tween||e.ctrlKey||e.metaKey||e.altKey) return false; cons
   const go=$('btnGo'); if(go) go.textContent=LANG==='en'?go.dataset.lEn:go.dataset.lIt;
   try{ localStorage.removeItem('keplario-info'); }catch(e){}
   window.aboutShow=(on,opts)=>{ labMenuClose();
-    if(on){ ab.hidden=false; ab.classList.remove('closing'); app.classList.add('intro'); $('btnAbout').setAttribute('aria-expanded','true');
+    if(on){ ab.hidden=false; ab.classList.remove('closing'); app.classList.add('intro'); selLines(); $('btnAbout').setAttribute('aria-expanded','true');
       if(window.hvSyncLinks) window.hvSyncLinks();
       if(window.enterIntroView&&!(opts&&opts.keepCamera)) window.enterIntroView();
       if(go) go.focus({preventScroll:true});
     } else {
-      ab.classList.add('closing'); app.classList.remove('intro'); $('btnAbout').setAttribute('aria-expanded','false');
+      ab.classList.add('closing'); app.classList.remove('intro'); selLines(); $('btnAbout').setAttribute('aria-expanded','false');
       setTimeout(()=>{ if(!app.classList.contains('intro')) ab.hidden=true; ab.classList.remove('closing'); },reduceMotion?0:300);
       if(!(opts&&opts.keepCamera)&&follow){ setFollow(false); bodyView(); }
     } };
