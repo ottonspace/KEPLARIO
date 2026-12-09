@@ -65,7 +65,8 @@ PUNTI_L = {'SOHO': ('-21', r'SOHO'), 'ACE': ('-92', r'ACE|Advanced Composition')
            'ADITYA': ('-156', r'Aditya'), 'JWST': ('-170', r'James Webb|JWST'), 'EUCLID': ('-680', r'Euclid')}
 # Sonde che finiscono in orbita attorno a un corpo (la fase termina alla cattura): sigla -> corpo.
 CATTURA = {'LRO': 'moon', 'CH2': 'moon', 'KPLO': 'moon', 'ARTP1': 'moon', 'ARTP2': 'moon', 'MRO': 'mars', 'ODY': 'mars', 'MEX': 'mars',
-           'TGO': 'mars', 'HOPE': 'mars', 'JUNO': 'jupiter', 'BEPI': 'mercury', 'CLIPPER': 'jupiter', 'JUICE': 'jupiter'}
+           'TGO': 'mars', 'HOPE': 'mars', 'JUNO': 'jupiter', 'BEPI': 'mercury', 'CLIPPER': 'jupiter', 'JUICE': 'jupiter',
+           'CASSINI': 'saturn', 'GALILEO': 'jupiter', 'MESSENGER': 'mercury', 'VEX': 'venus'}
 
 INIZIO_VICINO_LUNA = {'ARTP1', 'ARTP2'}     # fase che parte dal trasferimento alla Luna, non dal lancio del 2007
 ETA_MASSIMA_GIORNI = 7          # un file più giovane non si rifà

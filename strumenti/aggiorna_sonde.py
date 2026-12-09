@@ -64,6 +64,15 @@ SONDE = [
     dict(id='VGR2', cmd='-32', tipo='kep', nome=r'Voyager 2'),
     dict(id='NH', cmd='-98', tipo='kep', nome=r'New Horizons'),
     dict(id='BEPI', cmd='-121', tipo='kep', nome=r'Bepi', cattura='mercury'),   # dopo l'inserimento in orbita i tratti sono attorno a Mercurio
+    dict(id='CASSINI', cmd='-82', tipo='kep', nome=r'Cassini', cattura='saturn', storica=True),
+    dict(id='GALILEO', cmd='-77', tipo='kep', nome=r'Galileo', cattura='jupiter', storica=True),
+    dict(id='MESSENGER', cmd='-236', tipo='fit', c='mercury', nome=r'MESSENGER', storica=True),
+    dict(id='VEX', cmd='-248', tipo='fit', c='venus', nome=r'Venus Express|VEX', storica=True),
+    dict(id='ROSETTA', cmd='-226', tipo='kep', nome=r'Rosetta', storica=True),
+    dict(id='DAWN', cmd='-203', tipo='kep', nome=r'Dawn', storica=True),
+    dict(id='ULYSSES', cmd='-55', tipo='kep', nome=r'Ulysses', storica=True),
+    dict(id='PIO10', cmd='-23', tipo='kep', nome=r'Pioneer 10', storica=True),
+    dict(id='PIO11', cmd='-24', tipo='kep', nome=r'Pioneer 11', storica=True),
     dict(id='SOHO', tipo='L', punto=1), dict(id='ACE', tipo='L', punto=1), dict(id='DSCOVR', tipo='L', punto=1),
     dict(id='ADITYA', tipo='L', punto=1), dict(id='JWST', tipo='L', punto=2), dict(id='EUCLID', tipo='L', punto=2),
 ]
@@ -498,6 +507,10 @@ def main():
     for s in SONDE:
         if s['tipo'] == 'L':
             nuove.append(dict(id=s['id'], type='L', point=s['punto']))
+            continue
+        if s.get('storica') and not (solo and s['id'] in solo):
+            if s['id'] in vecchie:
+                nuove.append(vecchie[s['id']])
             continue
         if solo and s['id'] not in solo:
             if s['id'] in vecchie:
