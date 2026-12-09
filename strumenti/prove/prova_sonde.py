@@ -81,7 +81,7 @@ S.time.sleep = lambda *_: None
 for s in S.SONDE:
     if len(sys.argv) > 1 and s['id'] not in sys.argv[1:]:
         continue
-    if s['tipo'] == 'L':
+    if s['tipo'] == 'L' or s.get('storica'):
         continue
     voce, nota = (S.orbiter if s['tipo'] == 'fit' else S.crociera)(s, T0)
     vecchia, peggio, n = per_id[s['id']], 0, 0
