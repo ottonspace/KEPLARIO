@@ -91,7 +91,7 @@ for s in S.SONDE:
         scala = vecchia['a'] if vecchia['type'] == 'fit' else math.sqrt(sum(x * x for x in a))   # orbiter: rispetto al semiasse
         peggio = max(peggio, math.dist(a, b) / scala); n += 1
         t += 0.37
-    stato = 'ok' if peggio < (2e-2 if s['tipo'] == 'fit' else 0.5 if s.get('cattura') else 5e-3) else 'DIVERSA'      # il modello pubblicato ha salti ai sorvoli: lì lo scarto è atteso
+    stato = 'ok' if peggio < (S.TOLL_FIT if s['tipo'] == 'fit' else 0.5 if s.get('cattura') else 5e-3) else 'DIVERSA'      # il modello pubblicato ha salti ai sorvoli: lì lo scarto è atteso
     print('2. %-8s %s · scarto relativo dal modello pubblicato %.1e su %d istanti · %s' % (s['id'], stato, peggio, n, nota))
     assert stato == 'ok', s['id']
 
