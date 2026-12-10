@@ -3762,11 +3762,25 @@ function rpParts(e){ if(e.paths) return e.paths; const P=[], q=[0,0,0], cD=[0,0,
   return e.paths=P; }
 function rpRot(q){ for(let i=0;i<q.m;i++){ toEqd(q.rel[3*i],q.rel[3*i+1],q.rel[3*i+2],tA); q.sx[3*i]=tA[0]*KM; q.sx[3*i+1]=tA[2]*KM; q.sx[3*i+2]=-tA[1]*KM; } q.rotAt=rotMs; }
 const rpT=[0,0,0];
-function rpDraw(e,hi,jt){ const R=hi?RP_ROLE.hi:RP_ROLE.lo, P=rpParts(e);
+// probes at a Sun-Earth Lagrange point: the path is drawn in the frame that turns with the Sun and the Earth (axes Sun-Earth line,
+// ecliptic normal, origin on the Earth-Moon barycentre), placed at the simulated instant. In a frame fixed to the stars the point
+// itself goes round the Earth once a year and the path would become a ring 1.5 million km wide, half of it on the L1 side.
+const rpIsL=id=>!!probeById[id]&&probeById[id].type==='L';
+let rpB0=null, rpB0jd=NaN;
+function rpBasisNow(jd){ if(!(Math.abs(jd-rpB0jd)<0.02)){ rpB0=synBasis(jd); rpB0jd=jd; } return rpB0; }
+function synOf(rel,jt,out){ const B=synBasis(jt-TDB_UTC), rx=rel[0]-B.embMinusE[0], ry=rel[1]-B.embMinusE[1], rz=rel[2]-B.embMinusE[2];
+  out[0]=rx*B.x[0]+ry*B.x[1]+rz*B.x[2]; out[1]=rx*B.y[0]+ry*B.y[1]+rz*B.y[2]; out[2]=rx*B.z[0]+ry*B.z[1]+rz*B.z[2]; return out; }
+function synTo(B,sx,sy,sz,out){ out[0]=B.embMinusE[0]+sx*B.x[0]+sy*B.y[0]+sz*B.z[0]; out[1]=B.embMinusE[1]+sx*B.x[1]+sy*B.y[1]+sz*B.z[1]; out[2]=B.embMinusE[2]+sx*B.x[2]+sy*B.y[2]+sz*B.z[2]; return out; }
+function rpRotSyn(q,B0,jd){ const v=[0,0,0], w=[0,0,0];
+  if(!q.syn){ q.syn=new Float64Array(3*q.m); for(let i=0;i<q.m;i++){ v[0]=q.rel[3*i]; v[1]=q.rel[3*i+1]; v[2]=q.rel[3*i+2]; synOf(v,q.t[i],w); q.syn[3*i]=w[0]; q.syn[3*i+1]=w[1]; q.syn[3*i+2]=w[2]; } }
+  for(let i=0;i<q.m;i++){ synTo(B0,q.syn[3*i],q.syn[3*i+1],q.syn[3*i+2],w); toEqd(w[0],w[1],w[2],tA); q.sx[3*i]=tA[0]*KM; q.sx[3*i+1]=tA[2]*KM; q.sx[3*i+2]=-tA[1]*KM; }
+  q.rotAt=rotMs; q.synAt=jd; }
+function rpDraw(e,hi,jt,syn){ const R=hi?RP_ROLE.hi:RP_ROLE.lo, P=rpParts(e), jdN=jt-TDB_UTC, B0=syn?rpBasisNow(jdN):null;
   for(const q of P){ const t=q.t, m=q.m;
     if(!q.past){ const cap=m+2; q.past=fatLine(R.w,true,RPG,R.c,cap); q.fut=fatLine(R.w,false,RPG,R.c,cap,true); }
     if(q.role!==R){ q.past.tint(R.c[0],R.c[1],R.c[2],R.w,R.op); q.fut.tint(R.c[0],R.c[1],R.c[2],R.w*0.85,R.op*0.55); q.role=R; q.key=''; }
-    if(!(Math.abs(rotMs-q.rotAt)<2.6e9)){ rpRot(q); q.key=''; }   // first time, or the equator of date has moved on (30 days)
+    if(syn){ if(q.synAt!==rpB0jd){ rpRotSyn(q,B0,rpB0jd); q.key=''; } }   // the frame turns about 1° a day: placed again when it has moved
+    else if(!(Math.abs(rotMs-q.rotAt)<2.6e9)||q.synAt!==undefined){ rpRot(q); q.synAt=undefined; q.key=''; }   // first time, or the equator of date has moved on (30 days)
     let idx=-1; if(jt>=t[0]){ if(jt>=t[m-1]) idx=m-1; else { let lo=0, hi2=m-1; while(hi2-lo>1){ const mid=(lo+hi2)>>1; if(t[mid]<=jt) lo=mid; else hi2=mid; } idx=lo; } }
     const inside=jt>=t[0]&&jt<=t[m-1], key=idx+'|'+(hi?jt:inside&&idx<m-1?Math.round((jt-t[idx])/(t[idx+1]-t[idx])*20):0);
     q.seen=rpTickN; rpVis.push(q);
@@ -3780,24 +3794,24 @@ function rpDraw(e,hi,jt){ const R=hi?RP_ROLE.hi:RP_ROLE.lo, P=rpParts(e);
 function rpSelProbe(){ return sel&&sel.t==='probe'&&sel.p.type!=='des'&&sel.p.type!=='eph'?sel.p:null; }
 // every 250 ms: which paths are drawn (the selected one when «Percorso reale» is on, all when «Percorsi reali di tutte le sonde» is), and their geometry
 function rpTick(){ const jt=jtOf(jdOf(simMs)), sp=rpSelProbe(), showSel=$('chkReal').checked, all=$('chkRealAll').checked, prev=rpVis; rpVis=[]; rpTickN++;
-  for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1) continue; const isSel=!!sp&&sp.id===id; if(isSel&&showSel) rpDraw(e,!sp.pre,jt); else if(all) rpDraw(e,false,jt); }   // a probe not launched yet: its path is drawn dimmed, all of it still to come
+  for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1) continue; const isSel=!!sp&&sp.id===id, syn=rpIsL(id); if(isSel&&showSel) rpDraw(e,!sp.pre,jt,syn); else if(all) rpDraw(e,false,jt,syn); }   // a probe not launched yet: its path is drawn dimmed, all of it still to come
   for(const q of prev) if(q.seen!==rpTickN){ q.past.line.visible=false; q.fut.line.visible=false; q.key=''; } }
 // every frame: lines follow their centre body, dashes keep a size on the screen
 function rpPlace(){ if(!rpVis.length) return; const dist=sel?camera.position.distanceTo(selPos):camera.position.distanceTo(controls.target), k=1/pxPerUnit(Math.max(dist,1e-6));
   for(const q of rpVis){ bodyScene(q.c,tmpW); q.past.line.position.copy(tmpW).add(q.past.o); q.fut.line.position.copy(tmpW).add(q.fut.o); q.fut.mat.dashSize=7*k; q.fut.mat.gapSize=6*k; } }
-function evScene(ev,out){ bodyScene(ev.c,out); toEqd(ev.rel[0],ev.rel[1],ev.rel[2],tA); out.x+=tA[0]*KM; out.y+=tA[2]*KM; out.z-=tA[1]*KM; return out; }
+function evScene(ev,out,syn){ bodyScene(ev.c,out); let r=ev.rel; if(syn&&ev.c==='earth'){ if(!ev.syn) ev.syn=synOf(ev.rel,ev.jd,[0,0,0]); r=synTo(rpBasisNow(jdOf(simMs)),ev.syn[0],ev.syn[1],ev.syn[2],[0,0,0]); } toEqd(r[0],r[1],r[2],tA); out.x+=tA[0]*KM; out.y+=tA[2]*KM; out.z-=tA[1]*KM; return out; }
 function rpEvents(){ let n=0; evList=[]; const sp=rpSelProbe(), showSel=$('chkReal').checked, all=$('chkRealAll').checked;
-  if(showSel||all) for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1) continue; const hi=!!sp&&sp.id===id&&showSel; if(!hi&&!all) continue; const c=(hi?RP_ROLE.hi:RP_ROLE.lo).c;
-    for(const ev of trjEvents(e)){ if(n>=EV_CAP) break; evScene(ev,tmpW); evPos[3*n]=tmpW.x; evPos[3*n+1]=tmpW.y; evPos[3*n+2]=tmpW.z; evCol[3*n]=c[0]; evCol[3*n+1]=c[1]; evCol[3*n+2]=c[2]; evSz[n]=hi?5.5:3.8; evList.push({ev,hi}); n++; } }
+  if(showSel||all) for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1) continue; const hi=!!sp&&sp.id===id&&showSel; if(!hi&&!all) continue; const c=(hi?RP_ROLE.hi:RP_ROLE.lo).c, syn=rpIsL(id);
+    for(const ev of trjEvents(e)){ if(n>=EV_CAP) break; evScene(ev,tmpW,syn); evPos[3*n]=tmpW.x; evPos[3*n+1]=tmpW.y; evPos[3*n+2]=tmpW.z; evCol[3*n]=c[0]; evCol[3*n+1]=c[1]; evCol[3*n+2]=c[2]; evSz[n]=hi?5.5:3.8; evList.push({ev,hi,syn}); n++; } }
   evGeo.attributes.position.needsUpdate=true; evGeo.attributes.color.needsUpdate=true; evGeo.attributes.size.needsUpdate=true; evGeo.setDrawRange(0,n); evPts.visible=n>0; }
 function rpFrame(now){ if(now-lastRp>250||rpKey===''){ lastRp=now; rpKey='x'; rpTick(); } rpPlace(); rpEvents(); }
 // names of the events of the selected probe, next to their marks (a click moves the clock to the event)
 function rpLabels(on){ const hi=on?evList.filter(x=>x.hi):[];
   for(let i=0;i<Math.max(evLabs.length,hi.length);i++){ let b=evLabs[i];
     if(!b){ if(i>=hi.length) break; b=evLabs[i]=document.createElement('button'); b.className='elab'; b.tabIndex=-1; b.onclick=()=>{ if(b._ev) jumpTo(b._ev.jd); }; $('labels').appendChild(b); }
-    if(i>=hi.length){ b.hidden=true; continue; } const ev=hi[i].ev; b._ev=ev; b.hidden=false; const tx=evShort(ev), tp=tx+' · '+evWhen(ev)+(evDetail(ev).length?' · '+evDetail(ev).join(' · '):'')+(ev.kind==='cattura'?' · '+CATNOTE():'');
+    if(i>=hi.length){ b.hidden=true; continue; } const ev=hi[i].ev, syn=hi[i].syn; b._ev=ev; b.hidden=false; const tx=evShort(ev), tp=tx+' · '+evWhen(ev)+(evDetail(ev).length?' · '+evDetail(ev).join(' · '):'')+(ev.kind==='cattura'?' · '+CATNOTE():'');
     if(b.textContent!==tx) b.textContent=tx; if(b.title!==tp) b.title=tp;
-    evScene(ev,tmpW); const xy=place(b,tmpW,7,-7,true); if(!xy) continue; if(clash(xy[2],xy[3],12+tx.length*7)) b.style.visibility='hidden'; } }
+    evScene(ev,tmpW,syn); const xy=place(b,tmpW,7,-7,true); if(!xy) continue; if(clash(xy[2],xy[3],12+tx.length*7)) b.style.visibility='hidden'; } }
 
 /* ---- Percorso page: what the real path was, how it compares with the ideal one, and why they differ ---- */
 // the planet or the Moon each mission was aimed at, for the Hohmann comparison (missions to asteroids, the Sun or a Lagrange point have no such target)
@@ -4518,7 +4532,7 @@ function updateSelState(){
     set('sCn',LANG==='en'?'above '+ap('',b):ap('su',b)); set('sAlt',fmt(el.rm-b.R,dd)); set('sV',fmt(el.vm,4)); set('sR',fmt(el.rm,dd)); set('sFpa',deg(el.fpa,3));
     set('sFrame',helioc?'Eclittica J2000':'Equat. '+b.name); set('rx',fmt(st.r[0],dd)); set('ry',fmt(st.r[1],dd)); set('rz',fmt(st.r[2],dd)); set('vx',fmt(st.v[0],4)); set('vy',fmt(st.v[1],4)); set('vz',fmt(st.v[2],4));
     const jt=jtOf(jd), re=!!realAt(p,jt), stale=!re&&!!p.until&&(jt>p.until+2||jt<probesFrom-30), note=$('sNote');
-    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons; anello ±90 giorni nel riferimento sinodico Sole-Terra, linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; ±90-day loop in the Sun-Earth synodic frame, light green line: the real journey.'):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Modello periodico halo/Lissajous attorno a L'+p.point+' Sole-Terra (±90 giorni nel riferimento sinodico).','Periodic halo/Lissajous model around Sun-Earth L'+p.point+' (±90 days in the synodic frame).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
+    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Linea verde chiaro: il viaggio vero, visto nel riferimento che ruota con il Sole e la Terra (il Sole resta sempre dalla stessa parte).','Position from JPL Horizons ephemerides. Light green line: the real journey, seen in the frame that turns with the Sun and the Earth (the Sun always stays on the same side).'):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Modello periodico halo/Lissajous attorno a L'+p.point+' Sole-Terra (±90 giorni nel riferimento sinodico).','Periodic halo/Lissajous model around Sun-Earth L'+p.point+' (±90 days in the synodic frame).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
     if(note){ if(note.textContent!==msg) note.textContent=msg; note.className='note'+(stale?' warn':''); }
     if(tab==='orbita'){ set('eFrame',(p.type==='L'?L2('Attorno a un punto di Lagrange il moto è a tre corpi (Sole-Terra): la conica osculante a due corpi è solo indicativa. ','Around a Lagrange point the motion is three-body (Sun-Earth): the two-body osculating conic is indicative only. '):'')+'Elementi osculanti rispetto '+ap('a',b)+', piano di riferimento: '+st.frame+'.'); fillElements(el,b.R); }
     if(tab==='dati'&&p.type==='eph') ephSource(p,jd);
@@ -4581,7 +4595,7 @@ function updateOrbit(){
         else if(f||TRJ.by[p.id]&&TRJ.by[p.id].st===1&&!probeAlive(p,jtk)) kd[i]=0;
         else { lagrangeHaloPos(p,tk,q); kd[i]=2; }
         sp[3*i]=q[0]; sp[3*i+1]=q[1]; sp[3*i+2]=q[2]; }
-      const k0=kd[N_H/2]; let iA=N_H/2, iB=N_H/2; if(k0){ while(iA>0&&kd[iA-1]===k0) iA--; while(iB<N_H&&kd[iB+1]===k0) iB++; }
+      const k0=kd[N_H/2]===1&&$('chkReal').checked?0:kd[N_H/2]; let iA=N_H/2, iB=N_H/2; if(k0){ while(iA>0&&kd[iA-1]===k0) iA--; while(iB<N_H&&kd[iB+1]===k0) iB++; }
       let np=0;
       for(let i=iA;k0&&i<=iB;i++){
         const tk=jd0+(2*i/N_H-1)*90; q[0]=sp[3*i]; q[1]=sp[3*i+1]; q[2]=sp[3*i+2];
