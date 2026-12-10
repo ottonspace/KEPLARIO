@@ -87,6 +87,10 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    Space Force degli Stati Uniti. Scaricati rispettando la politica d'uso di CelesTrak (https://celestrak.org/usage-policy.php): una scarica
    al giorno (una richiesta per gruppo, in formato CSV, con pausa tra l'una e l'altra), con identificazione del programma, e ripiego su una copia pubblica (github.com/caelo-works/tle-mirror). I dati sono ridistribuiti
    così come sono, con la fonte indicata, senza vendita e senza rivendicare diritti su di essi.
+ - Catalogo storico dei satelliti terrestri dal 1957 (data/gcat.json): General Catalog of Artificial Space Objects (GCAT),
+   Jonathan C. McDowell, https://planet4589.org/space/gcat (file satcat.tsv e psatcat.tsv). Licenza Creative Commons
+   Attribution 4.0 International (CC BY 4.0, sezione 13). Ridotto ai carichi utili orbitali terrestri con date di lancio e rientro,
+   perigeo, apogeo, inclinazione, massa e ingombri indicativi.
  - Effemeridi delle sonde (data/probes.json) e traiettorie reali (data/traiettorie/): JPL Horizons, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/horizons/.
    Citazione: Giorgini, J.D., et al. 1996, «JPL's On-Line Solar System Data Service», Bulletin of the AAS 28(3), 1158.
    In probes.json sono sintesi calcolate (elementi medi e deriva lineare), non l'output originale; l'accuratezza è indicata nel file.
