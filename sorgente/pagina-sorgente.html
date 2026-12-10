@@ -347,7 +347,7 @@ table.tb th:first-child,table.tb td:first-child{text-align:left}
 .kv.cit dd{color:var(--tx)}
 .detail .hd+p{margin-top:6px}   /* the text right under a heading: no extra gap */
 .prel{margin:0 0 10px;padding:8px 10px;border:1px solid var(--ln);color:var(--tx)}
-#probeRows button.pre .nm{color:var(--tx3)}
+#probeRows button.pre .nm,.results button.pre .nm{color:var(--tx3)}
 .cmp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:4px 10px;font-size:12px}
 .cmp>span{min-width:0;overflow-wrap:anywhere}.cmp .h{color:var(--tx3);text-align:right}.cmp .l{color:var(--tx2)}
 .cmp .v{font-family:var(--mono);color:var(--gr);text-align:right;font-variant-numeric:tabular-nums}.cmp .v u{text-decoration:none;color:var(--tx3);margin-left:3px}
@@ -3226,12 +3226,12 @@ function mergeGcat(g){
   let added=0;
   for(let k=0;k<g.rows.length;k++){
     const r=g.rows[k], norad=r[0]|0, cospar=r[1]||'', name=r[2]||('NORAD '+norad);
-    const lMs=MS_1957+r[3]*864e5, dMs=r[4]>0?MS_1957+r[4]*864e5:0;
+    const lMs=MS_1957+r[3]*864e5, dMs=r[4]>0?MS_1957+r[4]*864e5:null;   // before 1970 the milliseconds are negative: «no re-entry» is null, not 0
     const hp=r[5], ha=r[6], inc=r[7]/100, cat=r[8]|0, op=ops[r[9]]||'';
     const gcat={hp,ha,inc,cat,op,m:r[10]||0,len:(r[11]||0)/10,dia:(r[12]||0)/10,span:(r[13]||0)/10,shape:r[14]||'b'};
     if(norad>0&&byNorad.has(norad)){
       const s=sats[byNorad.get(norad)];
-      s.lMs=lMs; if(dMs) s.dMs=dMs; s.gcat=gcat;
+      s.lMs=lMs; if(dMs!=null) s.dMs=dMs; s.gcat=gcat;
       continue;
     }
     const sma=RE+(hp+ha)/2, e=Math.min(0.98,Math.max(1e-5,(ha-hp)/(2*sma))), nRad=Math.sqrt(MU_E/(sma*sma*sma)), nRev=nRad*86400/TAU;
@@ -3261,7 +3261,7 @@ function buildCatalog(text,updatedIso,manualLoad){
   cursor=0; propagateAll(); buildEarthUi(); applyFilter();
   const when=fmtDT.format(new Date(updatedIso));
   $('stamp').textContent='TLE '+when.replace(/\s\d{4},/,'')+'Z'; $('stamp').title='Elementi orbitali dei satelliti terrestri aggiornati il '+when+' UTC';
-  $('popInfo').innerHTML='<b>Satelliti terrestri:</b> '+fmt(N)+' oggetti attivi (CelesTrak, '+(manualLoad?'caricati a mano il ':'aggiornati il ')+esc(when)+' UTC, SGP4) + archivio storico dal 1957 (SATCAT/GCAT, deriva J₂).';
+  catWhen=when; catTleMs=Date.parse(updatedIso); catManual=!!manualLoad; nOrbit=-1;
   if(keep!=null&&byNorad.has(keep)) select({t:'sat',i:byNorad.get(keep)},true);
   return N;
 }
@@ -3438,9 +3438,30 @@ function buildElementsUi(){
     '<p class="fine">Sun-synchronous: the node turns by 0.9856 °/day, within a tolerance of ±0.05 °/day.</p>');  filtersChanged(); }
 
 // Launch & decay date filter: Earth satellites exist strictly between launch and decay/re-entry
+/* Catalogue at the simulated instant: only the satellites already launched and not yet re-entered count, in the regime,
+   family and mission-type rows, in the data panel and on the cover. The sum of the four regimes is the total in the panel. */
+let catWhen='', catTleMs=NaN, catManual=false, nOrbit=-1, nOrbitAct=0;
+function updateCounts(){
+  if(!N) return; const reg=[0,0,0,0], gc={}, mc=new Array(MIS.length).fill(0); let tot=0, act=0;
+  for(let i=0;i<N;i++){ if(!satExisted(i,simMs)) continue; const s=sats[i]; tot++; if(s.l1) act++; reg[s.regime]++; if(s.group) gc[s.group]=(gc[s.group]||0)+1; if(satCat&&satCat.length===N) mc[satCat[i]]++; }
+  const put=(b,n)=>{ const e=b.querySelector('.n'); if(e) e.textContent=fmt(n); };
+  $('regimes').querySelectorAll('button').forEach(b=>put(b,reg[+b.dataset.i]));
+  $('groups').querySelectorAll('button[data-g]').forEach(b=>{ if(b.dataset.g==='all') return; const n=gc[b.dataset.g]||0; put(b,n); b.hidden=!n&&b.getAttribute('aria-pressed')!=='true'; });
+  $('missions').querySelectorAll('button[data-c]').forEach(b=>{ const n=mc[+b.dataset.c]||0; put(b,n); b.hidden=!n&&b.getAttribute('aria-pressed')!=='true'; });
+  if(tot===nOrbit&&act===nOrbitAct&&$('popInfo').dataset.d===String(Math.floor(simMs/864e5))) return;
+  nOrbit=tot; nOrbitAct=act; const day=fmtDate.format(new Date(simMs)); $('popInfo').dataset.d=String(Math.floor(simMs/864e5));
+  // «attivi» has a meaning only around the date of the TLEs: in the past the archive says when each one was launched and re-entered, not when it stopped working
+  const near=isFinite(catTleMs)&&simMs>=catTleMs-2*864e5;
+  $('popInfo').innerHTML=near
+    ?L2('<b>Satelliti terrestri:</b> '+fmt(tot)+' in orbita il '+esc(day)+': '+fmt(act)+' attivi (elementi CelesTrak '+(catManual?'caricati a mano il ':'aggiornati il ')+esc(catWhen)+' UTC, SGP4) e '+fmt(tot-act)+' non più attivi ma ancora in orbita (archivio SATCAT/GCAT, orbita di catalogo con deriva J₂).',
+        '<b>Earth satellites:</b> '+fmt(tot)+' in orbit on '+esc(day)+': '+fmt(act)+' active (CelesTrak elements '+(catManual?'loaded by hand on ':'updated on ')+esc(catWhen)+' UTC, SGP4) and '+fmt(tot-act)+' no longer active but still in orbit (SATCAT/GCAT archive, catalogue orbit with J₂ drift).')
+    :L2('<b>Satelliti terrestri:</b> '+fmt(tot)+' in orbita il '+esc(day)+', dall\'archivio SATCAT/GCAT dal 1957: lanciati prima di quel giorno e non ancora rientrati. Orbita di catalogo con deriva J₂.',
+        '<b>Earth satellites:</b> '+fmt(tot)+' in orbit on '+esc(day)+', from the SATCAT/GCAT archive since 1957: launched before that day and not yet re-entered. Catalogue orbit with J₂ drift.');
+  if(window.hvSyncCounts) window.hvSyncCounts();
+}
 function satExisted(i,ms){
   const s=sats[i];
-  if(s.lMs!=null){ if(ms<s.lMs) return false; if(s.dMs>0&&ms>s.dMs) return false; return true; }
+  if(s.lMs!=null){ if(ms<s.lMs) return false; if(s.dMs!=null&&ms>s.dMs) return false; return true; }
   const l=LANCI&&s.cospar&&LANCI[s.cospar];
   if(l&&l[0]){ const lm=Date.parse(l[0]+'T00:00:00Z'); if(isFinite(lm)) return ms>=lm; }
   if(isFinite(s.year)) return new Date(ms).getUTCFullYear()>=s.year;
@@ -3448,13 +3469,14 @@ function satExisted(i,ms){
 }
 function updateFeatured(){
   const box=$('featured'); if(!box) return;
-  box.querySelectorAll('button[data-i]').forEach(b=>{ b.hidden=!satExisted(+b.dataset.i,simMs); });
+  let any=false; box.querySelectorAll('button[data-i]').forEach(b=>{ b.hidden=!satExisted(+b.dataset.i,simMs); if(!b.hidden) any=true; });
+  $('secFeat').hidden=centre!=='earth'||!N||!any;   // in 1969 none of them flew yet, or had already re-entered: no empty heading
 }
 let lastExistMs=NaN;
 // the filters in force, checked for each satellite (the selected one always passes while it existed)
 function passes(i){ const s=sats[i]; if(!satExisted(i,simMs)) return 0; if(!regOn[s.regime]||(grpSel!=='all'&&s.group!==grpSel)) return 0; if(misN&&!misOn[satCat[i]]) return 0; if(ssoOn&&!ssoA[i]) return 0;
   for(let j=0;j<ACT.length;j++){ const a=ACT[j], v=a.arr[i]; if(a.wrap?!(v>=a.lo||v<=a.hi):!(v>=a.lo&&v<=a.hi)) return 0; } return 1; }
-function applyFilter(){ lastExistMs=simMs; if(tdepOn) calcDyn(DYN.r,DYN.a,DYN.v); for(let i=0;i<N;i++) vis[i]=passes(i); if(sel&&sel.t==='sat'){ if(satExisted(sel.i,simMs)) vis[sel.i]=1; else select(null,true); } updateFeatured(); refreshSizes(); }
+function applyFilter(){ lastExistMs=simMs; if(tdepOn) calcDyn(DYN.r,DYN.a,DYN.v); for(let i=0;i<N;i++) vis[i]=passes(i); if(sel&&sel.t==='sat'){ if(satExisted(sel.i,simMs)) vis[sel.i]=1; else select(null,true); } updateFeatured(); refreshSizes(); updateCounts(); }
 function filtersActive(){ if(grpSel!=='all'||misN||ssoOn||ACT.length) return true; for(let i=0;i<regOn.length;i++) if(!regOn[i]) return true; return false; }
 function updateFstat(){ const b=$('fstat'); if(b) b.hidden=!(centre==='earth'&&N&&filtersActive()); if(b&&!b.hidden) $('fsum').textContent=filterWords(); }
 // the filters in force, in a line: «LEO · Navigazione · Inclinazione i 97–99°»
@@ -4426,7 +4448,7 @@ function renderDetail(){
       else body='<p class="note">Per questo satellite non c\'è ancora una scheda tecnica. '+(isFinite(s.year)?'Dalla sigla COSPAR risulta lanciato nel '+s.year+'. ':'')+'Dimensioni, sensori e attuatori stimati per categoria arrivano con la fase di progetto missione.</p>'; }
     else body='<div class="sheet">'+'<p'+''+'>'+esc(PINFO[p.id][3])+'</p><div class="row"><span>Operatore</span><span>'+esc(PINFO[p.id][1])+'</span></div><div class="row"><span>Lancio</span><span>'+esc(PINFO[p.id][2])+'</span></div><p class="note">Scheda scritta a mano; da verificare sulle pagine dell\'operatore.</p></div>';
   } else {
-    body=isSat?(s.hist?'<div class="sheet"><p id="tleAge"></p><div class="row"><span>'+L2('Lancio','Launch')+'</span><span>'+esc(fmtDate.format(new Date(s.lMs)))+'</span></div>'+(s.dMs>0?'<div class="row"><span>'+L2('Rientro / fine','Decay / end')+'</span><span>'+esc(fmtDate.format(new Date(s.dMs)))+'</span></div>':'')+'<div class="row"><span>'+L2('Orbita di catalogo','Catalogued orbit')+'</span><span>'+fmt(s.hp,0)+' × '+fmt(s.ha,0)+' km · '+fmt(s.inc,2)+'°</span></div>'+(s.gcat&&s.gcat.op?'<div class="row"><span>'+L2('Operatore / paese','Operator / state')+'</span><span>'+esc(s.gcat.op)+'</span></div>':'')+'</div>'
+    body=isSat?(s.hist?'<div class="sheet"><p id="tleAge"></p><div class="row"><span>'+L2('Lancio','Launch')+'</span><span>'+esc(fmtDate.format(new Date(s.lMs)))+'</span></div>'+(s.dMs!=null?'<div class="row"><span>'+L2('Rientro / fine','Decay / end')+'</span><span>'+esc(fmtDate.format(new Date(s.dMs)))+'</span></div>':'')+'<div class="row"><span>'+L2('Orbita di catalogo','Catalogued orbit')+'</span><span>'+fmt(s.hp,0)+' × '+fmt(s.ha,0)+' km · '+fmt(s.inc,2)+'°</span></div>'+(s.gcat&&s.gcat.op?'<div class="row"><span>'+L2('Operatore / paese','Operator / state')+'</span><span>'+esc(s.gcat.op)+'</span></div>':'')+'</div>'
       :'<p class="note" id="tleAge"></p><pre class="tle" id="tleTxt" tabindex="0">'+esc(s.name)+'\n'+esc(s.l1)+'\n'+esc(s.l2)+'</pre><div><button class="sk" id="btnCopy">Copia TLE</button></div>')
       :'<div class="sheet"><p id="srcTxt"></p><p class="note" id="srcVal"></p></div>'+(p.type==='eph'?'<div class="chart" id="ephC" hidden></div><dl class="kv" id="ephK"></dl>':'');
   }
@@ -6045,7 +6067,7 @@ function buildCentreUi(){
   $('probesHd').textContent=isE?(list.every(p=>p.type==='L')?'Punti di Lagrange Sole-Terra':'Punti di Lagrange Sole-Terra e orbite alte'):centre==='sun'?'Sonde in orbita eliocentrica':'Sonde attorno '+ap('a',b);
   $('probeRows').innerHTML=list.length?list.map(p=>'<button data-id="'+p.id+'"><span class="dot" style="--c:var(--tx)"></span><span class="nm">'+esc(p.name)+'</span><span class="id">'+(p.type==='L'?'L'+p.point:esc(PINFO[p.id][1].split(/[ ,]/)[0]))+'</span></button>').join(''):'<div class="none">Nessuna sonda con effemeridi pubbliche attorno a '+esc(b.name)+'.</div>';
   $('probeRows').querySelectorAll('button').forEach(x=>x.onclick=()=>select({t:'probe',p:probeById[x.dataset.id]}));
-  $('secFeat').hidden=$('secReg').hidden=$('secGrp').hidden=$('secMis').hidden=$('secEl').hidden=!isE||!N; updateFstat();
+  $('secFeat').hidden=$('secReg').hidden=$('secGrp').hidden=$('secMis').hidden=$('secEl').hidden=!isE||!N; updateFstat(); updateFeatured();
 }
 function buildEarthUi(){
   const cnt=[0,0,0,0], gc={}; for(const s of sats){ cnt[s.regime]++; if(s.group) gc[s.group]=(gc[s.group]||0)+1; }
@@ -6063,12 +6085,18 @@ function runSearch(){
   const q=$('q').value.trim().toUpperCase(), box=$('results'); if(!q){ box.hidden=true; box.innerHTML=''; return; }
   const rows=[];
   for(const k of NAV) if(BODY[k].name.toUpperCase().startsWith(q)) rows.push('<button data-b="'+k+'"><span class="dot" style="--c:'+BODY[k].col+'"></span><span class="nm">'+BODY[k].name+'</span><span class="id">corpo</span></button>');
-  for(const p of probes) if((!p.pre&&!p.ended)&&(p.upper.includes(q)||p.id===q)) rows.push('<button data-p="'+p.id+'"><span class="dot" style="--c:var(--tx)"></span><span class="nm">'+esc(p.name)+'</span><span class="id">'+(p.type==='des'?'progetto':'sonda')+'</span></button>');
+  const later=[];   // probes found but not flying at the simulated instant: listed after the others with the year; a click moves the clock into their time
+  for(const p of probes) if(p.upper.includes(q)||p.id===q){ if(!p.pre&&!p.ended) rows.push('<button data-p="'+p.id+'"><span class="dot" style="--c:var(--tx)"></span><span class="nm">'+esc(p.name)+'</span><span class="id">'+(p.type==='des'?'progetto':'sonda')+'</span></button>');
+    else { const l=launchJt(p), e=endJt(p), y=jt=>new Date(utcMsOfJt(jt)).getUTCFullYear(), w=p.pre?(l!=null?L2('dal ','from ')+y(l):''):(e!=null?L2('fino al ','until ')+y(e):'');
+      later.push('<button class="pre" data-p="'+p.id+'" data-go="'+(p.pre?'l':'e')+'" title="'+L2('Porta l\'orologio al tempo della sonda','Moves the clock to the probe\'s time')+'"><span class="dot" style="--c:var(--tx3)"></span><span class="nm">'+esc(p.name)+'</span><span class="id">'+w+'</span></button>'); } }
+  rows.push(...later);
   const num=/^\d+$/.test(q), a=[], b=[];
   for(let i=0;i<N&&a.length<40;i++){ const s=sats[i]; if(!satExisted(i,simMs)) continue; if(num&&String(s.norad).startsWith(q)) a.push(i); else if(s.upper.startsWith(q)) a.push(i); else if(b.length<40&&s.upper.includes(q)) b.push(i); }
   for(const i of a.concat(b).slice(0,40)) rows.push('<button data-i="'+i+'"><span class="dot" style="--c:var('+REG[sats[i].regime].css+')"></span><span class="nm">'+esc(sats[i].name)+'</span><span class="id">'+sats[i].norad+'</span></button>');
   box.innerHTML=rows.length?rows.join(''):'<div class="none">Nessun risultato.</div>';
-  box.querySelectorAll('button').forEach(x=>x.onclick=()=>{ if(x.dataset.b) setCentre(x.dataset.b); else if(x.dataset.p) select({t:'probe',p:probeById[x.dataset.p]}); else select({t:'sat',i:+x.dataset.i}); box.hidden=true; });
+  box.querySelectorAll('button').forEach(x=>x.onclick=()=>{ if(x.dataset.b) setCentre(x.dataset.b); else if(x.dataset.p){ const p=probeById[x.dataset.p], g=x.dataset.go;
+    if(g){ const l=launchJt(p), e=endJt(p); if(g==='l'&&l!=null) jumpTo(l+1/1440); else if(g==='e'&&e!=null) jumpTo(Math.max(l!=null?l+1/1440:-Infinity,e-1)); }
+    select({t:'probe',p}); } else select({t:'sat',i:+x.dataset.i}); box.hidden=true; });
   box.hidden=false;
 }
 $('q').addEventListener('input',runSearch);
@@ -6175,7 +6203,7 @@ const TOUR=[
   $('hvLang').textContent=EN?'IT':'EN'; $('hvLang').title=EN?'Passa all\'italiano':'Switch to English'; $('hvLang').onclick=()=>setLang(EN?'it':'en');
   document.querySelectorAll('.tourgo,#btnGo').forEach(b=>{ b.textContent=EN?b.dataset.lEn:b.dataset.lIt; });
   window.hvSyncCounts=()=>{ const el=$('hvStat'); if(!el) return;
-    if(N>0||probes.length>0) el.textContent=EN?(fmt(N,0)+' satellites · '+probes.length+' probes · 6 labs'):(fmt(N,0)+' satelliti · '+probes.length+' sonde · 6 laboratori');
+    if(N>0||probes.length>0){ const n=nOrbit>=0?nOrbit:N; el.textContent=EN?(fmt(n,0)+' satellites · '+probes.length+' probes · 6 labs'):(fmt(n,0)+' satelliti · '+probes.length+' sonde · 6 laboratori'); }
     else el.textContent=EN?'1:1 scale · SGP4 · JPL Horizons':'Scala 1:1 · SGP4 · JPL Horizons'; };
   window.hvSyncCounts();
   const labsEl=$('hvLabs');
@@ -6532,7 +6560,7 @@ function frame(now){
   if(tdepOn&&N&&now-lastDyn>=1000){ lastDyn=now; applyFilter(); }   // Ω, ω and speed change with the simulated time: re-apply at most once a second, only while one of them is in force
   if(now-lastUi>200){ lastUi=now; updateSelState(); updateScale(); refreshNavCounts();
     const h=helio[centre], e=helio.earth; set('cDS',centre==='sun'?'—':fmtDist(Math.hypot(h[0],h[1],h[2]))); set('cDE',centre==='earth'?'—':fmtDist(Math.hypot(h[0]-e[0],h[1]-e[1],h[2]-e[2])));
-    const d=new Date(simMs), c=fmtTime.format(d); if(c!==lastClock){ lastClock=c; set('clockT',c); set('clockD',fmtDate.format(d)); }
+    const d=new Date(simMs), c=fmtTime.format(d), k=c+'|'+Math.floor(simMs/864e5); if(k!==lastClock){ lastClock=k; set('clockT',c); set('clockD',fmtDate.format(d)); }   // the day too: two jumps can land on the same hour
     const live=playing&&liveLock, lv=$('live'); lv.classList.toggle('on',live); set('live',live?'tempo reale':(playing?'simulazione':'in pausa'));
     const hvl=$('hvLive'); if(hvl&&app.classList.contains('intro')&&sel&&sel.t==='sat'){ const r=cur.r, alt=Math.hypot(r[0],r[1],r[2])-RE, spd=Math.hypot(cur.v[0],cur.v[1],cur.v[2]); if(isFinite(alt)) hvl.innerHTML='<b>ISS</b> · '+fmt(alt,0)+' km · '+fmt(spd,2)+' km/s · SGP4'; } }
 }

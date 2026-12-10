@@ -577,13 +577,18 @@ def main():
         doc = json.loads(percorso.read_text(encoding='utf-8'))
     except Exception:
         doc = {}
+    locali = {p['id']: p for p in doc.get('probes', []) if isinstance(p, dict) and 'id' in p}
     if arg.in_linea:
         try:
             rich = urllib.request.Request(arg.in_linea.rstrip('/') + '/data/probes.json', headers={'User-Agent': AGENTE})
             with urllib.request.urlopen(rich, timeout=60) as r:
                 linea = json.loads(r.read().decode('utf-8'))
+            # Le sonde storiche non si ricalcolano ogni giorno: se la copia in linea ne ha perse, si riprendono da quella del
+            # repository (il 10 dicembre 2026 il sito era rimasto con 40 sonde su 89 e Cassini, Apollo 10 e le altre non si trovavano).
             if isinstance(linea.get('probes'), list) and str(linea.get('generated', '')) > str(doc.get('generated', '')):
                 doc = linea
+                presenti = {q.get('id') for q in doc['probes'] if isinstance(q, dict)}
+                doc['probes'] += [q for i, q in locali.items() if i not in presenti]
                 if not arg.prova:
                     percorso.write_text(json.dumps(doc, separators=(',', ':')) + '\n', encoding='utf-8')
                 print('Riprese dal sito in linea le sonde del', doc['generated'])
