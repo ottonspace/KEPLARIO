@@ -1150,7 +1150,9 @@ def main(argv=None):
     ap.add_argument('--forza', action='store_true', help='rifà anche i file più giovani di 7 giorni')
     ap.add_argument('--in-linea', default='', metavar='INDIRIZZO', help='indirizzo del sito già pubblicato, da cui riprendere i file se più recenti')
     ap.add_argument('--cache', default='', metavar='CARTELLA', help='salva qui le risposte di Horizons e le riusa se già presenti')
+    ap.add_argument('--minuti', type=float, default=0, help='tempo massimo: oltre, non comincia altre sonde (0 = senza limite)')
     arg = ap.parse_args(argv)
+    inizio = time.monotonic()
     cartella = pathlib.Path(arg.cartella)
     solo = {x.strip().upper() for x in arg.solo.split(',') if x.strip()}
     sonde = [s for s in S.SONDE if not solo or s['id'] in solo]
@@ -1164,6 +1166,9 @@ def main(argv=None):
             print('%-8s file di %.1f giorni fa: lo tengo' % (s['id'], eta_giorni(d, adesso)))
         else:
             da_fare.append(s)
+    # prima le sonde che non hanno ancora un file (per esempio quelle appena scoperte), poi le altre dalla più vecchia:
+    # se il tempo finisce, il lavoro fatto resta e il giro dopo riparte da dove si era fermato
+    da_fare.sort(key=lambda s: eta_giorni(leggi_file(cartella / (s['id'] + '.json')) or {}, adesso) if (cartella / (s['id'] + '.json')).exists() else 1e9, reverse=True)
     hz = Orizzonte(arg.cache or None)
     riuscite, fallite, validi = 0, 0, len(sonde) - len(da_fare)
     if da_fare:
@@ -1189,7 +1194,10 @@ def main(argv=None):
         for s in da_fare:
             if s['id'] not in cop:
                 continue
-            print('%s' % s['id'])
+            if arg.minuti and time.monotonic() - inizio > arg.minuti * 60:
+                print('%s\n  rimandata al prossimo giro: superati i %.0f minuti' % (s['id'], arg.minuti), flush=True)
+                continue
+            print('%s' % s['id'], flush=True)
             try:
                 doc, riep = elabora(hz, s, adesso, tabelle)
                 problemi = controlla_documento(doc)
@@ -1201,6 +1209,7 @@ def main(argv=None):
                 if not arg.prova:
                     cartella.mkdir(parents=True, exist_ok=True)
                     (cartella / (s['id'] + '.json')).write_text(json.dumps(doc, separators=(',', ':'), ensure_ascii=False) + '\n', encoding='utf-8')
+                    scrivi_indice(cartella, adesso)              # subito: se il passo viene interrotto, questa sonda resta
             except Exception as e:
                 fallite += 1
                 print('  NON aggiornata (%s): %s' % ('resta il file di prima' if (cartella / (s['id'] + '.json')).exists() else 'nessun file', e))
