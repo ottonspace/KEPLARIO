@@ -112,7 +112,14 @@ python3 strumenti/aggiorna_traiettorie.py --forza --cache tmp/horizons  # tutte,
 python3 strumenti/prove/prova_traiettorie.py   # prova senza rete
 ```
 
-Per aggiungere una sonda: una riga nella tabella `SONDE` di `strumenti/aggiorna_sonde.py`
+Le sonde nuove si aggiungono da sole: ogni giorno `strumenti/scopri_sonde.py` incrocia il SATCAT di CelesTrak (ogni oggetto
+lanciato, con stato e centro dell'orbita) con l'elenco dei veicoli di JPL Horizons, e ogni carico utile operativo fuori
+dall'orbita terrestre, o in orbita alta senza TLE pubblici come TESS, diventa una sonda del sito con la sua scheda
+(`data/sonde_scoperte.json`). Il tipo (punto L1 o L2, orbita attorno alla Luna o a un pianeta, attorno al Sole o alla Terra)
+si decide dalla posizione vera di oggi. Una riga di descrizione scritta a mano, facoltativa, va in `strumenti/sonde_schede.json`.
+Il riepilogo del flusso su GitHub elenca anche gli oggetti attivi che Horizons non segue e che quindi non si possono mostrare.
+
+Per aggiungere a mano una sonda (per esempio una storica): una riga nella tabella `SONDE_FISSE` di `strumenti/aggiorna_sonde.py`
 (sigla, numero Horizons, tipo) e la sua scheda nella tabella `PINFO` della pagina.
 Se finisce in orbita attorno a un corpo, anche una riga in `CATTURA` di `strumenti/aggiorna_traiettorie.py`.
 
@@ -233,7 +240,13 @@ npm install @gltf-transform/core @gltf-transform/extensions @gltf-transform/func
 node prepara.mjs CARTELLA-DEI-GLB ../../modelli elenco.json
 ```
 
-poi collega il modello al satellite nella tabella `REAL_SAT` (o `REAL_PROBE`) della pagina. Lo strumento porta il modello
+poi collega il modello al satellite nella tabella `REAL_SAT` (o `REAL_PROBE`) della pagina.
+
+Ogni lunedì il flusso **Modelli 3D dalla NASA** (`.github/workflows/modelli-3d.yml`, strumento `strumenti/modelli/controlla_nasa3d.py`)
+legge la raccolta NASA 3D Resources, e per ogni modello `.glb` nuovo o aggiornato che appartiene con certezza a un satellite o a
+una sonda del sito lo prepara, calcola la tabella delle superfici e lo collega da solo attraverso `modelli/indice.json`.
+Restano fuori, e il riepilogo del flusso lo dice, i file senza colori (STL da stampa), i nomi che vanno bene per più veicoli
+e i modelli la cui scala non è in metri. Lo strumento porta il modello
 in metri e lo orienta con il lato più lungo sull'asse z del corpo, dove stanno le ali; quale faccia guardi la Terra non
 si ricava dal file, quindi può non coincidere con l'assetto di volo reale.
 

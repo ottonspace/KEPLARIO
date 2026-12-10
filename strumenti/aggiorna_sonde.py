@@ -37,8 +37,10 @@ CENTRO = {'sun': '500@10', 'mercury': '500@199', 'venus': '500@299', 'earth': '5
 SFERA = {'moon': 6.6e4, 'mercury': 1.1e5, 'venus': 6.2e5, 'mars': 5.8e5, 'jupiter': 4.8e7, 'saturn': 5.5e7}   # sfera d'influenza, km
 
 # Sonde: sigla usata dalla pagina, numero Horizons, tipo, corpo centrale, parola attesa nel nome restituito.
-# Per aggiungerne una: una riga qui e la sua scheda in PINFO dentro index.html.
-SONDE = [
+# Per aggiungerne una a mano: una riga qui e la sua scheda in PINFO dentro index.html.
+# Quelle lanciate dopo si aggiungono da sole: strumenti/scopri_sonde.py le trova (SATCAT di CelesTrak + elenco di Horizons)
+# e le scrive in data/sonde_scoperte.json, che qui sotto si somma a questo elenco con la scheda già pronta.
+SONDE_FISSE = [
     dict(id='LRO', cmd='-85', tipo='fit', c='moon', nome=r'Lunar Reconnaissance|LRO'),
     dict(id='CH2', cmd='-152', tipo='fit', c='moon', nome=r'Chandrayaan'),
     dict(id='KPLO', cmd='-155', tipo='fit', c='moon', nome=r'KPLO|Danuri|Korea'),
@@ -121,10 +123,35 @@ SONDE = [
     dict(id='SLIM', cmd='-240', tipo='kep', nome=r'SLIM', cattura='moon', storica=True, fine='2024-01-20'),
     dict(id='ESCAPADEB', cmd='-9', tipo='kep', nome=r'ESCAPADE-Blue'),
     dict(id='ESCAPADEG', cmd='-10', tipo='kep', nome=r'ESCAPADE-Gold'),
-    dict(id='WIND', tipo='L', punto=1),
-    dict(id='SOHO', tipo='L', punto=1), dict(id='ACE', tipo='L', punto=1), dict(id='DSCOVR', tipo='L', punto=1),
-    dict(id='ADITYA', tipo='L', punto=1), dict(id='JWST', tipo='L', punto=2), dict(id='EUCLID', tipo='L', punto=2),
+    dict(id='WIND', cmd='-8', tipo='L', punto=1),     # per i punti L il numero Horizons serve alle traiettorie e a non scoprirle due volte
+    dict(id='SOHO', cmd='-21', tipo='L', punto=1), dict(id='ACE', cmd='-92', tipo='L', punto=1), dict(id='DSCOVR', cmd='-78', tipo='L', punto=1),
+    dict(id='ADITYA', cmd='-156', tipo='L', punto=1), dict(id='JWST', cmd='-170', tipo='L', punto=2), dict(id='EUCLID', cmd='-680', tipo='L', punto=2),
 ]
+
+
+def carica_scoperte(percorso=RADICE / 'data' / 'sonde_scoperte.json'):
+    """Sonde trovate da scopri_sonde.py. Una voce rotta o con una sigla già usata si salta: l'elenco fisso non cambia mai."""
+    try:
+        voci = json.loads(pathlib.Path(percorso).read_text(encoding='utf-8')).get('sonde', [])
+    except Exception:
+        return []
+    usate, cmd_usati, out = {s['id'] for s in SONDE_FISSE}, {s.get('cmd') for s in SONDE_FISSE}, []
+    for v in voci:
+        try:
+            ok = (re.fullmatch(r'[A-Z0-9]{2,12}', v['id']) and re.fullmatch(r'-\d+', v['cmd']) and v['tipo'] in ('L', 'fit', 'kep')
+                  and (v['tipo'] != 'L' or v.get('punto') in (1, 2)) and (v['tipo'] != 'fit' or v.get('c') in POLO)
+                  and v.get('c', 'sun') in GM and len(v.get('info', [])) == 4)
+        except Exception:
+            ok = False
+        if ok and v['id'] not in usate and v['cmd'] not in cmd_usati:
+            re.compile(v['nome'])
+            usate.add(v['id'])
+            cmd_usati.add(v['cmd'])
+            out.append(dict(v, scoperta=True))
+    return out
+
+
+SONDE = SONDE_FISSE + carica_scoperte()
 
 GIORNI_ORBITER, GIORNI_CROCIERA = 90, 180     # quanto in avanti si guarda
 CAMPIONI_MAX = 4000                           # campioni per richiesta
@@ -490,6 +517,11 @@ def spezza_entro(righe, corpo, toll, minimo_km):
 
 
 def crociera(sonda, t0):
+    if sonda.get('c') == 'earth':                        # orbita terrestre alta senza TLE pubblici (per esempio TESS): tratti attorno alla Terra
+        righe = campioni(sonda, 'earth', t0, t0 + GIORNI_CROCIERA, 120)
+        tratti = spezza_entro(righe, 'earth', TOLL_PIANETA, 50.0)
+        tratti[0]['frm'] = 0
+        return dict(id=sonda['id'], type='kep', until=righe[-1][0], seg=tratti), '%d tratti attorno alla Terra fino al JD %.1f' % (len(tratti), righe[-1][0])
     righe = campioni(sonda, 'sun', t0, t0 + GIORNI_CROCIERA, 360)
     fine = righe[-1][0]
     tratti, nota = [], ''
@@ -524,6 +556,15 @@ def crociera(sonda, t0):
 
 # ---------------------------------------------------------------- programma
 
+def con_scheda(voce, s):
+    """Le sonde scoperte in automatico portano con sé la scheda (la pagina non ne ha una scritta a mano) e il modello 3D, se c'è."""
+    if s.get('scoperta'):
+        voce = dict(voce, info=s['info'], info_en=s.get('info_en'))
+        if s.get('modello'):
+            voce['model'] = s['modello']
+    return voce
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--file', default=str(RADICE / 'data' / 'probes.json'), help='file da aggiornare (predefinito: data/probes.json del sito)')
@@ -555,7 +596,7 @@ def main():
     nuove, riuscite, fallite = [], 0, 0
     for s in SONDE:
         if s['tipo'] == 'L':
-            nuove.append(dict(id=s['id'], type='L', point=s['punto']))
+            nuove.append(con_scheda(dict(id=s['id'], type='L', point=s['punto']), s))
             continue
         if s.get('storica') and not (solo and s['id'] in solo):
             if s['id'] in vecchie:
@@ -567,13 +608,13 @@ def main():
             continue
         try:
             voce, nota = (orbiter if s['tipo'] == 'fit' else crociera)(s, t0)
-            nuove.append(voce)
+            nuove.append(con_scheda(voce, s))
             riuscite += 1
             print('%-8s aggiornata: %s' % (s['id'], nota))
         except Exception as e:
             fallite += 1
             if s['id'] in vecchie:
-                nuove.append(vecchie[s['id']])
+                nuove.append(con_scheda(vecchie[s['id']], s))
             print('%-8s NON aggiornata (%s): %s' % (s['id'], 'restano i dati di prima' if s['id'] in vecchie else 'nessun dato', e))
     note = {s['id'] for s in SONDE}
     nuove += [p for i, p in vecchie.items() if i not in note]      # voci aggiunte a mano nel file: restano

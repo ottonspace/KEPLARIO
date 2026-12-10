@@ -1,0 +1,22 @@
+{
+ "_leggimi": "Schede scritte a mano per le sonde che scopri_sonde.py trova da solo. Chiave: numero JPL Horizons. Campi tutti facoltativi: id (sigla nella pagina), nome, op e op_en (operatore), it ed en (una riga di descrizione), modello (chiave in modelli/ e nome mostrato). Senza scheda la sonda entra lo stesso, con una descrizione composta dai dati del SATCAT.",
+ "-211": {"id": "ROMAN", "nome": "Nancy Grace Roman", "op": "NASA",
+          "it": "Telescopio da 2,4 m a grande campo nell'infrarosso vicino, in orbita di alone attorno a L2: energia oscura, pianeti per microlente, galassie.",
+          "en": "2.4 m wide-field near-infrared telescope in a halo orbit around L2: dark energy, microlensing planets, galaxies."},
+ "-43": {"id": "IMAP", "nome": "IMAP", "op": "NASA",
+         "it": "Interstellar Mapping and Acceleration Probe: da L1 misura il vento solare e disegna la mappa del confine dell'eliosfera.",
+         "en": "Interstellar Mapping and Acceleration Probe: from L1 it measures the solar wind and maps the edge of the heliosphere."},
+ "-231": {"id": "SWFOL1", "nome": "SWFO-L1", "op": "NOAA",
+          "it": "Satellite di meteo spaziale della NOAA attorno a L1: vento solare ed espulsioni di massa coronale, per gli allarmi alla Terra.",
+          "en": "NOAA space-weather satellite around L1: solar wind and coronal mass ejections, for warnings on Earth."},
+ "-171": {"id": "CARRUTH", "nome": "Carruthers Geocorona Observatory", "op": "NASA",
+          "it": "Osserva da L1 la geocorona, l'alone di idrogeno che forma lo strato più esterno dell'atmosfera terrestre.",
+          "en": "Observes from L1 the geocorona, the hydrogen halo that forms the outermost layer of Earth's atmosphere."},
+ "-239": {"id": "MMX", "nome": "MMX", "op": "JAXA",
+          "it": "Martian Moons eXploration: in viaggio verso Marte per studiare Phobos e Deimos e riportare a Terra campioni di Phobos.",
+          "en": "Martian Moons eXploration: on its way to Mars to study Phobos and Deimos and bring samples of Phobos back to Earth."},
+ "-95": {"id": "TESS", "nome": "TESS", "op": "NASA",
+         "it": "Cerca pianeti attorno alle stelle vicine con il metodo dei transiti, su un'orbita terrestre alta in risonanza 2:1 con la Luna.",
+         "en": "Searches for planets around nearby stars with the transit method, on a high Earth orbit in 2:1 resonance with the Moon.",
+         "modello": ["tess", "TESS"]}
+}

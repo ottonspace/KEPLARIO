@@ -1,0 +1,80 @@
+*******************************************************************************
+ Multiple major-bodies match string "MB*"
+
+  ID#      Name                               Designation  IAU/aliases/other   
+  -------  ---------------------------------- -----------  ------------------- 
+      -21  SOHO (spacecraft)                  1995-065A    
+      -43  IMAP (spacecraft)                               
+      -95  TESS (spacecraft)                  2018-038A    
+     -163  WISE (spacecraft)                  2009-071A    NEOWISE
+     -170  James Webb Space Telescope (spacecr2021-130A    JWST
+     -171  Carruthers Geocorona Observatory (s2025-215C    CGO
+     -211  Roman Space Telescope (spacecraft) 2026-199A    RST Nancy Grace
+     -231  SWFO-L1 (spacecraft)               2025-215B    SOLAR-1
+     -239  MMX (spacecraft)                   2026-236A    
+     -344  Galileo Probe (spacecraft)         1989-084E    
+      -66  MarCO-B (spacecraft)               2018-042C    Eva
+ -1100533  RST second stage (spacecraft)      2026-199B    
+  -125994  TERRA (spacecraft)                 1999-068A    EOS-1
+  -937001  2017 PDC (simulation)                           PDC17
+      -85  LRO (spacecraft)                   2009-031A    
+  -500000  Riempitivo 0 (spacecraft)                       
+  -500001  Riempitivo 1 (spacecraft)                       
+  -500002  Riempitivo 2 (spacecraft)                       
+  -500003  Riempitivo 3 (spacecraft)                       
+  -500004  Riempitivo 4 (spacecraft)                       
+  -500005  Riempitivo 5 (spacecraft)                       
+  -500006  Riempitivo 6 (spacecraft)                       
+  -500007  Riempitivo 7 (spacecraft)                       
+  -500008  Riempitivo 8 (spacecraft)                       
+  -500009  Riempitivo 9 (spacecraft)                       
+  -500010  Riempitivo 10 (spacecraft)                      
+  -500011  Riempitivo 11 (spacecraft)                      
+  -500012  Riempitivo 12 (spacecraft)                      
+  -500013  Riempitivo 13 (spacecraft)                      
+  -500014  Riempitivo 14 (spacecraft)                      
+  -500015  Riempitivo 15 (spacecraft)                      
+  -500016  Riempitivo 16 (spacecraft)                      
+  -500017  Riempitivo 17 (spacecraft)                      
+  -500018  Riempitivo 18 (spacecraft)                      
+  -500019  Riempitivo 19 (spacecraft)                      
+  -500020  Riempitivo 20 (spacecraft)                      
+  -500021  Riempitivo 21 (spacecraft)                      
+  -500022  Riempitivo 22 (spacecraft)                      
+  -500023  Riempitivo 23 (spacecraft)                      
+  -500024  Riempitivo 24 (spacecraft)                      
+  -500025  Riempitivo 25 (spacecraft)                      
+  -500026  Riempitivo 26 (spacecraft)                      
+  -500027  Riempitivo 27 (spacecraft)                      
+  -500028  Riempitivo 28 (spacecraft)                      
+  -500029  Riempitivo 29 (spacecraft)                      
+  -500030  Riempitivo 30 (spacecraft)                      
+  -500031  Riempitivo 31 (spacecraft)                      
+  -500032  Riempitivo 32 (spacecraft)                      
+  -500033  Riempitivo 33 (spacecraft)                      
+  -500034  Riempitivo 34 (spacecraft)                      
+  -500035  Riempitivo 35 (spacecraft)                      
+  -500036  Riempitivo 36 (spacecraft)                      
+  -500037  Riempitivo 37 (spacecraft)                      
+  -500038  Riempitivo 38 (spacecraft)                      
+  -500039  Riempitivo 39 (spacecraft)                      
+  -500040  Riempitivo 40 (spacecraft)                      
+  -500041  Riempitivo 41 (spacecraft)                      
+  -500042  Riempitivo 42 (spacecraft)                      
+  -500043  Riempitivo 43 (spacecraft)                      
+  -500044  Riempitivo 44 (spacecraft)                      
+  -500045  Riempitivo 45 (spacecraft)                      
+  -500046  Riempitivo 46 (spacecraft)                      
+  -500047  Riempitivo 47 (spacecraft)                      
+  -500048  Riempitivo 48 (spacecraft)                      
+  -500049  Riempitivo 49 (spacecraft)                      
+  -500050  Riempitivo 50 (spacecraft)                      
+  -500051  Riempitivo 51 (spacecraft)                      
+  -500052  Riempitivo 52 (spacecraft)                      
+  -500053  Riempitivo 53 (spacecraft)                      
+  -500054  Riempitivo 54 (spacecraft)                      
+  -500055  Riempitivo 55 (spacecraft)                      
+  -500056  Riempitivo 56 (spacecraft)                      
+  -500057  Riempitivo 57 (spacecraft)                      
+  -500058  Riempitivo 58 (spacecraft)                      
+  -500059  Riempitivo 59 (spacecraft)                      

@@ -1,0 +1,55 @@
+# Modelli 3D dei veicoli: ogni lunedì guarda se la NASA ha pubblicato modelli nuovi o aggiornati (NASA 3D Resources)
+# per i satelliti e le sonde del sito, li prepara come gli altri e li aggiunge da solo. Poi fa ripartire la pubblicazione.
+# Cosa fa e perché, in dettaglio: strumenti/modelli/controlla_nasa3d.py. Il riepilogo del flusso dice cosa ha aggiunto
+# e cosa ha lasciato fuori (modelli senza colori, nomi che vanno bene per più veicoli, scale non in metri).
+name: Modelli 3D dalla NASA
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'          # ogni lunedì alle 06:17 UTC, dopo il salvataggio settimanale dei dati
+  workflow_dispatch:
+
+permissions:
+  contents: write                 # per salvare i modelli nuovi nel repository
+  actions: write                  # per far ripartire la pubblicazione del sito
+
+concurrency:
+  group: modelli-3d
+  cancel-in-progress: false
+
+jobs:
+  modelli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v7
+
+      - name: Legge l'indirizzo del sito
+        id: pagine
+        uses: actions/configure-pages@v6
+
+      # Le sonde scoperte in automatico si salvano nel repository solo il lunedì: per sicurezza si prendono dal sito in linea.
+      - name: Prende dal sito l'elenco delle sonde scoperte
+        run: curl -sSfL -o data/sonde_scoperte.json "${{ steps.pagine.outputs.base_url }}/data/sonde_scoperte.json" || echo "::notice::Nessun elenco di sonde scoperte in linea"
+
+      - name: Installa gli strumenti per i modelli (glTF-Transform, meshoptimizer, Draco, sharp)
+        run: npm install --no-save --no-package-lock @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer draco3d sharp
+
+      - name: Controlla la raccolta NASA 3D Resources e prepara i modelli nuovi
+        run: python3 strumenti/modelli/controlla_nasa3d.py
+
+      - name: Verifica il motore di calcolo
+        run: node strumenti/prove/prova_motore.js
+
+      - name: Salva i modelli nel repository e ripubblica il sito
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modelli strumenti/modelli/nasa3d_visti.json
+          if git diff --cached --quiet; then echo "Nessun modello nuovo."; exit 0; fi
+          git commit -m "Modelli 3D NASA aggiornati al $(date -u +%F)"
+          git push
+          gh workflow run aggiorna-e-pubblica.yml --ref main || echo "::warning::Pubblicazione non avviata: partirà con l'aggiornamento di domani"
