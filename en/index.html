@@ -3081,7 +3081,7 @@ function tex(url,maxW){
 }
 const LD_V='#include <common>\n#include <logdepthbuf_pars_vertex>\n', LD_VM='\n#include <logdepthbuf_vertex>\n', LD_F='#include <logdepthbuf_pars_fragment>\n', LD_FM='\n#include <logdepthbuf_fragment>\n';
 let centre='earth';
-const V3=()=>new THREE.Vector3();
+const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 function bodyScene(k,out){ const h=helio[k], c=helio[centre]; return out.set((h[0]-c[0])*KM,(h[2]-c[2])*KM,-(h[1]-c[1])*KM); }
 const sunDir=new THREE.Vector3(1,0,0);
 
@@ -4393,11 +4393,11 @@ function frameSelection(moved,wasFollow,wasNear){
   const dir=d>1e-5?rRel.clone().normalize():camera.position.clone().sub(controls.target).normalize();
   if(!(dir.lengthSq()>0.1)) dir.set(1,0.38,1).normalize();
   // Swing smoothly around the central body so the selected object sits in the foreground hemisphere with its full orbit framed
+  // (also for Voyager or New Horizons, 50 to 170 AU out: the limit is the largest zoom the controls allow)
   const up=V3(0,1,0), side=V3().crossVectors(up,dir); if(side.lengthSq()<1e-4) side.set(1,0,0); side.normalize();
   const dir1=dir.clone().multiplyScalar(0.84).addScaledVector(up,0.38).addScaledVector(side,0.34).normalize();
-  const to=Math.max(Rc*3.2,Math.min(Math.max(d*3.1,Rc*3.8),8e6));
-  const dur=moved?Math.max(2.1,tween?tween.dur:2.3):1.65;
-  startFlight({fromT:controls.target.clone(),fromC:camera.position.clone(),toT:selBody.clone(),off1:dir1.multiplyScalar(to),toSel:false,dur,arc:moved});
+  const to=Math.max(Rc*3.2,Math.min(Math.max(d*3.1,Rc*3.8),1e8));
+  startFlight({fromT:controls.target.clone(),fromC:camera.position.clone(),toT:selBody.clone(),off1:dir1.multiplyScalar(to),toSel:false});
 }
 // the object's pages, gathered in a few sections; each section remembers the page last opened in it
 const TGRP=[['pro','Progetto',['missione','adcs']],['pan','Panoramica',['stato','orbita','scheda']],['tra','Traiettoria',['evoluzione','passaggi','percorso','relativo']],['vei','Veicolo',['veicolo','assetto','disturbi']],['ing','Ingegneria',['ing']],['dat','Dati',['dati']]], TLAST={};
@@ -4635,6 +4635,7 @@ function drawMap(){ const box=$('map2'); if(!sel||!$('chkMap').checked||!mapN||!
 
 /* ================= camera ================= */
 const easeQ=t=>t*t*t*(t*(t*6-15)+10);
+const easeS=t=>0.5-0.5*Math.cos(Math.PI*t);   // soft start and stop, gentler peak speed than the quintic
 function slerpDir(a,b,e,out){
   let dot=Math.max(-1,Math.min(1,a.dot(b)));
   if(dot>0.9995) return out.copy(a).lerp(b,e).normalize();
@@ -4642,13 +4643,39 @@ function slerpDir(a,b,e,out){
   const th=Math.acos(dot), s=Math.sin(th);
   return out.copy(a).multiplyScalar(Math.sin((1-e)*th)/s).addScaledVector(b,Math.sin(e*th)/s).normalize();
 }
+/* Camera flight between two views: the camera first pulls back from the starting object, travels while seeing both ends, then closes in on
+   the new one. Path of van Wijk and Nuij, "Smooth and efficient zooming and panning" (IEEE InfoVis 2003): with w the width of the view and u the
+   distance travelled by the point looked at, the path minimises the perceived motion; its length S fixes the duration, so a short hop is quick
+   and a jump across the Solar System takes longer but never runs. */
+const FLY_RHO=1.35;
+function flyPlan(w0,w1,u1){
+  const r2=FLY_RHO*FLY_RHO;
+  if(!(u1>1e-6*Math.max(w0,w1))){ const k=w1<w0?-1:1; return {pan:false,w0,u1,k,S:Math.abs(Math.log(w1/w0))/FLY_RHO}; }
+  const b0=(w1*w1-w0*w0+r2*r2*u1*u1)/(2*w0*r2*u1), b1=(w1*w1-w0*w0-r2*r2*u1*u1)/(2*w1*r2*u1);
+  const r0=-Math.asinh(b0), r1=-Math.asinh(b1);   // = ln(−b + √(b²+1)), written so it stays exact for large b
+  return {pan:true,w0,u1,r0,c0:Math.cosh(r0),s0:Math.sinh(r0),S:(r1-r0)/FLY_RHO};
+}
+function flyAt(P,s,out){   // out[0] = fraction of the way travelled, out[1] = width of the view
+  if(!P.pan){ out[0]=P.S>0?s/P.S:1; out[1]=P.w0*Math.exp(P.k*FLY_RHO*s); return out; }
+  const r2=FLY_RHO*FLY_RHO, a=FLY_RHO*s+P.r0;
+  out[0]=(P.w0/r2*(P.c0*Math.tanh(a)-P.s0))/P.u1; out[1]=P.w0*P.c0/Math.cosh(a); return out;
+}
+function viewK(){ return 2*Math.tan(camera.fov*D2R/2)*Math.min(1,camera.aspect||1); }   // width of the view per unit of distance
 function startFlight(o){
   const fromT=o.fromT.clone(), fromC=o.fromC.clone(), off0=fromC.clone().sub(fromT), d0=Math.max(1e-7,off0.length());
   const dir0=off0.clone().divideScalar(d0), off1=o.off1.clone(), d1=Math.max(1e-7,off1.length()), dir1=off1.clone().divideScalar(d1);
-  const toT=(o.toT||V3()).clone(), travel=fromT.distanceTo(o.toSel?selPos:toT);
-  const arcH=o.arc?Math.min(travel*0.16,Math.max(d0,d1)*3.5):0;
-  tween={t:0,dur:Math.max(0.25,o.dur||1.8),fromT,toT,dir0,d0,dir1,d1,off:off1,toSel:!!o.toSel,arcH,isClose:!!o.isClose};
+  const toT=(o.toT||V3()).clone(), u1=fromT.distanceTo(o.toSel?selPos:toT), K=viewK();
+  const plan=flyPlan(d0*K,d1*K,u1);
+  const dur=Math.max(o.isClose?1.8:1.3,Math.min(3,0.9+0.26*plan.S));
+  controls.minDistance=1e-9; controls.enableDamping=false;   // nothing may clamp or drift the camera while it flies
+  tween={t:0,dur,fromT,toT,dir0,d0,dir1,d1,d1p:d1,off:off1,toSel:!!o.toSel,plan,K,isClose:!!o.isClose};
 }
+// keeps the flying camera outside every body it might cross (a pull-back from a vehicle just above a planet, a pass by a moon)
+const FLY_BODIES=NAV.concat(JMOONS), vFlyB=V3();
+function flyClear(p){ for(const k of FLY_BODIES){ const R=BODY[k].R*KM*1.03; bodyScene(k,vFlyB); const dx=p.x-vFlyB.x, dy=p.y-vFlyB.y, dz=p.z-vFlyB.z, r=Math.hypot(dx,dy,dz);
+  if(r<R&&r>0) p.set(vFlyB.x+dx/r*R,vFlyB.y+dy/r*R,vFlyB.z+dz/r*R); } }
+function viewDir(dir,k){ const d=dir.clone(); if(!(d.lengthSq()>1e-12)) d.set(1,0.4,1); d.normalize(); const h=Math.hypot(d.x,d.z)||1e-9, el=Math.atan2(d.y,h), e2=Math.max(12*D2R,Math.min(50*D2R,el));
+  if(e2!==el){ const c=Math.cos(e2)/h; d.set(d.x*c,Math.sin(e2),d.z*c); } return d.normalize(); }
 function defaultDist(k){ return k==='sun'?7.5e5:BODY[k].R*KM*5.65; }
 function setFollow(on){ follow=!!(on&&sel); const b=$('btnFollow'); if(b) b.setAttribute('aria-pressed',String(follow)); if(follow) beginFollowTween(); else controls.minDistance=BODY[centre].R*KM*1.1; }
 function beginFollowTween(near,durOv){
@@ -4657,12 +4684,12 @@ function beginFollowTween(near,durOv){
   const h=new THREE.Vector3().crossVectors(up,v).normalize(), Rc=BODY[selC()].R*KM;
   const dist=near||(helioc?Math.max(rl*0.02,3000):Math.min(Math.max(rl*0.3,Rc*0.18),Math.max(40,Rc*6)));
   const off=v.multiplyScalar(-0.8).addScaledVector(up,0.5).addScaledVector(h,0.45).normalize().multiplyScalar(dist);
-  controls.minDistance=Math.min(0.03,dist*0.02,scSize*1.5e-6); lastRel.copy(r);
-  startFlight({fromT:controls.target.clone(),fromC:camera.position.clone(),off1:off,toSel:true,dur:durOv||(near?2.3:1.7),isClose:!!near});
+  lastRel.copy(r);
+  startFlight({fromT:controls.target.clone(),fromC:camera.position.clone(),off1:off,toSel:true,isClose:!!near});
 }
 function bodyView(durOv){ const dir=camera.position.clone().sub(controls.target); if(!(dir.lengthSq()>1e-12)) dir.set(1,0.38,1); dir.normalize();
   const d0=camera.position.distanceTo(controls.target);
-  startFlight({fromT:controls.target.clone(),fromC:camera.position.clone(),toT:V3(0,0,0),off1:dir.multiplyScalar(defaultDist(centre)),toSel:false,dur:durOv||(d0<0.05?2.05:1.6)}); }
+  startFlight({fromT:controls.target.clone(),fromC:camera.position.clone(),toT:V3(0,0,0),off1:viewDir(dir,centre).multiplyScalar(defaultDist(centre)),toSel:false}); }
 function setCentre(k,keepSel){
   if(!BODY[k]) return; if(k===centre){ if(!keepSel) bodyView(); return; }
   if(follow) setFollow(false);
@@ -4671,26 +4698,26 @@ function setCentre(k,keepSel){
   const fromT=controls.target.clone().add(shift), fromC=camera.position.clone().add(shift);
   const dir=camera.position.clone().sub(controls.target); if(!(dir.lengthSq()>1e-12)) dir.set(1,0.4,1); dir.normalize();
   centre=k; controls.target.copy(fromT); camera.position.copy(fromC);
-  const d1=defaultDist(k); controls.minDistance=BODY[k].R*KM*1.1;
-  const dur=Math.max(1.9,Math.min(2.7,1.55+0.22*Math.log10(1+shift.length()/Math.max(d1,1e-3))));
-  startFlight({fromT,fromC,toT:V3(0,0,0),off1:dir.multiplyScalar(d1),toSel:false,dur,arc:true});
+  const d1=defaultDist(k);
+  startFlight({fromT,fromC,toT:V3(0,0,0),off1:viewDir(dir,k).multiplyScalar(d1),toSel:false});
   $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
   buildCentreUi(); const bb=$('btnBody'); if(bb) bb.textContent='Vista '+BODY[k].name; hideTip();
 }
-const qF=new THREE.Quaternion(), vA=V3(), vB=V3(), vO=V3(), vCurDir=V3(), vCurT=V3();
+const flyUW=[0,0], qF=new THREE.Quaternion(), vA=V3(), vB=V3(), vO=V3(), vCurDir=V3(), vCurT=V3();
 function stepCamera(dt){
   const turning=!!sel&&(follow||!!(tween&&tween.toSel));
   if(turning){ vB.copy(selPos).sub(selBody); vA.copy(lastRel).normalize(); qF.setFromUnitVectors(vA,vO.copy(vB).normalize()); lastRel.copy(vB); }
   if(tween){
-    tween.t=reduceMotion?1:Math.min(1,tween.t+dt/tween.dur); const e=easeQ(tween.t);
+    tween.t=reduceMotion?1:Math.min(1,tween.t+dt/tween.dur); const e=easeS(tween.t), P=tween.plan;
     if(turning) tween.dir1.applyQuaternion(qF).normalize();
     const tgt=tween.toSel?selPos:tween.toT;
-    vCurT.lerpVectors(tween.fromT,tgt,e);
-    slerpDir(tween.dir0,tween.dir1,e,vCurDir);
-    const dLog=Math.exp(Math.log(tween.d0)+(Math.log(tween.d1)-Math.log(tween.d0))*e);
-    const dArc=tween.arcH?tween.arcH*Math.sin(Math.PI*e):0;
-    controls.target.copy(vCurT); camera.position.copy(vCurT).addScaledVector(vCurDir,dLog+dArc);
-    if(tween.t>=1){ if(!follow) controls.minDistance=BODY[centre].R*KM*1.1; tween=null; }
+    flyAt(P,e*P.S,flyUW); const f=tween.t>=1?1:Math.max(0,Math.min(1,flyUW[0]));
+    vCurT.lerpVectors(tween.fromT,tgt,f);
+    slerpDir(tween.dir0,tween.dir1,easeQ(Math.min(1,Math.max(e,f))),vCurDir);   // the view turns while it travels, done when it arrives
+    // the final distance can change during the flight (the vehicle's 3D model has loaded): the correction grows smoothly from zero
+    const dist=(tween.t>=1?tween.d1p:flyUW[1]/tween.K)*Math.pow(tween.d1/tween.d1p,easeQ(e));
+    controls.target.copy(vCurT); camera.position.copy(vCurT).addScaledVector(vCurDir,dist); flyClear(camera.position);
+    if(tween.t>=1){ controls.enableDamping=true; controls.minDistance=follow?Math.min(0.03,tween.d1*0.02,scSize*1.5e-6):BODY[centre].R*KM*1.1; tween=null; }
   } else if(turning){ vO.copy(camera.position).sub(controls.target).applyQuaternion(qF); controls.target.copy(selPos); camera.position.copy(selPos).add(vO); }
   const Rc=BODY[centre].R*KM, cl=camera.position.length();
   controls.rotateSpeed=(!follow&&!tween)?Math.max(0.07,Math.min(0.8,(cl-Rc)/(2.2*Rc))):0.7;
@@ -6167,7 +6194,7 @@ const TOUR=[
     const dist=0.00024;
     const off=v.clone().multiplyScalar(-0.78).addScaledVector(up,0.34).addScaledVector(h,0.52).normalize().multiplyScalar(dist);
     follow=true; lastRel.copy(r); controls.minDistance=0.00005;
-    if(instant){ tween=null; controls.target.copy(selPos); camera.position.copy(selPos).add(off); controls.update(); }
+    if(instant){ tween=null; controls.enableDamping=true; controls.target.copy(selPos); camera.position.copy(selPos).add(off); controls.update(); }
     else startFlight({fromT:controls.target.clone(),fromC:camera.position.clone(),off1:off,toSel:true,dur:2.0,isClose:true}); };
 })();
 /* ---- side columns: drag the inner edge to widen or narrow them (or arrow keys on it); double click puts them back ---- */
