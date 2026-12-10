@@ -61,12 +61,16 @@ ID_CORPO = {'mercury': '199', 'venus': '299', 'earth': '399', 'moon': '301', 'ma
 PASSO_TABELLA = {'mercury': 1440, 'venus': 2880, 'earth': 2880, 'mars': 5760, 'jupiter': 14400, 'saturn': 28800, 'uranus': 43200, 'neptune': 86400}
 
 # Punti di Lagrange: numeri Horizons verificati sul nome restituito (sigla, numero, parola attesa nel nome).
-PUNTI_L = {'SOHO': ('-21', r'SOHO'), 'ACE': ('-92', r'ACE|Advanced Composition'), 'DSCOVR': ('-78', r'DSCOVR'),
+PUNTI_L = {'WIND': ('-8', r'Wind'), 'SOHO': ('-21', r'SOHO'), 'ACE': ('-92', r'ACE|Advanced Composition'), 'DSCOVR': ('-78', r'DSCOVR'),
            'ADITYA': ('-156', r'Aditya'), 'JWST': ('-170', r'James Webb|JWST'), 'EUCLID': ('-680', r'Euclid')}
 # Sonde che finiscono in orbita attorno a un corpo (la fase termina alla cattura): sigla -> corpo.
 CATTURA = {'LRO': 'moon', 'CH2': 'moon', 'KPLO': 'moon', 'ARTP1': 'moon', 'ARTP2': 'moon', 'MRO': 'mars', 'ODY': 'mars', 'MEX': 'mars',
            'TGO': 'mars', 'HOPE': 'mars', 'JUNO': 'jupiter', 'BEPI': 'mercury', 'CLIPPER': 'jupiter', 'JUICE': 'jupiter',
-           'CASSINI': 'saturn', 'GALILEO': 'jupiter', 'MESSENGER': 'mercury', 'VEX': 'venus'}
+           'CASSINI': 'saturn', 'GALILEO': 'jupiter', 'MESSENGER': 'mercury', 'VEX': 'venus',
+           'CLEM': 'moon', 'LP': 'moon', 'OUNA': 'moon', 'CH1': 'moon', 'LCROSS': 'moon', 'GRAILA': 'moon', 'GRAILB': 'moon',
+           'LADEE': 'moon', 'CAPSTONE': 'moon', 'ARTEMIS1': 'moon', 'CH3': 'moon', 'SLIM': 'moon',
+           'AKATSUKI': 'venus', 'MOM': 'mars', 'MAVEN': 'mars', 'TIANWEN1': 'mars',
+           'MPF': 'mars', 'SPIRIT': 'mars', 'OPPORTUNITY': 'mars', 'PHOENIX': 'mars', 'MSL': 'mars', 'INSIGHT': 'mars', 'M2020': 'mars'}
 
 INIZIO_VICINO_LUNA = {'ARTP1', 'ARTP2'}     # fase che parte dal trasferimento alla Luna, non dal lancio del 2007
 ETA_MASSIMA_GIORNI = 7          # un file più giovane non si rifà
@@ -970,6 +974,11 @@ def elabora(hz, s, adesso, tabelle, log=print):
     centro = 'earth' if s['tipo'] == 'L' or corpo_c == 'moon' else 'sun'
     t_a = jd_da_minuto(minuto(cov_a))
     t_b_cov = jd_da_minuto(minuto(cov_b))
+    if s.get('fine'):
+        y_f, m_f, d_f = (int(x) for x in s['fine'].split('-'))
+        jd_f = S.jd_di(y_f, m_f, d_f) + 1.0
+        if jd_f > t_a + 0.5:
+            t_b_cov = min(t_b_cov, jd_f)
     t_b = t_b_cov
     finestra_L_recente = None
     if s['tipo'] == 'L':
@@ -1159,7 +1168,11 @@ def main(argv=None):
         cop = {}
         for s in da_fare:
             try:
-                cop[s['id']] = hz.copertura(s['cmd'] if s['tipo'] != 'L' else PUNTI_L[s['id']][0])
+                nm_c, ca_c, cb_c = hz.copertura(s['cmd'] if s['tipo'] != 'L' else PUNTI_L[s['id']][0])
+                if s.get('fine'):
+                    y_f, m_f, d_f = (int(x) for x in s['fine'].split('-'))
+                    cb_c = min(cb_c, S.jd_di(y_f, m_f, d_f) + 1.0)
+                cop[s['id']] = (nm_c, ca_c, cb_c)
             except Exception as e:
                 fallite += 1
                 print('%s\n  NON aggiornata (copertura Horizons fallita: %s)' % (s['id'], e))
