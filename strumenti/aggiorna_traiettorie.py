@@ -122,6 +122,7 @@ class Orizzonte:
         self.ultima = 0.0
         self.richieste = 0
         self.memo = {}
+        self.scadenza = None                                # istante (time.monotonic) oltre il quale non si chiede più nulla
 
     def testo(self, cmd, centro, jd_inizio, jd_fine, passo_min):
         par = {'format': 'text', 'COMMAND': "'%s'" % cmd, 'OBJ_DATA': 'NO', 'MAKE_EPHEM': 'YES', 'EPHEM_TYPE': 'VECTORS',
@@ -134,6 +135,8 @@ class Orizzonte:
             return self.memo[url]
         if f is not None and f.exists():
             return f.read_text(encoding='utf-8')
+        if self.scadenza is not None and time.monotonic() > self.scadenza:
+            raise RuntimeError('tempo a disposizione finito, si riprende al prossimo giro')
         ultimo = None
         for n in range(4):
             attesa = self.pausa - (time.time() - self.ultima)
@@ -1166,10 +1169,12 @@ def main(argv=None):
             print('%-8s file di %.1f giorni fa: lo tengo' % (s['id'], eta_giorni(d, adesso)))
         else:
             da_fare.append(s)
-    # prima le sonde che non hanno ancora un file (per esempio quelle appena scoperte), poi le altre dalla più vecchia:
+    # prima le sonde appena scoperte, poi quelle senza file, poi le altre dalla più vecchia:
     # se il tempo finisce, il lavoro fatto resta e il giro dopo riparte da dove si era fermato
-    da_fare.sort(key=lambda s: eta_giorni(leggi_file(cartella / (s['id'] + '.json')) or {}, adesso) if (cartella / (s['id'] + '.json')).exists() else 1e9, reverse=True)
+    da_fare.sort(key=lambda s: (not s.get('scoperta'), -eta_giorni(leggi_file(cartella / (s['id'] + '.json')) or {}, adesso)))
     hz = Orizzonte(arg.cache or None)
+    if arg.minuti:
+        hz.scadenza = inizio + arg.minuti * 60             # anche una sonda lunga si ferma qui: il passo del flusso non scade più
     riuscite, fallite, validi = 0, 0, len(sonde) - len(da_fare)
     if da_fare:
         cop = {}
