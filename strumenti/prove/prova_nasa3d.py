@@ -27,6 +27,9 @@ b, _ = C.abbina('Galileo 3D Model', sat, sonde)
 controlla(b == ('sonda', 'GALILEO', 'Galileo'), 'Galileo è la sonda, non i satelliti di navigazione')
 b, _ = C.abbina('Voyager Probe (B) 3D Model', sat, sonde)
 controlla(b is None, 'nessun abbinamento incerto (Voyager Probe non vuol dire Voyager 1)')
+controlla(C.pulisci_titolo('Nancy Grace Roman Space Telescope 3D Model (A)')[::2] == ('Nancy Grace Roman Space Telescope', 'A'), 'variante scritta dopo "3D Model"')
+b, _ = C.abbina('Hammer 3D Model', sat | {'HAMMER'}, sonde)
+controlla(b is None, 'una parola sola non basta per un satellite (Hammer è un attrezzo)')
 html = json.loads((SITO / 'strumenti' / 'prove' / 'dati' / 'nasa3d_voci.json').read_text(encoding='utf-8'))
 roman = next(v for v in html if v['slug'] == 'nancy-grace-roman-space-telescope-a')['html']
 controlla(C.GLB.findall(roman) == ['https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/nancy-grace-roman-space-telescope-(a)/Nancy%20Grace%20Roman%20Space%20Telescope%20(A).glb'],
@@ -34,6 +37,6 @@ controlla(C.GLB.findall(roman) == ['https://assets.science.nasa.gov/content/dam/
 stl = next(v for v in html if v['slug'] == 'nancy-grace-roman-space-telescope')['html']
 controlla(C.GLB.findall(stl) == [], 'un .stl da stampa non conta come modello')
 s, r = C.gia_con_modello()
-controlla('JWST' in s and any(x.search('HST') for x in r), 'modelli già scelti a mano letti dalla pagina (%d sonde, %d regole)' % (len(s), len(r)))
+controlla('JWST' in s and 'TESS' in s and any(x.search('HST') for x in r), 'modelli già scelti a mano letti dalla pagina (%d sonde, %d regole)' % (len(s), len(r)))
 print('Tutto bene.' if not errori else '%d errori.' % errori)
 sys.exit(1 if errori else 0)
