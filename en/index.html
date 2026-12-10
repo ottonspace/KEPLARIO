@@ -3065,6 +3065,14 @@ let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true}); }
 catch(e){ $('loadingMsg').textContent='Questo browser non riesce ad avviare la grafica 3D (WebGL).'; return; }
 renderer.setClearColor(0x000000,1);
+// If the graphics card drops the 3D context (little video memory, many 3D models, a driver reset) the view stays black for good:
+// wait a moment for the browser to give it back, otherwise reload the page on the same object (the address keeps it).
+let glLost=0;
+canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); const t=glLost=Date.now(); setTimeout(()=>{ if(glLost!==t) return; let prev=0; try{ prev=+sessionStorage.getItem('keplario-gl')||0; sessionStorage.setItem('keplario-gl',String(t)); }catch(_){}
+  if(t-prev>60000) location.reload();   // not twice within a minute: no reload loop on a card that keeps failing
+  else { const m=document.createElement('p'); m.className='note'; m.style.cssText='position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:60;max-width:420px;padding:12px 16px;background:var(--pn);border:1px solid var(--ln)';
+    m.textContent=LANG==='en'?'The graphics card stopped the 3D view. Close other tabs that use 3D and reload the page.':'La scheda grafica ha interrotto la vista 3D. Chiudi altre schede che usano il 3D e ricarica la pagina.'; document.body.appendChild(m); } },2500); });
+canvas.addEventListener('webglcontextrestored',()=>{ glLost=0; });
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(40,1,0.001,4e8);
 const controls=new THREE.OrbitControls(camera,canvas);
@@ -4674,7 +4682,13 @@ function startFlight(o){
 const FLY_BODIES=NAV.concat(JMOONS), vFlyB=V3();
 function flyClear(p){ for(const k of FLY_BODIES){ const R=BODY[k].R*KM*1.03; bodyScene(k,vFlyB); const dx=p.x-vFlyB.x, dy=p.y-vFlyB.y, dz=p.z-vFlyB.z, r=Math.hypot(dx,dy,dz);
   if(r<R&&r>0) p.set(vFlyB.x+dx/r*R,vFlyB.y+dy/r*R,vFlyB.z+dz/r*R); } }
-function viewDir(dir,k){ const d=dir.clone(); if(!(d.lengthSq()>1e-12)) d.set(1,0.4,1); d.normalize(); const h=Math.hypot(d.x,d.z)||1e-9, el=Math.atan2(d.y,h), e2=Math.max(12*D2R,Math.min(50*D2R,el));
+// Direction the camera arrives from on body k: the current side, but on the day side (at most 55° from the Sun as seen from the body, so a planet
+// reached from the night side of the previous one is not a black disc) and between 12° and 50° above the equator plane, for a three-quarter view.
+const vSunK=V3();
+function viewDir(dir,k){ const d=dir.clone(); if(!(d.lengthSq()>1e-12)) d.set(1,0.4,1); d.normalize();
+  if(k!=='sun'){ bodyScene('sun',vSunK).sub(bodyScene(k,vFlyB)).normalize(); const c=d.dot(vSunK), lim=Math.cos(55*D2R);
+    if(c<lim){ const ang=Math.acos(Math.max(-1,Math.min(1,c))); slerpDir(d.clone(),vSunK,(ang-55*D2R)/ang,d); } }
+  const h=Math.hypot(d.x,d.z)||1e-9, el=Math.atan2(d.y,h), e2=Math.max(12*D2R,Math.min(50*D2R,el));
   if(e2!==el){ const c=Math.cos(e2)/h; d.set(d.x*c,Math.sin(e2),d.z*c); } return d.normalize(); }
 function defaultDist(k){ return k==='sun'?7.5e5:BODY[k].R*KM*5.65; }
 function setFollow(on){ follow=!!(on&&sel); const b=$('btnFollow'); if(b) b.setAttribute('aria-pressed',String(follow)); if(follow) beginFollowTween(); else controls.minDistance=BODY[centre].R*KM*1.1; }
