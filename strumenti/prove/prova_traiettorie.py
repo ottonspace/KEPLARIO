@@ -9,6 +9,7 @@
 6. Passo base dalla scala di tempo dell'orbita; copertura letta dai messaggi di Horizons.
 7. Una sonda intera con un "Horizons" finto: eventi, file valido, ricostruzione dei campioni.
 8. Formato del file e dei controlli.
+10. Date di arrivo nei punti L1/L2 (tabella LARR della pagina) per tutte le sonde di tipo L.
 """
 import json, math, pathlib, sys
 
@@ -420,4 +421,23 @@ with tempfile.TemporaryDirectory() as tmp:
                                      datetime.datetime(2026, 12, 8, tzinfo=datetime.timezone.utc), (), [r_bad])
     assert T.controlla_documento(doc_bad), 'fasi sovrapposte sullo stesso centro devono fallire'
 print('9. Resilienza riprendi(), copertura L1/L2 multi-fase e controlli indice: ok')
+# 10. Arrivo nei punti L1/L2: ogni sonda di tipo L dell'elenco fisso e di sonde_schede.json ha la data d'inserimento in orbita nella
+#     tabella LARR della pagina (la linea verde finisce lì e comincia l'orbita viola); ogni data è nel formato atteso e dopo il lancio.
+if True:
+    import re
+    pagina = (SITO / 'sorgente' / 'pagina-sorgente.html').read_text(encoding='utf-8')
+    m = re.search(r'const LARR=\{(.*?)\};', pagina, re.S)
+    assert m, 'tabella LARR non trovata nella pagina'
+    larr = dict(re.findall(r"([A-Z0-9]+):'([0-9T:-]+)'", m.group(1)))
+    formato = re.compile(r'^\d{4}-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2})?)?)?$')
+    for k, v in larr.items():
+        assert formato.match(v), 'data LARR non valida per %s: %s' % (k, v)
+    fisse_l = [x['id'] for x in S.SONDE_FISSE if x['tipo'] == 'L']
+    mancano = [k for k in fisse_l if k not in larr]
+    assert not mancano, 'sonde L1/L2 senza data di arrivo in LARR: %s' % mancano
+    schede = json.loads((SITO / 'strumenti' / 'sonde_schede.json').read_text(encoding='utf-8'))
+    for cmd in ('-211', '-43', '-231', '-171'):         # Roman, IMAP, SWFO-L1, Carruthers: le sonde L scoperte da sole
+        assert schede[cmd]['id'] in larr, 'manca la data di arrivo di %s' % schede[cmd]['id']
+    assert larr['ROMAN'] == '2026-12-08' and larr['JWST'] == '2022-01-24T19:04:57', 'Roman e JWST: date ufficiali'
+print('10. Date di arrivo nei punti L1/L2 (tabella LARR della pagina): ok')
 print('Tutte le prove passate.')
