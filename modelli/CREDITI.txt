@@ -58,3 +58,4 @@ ds1.glb | Deep Space 1.glb (https://science.nasa.gov/3d-resources/deep-space-1/)
 dawn.glb | Dawn.glb (https://science.nasa.gov/3d-resources/dawn/), aggiunto in automatico il 2026-12-10
 clem.glb | Clementine.glb (https://science.nasa.gov/3d-resources/clementine/), aggiunto in automatico il 2026-12-10
 messenger.glb | MErcury Surface, Space ENvironment, GEochemistry, and Ranging (MESSENGER).glb (https://science.nasa.gov/3d-resources/mercury-surface-space-environment-geochemistry-and-ranging-messenger/), aggiunto in automatico il 2026-12-10
+roman.glb | Nancy Grace Roman Space Telescope (B).glb (https://science.nasa.gov/3d-resources/nancy-grace-roman-space-telescope-b/), aggiunto in automatico il 2026-12-10

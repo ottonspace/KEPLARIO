@@ -50,6 +50,10 @@
   "MESSENGER": [
    "messenger",
    "MESSENGER"
+  ],
+  "ROMAN": [
+   "roman",
+   "Nancy Grace Roman"
   ]
  },
  "origine": {
@@ -268,6 +272,24 @@
     "MESSENGER"
    ],
    "scala": "unità del file, non verificata"
+  },
+  "nancy-grace-roman-space-telescope-b": {
+   "chiave": "roman",
+   "titolo": "Nancy Grace Roman Space Telescope (B)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/nancy-grace-roman-space-telescope-(b)/Nancy%20Grace%20Roman%20Space%20Telescope%20(B).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/nancy-grace-roman-space-telescope-b/",
+   "modificato": "2025-04-18T13:39:19",
+   "misure_m": [
+    4.05,
+    11.23,
+    12.7
+   ],
+   "triangoli": 37680,
+   "bersaglio": [
+    "sonda",
+    "ROMAN"
+   ],
+   "scala": "misura vera (misure.json)"
   }
  }
 }
