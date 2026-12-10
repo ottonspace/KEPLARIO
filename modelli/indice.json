@@ -1,52 +1,15 @@
 {
  "sat": [
   [
-   "^SWAS$",
-   "submillimeterwav",
-   "Submillimeter Wave Astronomy Satellite"
-  ],
-  [
-   "^POLAR$",
-   "polar",
-   "Polar"
-  ],
-  [
-   "^MMS([- ]?\\w{0,3})?$",
-   "magnetosphericmu",
-   "Magnetospheric Multiscale"
-  ],
-  [
    "^MMS([- ]?\\w{0,3})?$",
    "magnetospheric2",
    "Magnetospheric Multiscale"
-  ],
-  [
-   "^HAMMER$",
-   "hammer",
-   "Hammer"
-  ],
-  [
-   "^FIREFLY([- ]?\\w{0,3})?$",
-   "firefly",
-   "Firefly"
   ]
  ],
  "sonde": {
-  "TESS": [
-   "tess2",
-   "TESS"
-  ],
   "EPOXI": [
    "epoxi",
    "Deep Impact / EPOXI"
-  ],
-  "WIND": [
-   "wind",
-   "Wind"
-  ],
-  "ULYSSES": [
-   "ulysses",
-   "Ulysses"
   ],
   "STARDUST": [
    "stardust",
@@ -68,10 +31,6 @@
    "maven",
    "MAVEN"
   ],
-  "LADEE": [
-   "ladee",
-   "LADEE"
-  ],
   "KEPLER": [
    "kepler",
    "Kepler"
@@ -88,33 +47,12 @@
    "clem",
    "Clementine"
   ],
-  "CASSINI": [
-   "cassini2",
-   "Cassini-Huygens"
-  ],
-  "ROSETTA": [
-   "rosetta",
-   "Rosetta"
-  ],
   "MESSENGER": [
    "messenger",
    "MESSENGER"
   ]
  },
  "origine": {
-  "transiting-exoplanet-survey-satellite-tess-b": {
-   "chiave": "tess2",
-   "titolo": "Transiting Exoplanet Survey Satellite (TESS) (B)",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/transiting-exoplanet-survey-satellite-(tess)-(b)/Transiting%20Exoplanet%20Survey%20Satellite%20(TESS)%20(B).glb",
-   "pagina": "https://science.nasa.gov/3d-resources/transiting-exoplanet-survey-satellite-tess-b/",
-   "modificato": "2026-10-16T13:34:27",
-   "misure_m": [
-    3.06,
-    3.1,
-    7.39
-   ],
-   "triangoli": 16161
-  },
   "deep-impact": {
    "chiave": "epoxi",
    "titolo": "Deep Impact (EPOXI)",
@@ -126,46 +64,12 @@
     1.25,
     1.25
    ],
-   "triangoli": 7059
-  },
-  "wind": {
-   "chiave": "wind",
-   "titolo": "Wind",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/wind/Wind.glb",
-   "pagina": "https://science.nasa.gov/3d-resources/wind/",
-   "modificato": "2025-06-30T17:13:37",
-   "misure_m": [
-    37.3,
-    41.62,
-    52.43
+   "triangoli": 7059,
+   "bersaglio": [
+    "sonda",
+    "EPOXI"
    ],
-   "triangoli": 25844
-  },
-  "ulysses": {
-   "chiave": "ulysses",
-   "titolo": "Ulysses",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/ulysses/Ulysses.glb",
-   "pagina": "https://science.nasa.gov/3d-resources/ulysses/",
-   "modificato": "2025-06-30T16:26:14",
-   "misure_m": [
-    7.73,
-    10.2,
-    68.02
-   ],
-   "triangoli": 6986
-  },
-  "submillimeter-wave-astronomy-satellite-swas": {
-   "chiave": "submillimeterwav",
-   "titolo": "Submillimeter Wave Astronomy Satellite (SWAS)",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/submillimeter-wave-astronomy-satellite-(swas)/Submillimeter%20Wave%20Astronomy%20Satellite%20(SWAS).glb",
-   "pagina": "https://science.nasa.gov/3d-resources/submillimeter-wave-astronomy-satellite-swas/",
-   "modificato": "2025-06-26T17:15:20",
-   "misure_m": [
-    21.82,
-    32.63,
-    82.26
-   ],
-   "triangoli": 12908
+   "scala": "unità del file, non verificata"
   },
   "stardust": {
    "chiave": "stardust",
@@ -178,7 +82,12 @@
     2.94,
     5.01
    ],
-   "triangoli": 12061
+   "triangoli": 12061,
+   "bersaglio": [
+    "sonda",
+    "STARDUST"
+   ],
+   "scala": "unità del file, non verificata"
   },
   "spitzer-space-telescope": {
    "chiave": "spitzer",
@@ -191,20 +100,12 @@
     2.11,
     4.49
    ],
-   "triangoli": 50596
-  },
-  "polar": {
-   "chiave": "polar",
-   "titolo": "Polar",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/polar/Polar.glb",
-   "pagina": "https://science.nasa.gov/3d-resources/polar/",
-   "modificato": "2025-06-24T18:44:44",
-   "misure_m": [
-    14.7,
-    18.82,
-    26.93
+   "triangoli": 50596,
+   "bersaglio": [
+    "sonda",
+    "SPITZER"
    ],
-   "triangoli": 10328
+   "scala": "unità del file, non verificata"
   },
   "pioneer": {
    "chiave": "pio10",
@@ -217,7 +118,12 @@
     4.52,
     8.25
    ],
-   "triangoli": 8189
+   "triangoli": 8189,
+   "bersaglio": [
+    "sonda",
+    "PIO10"
+   ],
+   "scala": "unità del file, non verificata"
   },
   "near-shoemaker": {
    "chiave": "near",
@@ -230,7 +136,12 @@
     5.29,
     5.29
    ],
-   "triangoli": 9312
+   "triangoli": 9312,
+   "bersaglio": [
+    "sonda",
+    "NEAR"
+   ],
+   "scala": "unità del file, non verificata"
   },
   "mars-atmosphere-and-volatile-evolution-maven-b": {
    "chiave": "maven",
@@ -243,20 +154,12 @@
     8.22,
     13.13
    ],
-   "triangoli": 44915
-  },
-  "magnetospheric-multiscale-mms-b": {
-   "chiave": "magnetosphericmu",
-   "titolo": "Magnetospheric Multiscale (MMS) (B)",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/magnetospheric-multiscale-(mms)-(b)/Magnetospheric%20Multiscale%20(MMS)%20(B).glb",
-   "pagina": "https://science.nasa.gov/3d-resources/magnetospheric-multiscale-mms-b/",
-   "modificato": "2025-06-17T19:22:17",
-   "misure_m": [
-    8.51,
-    14.51,
-    14.51
+   "triangoli": 44915,
+   "bersaglio": [
+    "sonda",
+    "MAVEN"
    ],
-   "triangoli": 127681
+   "scala": "unità del file, non verificata"
   },
   "magnetospheric-multiscale-mms-a": {
    "chiave": "magnetospheric2",
@@ -269,20 +172,12 @@
     8.53,
     8.53
    ],
-   "triangoli": 49965
-  },
-  "lunar-atmosphere-and-dust-environment-explorer-ladee": {
-   "chiave": "ladee",
-   "titolo": "Lunar Atmosphere and Dust Environment Explorer (LADEE)",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/lunar-atmosphere-and-dust-environment-explorer-(ladee)/Lunar%20Atmosphere%20and%20Dust%20Environment%20Explorer%20(LADEE).glb",
-   "pagina": "https://science.nasa.gov/3d-resources/lunar-atmosphere-and-dust-environment-explorer-ladee/",
-   "modificato": "2025-06-17T18:39:58",
-   "misure_m": [
-    36.23,
-    37.18,
-    63.9
+   "triangoli": 49965,
+   "bersaglio": [
+    "sat",
+    "^MMS([- ]?\\w{0,3})?$"
    ],
-   "triangoli": 49544
+   "scala": "unità del file, non verificata"
   },
   "kepler-a": {
    "chiave": "kepler",
@@ -295,33 +190,12 @@
     2.66,
     5.01
    ],
-   "triangoli": 9042
-  },
-  "hammer": {
-   "chiave": "hammer",
-   "titolo": "Hammer",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/hammer/Hammer.glb",
-   "pagina": "https://science.nasa.gov/3d-resources/hammer/",
-   "modificato": "2025-06-16T18:17:56",
-   "misure_m": [
-    0.07,
-    0.16,
-    0.36
+   "triangoli": 9042,
+   "bersaglio": [
+    "sonda",
+    "KEPLER"
    ],
-   "triangoli": 692
-  },
-  "firefly": {
-   "chiave": "firefly",
-   "titolo": "Firefly",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/firefly/Firefly.glb",
-   "pagina": "https://science.nasa.gov/3d-resources/firefly/",
-   "modificato": "2025-06-16T17:16:35",
-   "misure_m": [
-    13.9,
-    13.9,
-    17.7
-   ],
-   "triangoli": 25202
+   "scala": "unità del file, non verificata"
   },
   "deep-space-1": {
    "chiave": "ds1",
@@ -334,7 +208,12 @@
     2.22,
     11.8
    ],
-   "triangoli": 13800
+   "triangoli": 13800,
+   "bersaglio": [
+    "sonda",
+    "DS1"
+   ],
+   "scala": "unità del file, non verificata"
   },
   "dawn": {
    "chiave": "dawn",
@@ -347,7 +226,12 @@
     2.22,
     19.7
    ],
-   "triangoli": 32096
+   "triangoli": 32096,
+   "bersaglio": [
+    "sonda",
+    "DAWN"
+   ],
+   "scala": "unità del file, non verificata"
   },
   "clementine": {
    "chiave": "clem",
@@ -360,46 +244,12 @@
     2.18,
     4.13
    ],
-   "triangoli": 9224
-  },
-  "cassini-huygens-b": {
-   "chiave": "cassini",
-   "titolo": "Cassini-Huygens (B)",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/cassini-huygens-(b)/Cassini-Huygens%20(B).glb",
-   "pagina": "https://science.nasa.gov/3d-resources/cassini-huygens-b/",
-   "modificato": "2025-06-12T18:19:54",
-   "misure_m": [
-    51.73,
-    59.73,
-    67.52
+   "triangoli": 9224,
+   "bersaglio": [
+    "sonda",
+    "CLEM"
    ],
-   "triangoli": 9199
-  },
-  "cassini-huygens-a": {
-   "chiave": "cassini2",
-   "titolo": "Cassini-Huygens (A)",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/cassini-huygens-(a)/Cassini-Huygens%20(A)%20(without%20Cassini).glb",
-   "pagina": "https://science.nasa.gov/3d-resources/cassini-huygens-a/",
-   "modificato": "2025-06-12T18:01:00",
-   "misure_m": [
-    1,
-    2.62,
-    2.62
-   ],
-   "triangoli": 684
-  },
-  "rosetta": {
-   "chiave": "rosetta",
-   "titolo": "Rosetta",
-   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/interstellar-boundary-explorer-(ibex)/Interstellar%20Boundary%20Explorer%20(IBEX).glb",
-   "pagina": "https://science.nasa.gov/3d-resources/rosetta/",
-   "modificato": "2025-04-14T13:12:54",
-   "misure_m": [
-    0.98,
-    1.12,
-    1.18
-   ],
-   "triangoli": 8976
+   "scala": "unità del file, non verificata"
   },
   "mercury-surface-space-environment-geochemistry-and-ranging-messenger": {
    "chiave": "messenger",
@@ -412,7 +262,12 @@
     5.28,
     6.96
    ],
-   "triangoli": 11572
+   "triangoli": 11572,
+   "bersaglio": [
+    "sonda",
+    "MESSENGER"
+   ],
+   "scala": "unità del file, non verificata"
   }
  }
 }

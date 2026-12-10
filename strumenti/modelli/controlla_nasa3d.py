@@ -31,7 +31,8 @@ AGENTE = 'keplario/1.0 (controllo settimanale dei modelli 3D NASA)'
 VISTI = QUI / 'nasa3d_visti.json'
 INDICE = RADICE / 'modelli' / 'indice.json'
 CREDITI = RADICE / 'modelli' / 'CREDITI.txt'
-LATO = (0.3, 120.0)            # metri: un veicolo vero sta qui dentro; fuori, la scala del file non è in metri
+LATO = (0.5, 30.0)             # metri: senza una misura nota, un file fuori da qui non è in metri (Cassini, LADEE: decimetri)
+MISURE = QUI / 'misure.json'   # lato maggiore vero dei veicoli, con la fonte: se c'è, il modello si porta a quella misura
 KB_MAX = 6000
 GLB = re.compile(r'https://assets\.science\.nasa\.gov/content/dam/science/cds/3d/resources/model/[^"\'\s<>?]+?\.glb', re.I)
 PAROLE_VUOTE = {'THE', 'AND', 'OF', 'FOR', 'A', 'AN', 'SPACE', 'SATELLITE', 'OBSERVATORY', 'TELESCOPE', 'MISSION', 'PROBE', 'SPACECRAFT'}
@@ -72,7 +73,7 @@ def norm(s):
 
 def pulisci_titolo(t):
     """'Nancy Grace Roman Space Telescope (A) 3D Model' -> ('Nancy Grace Roman Space Telescope', ['...'], variante 'A')."""
-    t = re.sub(r'\s*3D Model\s*$', '', t.strip(), flags=re.I)
+    t = re.sub(r'\s*3D Model\b', '', t.strip(), flags=re.I).strip()       # la NASA scrive sia "X (A) 3D Model" sia "X 3D Model (A)"
     m = re.search(r'\s*\(([A-Z])\)\s*$', t)
     var = m.group(1) if m else ''
     if m:
@@ -120,9 +121,12 @@ def abbina(titolo, sat, sonde):
         if n in chiavi or norm(sig) in chiavi or (len(n) >= 8 and norm(base).startswith(n)):
             trovati.add(('sonda', sig, nome))
     if not trovati:
+        # per i satelliti solo la sigla fra parentesi o un nome di almeno due parole: una parola sola ("Hammer", "Polar")
+        # può essere un attrezzo o un altro satellite con lo stesso nome
+        chiavi_sat = {norm(s) for s in sigle if len(norm(s)) >= 3} | ({norm(base)} if len(base.split()) >= 2 else set())
         for nome in sat:
             n = norm(nome)
-            for c in chiavi:
+            for c in chiavi_sat:
                 if n == c or re.fullmatch(re.escape(c) + r'[A-Z]?\d{0,2}', n):
                     trovati.add(('sat', '^' + re.escape(re.sub(r'\d+$', '', nome).rstrip(' -')) + r'([- ]?\w{0,3})?$' if n != c else '^' + re.escape(nome) + '$',
                                  base if len(base) <= 40 else (sigle[0] if sigle else base)))
@@ -151,6 +155,11 @@ def gia_con_modello():
                 pass
     except Exception:
         pass
+    try:                                                 # sonde scoperte con un modello scelto a mano nella loro scheda (TESS)
+        sch = json.loads((RADICE / 'strumenti' / 'sonde_schede.json').read_text(encoding='utf-8'))
+        sonde |= {v['id'] for k, v in sch.items() if not k.startswith('_') and v.get('modello') and v.get('id')}
+    except Exception:
+        pass
     return sonde, regole
 
 
@@ -177,25 +186,28 @@ def originali_in_uso():
 
 # ---------------------------------------------------------------- preparazione
 
-def prepara(url, chiave, cartella_tmp, log=print):
+def prepara(url, chiave, cartella_tmp, lato_vero=None, log=print):
     sorgente = pathlib.Path(cartella_tmp) / 'da'
     uscita = pathlib.Path(cartella_tmp) / 'a'
     sorgente.mkdir(exist_ok=True)
     uscita.mkdir(exist_ok=True)
     (sorgente / (chiave + '.glb')).write_bytes(scarica(url, binario=True, timeout=600))
     elenco = pathlib.Path(cartella_tmp) / 'elenco.json'
-    elenco.write_text(json.dumps({chiave: {'file': chiave, 'max': None, 'tri': 50000}}), encoding='utf-8')
+    elenco.write_text(json.dumps({chiave: {'file': chiave, 'max': lato_vero, 'tri': 50000}}), encoding='utf-8')
     subprocess.run(['node', str(QUI / 'prepara.mjs'), str(sorgente), str(uscita), str(elenco)], check=True, cwd=str(QUI))
     esito = json.loads((uscita / 'esito.json').read_text(encoding='utf-8')).get(chiave)
     if not esito:
         raise RuntimeError('prepara.mjs non ha prodotto il modello')
     lato = max(esito['x'], esito['y'], esito['z'])
-    if not (LATO[0] <= lato <= LATO[1]):
-        raise RuntimeError('lato maggiore %.2f nelle unità del file: la scala non è in metri, il modello resta fuori' % lato)
+    if not lato_vero and not (LATO[0] <= lato <= LATO[1]):
+        raise RuntimeError('lato maggiore %.2f nelle unità del file: la scala non è in metri e la misura vera non è in misure.json' % lato)
     if esito['kB'] > KB_MAX:
         raise RuntimeError('file preparato di %d kB, troppo grande per il sito' % esito['kB'])
-    subprocess.run(['node', str(QUI / 'superfici.mjs'), str(uscita), chiave], check=True, cwd=str(QUI), env=dict(os.environ, NPIX='768'))
-    return uscita / (chiave + '.glb'), uscita / (chiave + '_sup.json'), esito
+    sup = None
+    if lato_vero:                     # tabella delle superfici (fisica di resistenza e radiazione) solo con la scala verificata
+        subprocess.run(['node', str(QUI / 'superfici.mjs'), str(uscita), chiave], check=True, cwd=str(QUI), env=dict(os.environ, NPIX='768'))
+        sup = uscita / (chiave + '_sup.json')
+    return uscita / (chiave + '.glb'), sup, esito
 
 
 def main():
@@ -219,6 +231,11 @@ def main():
     indice.setdefault('sat', [])
     indice.setdefault('sonde', {})
     indice.setdefault('origine', {})
+    try:
+        misure = {k: v for k, v in json.loads(MISURE.read_text(encoding='utf-8')).items() if not k.startswith('_')}
+    except Exception:
+        misure = {}
+    voci = sorted(voci, key=lambda v: (pulisci_titolo(v['titolo'])[0], pulisci_titolo(v['titolo'])[2] or 'A'))   # la variante (A) prima
     in_uso = originali_in_uso()
     sat, sonde = obiettivi()
     usate = {p.stem for p in (RADICE / 'modelli').glob('*.glb')}
@@ -238,6 +255,10 @@ def main():
             visti[v['slug']] = v['modificato']
             continue
         nostro = v['slug'] in indice['origine']
+        altro = [s for s, o in indice['origine'].items() if s != v['slug'] and o.get('bersaglio') == list(bersaglio[:2])]
+        if not nostro and altro:
+            visti[v['slug']] = v['modificato']                   # una variante dello stesso veicolo c'è già
+            continue
         if not nostro and ((bersaglio[0] == 'sonda' and bersaglio[1] in sonde_mod) or
                            (bersaglio[0] == 'sat' and any(r.search(n) for r in regole_sat for n in sat if re.search(bersaglio[1], n, re.I)))):
             visti[v['slug']] = v['modificato']                   # quel veicolo ha già un modello scelto a mano
@@ -260,9 +281,11 @@ def main():
             continue
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                f_glb, f_sup, esito = prepara(glb[0], chiave, tmp)
+                lato_vero = (misure.get(bersaglio[1]) or misure.get(bersaglio[2]) or [None])[0]
+                f_glb, f_sup, esito = prepara(glb[0], chiave, tmp, lato_vero)
                 shutil.copy(f_glb, RADICE / 'modelli' / f_glb.name)
-                shutil.copy(f_sup, RADICE / 'modelli' / f_sup.name)
+                if f_sup:
+                    shutil.copy(f_sup, RADICE / 'modelli' / f_sup.name)
         except Exception as e:
             note.append('%s: non aggiunto (%s)' % (v['titolo'], e))
             visti[v['slug']] = v['modificato']
@@ -274,7 +297,8 @@ def main():
         else:
             indice['sat'] = [s for s in indice['sat'] if s[1] != chiave] + [[bersaglio[1], chiave, nome]]
         indice['origine'][v['slug']] = dict(chiave=chiave, titolo=v['titolo'], url=glb[0], pagina=v['link'], modificato=v['modificato'],
-                                            misure_m=[esito['x'], esito['y'], esito['z']], triangoli=esito['tri'])
+                                            misure_m=[esito['x'], esito['y'], esito['z']], triangoli=esito['tri'], bersaglio=list(bersaglio[:2]),
+                                            scala='misura vera (misure.json)' if lato_vero else 'unità del file, non verificata')
         riga = '%s.glb | %s (%s), aggiunto in automatico il %s' % (chiave, urllib.parse.unquote(glb[0].rsplit('/', 1)[-1]), v['link'], time.strftime('%Y-%m-%d'))
         testo = CREDITI.read_text(encoding='utf-8')
         testo = '\n'.join(r for r in testo.splitlines() if not r.startswith(chiave + '.glb | ')) + '\n'

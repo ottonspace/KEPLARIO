@@ -258,6 +258,9 @@ def scopri(satcat, mb, tle, rete, jd, schede, vecchio, log=print):
             continue
         cmd = abbina(sat, mb)
         if cmd is None:
+            n = semplice(re.sub(r'\(.*?\)', '', sat['OBJECT_NAME']))
+            if any(semplice(mb[c][0]) == n for c in note_cmd if c in mb):
+                continue                                        # già nel sito con un'altra designazione (Hayabusa 2: 2014-076A e 2014-076K)
             if fuori:
                 mancanti.append(dict(norad=norad, nome=sat['OBJECT_NAME'], cospar=sat['OBJECT_ID'], centro=centro, motivo='non in Horizons'))
             continue
