@@ -3659,6 +3659,24 @@ const PEND={CASSINI:'2017-09-15',GALILEO:'2003-09-21',MESSENGER:'2015-04-30',ROS
   STB:'2018-10-17',PHOENIX:'2008-05-25',OUNA:'2009-06-29',CH1:'2009-08-29',KEPLER:'2018-11-15',HERSCHEL:'2013-06-17',PLANCK:'2013-10-23',LCROSS:'2009-10-09',AKATSUKI:'2024-05-31',
   GRAILA:'2012-12-17',GRAILB:'2012-12-17',MSL:'2012-08-06',LADEE:'2014-04-18',MOM:'2022-10-02',MAVEN:'2026-03-01',GAIA:'2025-03-27',LPF:'2017-07-18',INSIGHT:'2018-11-26',
   MARCOA:'2019-01-05',TIANWEN1:'2021-02-11',M2020:'2021-02-18',DART:'2022-09-27',CAPSTONE:'2026-08-14',ARTEMIS1:'2022-12-11',CH3:'2023-08-23',SLIM:'2024-01-20'};
+/* Arrival at a Sun-Earth L1/L2 point: the orbit insertion that ends the transfer, UTC, as the mission or JPL Horizons gives it (date and time
+   when given, otherwise the date; Wind only the month). The green real path stops here and the violet loop (the orbit about the point) starts.
+   ROMAN   8 Dec 2026, last burn < 1 m/s (Spaceflight Now, 7 Dec 2026; NASA Roman blog, 14 Sep 2026: insertion about 100 days after launch)
+   JWST    24 Jan 2022, MCC2 19:00:00-19:04:57 UTC (JPL Horizons -170; NASA Webb blog, 24 Jan 2022)
+   EUCLID  28 Jul 2023, arrival announced by ESA (no insertion burn: one small correction after launch; ESA Euclid news 2023)
+   SOHO    14 Feb 1996 17:00 UT, halo orbit insertion manoeuvre (SOHO events 1996, NASA/ESA)
+   ACE     12 Dec 1997 (JPL Horizons -92; its Horizons ephemeris starts only in 2006)
+   DSCOVR  8 Jun 2015 (JPL Horizons -78; NOAA NESDIS, 8 Jun 2015)
+   ADITYA  6 Jan 2024, about 16:00 IST (ISRO, halo orbit insertion)
+   WIND    May 2004, L1 for good after the last lunar swingby (NASA Wind PDMP; Horizons -8: "late June 2004")
+   IMAP 10 Jan 2026 (JHU APL), SWFOL1 23 Jan 2026 (NOAA NESDIS), CARRUTH 8 Jan 2026 insertion burn (UC Berkeley SSL)
+   A probe at L1/L2 that is not listed here has no known arrival: its whole real path stays green and no violet loop is drawn from it. */
+const LARR={ROMAN:'2026-12-08',JWST:'2022-01-24T19:04:57',EUCLID:'2023-07-28',SOHO:'1996-02-14T17:00',ACE:'1997-12-12',DSCOVR:'2015-06-08',ADITYA:'2024-01-06',
+  WIND:'2004-05',IMAP:'2026-01-10',SWFOL1:'2026-01-23',CARRUTH:'2026-01-08'};
+// TDB Julian date of the arrival, Infinity when unknown
+function lArrJt(id){ const s=LARR[id]; if(!s) return Infinity; const ms=Date.parse(s.length===7?s+'-01T00:00:00Z':s.length===10?s+'T00:00:00Z':s+'Z'); return isFinite(ms)?jtOf(jdOf(ms)):Infinity; }
+function lArrText(id){ const s=LARR[id]; if(!s) return ''; const d=new Date(Date.parse((s.length===7?s+'-01':s.slice(0,10))+'T00:00:00Z'));
+  return s.length===7?new Intl.DateTimeFormat(LOC,{timeZone:'UTC',month:'long',year:'numeric'}).format(d):fmtDate.format(d); }
 function endJt(p){ if(!p||p.type==='des'||p.type==='eph') return null; const ds=PEND[p.id]; if(ds){ const ms=Date.parse(ds+'T23:59:59Z'); if(isFinite(ms)) return jtOf(jdOf(ms)); } return null; }
 function notYet(p,jt){ const l=launchJt(p); return l!==null&&jt<l; }
 function ended(p,jt){ const e=endJt(p); return e!==null&&jt>e; }
@@ -3748,10 +3766,12 @@ function trjEvents(e){ if(e.evs) return e.evs; const out=[], last=e.ph[e.ph.leng
   const add=(kind,body,jd,x)=>{ const f=e.ph.find(g=>jd>=g.da-1e-5&&jd<=g.a+1e-5); if(!f||!BODY[body]) return; /* 1e-5 d = 0.9 s: the dates in the files are rounded to 1e-6 d */ const r=[0,0,0]; const jc=Math.min(Math.max(jd,f.da),f.a); trjEval(f,jc,r); if(e.aux.length&&trjCorr(e,jc,cbD)){ r[0]+=cbD[0]; r[1]+=cbD[1]; r[2]+=cbD[2]; } out.push(Object.assign({kind,body,jd,c:f.c,rel:r,pred:jd>e.today},x)); };
   for(const v of e.ev){ if(v.tipo==='sorvolo') add('sorvolo',v.corpo,v.jd,{quota:v.quota_km,vinf:v.vinf_kms,dist:v.dist_km}); else if(v.tipo==='cattura') add('cattura',v.corpo,v.jd,{vinf:v.vinf_kms}); }
   if(e.dep) add('partenza','earth',e.dep.jd,{vinf:e.dep.vinf_kms,c3:e.dep.c3_km2s2});
+  // L1/L2: the orbit insertion (LARR), where the green path ends; marked only when its day is known
+  if(rpIsL(e.id)&&LARR[e.id]&&LARR[e.id].length>7){ const a=lArrJt(e.id); if(a<Infinity) add('arrivo','earth',a,{pt:probeById[e.id].point,day:LARR[e.id].length===10}); }
   out.sort((a,b)=>a.jd-b.jd); return e.evs=out; }
-const evShort=ev=>ev.kind==='partenza'?L2('Partenza','Departure'):(ev.kind==='cattura'?L2('Catturata da ','Bound to ')+bnm(ev.body)+L2(' (dalle effemeridi)',' (from the ephemerides)'):L2('Sorvolo · ','Flyby · ')+bnm(ev.body));
+const evShort=ev=>ev.kind==='partenza'?L2('Partenza','Departure'):ev.kind==='arrivo'?L2('Inserimento in orbita attorno a L','Orbit insertion around L')+ev.pt:(ev.kind==='cattura'?L2('Catturata da ','Bound to ')+bnm(ev.body)+L2(' (dalle effemeridi)',' (from the ephemerides)'):L2('Sorvolo · ','Flyby · ')+bnm(ev.body));
 const CATNOTE=()=>L2('Istante in cui l\'energia rispetto al corpo diventa negativa; l\'accensione di inserimento può cadere qualche giorno dopo.','The moment the energy relative to the body turns negative; the insertion burn can come a few days later.');
-const evWhen=ev=>fmtDT.format(new Date(utcMsOfJt(ev.jd)))+' UTC';
+const evWhen=ev=>ev.day?fmtDate.format(new Date(utcMsOfJt(ev.jd)+6e4)):fmtDT.format(new Date(utcMsOfJt(ev.jd)))+' UTC';   // a date without a time: the day only
 function evDetail(ev){ const o=[];
   if(ev.kind==='sorvolo'&&isFinite(ev.quota)) o.push(L2('quota ','altitude ')+fmt(ev.quota,0)+' km');
   if(isFinite(ev.vinf)) o.push('v∞ '+fmt(ev.vinf,3)+' km/s'); if(ev.kind==='partenza'&&isFinite(ev.c3)) o.push('C3 '+fmt(ev.c3,2)+' km²/s²');
@@ -3770,14 +3790,15 @@ const evGeo=new THREE.BufferGeometry(); evGeo.setAttribute('position',new THREE.
 const evPts=new THREE.Points(evGeo,evMat); evPts.frustumCulled=false; evPts.renderOrder=7; evPts.visible=false; scene.add(evPts);
 let evList=[]; const evLabs=[];
 // samples of the path: three per interval between file points (positions by Hermite), in km relative to the centre
-function rpParts(e){ if(e.paths) return e.paths; const P=[], q=[0,0,0], cD=[0,0,0];
-  for(const f of e.ph){ const d=f.d, n=f.n, S=3, wins=e.aux.filter(g=>g.host===f), tt=[], rr=[];
+// probes at L1/L2 (rpCut): only the transfer, up to the orbit insertion; the orbit about the point is the violet loop
+function rpParts(e){ if(e.paths) return e.paths; const P=[], q=[0,0,0], cD=[0,0,0], cut=rpCut(e.id);
+  for(const f of e.ph){ if(!(f.da<cut)) continue; const d=f.d, n=f.n, S=3, wins=e.aux.filter(g=>g.host===f), tt=[], rr=[];
     const inWin=jt=>{ for(const g of wins) if(jt>g.da&&jt<g.a) return true; return false; };
-    for(let i=0;i<n-1;i++) for(let s=0;s<S;s++){ const jt=d[7*i]+(d[7*i+7]-d[7*i])*s/S; if(inWin(jt)) continue; tt.push(jt);
+    for(let i=0;i<n-1;i++) for(let s=0;s<S;s++){ const jt=d[7*i]+(d[7*i+7]-d[7*i])*s/S; if(inWin(jt)||!(jt<cut)) continue; tt.push(jt);
       if(s===0) rr.push(d[7*i+1],d[7*i+2],d[7*i+3]); else { f.k=i; trjEval(f,jt,q); rr.push(q[0],q[1],q[2]); } }
-    tt.push(d[7*(n-1)]); rr.push(d[7*(n-1)+1],d[7*(n-1)+2],d[7*(n-1)+3]);
+    if(d[7*(n-1)]<=cut){ tt.push(d[7*(n-1)]); rr.push(d[7*(n-1)+1],d[7*(n-1)+2],d[7*(n-1)+3]); } else { trjEval(f,cut,q); tt.push(cut); rr.push(q[0],q[1],q[2]); }
     // inside a flyby window the path is the heliocentric one plus the correction, sampled at the points of the window (at most 400 of them)
-    for(const g of wins){ const st=Math.max(1,Math.ceil(g.n/400)); for(let i=0;i<g.n;i+=st){ const jt=g.d[7*i]; if(i>0&&i<g.n-1&&!(jt>g.da&&jt<g.a)) continue; trjEval(f,jt,q); if(trjCorr(e,jt,cD)){ q[0]+=cD[0]; q[1]+=cD[1]; q[2]+=cD[2]; } tt.push(jt); rr.push(q[0],q[1],q[2]); } }
+    for(const g of wins){ const st=Math.max(1,Math.ceil(g.n/400)); for(let i=0;i<g.n;i+=st){ const jt=g.d[7*i]; if(i>0&&i<g.n-1&&!(jt>g.da&&jt<g.a)||!(jt<=cut)) continue; trjEval(f,jt,q); if(trjCorr(e,jt,cD)){ q[0]+=cD[0]; q[1]+=cD[1]; q[2]+=cD[2]; } tt.push(jt); rr.push(q[0],q[1],q[2]); } }
     const ord=Array.from(tt.keys()).sort((a,b)=>tt[a]-tt[b]), m=ord.length, t=new Float64Array(m), rel=new Float64Array(3*m);
     for(let k=0;k<m;k++){ t[k]=tt[ord[k]]; rel[3*k]=rr[3*ord[k]]; rel[3*k+1]=rr[3*ord[k]+1]; rel[3*k+2]=rr[3*ord[k]+2]; }
     P.push({f,c:f.c,m,t,rel,sx:new Float64Array(3*m),rotAt:NaN,past:null,fut:null,role:null,key:'',seen:0}); }
@@ -3787,12 +3808,10 @@ const rpT=[0,0,0];
 // probes at a Sun-Earth Lagrange point: the path is drawn in the frame that turns with the Sun and the Earth (axes Sun-Earth line,
 // ecliptic normal, origin on the Earth-Moon barycentre), placed at the simulated instant. In a frame fixed to the stars the point
 // itself goes round the Earth once a year and the path would become a ring 1.5 million km wide, half of it on the L1 side.
-// arrival at a Sun-Earth L1/L2 point: the first instant of the file beyond 1.3 million km from the Earth (the points are at about
-// 1.5 million km and the halo orbits of these probes stay beyond 1.2 million; files that start out there count as arrived)
-function lArrival(e){ if(e.lArr!==undefined) return e.lArr; let a=Infinity;
-  for(const f of e.ph){ if(f.c!=='earth') continue; const d=f.d; for(let i=0;i<f.n;i++) if(Math.hypot(d[7*i+1],d[7*i+2],d[7*i+3])>1.3e6){ a=d[7*i]; break; } if(a<Infinity) break; }
-  return e.lArr=a; }
+// arrival at a Sun-Earth L1/L2 point: the orbit insertion of LARR (a distance from the Earth does not tell it: Roman was beyond
+// 1.3 million km on 24 Sep 2026 and inserted on 8 Dec). The green path of these probes ends there, the violet loop begins there.
 const rpIsL=id=>!!probeById[id]&&probeById[id].type==='L';
+const rpCut=id=>rpIsL(id)?lArrJt(id):Infinity;
 let rpB0=null, rpB0jd=NaN;
 function rpBasisNow(jd){ if(!(Math.abs(jd-rpB0jd)<0.02)){ rpB0=synBasis(jd); rpB0jd=jd; } return rpB0; }
 function synOf(rel,jt,out){ const B=synBasis(jt-TDB_UTC), rx=rel[0]-B.embMinusE[0], ry=rel[1]-B.embMinusE[1], rz=rel[2]-B.embMinusE[2];
@@ -4559,7 +4578,7 @@ function updateSelState(){
     set('sCn',LANG==='en'?'above '+ap('',b):ap('su',b)); set('sAlt',fmt(el.rm-b.R,dd)); set('sV',fmt(el.vm,4)); set('sR',fmt(el.rm,dd)); set('sFpa',deg(el.fpa,3));
     set('sFrame',helioc?'Eclittica J2000':'Equat. '+b.name); set('rx',fmt(st.r[0],dd)); set('ry',fmt(st.r[1],dd)); set('rz',fmt(st.r[2],dd)); set('vx',fmt(st.v[0],4)); set('vy',fmt(st.v[1],4)); set('vz',fmt(st.v[2],4));
     const jt=jtOf(jd), re=!!realAt(p,jt), stale=!re&&!!p.until&&(jt>p.until+2||jt<probesFrom-30), note=$('sNote');
-    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Linea verde chiaro: il viaggio vero, nel riferimento che ruota con il Sole e la Terra (il Sole resta sempre dalla stessa parte). Dopo l\'arrivo, linea viola: l\'orbita attorno al punto, ±90 giorni.','Position from JPL Horizons ephemerides. Light green line: the real journey, in the frame that turns with the Sun and the Earth (the Sun always stays on the same side). After arrival, violet line: the orbit about the point, ±90 days.'):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Modello periodico halo/Lissajous attorno a L'+p.point+' Sole-Terra (±90 giorni nel riferimento sinodico).','Periodic halo/Lissajous model around Sun-Earth L'+p.point+' (±90 days in the synodic frame).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
+    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons, nel riferimento che ruota con il Sole e la Terra (il Sole resta sempre dalla stessa parte). ','Position from JPL Horizons ephemerides, in the frame that turns with the Sun and the Earth (the Sun always stays on the same side). ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Modello periodico halo/Lissajous attorno a L'+p.point+' Sole-Terra (±90 giorni nel riferimento sinodico).','Periodic halo/Lissajous model around Sun-Earth L'+p.point+' (±90 days in the synodic frame).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
     if(note){ if(note.textContent!==msg) note.textContent=msg; note.className='note'+(stale?' warn':''); }
     if(tab==='orbita'){ set('eFrame',(p.type==='L'?L2('Attorno a un punto di Lagrange il moto è a tre corpi (Sole-Terra): la conica osculante a due corpi è solo indicativa. ','Around a Lagrange point the motion is three-body (Sun-Earth): the two-body osculating conic is indicative only. '):'')+'Elementi osculanti rispetto '+ap('a',b)+', piano di riferimento: '+st.frame+'.'); fillElements(el,b.R); }
     if(tab==='dati'&&p.type==='eph') ephSource(p,jd);
@@ -4619,7 +4638,7 @@ function updateOrbit(){
       // joins real data to the model, or the transfer to the halo, with a straight line
       const kd=new Int8Array(N_H+1), sp=new Float64Array(3*(N_H+1));
       for(let i=0;i<=N_H;i++){ const tk=jd0+(2*i/N_H-1)*90, jtk=jtOf(tk), f=realAt(p,jtk);
-        if(f&&f.c==='earth'){ trjEval(f,jtk,q); kd[i]=jtk<lArrival(TRJ.by[p.id])?0:1; }
+        if(f&&f.c==='earth'){ trjEval(f,jtk,q); kd[i]=jtk<lArrJt(p.id)?0:1; }
         else if(f||TRJ.by[p.id]&&TRJ.by[p.id].st===1&&!probeAlive(p,jtk)) kd[i]=0;
         else { lagrangeHaloPos(p,tk,q); kd[i]=2; }
         sp[3*i]=q[0]; sp[3*i+1]=q[1]; sp[3*i+2]=q[2]; }
