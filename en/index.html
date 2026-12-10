@@ -3739,7 +3739,7 @@ function jumpTo(jt){ simMs=prevSim=utcMsOfJt(jt); liveLock=false; playing=false;
 
 /* ---- the real path in the 3D view: solid up to the simulated instant, dashed after it; each phase anchored on its centre body ---- */
 const RPG=new THREE.Group(); scene.add(RPG);
-const RP_ROLE={hi:{c:[0.82,0.87,0.93],w:1.4,op:0.85},lo:{c:[0.5,0.58,0.67],w:1.1,op:0.45}};
+const RP_ROLE={hi:{c:[0.55,0.8,0.7],w:1.5,op:0.85},lo:{c:[0.42,0.6,0.54],w:1.1,op:0.5}};   // soft mint: apart from the white Sun line, the grey Moon orbit and the violet loop
 // the selected path fades with age: full colour on the last stretch, down to 30% on what was flown long before (one stretch = a quarter of the phase, at least 30 days)
 const rpAge=(q,jt,ti)=>{ const A=Math.max(30,0.25*(q.t[q.m-1]-q.t[0])), x=(jt-ti)/A; return x<0?0:x>1?1:x; };
 let rpKey='', rpVis=[], rpTickN=0, lastRp=0;
@@ -3780,14 +3780,14 @@ function rpDraw(e,hi,jt){ const R=hi?RP_ROLE.hi:RP_ROLE.lo, P=rpParts(e);
 function rpSelProbe(){ return sel&&sel.t==='probe'&&sel.p.type!=='des'&&sel.p.type!=='eph'?sel.p:null; }
 // every 250 ms: which paths are drawn (the selected one when «Percorso reale» is on, all when «Percorsi reali di tutte le sonde» is), and their geometry
 function rpTick(){ const jt=jtOf(jdOf(simMs)), sp=rpSelProbe(), showSel=$('chkReal').checked, all=$('chkRealAll').checked, prev=rpVis; rpVis=[]; rpTickN++;
-  for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1||(probeById[id]&&probeById[id].type==='L')) continue; const isSel=!!sp&&sp.id===id; if(isSel&&showSel) rpDraw(e,!sp.pre,jt); else if(all) rpDraw(e,false,jt); }   // a probe not launched yet: its path is drawn dimmed, all of it still to come
+  for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1) continue; const isSel=!!sp&&sp.id===id; if(isSel&&showSel) rpDraw(e,!sp.pre,jt); else if(all) rpDraw(e,false,jt); }   // a probe not launched yet: its path is drawn dimmed, all of it still to come
   for(const q of prev) if(q.seen!==rpTickN){ q.past.line.visible=false; q.fut.line.visible=false; q.key=''; } }
 // every frame: lines follow their centre body, dashes keep a size on the screen
 function rpPlace(){ if(!rpVis.length) return; const dist=sel?camera.position.distanceTo(selPos):camera.position.distanceTo(controls.target), k=1/pxPerUnit(Math.max(dist,1e-6));
   for(const q of rpVis){ bodyScene(q.c,tmpW); q.past.line.position.copy(tmpW).add(q.past.o); q.fut.line.position.copy(tmpW).add(q.fut.o); q.fut.mat.dashSize=7*k; q.fut.mat.gapSize=6*k; } }
 function evScene(ev,out){ bodyScene(ev.c,out); toEqd(ev.rel[0],ev.rel[1],ev.rel[2],tA); out.x+=tA[0]*KM; out.y+=tA[2]*KM; out.z-=tA[1]*KM; return out; }
 function rpEvents(){ let n=0; evList=[]; const sp=rpSelProbe(), showSel=$('chkReal').checked, all=$('chkRealAll').checked;
-  if(showSel||all) for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1||(probeById[id]&&probeById[id].type==='L')) continue; const hi=!!sp&&sp.id===id&&showSel; if(!hi&&!all) continue; const c=(hi?RP_ROLE.hi:RP_ROLE.lo).c;
+  if(showSel||all) for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1) continue; const hi=!!sp&&sp.id===id&&showSel; if(!hi&&!all) continue; const c=(hi?RP_ROLE.hi:RP_ROLE.lo).c;
     for(const ev of trjEvents(e)){ if(n>=EV_CAP) break; evScene(ev,tmpW); evPos[3*n]=tmpW.x; evPos[3*n+1]=tmpW.y; evPos[3*n+2]=tmpW.z; evCol[3*n]=c[0]; evCol[3*n+1]=c[1]; evCol[3*n+2]=c[2]; evSz[n]=hi?5.5:3.8; evList.push({ev,hi}); n++; } }
   evGeo.attributes.position.needsUpdate=true; evGeo.attributes.color.needsUpdate=true; evGeo.attributes.size.needsUpdate=true; evGeo.setDrawRange(0,n); evPts.visible=n>0; }
 function rpFrame(now){ if(now-lastRp>250||rpKey===''){ lastRp=now; rpKey='x'; rpTick(); } rpPlace(); rpEvents(); }
@@ -4518,7 +4518,7 @@ function updateSelState(){
     set('sCn',LANG==='en'?'above '+ap('',b):ap('su',b)); set('sAlt',fmt(el.rm-b.R,dd)); set('sV',fmt(el.vm,4)); set('sR',fmt(el.rm,dd)); set('sFpa',deg(el.fpa,3));
     set('sFrame',helioc?'Eclittica J2000':'Equat. '+b.name); set('rx',fmt(st.r[0],dd)); set('ry',fmt(st.r[1],dd)); set('rz',fmt(st.r[2],dd)); set('vx',fmt(st.v[0],4)); set('vy',fmt(st.v[1],4)); set('vz',fmt(st.v[2],4));
     const jt=jtOf(jd), re=!!realAt(p,jt), stale=!re&&!!p.until&&(jt>p.until+2||jt<probesFrom-30), note=$('sNote');
-    const msg=re?L2('Posizione dalle effemeridi JPL Horizons; anello ±90 giorni nel riferimento sinodico Sole-Terra.','Position from JPL Horizons ephemerides; ±90-day loop in the Sun-Earth synodic frame.'):p.type==='L'?L2('Modello periodico halo/Lissajous attorno a L'+p.point+' Sole-Terra (±90 giorni nel riferimento sinodico).','Periodic halo/Lissajous model around Sun-Earth L'+p.point+' (±90 days in the synodic frame).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
+    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons; anello ±90 giorni nel riferimento sinodico Sole-Terra, linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; ±90-day loop in the Sun-Earth synodic frame, light green line: the real journey.'):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Modello periodico halo/Lissajous attorno a L'+p.point+' Sole-Terra (±90 giorni nel riferimento sinodico).','Periodic halo/Lissajous model around Sun-Earth L'+p.point+' (±90 days in the synodic frame).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
     if(note){ if(note.textContent!==msg) note.textContent=msg; note.className='note'+(stale?' warn':''); }
     if(tab==='orbita'){ set('eFrame',(p.type==='L'?L2('Attorno a un punto di Lagrange il moto è a tre corpi (Sole-Terra): la conica osculante a due corpi è solo indicativa. ','Around a Lagrange point the motion is three-body (Sun-Earth): the two-body osculating conic is indicative only. '):'')+'Elementi osculanti rispetto '+ap('a',b)+', piano di riferimento: '+st.frame+'.'); fillElements(el,b.R); }
     if(tab==='dati'&&p.type==='eph') ephSource(p,jd);
@@ -4572,11 +4572,19 @@ function updateOrbit(){
     if(p.type==='L'){
       const B0=synBasis(jd0), N_H=120, rNow=[0,0,0], q=[0,0,0];
       probeRel(p,jd0,rNow); toEqd(rNow[0],rNow[1],rNow[2],tD); pOrb.begin(tD[0]*KM,tD[2]*KM,-tD[1]*KM);
+      // each sample is either from the Horizons file (1) or from the halo model (2); samples near the Earth (0) are the
+      // transfer, drawn by the real path. Only the unbroken run of the same kind around now is drawn, so the loop never
+      // joins real data to the model, or the transfer to the halo, with a straight line
+      const kd=new Int8Array(N_H+1), sp=new Float64Array(3*(N_H+1));
+      for(let i=0;i<=N_H;i++){ const tk=jd0+(2*i/N_H-1)*90, jtk=jtOf(tk), f=realAt(p,jtk);
+        if(f&&f.c==='earth'){ trjEval(f,jtk,q); kd[i]=Math.hypot(q[0],q[1],q[2])<8e5?0:1; }
+        else if(f||TRJ.by[p.id]&&TRJ.by[p.id].st===1&&!probeAlive(p,jtk)) kd[i]=0;
+        else { lagrangeHaloPos(p,tk,q); kd[i]=2; }
+        sp[3*i]=q[0]; sp[3*i+1]=q[1]; sp[3*i+2]=q[2]; }
+      const k0=kd[N_H/2]; let iA=N_H/2, iB=N_H/2; if(k0){ while(iA>0&&kd[iA-1]===k0) iA--; while(iB<N_H&&kd[iB+1]===k0) iB++; }
       let np=0;
-      for(let i=0;i<=N_H;i++){
-        const tk=jd0+(2*i/N_H-1)*90, jtk=jtOf(tk), f=realAt(p,jtk);
-        if(f&&f.c==='earth'){ trjEval(f,jtk,q); if(Math.hypot(q[0],q[1],q[2])<8e5) continue; }
-        else lagrangeHaloPos(p,tk,q);
+      for(let i=iA;k0&&i<=iB;i++){
+        const tk=jd0+(2*i/N_H-1)*90; q[0]=sp[3*i]; q[1]=sp[3*i+1]; q[2]=sp[3*i+2];
         const Bk=i===N_H/2?B0:synBasis(tk);
         const rx=q[0]-Bk.embMinusE[0], ry=q[1]-Bk.embMinusE[1], rz=q[2]-Bk.embMinusE[2];
         const sx=rx*Bk.x[0]+ry*Bk.x[1]+rz*Bk.x[2], sy=rx*Bk.y[0]+ry*Bk.y[1]+rz*Bk.y[2], sz=rx*Bk.z[0]+ry*Bk.z[1]+rz*Bk.z[2];
