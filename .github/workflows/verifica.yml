@@ -26,11 +26,13 @@ jobs:
       - name: Prove automatiche del motore (Node)
         run: node strumenti/prove/prova_motore.js
 
-      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie; senza rete)
+      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte; senza rete)
         run: |
           python3 strumenti/prove/prova_sonde.py
           python3 strumenti/prove/prova_missioni.py
           python3 strumenti/prove/prova_traiettorie.py
+          python3 strumenti/prove/prova_scoperta.py
+          python3 strumenti/prove/prova_nasa3d.py
 
       - name: Installa le librerie del riferimento indipendente
         run: |

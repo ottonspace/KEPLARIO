@@ -61,8 +61,10 @@ ID_CORPO = {'mercury': '199', 'venus': '299', 'earth': '399', 'moon': '301', 'ma
 PASSO_TABELLA = {'mercury': 1440, 'venus': 2880, 'earth': 2880, 'mars': 5760, 'jupiter': 14400, 'saturn': 28800, 'uranus': 43200, 'neptune': 86400}
 
 # Punti di Lagrange: numeri Horizons verificati sul nome restituito (sigla, numero, parola attesa nel nome).
-PUNTI_L = {'WIND': ('-8', r'Wind'), 'SOHO': ('-21', r'SOHO'), 'ACE': ('-92', r'ACE|Advanced Composition'), 'DSCOVR': ('-78', r'DSCOVR'),
+PUNTI_L_FISSI = {'WIND': ('-8', r'Wind'), 'SOHO': ('-21', r'SOHO'), 'ACE': ('-92', r'ACE|Advanced Composition'), 'DSCOVR': ('-78', r'DSCOVR'),
            'ADITYA': ('-156', r'Aditya'), 'JWST': ('-170', r'James Webb|JWST'), 'EUCLID': ('-680', r'Euclid')}
+# Le sonde scoperte in automatico (aggiorna_sonde.carica_scoperte) portano il loro numero Horizons anche quando sono di tipo L.
+PUNTI_L = dict(PUNTI_L_FISSI, **{s['id']: (s['cmd'], s['nome']) for s in S.SONDE if s['tipo'] == 'L' and s.get('scoperta')})
 # Sonde che finiscono in orbita attorno a un corpo (la fase termina alla cattura): sigla -> corpo.
 CATTURA = {'LRO': 'moon', 'CH2': 'moon', 'KPLO': 'moon', 'ARTP1': 'moon', 'ARTP2': 'moon', 'MRO': 'mars', 'ODY': 'mars', 'MEX': 'mars',
            'TGO': 'mars', 'HOPE': 'mars', 'JUNO': 'jupiter', 'BEPI': 'mercury', 'CLIPPER': 'jupiter', 'JUICE': 'jupiter',
@@ -970,8 +972,8 @@ def elabora(hz, s, adesso, tabelle, log=print):
     nome, cov_a, cov_b = hz.copertura(cmd)
     if not re.search(atteso, nome, re.I):
         raise RuntimeError('Horizons ha restituito «%s», non la sonda attesa' % nome)
-    corpo_c = CATTURA.get(sigla)
-    centro = 'earth' if s['tipo'] == 'L' or corpo_c == 'moon' else 'sun'
+    corpo_c = CATTURA.get(sigla) or (s['c'] if s.get('scoperta') and s['tipo'] == 'fit' else None)
+    centro = 'earth' if s['tipo'] == 'L' or corpo_c == 'moon' or s.get('c') == 'earth' else 'sun'
     t_a = jd_da_minuto(minuto(cov_a))
     t_b_cov = jd_da_minuto(minuto(cov_b))
     if s.get('fine'):

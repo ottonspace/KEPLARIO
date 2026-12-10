@@ -40,6 +40,13 @@ jobs:
       - name: Aggiorna le categorie di missione dei satelliti (gruppi GP di CelesTrak)
         run: python3 strumenti/aggiorna_missioni.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Categorie di missione non aggiornate, restano i dati di prima"
 
+      # Ogni giorno: i carichi utili operativi fuori dall'orbita terrestre (o in orbita alta senza TLE) del SATCAT di CelesTrak
+      # che JPL Horizons segue diventano sonde del sito da soli (data/sonde_scoperte.json). Così un veicolo appena lanciato,
+      # come Nancy Grace Roman, compare senza aggiungerlo a mano. Il riepilogo del flusso elenca anche quelli che non si possono mostrare.
+      - name: Scopri le sonde nuove (SATCAT di CelesTrak + elenco di JPL Horizons)
+        timeout-minutes: 15
+        run: python3 strumenti/scopri_sonde.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Sonde nuove non cercate, restano quelle di prima"
+
       - name: Aggiorna le sonde (JPL Horizons)
         run: python3 strumenti/aggiorna_sonde.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Sonde non aggiornate, restano i dati di prima"
 
