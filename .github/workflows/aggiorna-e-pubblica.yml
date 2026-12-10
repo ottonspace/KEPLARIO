@@ -21,9 +21,6 @@ concurrency:
 jobs:
   pubblica:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.pubblicazione.outputs.page_url }}
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7
@@ -88,6 +85,15 @@ jobs:
         with:
           path: _site
 
+  # La pubblicazione è un lavoro a parte, come nel modello di GitHub Pages: nello stesso lavoro, subito dopo il caricamento,
+  # deploy-pages a volte non vede ancora il pacchetto ("No artifacts named github-pages", 10 dicembre 2026, tre volte di fila).
+  distribuisci:
+    needs: pubblica
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblicazione.outputs.page_url }}
+    steps:
       - name: Pubblica
         id: pubblicazione
         uses: actions/deploy-pages@v5
