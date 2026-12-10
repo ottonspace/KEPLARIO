@@ -50,7 +50,7 @@ jobs:
       - name: Aggiorna le sonde (JPL Horizons)
         run: python3 strumenti/aggiorna_sonde.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Sonde non aggiornate, restano i dati di prima"
 
-      # Al più 20 minuti (lo strumento non comincia altre sonde dopo 16 e salva ogni sonda finita, le nuove per prime): se Horizons è lento o le sonde da rifare sono tante, il sito si pubblica lo stesso con le traiettorie di prima
+      # Al più 20 minuti (lo strumento smette di chiedere a Horizons dopo 16 e salva ogni sonda finita, le nuove per prime): se Horizons è lento o le sonde da rifare sono tante, il sito si pubblica lo stesso con le traiettorie di prima
       # (il 10 dicembre 2026 questo passo è rimasto fermo oltre un'ora e ha bloccato ogni pubblicazione successiva).
       - name: Aggiorna le traiettorie reali delle sonde (JPL Horizons)
         timeout-minutes: 20
