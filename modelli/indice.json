@@ -1,1 +1,418 @@
-{"sat": [], "sonde": {}}
+{
+ "sat": [
+  [
+   "^SWAS$",
+   "submillimeterwav",
+   "Submillimeter Wave Astronomy Satellite"
+  ],
+  [
+   "^POLAR$",
+   "polar",
+   "Polar"
+  ],
+  [
+   "^MMS([- ]?\\w{0,3})?$",
+   "magnetosphericmu",
+   "Magnetospheric Multiscale"
+  ],
+  [
+   "^MMS([- ]?\\w{0,3})?$",
+   "magnetospheric2",
+   "Magnetospheric Multiscale"
+  ],
+  [
+   "^HAMMER$",
+   "hammer",
+   "Hammer"
+  ],
+  [
+   "^FIREFLY([- ]?\\w{0,3})?$",
+   "firefly",
+   "Firefly"
+  ]
+ ],
+ "sonde": {
+  "TESS": [
+   "tess2",
+   "TESS"
+  ],
+  "EPOXI": [
+   "epoxi",
+   "Deep Impact / EPOXI"
+  ],
+  "WIND": [
+   "wind",
+   "Wind"
+  ],
+  "ULYSSES": [
+   "ulysses",
+   "Ulysses"
+  ],
+  "STARDUST": [
+   "stardust",
+   "Stardust"
+  ],
+  "SPITZER": [
+   "spitzer",
+   "Spitzer Space Telescope"
+  ],
+  "PIO10": [
+   "pio10",
+   "Pioneer 10"
+  ],
+  "NEAR": [
+   "near",
+   "NEAR Shoemaker"
+  ],
+  "MAVEN": [
+   "maven",
+   "MAVEN"
+  ],
+  "LADEE": [
+   "ladee",
+   "LADEE"
+  ],
+  "KEPLER": [
+   "kepler",
+   "Kepler"
+  ],
+  "DS1": [
+   "ds1",
+   "Deep Space 1"
+  ],
+  "DAWN": [
+   "dawn",
+   "Dawn"
+  ],
+  "CLEM": [
+   "clem",
+   "Clementine"
+  ],
+  "CASSINI": [
+   "cassini2",
+   "Cassini-Huygens"
+  ],
+  "ROSETTA": [
+   "rosetta",
+   "Rosetta"
+  ],
+  "MESSENGER": [
+   "messenger",
+   "MESSENGER"
+  ]
+ },
+ "origine": {
+  "transiting-exoplanet-survey-satellite-tess-b": {
+   "chiave": "tess2",
+   "titolo": "Transiting Exoplanet Survey Satellite (TESS) (B)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/transiting-exoplanet-survey-satellite-(tess)-(b)/Transiting%20Exoplanet%20Survey%20Satellite%20(TESS)%20(B).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/transiting-exoplanet-survey-satellite-tess-b/",
+   "modificato": "2026-10-16T13:34:27",
+   "misure_m": [
+    3.06,
+    3.1,
+    7.39
+   ],
+   "triangoli": 16161
+  },
+  "deep-impact": {
+   "chiave": "epoxi",
+   "titolo": "Deep Impact (EPOXI)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/deep-impact/Deep%20Impact.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/deep-impact/",
+   "modificato": "2025-07-02T12:05:16",
+   "misure_m": [
+    0.85,
+    1.25,
+    1.25
+   ],
+   "triangoli": 7059
+  },
+  "wind": {
+   "chiave": "wind",
+   "titolo": "Wind",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/wind/Wind.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/wind/",
+   "modificato": "2025-06-30T17:13:37",
+   "misure_m": [
+    37.3,
+    41.62,
+    52.43
+   ],
+   "triangoli": 25844
+  },
+  "ulysses": {
+   "chiave": "ulysses",
+   "titolo": "Ulysses",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/ulysses/Ulysses.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/ulysses/",
+   "modificato": "2025-06-30T16:26:14",
+   "misure_m": [
+    7.73,
+    10.2,
+    68.02
+   ],
+   "triangoli": 6986
+  },
+  "submillimeter-wave-astronomy-satellite-swas": {
+   "chiave": "submillimeterwav",
+   "titolo": "Submillimeter Wave Astronomy Satellite (SWAS)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/submillimeter-wave-astronomy-satellite-(swas)/Submillimeter%20Wave%20Astronomy%20Satellite%20(SWAS).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/submillimeter-wave-astronomy-satellite-swas/",
+   "modificato": "2025-06-26T17:15:20",
+   "misure_m": [
+    21.82,
+    32.63,
+    82.26
+   ],
+   "triangoli": 12908
+  },
+  "stardust": {
+   "chiave": "stardust",
+   "titolo": "Stardust",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/stardust/Stardust%20capsule%20closed.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/stardust/",
+   "modificato": "2025-06-26T16:56:17",
+   "misure_m": [
+    1.17,
+    2.94,
+    5.01
+   ],
+   "triangoli": 12061
+  },
+  "spitzer-space-telescope": {
+   "chiave": "spitzer",
+   "titolo": "Spitzer Space Telescope",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/spitzer-space-telescope/Spitzer%20Space%20Telescope.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/spitzer-space-telescope/",
+   "modificato": "2025-06-26T16:41:55",
+   "misure_m": [
+    1.62,
+    2.11,
+    4.49
+   ],
+   "triangoli": 50596
+  },
+  "polar": {
+   "chiave": "polar",
+   "titolo": "Polar",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/polar/Polar.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/polar/",
+   "modificato": "2025-06-24T18:44:44",
+   "misure_m": [
+    14.7,
+    18.82,
+    26.93
+   ],
+   "triangoli": 10328
+  },
+  "pioneer": {
+   "chiave": "pio10",
+   "titolo": "Pioneer 10",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/pioneer-10/Pioneer%2010.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/pioneer/",
+   "modificato": "2025-06-24T18:38:34",
+   "misure_m": [
+    2.54,
+    4.52,
+    8.25
+   ],
+   "triangoli": 8189
+  },
+  "near-shoemaker": {
+   "chiave": "near",
+   "titolo": "NEAR Shoemaker",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/near-shoemaker/NEAR%20Shoemaker.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/near-shoemaker/",
+   "modificato": "2025-06-20T18:07:57",
+   "misure_m": [
+    2.86,
+    5.29,
+    5.29
+   ],
+   "triangoli": 9312
+  },
+  "mars-atmosphere-and-volatile-evolution-maven-b": {
+   "chiave": "maven",
+   "titolo": "Mars Atmosphere and Volatile EvolutioN (MAVEN) (B)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/mars-atmosphere-and-volatile-evolution-(maven)-(b)/Mars%20Atmosphere%20and%20Volatile%20EvolutioN%20(MAVEN)%20(B).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/mars-atmosphere-and-volatile-evolution-maven-b/",
+   "modificato": "2025-06-20T16:47:17",
+   "misure_m": [
+    5.42,
+    8.22,
+    13.13
+   ],
+   "triangoli": 44915
+  },
+  "magnetospheric-multiscale-mms-b": {
+   "chiave": "magnetosphericmu",
+   "titolo": "Magnetospheric Multiscale (MMS) (B)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/magnetospheric-multiscale-(mms)-(b)/Magnetospheric%20Multiscale%20(MMS)%20(B).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/magnetospheric-multiscale-mms-b/",
+   "modificato": "2025-06-17T19:22:17",
+   "misure_m": [
+    8.51,
+    14.51,
+    14.51
+   ],
+   "triangoli": 127681
+  },
+  "magnetospheric-multiscale-mms-a": {
+   "chiave": "magnetospheric2",
+   "titolo": "Magnetospheric Multiscale (MMS) (A)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/magnetospheric-multiscale-(mms)-(a)/Magnetospheric%20Multiscale%20(MMS)%20(A).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/magnetospheric-multiscale-mms-a/",
+   "modificato": "2025-06-17T19:07:39",
+   "misure_m": [
+    5,
+    8.53,
+    8.53
+   ],
+   "triangoli": 49965
+  },
+  "lunar-atmosphere-and-dust-environment-explorer-ladee": {
+   "chiave": "ladee",
+   "titolo": "Lunar Atmosphere and Dust Environment Explorer (LADEE)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/lunar-atmosphere-and-dust-environment-explorer-(ladee)/Lunar%20Atmosphere%20and%20Dust%20Environment%20Explorer%20(LADEE).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/lunar-atmosphere-and-dust-environment-explorer-ladee/",
+   "modificato": "2025-06-17T18:39:58",
+   "misure_m": [
+    36.23,
+    37.18,
+    63.9
+   ],
+   "triangoli": 49544
+  },
+  "kepler-a": {
+   "chiave": "kepler",
+   "titolo": "Kepler (A)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/kepler-(a)/Kepler%20(A).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/kepler-a/",
+   "modificato": "2025-06-17T18:24:41",
+   "misure_m": [
+    2.65,
+    2.66,
+    5.01
+   ],
+   "triangoli": 9042
+  },
+  "hammer": {
+   "chiave": "hammer",
+   "titolo": "Hammer",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/hammer/Hammer.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/hammer/",
+   "modificato": "2025-06-16T18:17:56",
+   "misure_m": [
+    0.07,
+    0.16,
+    0.36
+   ],
+   "triangoli": 692
+  },
+  "firefly": {
+   "chiave": "firefly",
+   "titolo": "Firefly",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/firefly/Firefly.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/firefly/",
+   "modificato": "2025-06-16T17:16:35",
+   "misure_m": [
+    13.9,
+    13.9,
+    17.7
+   ],
+   "triangoli": 25202
+  },
+  "deep-space-1": {
+   "chiave": "ds1",
+   "titolo": "Deep Space 1",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/deep-space-1/Deep%20Space%201.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/deep-space-1/",
+   "modificato": "2025-06-16T16:42:51",
+   "misure_m": [
+    1.96,
+    2.22,
+    11.8
+   ],
+   "triangoli": 13800
+  },
+  "dawn": {
+   "chiave": "dawn",
+   "titolo": "Dawn",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/dawn/Dawn.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/dawn/",
+   "modificato": "2025-06-16T16:29:39",
+   "misure_m": [
+    2.2,
+    2.22,
+    19.7
+   ],
+   "triangoli": 32096
+  },
+  "clementine": {
+   "chiave": "clem",
+   "titolo": "Clementine",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/clementine/Clementine.glb",
+   "pagina": "https://science.nasa.gov/3d-resources/clementine/",
+   "modificato": "2025-06-12T18:49:37",
+   "misure_m": [
+    1.6,
+    2.18,
+    4.13
+   ],
+   "triangoli": 9224
+  },
+  "cassini-huygens-b": {
+   "chiave": "cassini",
+   "titolo": "Cassini-Huygens (B)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/cassini-huygens-(b)/Cassini-Huygens%20(B).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/cassini-huygens-b/",
+   "modificato": "2025-06-12T18:19:54",
+   "misure_m": [
+    51.73,
+    59.73,
+    67.52
+   ],
+   "triangoli": 9199
+  },
+  "cassini-huygens-a": {
+   "chiave": "cassini2",
+   "titolo": "Cassini-Huygens (A)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/cassini-huygens-(a)/Cassini-Huygens%20(A)%20(without%20Cassini).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/cassini-huygens-a/",
+   "modificato": "2025-06-12T18:01:00",
+   "misure_m": [
+    1,
+    2.62,
+    2.62
+   ],
+   "triangoli": 684
+  },
+  "rosetta": {
+   "chiave": "rosetta",
+   "titolo": "Rosetta",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/interstellar-boundary-explorer-(ibex)/Interstellar%20Boundary%20Explorer%20(IBEX).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/rosetta/",
+   "modificato": "2025-04-14T13:12:54",
+   "misure_m": [
+    0.98,
+    1.12,
+    1.18
+   ],
+   "triangoli": 8976
+  },
+  "mercury-surface-space-environment-geochemistry-and-ranging-messenger": {
+   "chiave": "messenger",
+   "titolo": "MErcury Surface, Space ENvironment, GEochemistry, and Ranging (MESSENGER)",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/mercury-surface,-space-environment,-geochemistry,-and-ranging-(messenger)/MErcury%20Surface,%20Space%20ENvironment,%20GEochemistry,%20and%20Ranging%20(MESSENGER).glb",
+   "pagina": "https://science.nasa.gov/3d-resources/mercury-surface-space-environment-geochemistry-and-ranging-messenger/",
+   "modificato": "2025-04-11T14:34:52",
+   "misure_m": [
+    2.64,
+    5.28,
+    6.96
+   ],
+   "triangoli": 11572
+  }
+ }
+}

@@ -44,3 +44,29 @@ voyager.glb | Voyager Probe (A)/Voyager Probe (A).glb
 
 Tabelle delle superfici (<chiave>_sup.json): ricavate da ciascun .glb con strumenti/modelli/superfici.mjs (rasterizzazione con buffer di profondità
 per 25 × 48 direzioni, 768 × 768 punti per direzione). Comando: NPIX=768 node superfici.mjs modelli
+
+Aggiunti in automatico da strumenti/modelli/controlla_nasa3d.py (stessa fonte, stesse modifiche):
+tess2.glb | Transiting Exoplanet Survey Satellite (TESS) (B).glb (https://science.nasa.gov/3d-resources/transiting-exoplanet-survey-satellite-tess-b/), aggiunto in automatico il 2026-12-10
+epoxi.glb | Deep Impact.glb (https://science.nasa.gov/3d-resources/deep-impact/), aggiunto in automatico il 2026-12-10
+wind.glb | Wind.glb (https://science.nasa.gov/3d-resources/wind/), aggiunto in automatico il 2026-12-10
+ulysses.glb | Ulysses.glb (https://science.nasa.gov/3d-resources/ulysses/), aggiunto in automatico il 2026-12-10
+submillimeterwav.glb | Submillimeter Wave Astronomy Satellite (SWAS).glb (https://science.nasa.gov/3d-resources/submillimeter-wave-astronomy-satellite-swas/), aggiunto in automatico il 2026-12-10
+stardust.glb | Stardust capsule closed.glb (https://science.nasa.gov/3d-resources/stardust/), aggiunto in automatico il 2026-12-10
+spitzer.glb | Spitzer Space Telescope.glb (https://science.nasa.gov/3d-resources/spitzer-space-telescope/), aggiunto in automatico il 2026-12-10
+polar.glb | Polar.glb (https://science.nasa.gov/3d-resources/polar/), aggiunto in automatico il 2026-12-10
+pio10.glb | Pioneer 10.glb (https://science.nasa.gov/3d-resources/pioneer/), aggiunto in automatico il 2026-12-10
+near.glb | NEAR Shoemaker.glb (https://science.nasa.gov/3d-resources/near-shoemaker/), aggiunto in automatico il 2026-12-10
+maven.glb | Mars Atmosphere and Volatile EvolutioN (MAVEN) (B).glb (https://science.nasa.gov/3d-resources/mars-atmosphere-and-volatile-evolution-maven-b/), aggiunto in automatico il 2026-12-10
+magnetosphericmu.glb | Magnetospheric Multiscale (MMS) (B).glb (https://science.nasa.gov/3d-resources/magnetospheric-multiscale-mms-b/), aggiunto in automatico il 2026-12-10
+magnetospheric2.glb | Magnetospheric Multiscale (MMS) (A).glb (https://science.nasa.gov/3d-resources/magnetospheric-multiscale-mms-a/), aggiunto in automatico il 2026-12-10
+ladee.glb | Lunar Atmosphere and Dust Environment Explorer (LADEE).glb (https://science.nasa.gov/3d-resources/lunar-atmosphere-and-dust-environment-explorer-ladee/), aggiunto in automatico il 2026-12-10
+kepler.glb | Kepler (A).glb (https://science.nasa.gov/3d-resources/kepler-a/), aggiunto in automatico il 2026-12-10
+hammer.glb | Hammer.glb (https://science.nasa.gov/3d-resources/hammer/), aggiunto in automatico il 2026-12-10
+firefly.glb | Firefly.glb (https://science.nasa.gov/3d-resources/firefly/), aggiunto in automatico il 2026-12-10
+ds1.glb | Deep Space 1.glb (https://science.nasa.gov/3d-resources/deep-space-1/), aggiunto in automatico il 2026-12-10
+dawn.glb | Dawn.glb (https://science.nasa.gov/3d-resources/dawn/), aggiunto in automatico il 2026-12-10
+clem.glb | Clementine.glb (https://science.nasa.gov/3d-resources/clementine/), aggiunto in automatico il 2026-12-10
+cassini.glb | Cassini-Huygens (B).glb (https://science.nasa.gov/3d-resources/cassini-huygens-b/), aggiunto in automatico il 2026-12-10
+cassini2.glb | Cassini-Huygens (A) (without Cassini).glb (https://science.nasa.gov/3d-resources/cassini-huygens-a/), aggiunto in automatico il 2026-12-10
+rosetta.glb | Interstellar Boundary Explorer (IBEX).glb (https://science.nasa.gov/3d-resources/rosetta/), aggiunto in automatico il 2026-12-10
+messenger.glb | MErcury Surface, Space ENvironment, GEochemistry, and Ranging (MESSENGER).glb (https://science.nasa.gov/3d-resources/mercury-surface-space-environment-geochemistry-and-ranging-messenger/), aggiunto in automatico il 2026-12-10
