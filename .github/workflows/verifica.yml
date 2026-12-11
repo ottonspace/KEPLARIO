@@ -29,13 +29,14 @@ jobs:
       - name: Prove automatiche del motore (Node)
         run: node strumenti/prove/prova_motore.js
 
-      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte; senza rete)
+      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra; senza rete)
         run: |
           python3 strumenti/prove/prova_sonde.py
           python3 strumenti/prove/prova_missioni.py
           python3 strumenti/prove/prova_traiettorie.py
           python3 strumenti/prove/prova_scoperta.py
           python3 strumenti/prove/prova_nasa3d.py
+          python3 strumenti/aggiorna_eop.py --prova
 
       - name: Installa le librerie del riferimento indipendente
         run: |
@@ -48,6 +49,7 @@ jobs:
       - name: Ricalcola il riferimento indipendente e confronta
         run: |
           /tmp/venv/bin/python strumenti/validazione/rif_propagatore.py strumenti/validazione/propagatore/casi.json /tmp/rif.json --bsp /tmp/de421.bsp
+          /tmp/venv/bin/python strumenti/validazione/rif_rotazione_terra.py
           node strumenti/prove/prova_motore.js --rif /tmp/rif.json
 
   browser:
@@ -73,7 +75,7 @@ jobs:
         if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
         run: /tmp/venvb/bin/python strumenti/prove/prova_sito.py . $SCHERMATE/sito
 
-      - name: Elementi orbitali della pagina contro python-sgp4
+      - name: Elementi orbitali, posizione a terra e rotazione della Terra (UT1, polo) contro python-sgp4 e un calcolo da capo
         if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
         run: /tmp/venvb/bin/python strumenti/prove/prova_elementi.py
 

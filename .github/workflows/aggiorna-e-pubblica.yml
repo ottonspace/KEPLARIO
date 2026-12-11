@@ -57,6 +57,12 @@ jobs:
       - name: Aggiorna l'attività solare e geomagnetica (F10.7 e Ap da CelesTrak, per l'atmosfera NRLMSISE-00)
         run: python3 strumenti/aggiorna_meteo_spaziale.py || echo "::warning::Indici di attività solare non aggiornati, restano quelli di prima"
 
+      # UT1 − UTC e moto del polo per la rotazione della Terra: serie C04 dell'IERS (valori definitivi) e Bollettino A (ultime
+      # settimane e previsioni per un anno). Se le fonti non rispondono o i dati non passano i controlli, resta il file di prima.
+      - name: Aggiorna l'orientamento della Terra (UT1 − UTC e polo, IERS)
+        timeout-minutes: 5
+        run: python3 strumenti/aggiorna_eop.py || echo "::warning::Orientamento della Terra non aggiornato, restano i dati di prima"
+
       # GitHub sospende i flussi pianificati dei repository fermi da 60 giorni: il salvataggio del lunedì lo evita
       # e tiene nel repository una copia recente dei dati.
       - name: Salva i dati nel repository (il lunedì)

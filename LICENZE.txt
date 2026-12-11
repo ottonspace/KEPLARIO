@@ -118,6 +118,10 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
  - Attività solare e geomagnetica (data/meteo_spaziale.json): flusso solare F10.7, sua media su 81 giorni e indice Ap giornaliero dai
    file «Space Weather Data» di CelesTrak (https://celestrak.org/SpaceData/, T.S. Kelso), che raccolgono misure di NRCan (F10.7),
    GFZ Potsdam (Kp e Ap, licenza CC BY 4.0) e previsioni di NOAA/SWPC. Ridotti agli indici che servono, con la fonte indicata nel file.
+ - Orientamento della Terra (data/eop.json): UT1 − UTC e coordinate del polo dell'International Earth Rotation and Reference Systems
+   Service (IERS): serie IERS EOP 20 C04 dell'Earth Orientation Center (Osservatorio di Parigi, https://hpiers.obspm.fr) e Bollettino A
+   dell'IERS Rapid Service/Prediction Center (U.S. Naval Observatory, https://maia.usno.navy.mil), dati pubblici. Ridotti a un valore al
+   giorno arrotondato a 10 µs e 10 µas, con la fonte indicata nel file. Strumento: strumenti/aggiorna_eop.py.
  - Campi di gravità (data/gravita_terra.json, gravita_luna.json, gravita_marte.json, gravita_venere.json), coefficienti normalizzati troncati:
    Terra EGM2008 (National Geospatial-Intelligence Agency; Pavlis, Holmes, Kenyon e Factor 2012, J. Geophys. Res. 117, B04406),
    pubblicato da NGA per uso libero e senza restrizioni di distribuzione, sistema tide-free, grado 120 (copia tratta dalla distribuzione

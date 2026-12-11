@@ -44,7 +44,7 @@ try:
         esito['copie_locali'] = page.evaluate('caches.keys().then(n=>Promise.all(n.map(x=>caches.open(x).then(c=>c.keys())))).then(a=>a.flat().map(r=>new URL(r.url).pathname).sort())')
         assert esito['copie_locali'], 'il service worker non ha salvato nessuna copia'
         # i dati che la pagina chiede all'apertura devono esserci tutti già dopo la prima visita, prima di restare senza rete
-        mancanti = [f for f in ('/index.html', '/data/active.txt', '/data/probes.json', '/data/gcat.json', '/modelli/indice.json',
+        mancanti = [f for f in ('/index.html', '/data/active.txt', '/data/probes.json', '/data/gcat.json', '/data/eop.json', '/modelli/indice.json',
                                 '/data/traiettorie/indice.json', '/vendor/three.min.js', '/tex/day.jpg') if f not in esito['copie_locali']]
         assert not mancanti, ('mancano nella copia locale', mancanti)
         # installabilità (protocollo di Chrome)

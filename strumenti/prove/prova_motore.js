@@ -22,6 +22,8 @@ vm.createContext(ctx);
 vm.runInContext(html.slice(a + '<script id="motore">'.length, b) + ';this.Motore=Motore;', ctx);
 vm.runInContext(fs.readFileSync(path.join(RADICE, 'vendor/astronomy.browser.min.js'), 'utf8'), ctx);
 const M = ctx.Motore, A = ctx.window.Astronomy || ctx.Astronomy;
+M.deltaT(A);   // come la pagina: TT − UTC esatto invece del ΔT estrapolato di Astronomy Engine
+M.eopSet(JSON.parse(fs.readFileSync(path.join(RADICE, 'data/eop.json'), 'utf8')));   // come la pagina: UT1 − UTC e moto del polo dai dati IERS
 const BODIES = { sun: { gm: 132712440041.279, R: 695700, ab: 'Sun' }, mercury: { gm: 22031.8686, R: 2439.7, ab: 'Mercury' }, venus: { gm: 324858.592, R: 6051.8, ab: 'Venus' }, earth: { gm: 398600.4418, R: 6378.137, ab: 'Earth' },
   moon: { gm: 4902.800118, R: 1737.4, ab: 'Moon' }, mars: { gm: 42828.374857, R: 3396.19, ab: 'Mars' }, jupiter: { gm: 126686531.9, R: 71492, ab: 'Jupiter' }, saturn: { gm: 37931206.2, R: 60268, ab: 'Saturn' } };
 function campo(k) { const j = JSON.parse(fs.readFileSync(path.join(RADICE, 'data', 'gravita_' + k + '.json'), 'utf8')), u = Buffer.from(j.dati, 'base64'), v = new Float64Array(u.buffer, u.byteOffset, u.length / 8), L = v.length / 2, C = new Float64Array(L), S = new Float64Array(L);
@@ -91,6 +93,35 @@ const hyp = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
   for (let k = 0; k < 500; k++) { const y = [(rnd() * 2 - 1) * 9000, (rnd() * 2 - 1) * 9000, (rnd() * 2 - 1) * 9000 + 7000, (rnd() * 2 - 1) * 5, (rnd() * 2 - 1) * 5, (rnd() * 2 - 1) * 5 + 2]; const m = M.cart2mee(398600, y), z = M.mee2cart(398600, m, new Float64Array(6));
     peg = Math.max(peg, hyp(y[0] - z[0], y[1] - z[1], y[2] - z[2]) / hyp(y[0], y[1], y[2])); }
   prova('elementi equinoziali: andata e ritorno su 500 stati', peg, 1e-10, 'relat.'); }
+
+// ---- 7. scale di tempo e rotazione della Terra con UT1 − UTC e moto del polo (riferimento: ERFA, strumenti/validazione/rif_rotazione_terra.py)
+{ // TT − UT1 che Astronomy Engine usa dopo M.deltaT: TT − UTC esatto (32,184 s + TAI − UTC, eraDat) al posto del suo polinomio
+  const dT = ms => { const t = A.MakeTime((ms - 946728000000) / 864e5); return (t.tt - t.ut) * 86400; };
+  prova('scale di tempo: TT − UTC il 1° gennaio 2026 (atteso 69,184 s)', Math.abs(dT(Date.UTC(2026, 0, 1)) - 69.184), 1e-6, 's');
+  prova('scale di tempo: TT − UTC il 27 agosto 1962 (atteso 32,184 + 2,1131796 s di eraDat)', Math.abs(dT(Date.UTC(1962, 7, 27)) - (32.184 + 2.1131796)), 1e-6, 's');
+  const R = JSON.parse(fs.readFileSync(path.join(RADICE, 'strumenti/validazione/rotazione_terra.json'), 'utf8')).casi, AS = Math.PI / 648000;
+  // angolo di rotazione (″) della matrice P·Qᵀ (P e Q di 9 numeri per righe), dalla parte antisimmetrica: con l'arcocoseno della traccia
+  // la risoluzione in doppia precisione sarebbe di qualche mas
+  const ang = (P, Q) => { const D = mul(P, tr(Q)); return Math.asin(Math.min(1, Math.hypot(D[5] - D[7], D[6] - D[2], D[1] - D[3]) / 2)) / AS; };
+  const mul = (P, Q) => { const o = []; for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) o.push(P[3 * i] * Q[k] + P[3 * i + 1] * Q[3 + k] + P[3 * i + 2] * Q[6 + k]); return o; };
+  const tr = P => [P[0], P[3], P[6], P[1], P[4], P[7], P[2], P[5], P[8]];
+  const rot = ms => { const J = M.build(A, { c: 'earth', epochMs: ms, durS: 0, bodies: BODIES, field: null, N: 0, M: 0, third: [], srp: { on: false }, drag: { on: false }, alb: { on: false } }), B = new Float64Array(9); M.bodyRot(J.rot, 0, B); return Array.from(B); };
+  let pU = 0, pP = 0, pInc = 0, pAss = 0, pSenza = 0, incMax = 0;
+  for (const c of R) { const ms = Date.parse(c.utc);
+    M.eopSet(c.eop); const e = M.eopAt(ms), B = rot(ms); M.eopSet(null); const B0 = rot(ms);
+    pU = Math.max(pU, Math.abs(e.dut1 - c.dut1)); pP = Math.max(pP, Math.abs(e.xp / AS - c.xp), Math.abs(e.yp / AS - c.yp));
+    // rotazione dovuta ai soli parametri di orientamento: pagina B·B0ᵀ, ERFA C·C0ᵀ (le due matrici portano dal riferimento inerziale all'ITRS)
+    const dP = mul(B, tr(B0)), dE = mul(c.c2t, tr(c.c2t_senza)); pInc = Math.max(pInc, ang(dP, dE)); incMax = Math.max(incMax, ang(dE, [1, 0, 0, 0, 1, 0, 0, 0, 1]));
+    pAss = Math.max(pAss, ang(B, c.c2t)); pSenza = Math.max(pSenza, ang(B0, c.c2t)); }
+  prova('Terra: UT1 − UTC interpolato contro il calcolo a parte (9 istanti, 1962–2023)', pU * 1e6, 0.01, 'µs');
+  prova('Terra: coordinate del polo interpolate contro il calcolo a parte', pP * 1e6, 0.01, 'µas');
+  prova('Terra: rotazione dovuta a UT1 − UTC e polo contro ERFA (fino a ' + incMax.toFixed(1) + '″)', pInc * 1000, 0.1, 'mas');
+  prova('Terra: matrice inerziale → ITRS contro ERFA c2t06a (senza parametri: ' + pSenza.toFixed(1) + '″)', pAss * 1000, 100, 'mas', 'Astronomy Engine usa solo i 5 termini più grandi della nutazione IAU 2000B: fino a 0,08″ dalla serie intera');
+  // il file del sito: si legge, copre gli anni del catalogo, valori nei limiti fisici
+  const E = JSON.parse(fs.readFileSync(path.join(RADICE, 'data/eop.json'), 'utf8')), n = M.eopSet(E); let peg = 0;
+  for (let ms = Date.UTC(1962, 0, 1); ms < Date.UTC(2027, 6, 1); ms += 7.3 * 864e5) { const e = M.eopAt(ms); if (!(Math.abs(e.dut1) < 0.95 + (ms < Date.UTC(1972, 0, 1) ? 0.1 : 0) && Math.abs(e.xp / AS) < 1.5 && Math.abs(e.yp / AS) < 1.5)) peg++; }
+  M.eopSet(null);
+  prova('Terra: data/eop.json, giorni letti dal 1962 (' + n + ') e valori fuori dai limiti fisici', n > 23000 ? peg : 1e9, 0, 'valori'); }
 
 const ko = esiti.filter(x => !x).length;
 console.log('\n' + (ko ? ko + ' prove su ' + esiti.length + ' NON superate.' : 'Tutte le ' + esiti.length + ' prove superate.'));

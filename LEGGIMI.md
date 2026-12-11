@@ -91,6 +91,7 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Tipo di missione dei satelliti | `data/missioni.json` | gruppi GP di CelesTrak, più i nomi delle costellazioni | `strumenti/aggiorna_missioni.py`, ogni giorno |
 | Sonde oltre l'orbita terrestre | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno |
 | Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni |
+| Orientamento della Terra (UT1 − UTC, polo) | `data/eop.json` | IERS: serie C04 (Osservatorio di Parigi) e Bollettino A (USNO) | `strumenti/aggiorna_eop.py`, ogni giorno |
 | Pianeti e lune | calcolati nella pagina | Astronomy Engine | niente da aggiornare |
 | Stelle, texture | `data/stars.json`, `tex/` | fissi | niente da aggiornare |
 
@@ -110,6 +111,7 @@ python3 strumenti/prove/prova_missioni.py      # prova senza rete
 python3 strumenti/aggiorna_traiettorie.py --solo BEPI,VGR1 --prova    # una sonda, senza scrivere
 python3 strumenti/aggiorna_traiettorie.py --forza --cache tmp/horizons  # tutte, salvando le risposte
 python3 strumenti/prove/prova_traiettorie.py   # prova senza rete
+python3 strumenti/aggiorna_eop.py              # UT1 − UTC e polo dall'IERS; con --prova controlla il file senza rete
 ```
 
 Le sonde nuove si aggiungono da sole: ogni giorno `strumenti/scopri_sonde.py` incrocia il SATCAT di CelesTrak (ogni oggetto
@@ -271,7 +273,7 @@ python3 strumenti/prove/prova_sito.py . /tmp/schermate # il sito in un browser, 
 python3 strumenti/prove/prova_migliorie.py . /tmp/schermate # pagina Percorso, controllo PD e B-dot, margini ADCS (serve Playwright)
 python3 strumenti/prove/prova_disturbi.py . /tmp/schermate  # disturbi ricalcolati a parte, IGRF, ombra, lancio reale (servono anche numpy e ppigrf)
 python3 strumenti/prove/prova_forme.py . /tmp/schermate     # forme reali: camera vicina a più veicoli (serve Playwright)
-python3 strumenti/prove/prova_elementi.py                   # elementi orbitali della pagina contro python-sgp4 (servono Playwright e sgp4)
+python3 strumenti/prove/prova_elementi.py                   # elementi orbitali, posizione a terra e rotazione della Terra (UT1, polo) contro python-sgp4 e un calcolo da capo (servono Playwright e sgp4)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
 ```
 
