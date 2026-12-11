@@ -28,6 +28,7 @@ Verifica del 14 novembre 2026, sulla versione con atmosfera NRLMSISE-00, forme v
 | Filtro MEKF, un'orbita con disturbi | coerenza statistica (errori entro 3σ) | 99,9 % (atteso 99,7 %) |
 | Fattori di vista lastra–pianeta | formule analitiche | esatto al nadir, 0,19 % di lato |
 | Messaggi OEM e OPM | lettura con la libreria `beyond` 0.9 | letti senza errori, stato identico |
+| Radiazione sulla ISS con le proprietà ottiche per materiale (celle, retro delle ali, radiatori) | rasterizzazione esatta classe per classe nella posa dei giunti (`prova_ottica.mjs`) | 2,9 % luce del Sole, 1,1 % luce e calore della Terra |
 
 Le verifiche precedenti (campi magnetici in armoniche sferiche contro un calcolo indipendente in Python, scarto ≤ 10⁻⁹; disco di corrente contro il pacchetto `con2020`, 10⁻¹⁴; tensore del gradiente di gravità con J₂ e terzi corpi contro le differenze finite, 10⁻¹⁰) restano valide.
 
@@ -328,3 +329,22 @@ Fatta con programmi scritti a parte, in `strumenti/validazione/`, senza riusare 
 | Sorvoli della Terra di NEAR, Cassini e Rosetta | Anderson e altri, 2008; Anderson, Campbell e Nieto, 2007, tabella 2 | v∞ 6,851, 16,01 e 3,863 km/s come nella pagina. Le quote 539 e 1 956 km sono quelle del 2008; la tabella del 2007 dà le quote sopra la sfera di riferimento del campo di gravità (532,485, 1 171,505, 1 954,303 km) e le eccentricità: con quelle la pagina ritrova e entro 3·10⁻⁴ (prova interna aggiunta). Per Rosetta la tabella del 2007 riporta 99,396° di deviazione ma 2 arcsin(1/e) con la sua stessa e dà 99,32° |
 
 Ritocchi della scheda «Tempo e riferimenti»: nella sfera celeste i nomi dei punti, gli angoli e i lati del triangolo non si sovrappongono più (ogni scritta si sposta se tocca un'altra; archi e scritte si rimpiccioliscono quando l'oggetto è vicino allo zenit o al polo, e quando non c'è posto l'angolo resta solo nella tabella); sul telefono la sfera viene subito dopo i dati, il periodo sinodico in fondo. Prova interna di Orbite: 207 righe, tutte ok; zero errori JavaScript a 1440 e 390 px e in inglese.
+
+## 24. Proprietà ottiche per materiale (11 dic 2026)
+
+**Cosa cambia.** Prima tutto il veicolo aveva la riflettività della scheda Veicolo. Per la ISS il modello distingue ora tre classi di superfici, dai materiali del file NASA: celle solari (lato `ISS_SolarBlanket` rivolto come le celle), retro delle ali (l'altro lato) e radiatori (`ISS_Radiator`). Valori e fonti sono nel commento della tabella `OTTICA` nella pagina: celle α = ε = 0,81 con riflessione speculare (mediana dei 21 pannelli al silicio di Henninger, NASA RP-1121), retro in Kapton α 0,90 e ρs 0,10 (metadati dei satelliti Galileo, GSC Europa), radiatori in vernice Z-93P α 0,16 ed ε 0,91 con riflessione diffusa (Dever e altri, NASA TM-1998-208500). Le altre superfici tengono la ρs della scheda Veicolo con ρd = 0,1. Per la luce del Sole e l'albedo valgono i coefficienti solari, per l'infrarosso del pianeta quelli infrarossi (α = ε).
+
+**Come si calcola.** `superfici.mjs` salva in `iss_ott.json` (1,0 MB, scaricato solo quando si sceglie la ISS) gli stessi 16 momenti di `iss_sup.json` ristretti a ogni classe, per la parte fissa, le parti mobili e le correzioni d'ombra. La pagina pesa i momenti, W = c<sub>u</sub>·T + Σ<sub>k</sub> (c<sub>k</sub> − c<sub>u</sub>)·C<sub>k</sub>, con c = (1 − ρs) su A e R₀, ρd su N₁ e Q₁, ρs su N₂ e Q₂, e poi usa le stesse formule di prima. Il peso si applica in coppie e forze della pagina Disturbi, bilancio ADCS lungo l'orbita, simulazione dell'assetto e propagatore numerico (tutti e due nel worker) ed evoluzione orbitale.
+
+**Prova.** `strumenti/modelli/prova_ottica.mjs` rasterizza il modello intero nella posa dei giunti (768 × 768 punti per direzione) e somma la forza superficie per superficie con le proprietà della sua classe; la confronta con la somma della pagina (parti, correzioni d'ombra e pesi), con ρs = 0,3 sulle superfici senza classe, β da 0° a 74°, otto posizioni lungo il giro. La prova controlla anche che la tabella `OTTICA` della pagina sia uguale alla sua copia.
+
+| caso | scarto peggiore pagina contro esatto | forza esatta / forza di prima |
+|---|---|---|
+| luce del Sole | 2,90 % (β 74°, θ 145°) | 0,895 in media (da 0,885 a 0,909) |
+| luce riflessa dalla Terra (nadir) | 1,05 % | 0,999 (da 0,867 a 1,051) |
+| infrarosso della Terra | 1,06 % | 0,986 (da 0,861 a 1,037) |
+
+Nella pagina, ISS l'11 dicembre 2026 alle 12 UTC: forza di radiazione solare 0,01114 N (prima 0,01411), coppia 0,01054 N·m (prima 0,01660), forza da albedo e infrarosso 0,00505 N (prima 0,00551). Area efficace per la radiazione nell'evoluzione orbitale: 2 899 m² con l'assetto nadir (prima 3 602), 2 862 m² mediata su tutte le direzioni (prima 3 557). Propagatore numerico di 6 ore e simulazione ADCS con le classi: valori finiti, nessun errore.
+
+**Termica.** Le proprietà α ed ε della pagina Termica sono ora valori misurati con fonte: Henninger, NASA RP-1121 (1984), per MLI (strato esterno in Kapton alluminato da 1 mil, 0,38 e 0,67), vernice bianca Z-93 (0,17 e 0,92), vernice nera Chemglaze Z306 (0,96 e 0,91), radiatore in Teflon argentato da 5 mil (0,08 e 0,81), alluminio lucidato (0,16 e 0,03) e celle al silicio (mediana, 0,81 e 0,81); celle a tripla giunzione dal foglio dati Spectrolab XTJ Prime del 28 luglio 2016 (0,88 e 0,85). Prima erano numeri tondi senza fonte (per esempio MLI 0,40 e 0,62, celle 0,91 e 0,85). Il retro delle ali si sceglie fra gli stessi rivestimenti (prima α 0,2 per l'albedo ed ε 0,88 fissi). Dalla luce diretta assorbita dalle celle si toglie la potenza elettrica che lascia l'ala, η × fattore di riempimento × perdite inerenti della pagina Potenza (0,30 × 0,85 × 0,77 = 19,6 % con i valori di partenza). Esempio, NOAA 20 con la forma di partenza: temperatura massima delle ali da 70,2 °C a 48,6 °C, 730 W medi verso i carichi. La potenza dissipata all'interno, l'area dei pannelli, i carichi e la batteria tornano ai valori del veicolo quando si sceglie un altro oggetto (prima restavano quelli dell'oggetto precedente: dopo la ISS un satellite piccolo riceveva 210 kW).
+
