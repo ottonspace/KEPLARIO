@@ -4899,12 +4899,30 @@ function dropCoveredFaces(root){ let cut=0;
     if(!cut) return; const keep=[]; for(let t=0;t<nt;t++) if(!gone[t]) keep.push(ix?ix[3*t]:3*t,ix?ix[3*t+1]:3*t+1,ix?ix[3*t+2]:3*t+2);
     g.setIndex(new THREE.BufferAttribute(pa.count>65535?new Uint32Array(keep):new Uint16Array(keep),1)); });
   return cut; }
+/* Solar array blankets drawn in one material for both faces. On the real wings the cells (dark blue) are on the side that
+   faces the Sun and the back is the bare Kapton substrate, amber (NASA, "Houston We Have a Podcast: Station Solar Arrays":
+   "two sides that are, like, blue and orange"). The face is told apart by its normal in the body axes of the model: the cells
+   are on the side facing dir (ISS: +x, the zenith side in the attitude held by the station, so that at local noon they face
+   the Sun). The cell colour is the median of the cell faces of the other NASA models of the site (LRO, Landsat 8, ICESat-2,
+   CALIPSO, Spitzer, Terra, JWST, Roman, TDRS); the back keeps the colour of the model. */
+const CELLS={iss:{mat:'ISS_SolarBlanket',dir:[1,0,0],col:[0.18,0.17,0.35]}};
+function solarFaces(root,spec){ root.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(), M=new THREE.Matrix4(), N3=new THREE.Matrix3(), n=V3(), D=V3(spec.dir[0],spec.dir[1],spec.dir[2]); let mat=null, faces=0;
+  root.traverse(o=>{ if(!o.isMesh||Array.isArray(o.material)||o.material.name!==spec.mat) return; const g=o.geometry, nr=g.attributes.normal; if(!nr) return;
+    mat=o.material; N3.getNormalMatrix(M.multiplyMatrices(inv,o.matrixWorld)); const c=new Float32Array(nr.count);
+    for(let i=0;i<nr.count;i++){ n.set(nr.getX(i),nr.getY(i),nr.getZ(i)).applyMatrix3(N3); const l=n.length(); if(l>0&&n.dot(D)/l>0.5){ c[i]=1; faces++; } }
+    g.setAttribute('cella',new THREE.BufferAttribute(c,1)); });
+  if(!mat) return 0;
+  const col=new THREE.Color(spec.col[0],spec.col[1],spec.col[2]);
+  mat.onBeforeCompile=sh=>{ sh.uniforms.cellCol={value:col};
+    sh.vertexShader='attribute float cella;\nvarying float vCella;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vCella=cella;');
+    sh.fragmentShader='uniform vec3 cellCol;\nvarying float vCella;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n  diffuseColor.rgb=mix(diffuseColor.rgb,cellCol,step(0.5,vCella));'); };
+  mat.customProgramCacheKey=()=>'cells'; mat.needsUpdate=true; return faces; }
 function loadShape(k){ let e=glb[k]; if(e) return e; e=glb[k]={st:0,obj:null,size:1};
   if(!THREE.GLTFLoader){ e.st=-1; return e; }
   new THREE.GLTFLoader().load('modelli/'+k+(STANDALONE?'.glb':'.json'),g=>{ /* the embedded viewer serves the same model as JSON with the data embedded */ const b=new THREE.Box3().setFromObject(g.scene), s=b.getSize(new THREE.Vector3()); e.size=Math.max(s.x,s.y,s.z);
     // without an environment map a fully metallic surface renders black: keep the colours, tone the metal down
     g.scene.traverse(n=>{ const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[]; for(const m of ms){ if(m.metalness>0.3) m.metalness=0.3; if(m.roughness<0.55) m.roughness=0.55; m.side=THREE.DoubleSide; } });
-    e.cut=dropCoveredFaces(g.scene);
+    e.cut=dropCoveredFaces(g.scene); if(CELLS[k]) e.cells=solarFaces(g.scene,CELLS[k]);
     e.obj=g.scene; e.st=1;
     if(sel&&realShape(sel)&&realShape(sel)[1]===k){ glbFade=0; if(tween&&tween.isClose) tween.d1=Math.max(e.size*0.62*3.6e-6,3e-6); } },undefined,()=>{ e.st=-1; });
   return e; }
