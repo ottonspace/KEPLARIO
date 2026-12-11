@@ -547,8 +547,7 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
         <label><input type="checkbox" id="chkInset" checked> Riquadro dell'assetto</label>
         <label><input type="checkbox" id="chkTrack"> Traccia a terra dell'oggetto scelto</label>
         <label><input type="checkbox" id="chkMap"> Traccia a terra in 2D (mappa)</label>
-        <label title="Traiettoria da JPL Horizons: piena fino all'istante simulato, tratteggiata dopo, con sorvoli e arrivi"><input type="checkbox" id="chkReal" checked> Percorso reale dell'oggetto scelto</label>
-        <label title="Il percorso reale di ogni sonda di cui ci sono i dati, in colore tenue"><input type="checkbox" id="chkRealAll"> Percorsi reali di tutte le sonde</label>
+        <label title="Traiettoria da JPL Horizons fino all'istante simulato, con sorvoli e arrivi"><input type="checkbox" id="chkReal" checked> Percorso reale dell'oggetto scelto</label>
         <label><input type="checkbox" id="chkAxes"> Assi inerziali equatoriali</label>
       </div>
       <p class="fine">Scala reale: dimensioni e distanze non sono ingrandite. Solo punti, etichette e linee hanno spessore fisso sullo schermo.</p>
@@ -2740,7 +2739,7 @@ const LANG=(()=>{ const h=(location.hash||'').slice(1).split('-'); if(h.includes
   try{ const s=localStorage.getItem('atlante-lingua'); if(s==='en'||s==='it') return s; }catch(e){} return /^it\b/i.test(navigator.language||'it')?'it':'en'; })();
 const LOC=LANG==='en'?'en-GB':'it-IT';
 let trT=null;
-/* percorsi reali */ Object.assign(I18N_EN,{"Percorso reale dell'oggetto scelto":"Real path of the selected object","Percorsi reali di tutte le sonde":"Real paths of all probes","Traiettoria da JPL Horizons: piena fino all'istante simulato, tratteggiata dopo, con sorvoli e arrivi":"JPL Horizons trajectory: solid up to the simulated instant, dashed after it, with flybys and arrivals","Il percorso reale di ogni sonda di cui ci sono i dati, in colore tenue":"The real path of every probe we have data for, in a quiet colour"});
+/* percorsi reali */ Object.assign(I18N_EN,{"Percorso reale dell'oggetto scelto":"Real path of the selected object","Traiettoria da JPL Horizons fino all'istante simulato, con sorvoli e arrivi":"JPL Horizons trajectory up to the simulated instant, with flybys and arrivals"});
 const trDone=new WeakMap();
 function trBuild(){ trT=new Map(); for(const k in I18N_EN){ let n=trT; for(let q=0;q<k.length;q++){ let m=n.get(k[q]); if(!m){ m=new Map(); n.set(k[q],m); } n=m; } n.set('',I18N_EN[k]); } }
 const trL=c=>c>='A'&&c<='Z'||c>='a'&&c<='z'||c>='À'&&c<='ÿ';
@@ -3029,6 +3028,8 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(40,1,0.001,4e8);
 const controls=new THREE.OrbitControls(camera,canvas);
 controls.enableDamping=true; controls.dampingFactor=0.09; controls.enablePan=false; controls.zoomSpeed=2.4; controls.maxDistance=1.2e8;
+// a wheel turned over a label (planet, probe, event of a path) still zooms the view: the labels sit above the canvas and only take clicks
+$('labels').addEventListener('wheel',ev=>{ ev.preventDefault(); canvas.dispatchEvent(new WheelEvent('wheel',ev)); },{passive:false});
 const maxAniso=renderer.capabilities.getMaxAnisotropy();
 const smallDevice=Math.min(screen.width,screen.height)<700||renderer.capabilities.maxTextureSize<8192;
 // Textures above the device's comfortable size are scaled down before upload.
@@ -3514,11 +3515,18 @@ $('missions').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; co
 let probes=[], probeById={}, pPos=null, probesGen='', probesFrom=2461356.5;
 const xy=[0,0];
 /* TT-UTC for the real trajectories: the Horizons files count TDB (= TT to 2 ms), the clock counts UTC. TT-UTC = 32.184 s + (TAI-UTC), and TAI-UTC jumps with each leap second:
-   10 s on 1972-01-01 ... 37 s from 2017-01-01 (kept for dates after the last announced one). Before 1972 the 10 s value is used (no probe flew then). */
+   10 s on 1972-01-01 ... 37 s from 2017-01-01 (kept for dates after the last announced one). From 1960 to 1971 UTC drifted against TAI:
+   TAI-UTC = base + (MJD - MJD0) x rate, in steps (LEAPS0, the USNO table as in ERFA eraDat: 2.11 s for Mariner 2 in August 1962,
+   7.41 s for Apollo 10 in May 1969). Before 1960 the first step is carried back. */
 const LEAPS=[[1972,1,10],[1972,7,11],[1973,1,12],[1974,1,13],[1975,1,14],[1976,1,15],[1977,1,16],[1978,1,17],[1979,1,18],[1980,1,19],[1981,7,20],[1982,7,21],[1983,7,22],[1985,7,23],[1988,1,24],[1990,1,25],[1991,1,26],[1992,7,27],[1993,7,28],[1994,7,29],[1996,1,30],[1997,7,31],[1999,1,32],[2006,1,33],[2009,1,34],[2012,7,35],[2015,7,36],[2017,1,37]].map(q=>[Date.UTC(q[0],q[1]-1,1),q[2]]);
-function ttu(ms){ let s=10; for(const q of LEAPS){ if(ms>=q[0]) s=q[1]; else break; } return (32.184+s)/86400; }   // TT-UTC, days, at UTC instant ms
+const LEAPS0=[[1960,1,1.4178180,37300,0.0012960],[1961,1,1.4228180,37300,0.0012960],[1961,8,1.3728180,37300,0.0012960],[1962,1,1.8458580,37665,0.0011232],[1963,11,1.9458580,37665,0.0011232],
+  [1964,1,3.2401300,38761,0.0012960],[1964,4,3.3401300,38761,0.0012960],[1964,9,3.4401300,38761,0.0012960],[1965,1,3.5401300,38761,0.0012960],[1965,3,3.6401300,38761,0.0012960],
+  [1965,7,3.7401300,38761,0.0012960],[1965,9,3.8401300,38761,0.0012960],[1966,1,4.3131700,39126,0.0025920],[1968,2,4.2131700,39126,0.0025920]].map(q=>[Date.UTC(q[0],q[1]-1,1),q[2],q[3],q[4]]);   // [from, s, MJD0, s/day]
+function ttu(ms){ if(ms<LEAPS[0][0]){ let q=LEAPS0[0]; for(const r of LEAPS0){ if(ms>=r[0]) q=r; else break; } return (32.184+q[1]+(ms/864e5+40587-q[2])*q[3])/86400; }
+  let s=10; for(const q of LEAPS){ if(ms>=q[0]) s=q[1]; else break; } return (32.184+s)/86400; }   // TT-UTC, days, at UTC instant ms
 const jtOf=jd=>jd+ttu(msOfJd(jd));                       // UTC Julian date -> Julian date on the TDB scale of the files
-const utcMsOfJt=jt=>msOfJd(jt-ttu(msOfJd(jt-TDB_UTC)));  // Julian date TDB (files) -> UTC milliseconds
+const utcMsOfJt=jt=>{ let ms=msOfJd(jt-TDB_UTC); for(let k=0;k<2;k++) ms=msOfJd(jt-ttu(ms)); return ms; };  // Julian date TDB (files) -> UTC milliseconds (TT-UTC taken at the UTC instant itself)
+const jdOfJt=jt=>jdOf(utcMsOfJt(jt));                     // Julian date TDB -> UTC Julian date
 /* Osculating conic of a probe's model at TDB Julian date jt: periapsis distance q (km), e, i, Ω, ω (rad), mean anomaly M (rad),
    μ of the central body and the frame of the elements (fr: null = ICRF, 'eqj' = Earth equator of date, or a basis whose
    rows are the frame's axes in ICRF). Position, velocity and the drawn orbit all come from this one set, so they agree. */
@@ -3528,7 +3536,7 @@ const sK=[0,0,0], sV=[0,0,0];
 function kFromState(r,v,c,K){ const f=elementsFull(r,v,BODY[c].gm), e=f.e; K.c=c; K.q=f.a*(1-e); K.e=e; K.i=f.i; K.O=f.O; K.w=f.w;
   if(e<1){ const E=2*Math.atan2(Math.sqrt(1-e)*Math.sin(f.nu/2),Math.sqrt(1+e)*Math.cos(f.nu/2)); K.M=E-e*Math.sin(E); } else { const H=2*Math.atanh(Math.sqrt((e-1)/(e+1))*Math.tan(f.nu/2)); K.M=e*Math.sinh(H)-H; } K.mu=BODY[c].gm; K.fr=null; return K; }
 function probeOsc(p,jt,segFix,K){ K=K||KO;
-  if(p.type==='eph'){ ephAt(p,msOfJd(jt-TDB_UTC),sK,sV); return kFromState(sK,sV,p.c,K); }
+  if(p.type==='eph'){ ephAt(p,utcMsOfJt(jt),sK,sV); return kFromState(sK,sV,p.c,K); }
   if(p.type!=='des'&&p.type!=='L'){ const f=realAt(p,jt); if(f){ trjEval(f,jt,sK,sV); return kFromState(sK,sV,f.c,K); } }   // a real trajectory covers this instant: the conic through its state
   if(p.type==='des'){ const b=BODY[p.c], dt=(jt-p.t0)*86400, a=p.a, e=p.e, n=Math.sqrt(b.gm/(a*a*a)), pp=a*(1-e*e), k=1.5*J2[p.c]*(b.R/pp)*(b.R/pp)*n, si=Math.sin(p.i), ci=Math.cos(p.i);
     K.c=p.c; K.q=a*(1-e); K.e=e; K.i=p.i; K.O=p.Om-k*ci*dt; K.w=p.w+k*(2-2.5*si*si)*dt; K.M=p.M0+(n+k*Math.sqrt(1-e*e)*(1-1.5*si*si))*dt; K.mu=b.gm;
@@ -3584,7 +3592,7 @@ function lagrangeHalo(p,jd,out,v){
     for(let k=0;k<3;k++) v[k]=(b[k]-a[k])/(2*d*86400); }
   return out;
 }
-function currentSeg(p,jd){ if(p.type!=='kep') return null; const jt=jd+TDB_UTC; let s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; } return s; }
+function currentSeg(p,jd){ if(p.type!=='kep') return null; const jt=jtOf(jd); let s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; } return s; }
 function probeNav(p){ if(p.type!=='des'&&p.type!=='eph'){ if(!probeAlive(p,jtOf(jdOf(simMs)))) return 'sun'; const f=realAt(p,jtOf(jdOf(simMs))); if(f) return f.c; } if(p.type==='L') return 'earth'; if(p.type==='fit'||p.type==='des'||p.type==='eph') return p.c; return currentSeg(p,jdOf(simMs)).c; }
 function buildProbes(data){
   /* Probes found automatically (strumenti/scopri_sonde.py) carry their own sheet: [name, operator, launch, line] and, in English, [operator, launch, line]. */
@@ -3731,9 +3739,12 @@ function evDetail(ev){ const o=[];
 function jumpTo(jt){ simMs=prevSim=utcMsOfJt(jt); liveLock=false; playing=false; setSpeedUi(); if(N) propagateAll(); lastOrb=0; prof=null; rpKey='';
   if(probes.length) updateProbes(jdOf(simMs)); if(sel&&sel.t==='probe'){ const nav=probeNav(sel.p); if(nav!==centre) setCentre(nav,true); } }
 
-/* ---- the real path in the 3D view: solid up to the simulated instant, dashed after it; each phase anchored on its centre body ---- */
+/* ---- the real path in the 3D view: only the stretch already flown, up to the simulated instant; each phase anchored on its centre body ----
+   Where the probe goes next is the violet line (its orbit); the flybys still to come are listed in the Percorso page. The part after the
+   simulated instant used to be dashed: dashes of a few pixels on segments millions of km long are beyond the single precision of the
+   GPU (the distance along the line is interpolated in float), so close to the probe they flickered. */
 const RPG=new THREE.Group(); scene.add(RPG);
-const RP_ROLE={hi:{c:[0.55,0.8,0.7],w:1.5,op:0.85},lo:{c:[0.42,0.6,0.54],w:1.1,op:0.5}};   // soft mint: apart from the white Sun line, the grey Moon orbit and the violet loop
+const RP_C=[0.55,0.8,0.7], RP_W=1.5, RP_OP=0.85;   // soft mint: apart from the white Sun line, the grey Moon orbit and the violet loop
 // the selected path fades with age: full colour on the last stretch, down to 30% on what was flown long before (one stretch = a quarter of the phase, at least 30 days)
 const rpAge=(q,jt,ti)=>{ const A=Math.max(30,0.25*(q.t[q.m-1]-q.t[0])), x=(jt-ti)/A; return x<0?0:x>1?1:x; };
 let rpKey='', rpVis=[], rpTickN=0, lastRp=0;
@@ -3753,7 +3764,7 @@ function rpParts(e){ if(e.paths) return e.paths; const P=[], q=[0,0,0], cD=[0,0,
     for(const g of wins){ const st=Math.max(1,Math.ceil(g.n/400)); for(let i=0;i<g.n;i+=st){ const jt=g.d[7*i]; if(i>0&&i<g.n-1&&!(jt>g.da&&jt<g.a)||!(jt<=cut)) continue; trjEval(f,jt,q); if(trjCorr(e,jt,cD)){ q[0]+=cD[0]; q[1]+=cD[1]; q[2]+=cD[2]; } tt.push(jt); rr.push(q[0],q[1],q[2]); } }
     const ord=Array.from(tt.keys()).sort((a,b)=>tt[a]-tt[b]), m=ord.length, t=new Float64Array(m), rel=new Float64Array(3*m);
     for(let k=0;k<m;k++){ t[k]=tt[ord[k]]; rel[3*k]=rr[3*ord[k]]; rel[3*k+1]=rr[3*ord[k]+1]; rel[3*k+2]=rr[3*ord[k]+2]; }
-    P.push({f,c:f.c,m,t,rel,sx:new Float64Array(3*m),rotAt:NaN,past:null,fut:null,role:null,key:'',seen:0}); }
+    P.push({f,c:f.c,m,t,rel,sx:new Float64Array(3*m),rotAt:NaN,past:null,key:'',seen:0}); }
   return e.paths=P; }
 function rpRot(q){ for(let i=0;i<q.m;i++){ toEqd(q.rel[3*i],q.rel[3*i+1],q.rel[3*i+2],tA); q.sx[3*i]=tA[0]*KM; q.sx[3*i+1]=tA[2]*KM; q.sx[3*i+2]=-tA[1]*KM; } q.rotAt=rotMs; }
 const rpT=[0,0,0];
@@ -3766,41 +3777,41 @@ const rpIsL=id=>!!probeById[id]&&probeById[id].type==='L';
 const rpCut=id=>rpIsL(id)?lArrJt(id):Infinity;
 let rpB0=null, rpB0jd=NaN;
 function rpBasisNow(jd){ if(!(Math.abs(jd-rpB0jd)<0.02)){ rpB0=synBasis(jd); rpB0jd=jd; } return rpB0; }
-function synOf(rel,jt,out){ const B=synBasis(jt-TDB_UTC), rx=rel[0]-B.embMinusE[0], ry=rel[1]-B.embMinusE[1], rz=rel[2]-B.embMinusE[2];
+function synOf(rel,jt,out){ const B=synBasis(jdOfJt(jt)), rx=rel[0]-B.embMinusE[0], ry=rel[1]-B.embMinusE[1], rz=rel[2]-B.embMinusE[2];
   out[0]=rx*B.x[0]+ry*B.x[1]+rz*B.x[2]; out[1]=rx*B.y[0]+ry*B.y[1]+rz*B.y[2]; out[2]=rx*B.z[0]+ry*B.z[1]+rz*B.z[2]; return out; }
 function synTo(B,sx,sy,sz,out){ out[0]=B.embMinusE[0]+sx*B.x[0]+sy*B.y[0]+sz*B.z[0]; out[1]=B.embMinusE[1]+sx*B.x[1]+sy*B.y[1]+sz*B.z[1]; out[2]=B.embMinusE[2]+sx*B.x[2]+sy*B.y[2]+sz*B.z[2]; return out; }
 function rpRotSyn(q,B0,jd){ const v=[0,0,0], w=[0,0,0];
   if(!q.syn){ q.syn=new Float64Array(3*q.m); for(let i=0;i<q.m;i++){ v[0]=q.rel[3*i]; v[1]=q.rel[3*i+1]; v[2]=q.rel[3*i+2]; synOf(v,q.t[i],w); q.syn[3*i]=w[0]; q.syn[3*i+1]=w[1]; q.syn[3*i+2]=w[2]; } }
   for(let i=0;i<q.m;i++){ synTo(B0,q.syn[3*i],q.syn[3*i+1],q.syn[3*i+2],w); toEqd(w[0],w[1],w[2],tA); q.sx[3*i]=tA[0]*KM; q.sx[3*i+1]=tA[2]*KM; q.sx[3*i+2]=-tA[1]*KM; }
   q.rotAt=rotMs; q.synAt=jd; }
-function rpDraw(e,hi,jt,syn){ const R=hi?RP_ROLE.hi:RP_ROLE.lo, P=rpParts(e), jdN=jt-TDB_UTC, B0=syn?rpBasisNow(jdN):null;
+function rpDraw(e,jt,syn){ const P=rpParts(e), jdN=jdOfJt(jt), B0=syn?rpBasisNow(jdN):null;
   for(const q of P){ const t=q.t, m=q.m;
-    if(!q.past){ const cap=m+2; q.past=fatLine(R.w,true,RPG,R.c,cap); q.fut=fatLine(R.w,false,RPG,R.c,cap,true); }
-    if(q.role!==R){ q.past.tint(R.c[0],R.c[1],R.c[2],R.w,R.op); q.fut.tint(R.c[0],R.c[1],R.c[2],R.w*0.85,R.op*0.55); q.role=R; q.key=''; }
+    if(!(jt>=t[0])) continue;   // this phase has not begun at the simulated instant: nothing flown yet
+    if(!q.past){ q.past=fatLine(RP_W,true,RPG,RP_C,m+2); q.past.tint(RP_C[0],RP_C[1],RP_C[2],RP_W,RP_OP); }
     if(syn&&q.c==='earth'){ if(q.synAt!==rpB0jd){ rpRotSyn(q,B0,rpB0jd); q.key=''; } }   // the frame turns about 1° a day: placed again when it has moved (only phases about the Earth: an older file about the Sun stays as it is)
     else if(!(Math.abs(rotMs-q.rotAt)<2.6e9)||q.synAt!==undefined){ rpRot(q); q.synAt=undefined; q.key=''; }   // first time, or the equator of date has moved on (30 days)
-    let idx=-1; if(jt>=t[0]){ if(jt>=t[m-1]) idx=m-1; else { let lo=0, hi2=m-1; while(hi2-lo>1){ const mid=(lo+hi2)>>1; if(t[mid]<=jt) lo=mid; else hi2=mid; } idx=lo; } }
-    const inside=jt>=t[0]&&jt<=t[m-1], key=idx+'|'+(hi?jt:inside&&idx<m-1?Math.round((jt-t[idx])/(t[idx+1]-t[idx])*20):0);
+    let idx=m-1; if(jt<t[m-1]){ let lo=0, hi2=m-1; while(hi2-lo>1){ const mid=(lo+hi2)>>1; if(t[mid]<=jt) lo=mid; else hi2=mid; } idx=lo; }
+    const inside=jt<=t[m-1], key=idx+'|'+jt;
     q.seen=rpTickN; rpVis.push(q);
-    if(key!==q.key){ q.key=key; const sx=q.sx; let ox=0, oy=0, oz=0, nx=0, ny=0, nz=0;
-      if(inside){ trjEval(q.f,jt,rpT); if(e.aux.length&&trjCorr(e,jt,cbD)){ rpT[0]+=cbD[0]; rpT[1]+=cbD[1]; rpT[2]+=cbD[2]; } toEqd(rpT[0],rpT[1],rpT[2],tA); nx=tA[0]*KM; ny=tA[2]*KM; nz=-tA[1]*KM; }
-      if(hi){ if(inside){ ox=nx; oy=ny; oz=nz; } else { const j=jt<t[0]?0:m-1; ox=sx[3*j]; oy=sx[3*j+1]; oz=sx[3*j+2]; } }
-      const A1=q.past, B1=q.fut; A1.begin(ox,oy,oz); B1.begin(ox,oy,oz);
-      let np=0; for(let i=0;i<=idx;i++) A1.set(np++,sx[3*i],sx[3*i+1],sx[3*i+2],hi?rpAge(q,jt,t[i]):null); if(inside&&idx>=0) A1.set(np++,nx,ny,nz,hi?0:null);
-      let nf=0; if(inside&&idx<m-1) B1.set(nf++,nx,ny,nz); for(let i=idx+1;i<m;i++) B1.set(nf++,sx[3*i],sx[3*i+1],sx[3*i+2]);
-      A1.commit(np); B1.commit(nf); A1.line.visible=np>=2; B1.line.visible=nf>=2; } } }
+    if(key!==q.key){ q.key=key; const sx=q.sx; let ox, oy, oz;
+      // origin of the line on the probe (inside the phase) or on the last point of the phase: exact near the place the camera looks at
+      if(inside){ trjEval(q.f,jt,rpT); if(e.aux.length&&trjCorr(e,jt,cbD)){ rpT[0]+=cbD[0]; rpT[1]+=cbD[1]; rpT[2]+=cbD[2]; } toEqd(rpT[0],rpT[1],rpT[2],tA); ox=tA[0]*KM; oy=tA[2]*KM; oz=-tA[1]*KM; }
+      else { ox=sx[3*idx]; oy=sx[3*idx+1]; oz=sx[3*idx+2]; }
+      const A1=q.past; A1.begin(ox,oy,oz);
+      let np=0; for(let i=0;i<=idx;i++) A1.set(np++,sx[3*i],sx[3*i+1],sx[3*i+2],rpAge(q,jt,t[i])); if(inside) A1.set(np++,ox,oy,oz,0);
+      A1.commit(np); A1.line.visible=np>=2; } } }
 function rpSelProbe(){ return sel&&sel.t==='probe'&&sel.p.type!=='des'&&sel.p.type!=='eph'?sel.p:null; }
-// every 250 ms: which paths are drawn (the selected one when «Percorso reale» is on, all when «Percorsi reali di tutte le sonde» is), and their geometry
-function rpTick(){ const jt=jtOf(jdOf(simMs)), sp=rpSelProbe(), showSel=$('chkReal').checked, all=$('chkRealAll').checked, prev=rpVis; rpVis=[]; rpTickN++;
-  for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1) continue; const isSel=!!sp&&sp.id===id, syn=rpIsL(id); if(isSel&&showSel) rpDraw(e,!sp.pre,jt,syn); else if(all) rpDraw(e,false,jt,syn); }   // a probe not launched yet: its path is drawn dimmed, all of it still to come
-  for(const q of prev) if(q.seen!==rpTickN){ q.past.line.visible=false; q.fut.line.visible=false; q.key=''; } }
-// every frame: lines follow their centre body, dashes keep a size on the screen
-function rpPlace(){ if(!rpVis.length) return; const dist=sel?camera.position.distanceTo(selPos):camera.position.distanceTo(controls.target), k=1/pxPerUnit(Math.max(dist,1e-6));
-  for(const q of rpVis){ bodyScene(q.c,tmpW); q.past.line.position.copy(tmpW).add(q.past.o); q.fut.line.position.copy(tmpW).add(q.fut.o); q.fut.mat.dashSize=7*k; q.fut.mat.gapSize=6*k; } }
+// every 250 ms: the path of the selected probe when «Percorso reale» is on, and its geometry
+function rpTick(){ const jt=jtOf(jdOf(simMs)), sp=rpSelProbe(), prev=rpVis; rpVis=[]; rpTickN++;
+  if(sp&&$('chkReal').checked){ const e=TRJ.by[sp.id]; if(e&&e.st===1) rpDraw(e,jt,rpIsL(sp.id)); }
+  for(const q of prev) if(q.seen!==rpTickN){ q.past.line.visible=false; q.key=''; } }
+// every frame: lines follow their centre body
+function rpPlace(){ for(const q of rpVis){ bodyScene(q.c,tmpW); q.past.line.position.copy(tmpW).add(q.past.o); } }
 function evScene(ev,out,syn){ bodyScene(ev.c,out); let r=ev.rel; if(syn&&ev.c==='earth'){ if(!ev.syn) ev.syn=synOf(ev.rel,ev.jd,[0,0,0]); r=synTo(rpBasisNow(jdOf(simMs)),ev.syn[0],ev.syn[1],ev.syn[2],[0,0,0]); } toEqd(r[0],r[1],r[2],tA); out.x+=tA[0]*KM; out.y+=tA[2]*KM; out.z-=tA[1]*KM; return out; }
-function rpEvents(){ let n=0; evList=[]; const sp=rpSelProbe(), showSel=$('chkReal').checked, all=$('chkRealAll').checked;
-  if(showSel||all) for(const id in TRJ.by){ const e=TRJ.by[id]; if(e.st!==1) continue; const hi=!!sp&&sp.id===id&&showSel; if(!hi&&!all) continue; const c=(hi?RP_ROLE.hi:RP_ROLE.lo).c, syn=rpIsL(id);
-    for(const ev of trjEvents(e)){ if(n>=EV_CAP) break; evScene(ev,tmpW,syn); evPos[3*n]=tmpW.x; evPos[3*n+1]=tmpW.y; evPos[3*n+2]=tmpW.z; evCol[3*n]=c[0]; evCol[3*n+1]=c[1]; evCol[3*n+2]=c[2]; evSz[n]=hi?5.5:3.8; evList.push({ev,hi,syn}); n++; } }
+function rpEvents(){ let n=0; evList=[]; const sp=rpSelProbe();
+  if(sp&&$('chkReal').checked){ const e=TRJ.by[sp.id]; if(e&&e.st===1){ const jt=jtOf(jdOf(simMs)), syn=rpIsL(sp.id);
+    for(const ev of trjEvents(e)){ if(n>=EV_CAP||ev.jd>jt) break;   // in order of time: only the events already passed, which sit on the drawn path
+      evScene(ev,tmpW,syn); evPos[3*n]=tmpW.x; evPos[3*n+1]=tmpW.y; evPos[3*n+2]=tmpW.z; evCol[3*n]=RP_C[0]; evCol[3*n+1]=RP_C[1]; evCol[3*n+2]=RP_C[2]; evSz[n]=5.5; evList.push({ev,hi:true,syn}); n++; } } }
   evGeo.attributes.position.needsUpdate=true; evGeo.attributes.color.needsUpdate=true; evGeo.attributes.size.needsUpdate=true; evGeo.setDrawRange(0,n); evPts.visible=n>0; }
 function rpFrame(now){ if(now-lastRp>250||rpKey===''){ lastRp=now; rpKey='x'; rpTick(); } rpPlace(); rpEvents(); }
 // names of the events of the selected probe, next to their marks (a click moves the clock to the event)
@@ -3829,7 +3840,7 @@ function htmlReale(p){ const e=TRJ.by[p.id]; if(!e||e.st!==1) return ''; const S
   if(e.dep){ s+='<dt>'+L2('Velocità di eccesso alla partenza','Excess speed at departure')+'<i>v∞</i></dt><dd>'+fmt(e.dep.vinf_kms,3)+'<u>km/s</u></dd><dt>'+L2('Energia di lancio','Launch energy')+'<i>C3</i></dt><dd>'+fmt(e.dep.c3_km2s2,2)+'<u>km²/s²</u></dd>'; }
   s+='</dl>';
   const evs=trjEvents(e); if(evs.length){ s+='<div class="sheet evl">'+evs.map(ev=>'<div class="row"><span>'+jd2(ev.jd)+'</span><span><button class="evgo" data-jd="'+ev.jd+'" title="'+esc(L2('Porta l\'orologio a questo istante','Move the clock to this moment')+(ev.kind==='cattura'?'. '+CATNOTE():''))+'">'+esc(evShort(ev))+'</button>'+(evDetail(ev).length?' <i>'+esc(evDetail(ev).join(' · '))+'</i>':'')+'</span></div>').join('')+'</div>'+(evs.some(x=>x.kind==='cattura')?'<p class="note">'+esc(CATNOTE())+'</p>':''); }
-  s+='<p class="note">'+L2('Posizioni dalle effemeridi JPL Horizons, con la curva di Hermite fra i punti del file (scarto sotto 1 km). ','Positions from the JPL Horizons ephemerides, with the Hermite curve between the points of the file (error under 1 km). ')+(isFinite(e.today)&&end>e.today?L2('Dopo il '+jd2(e.today)+' sono previsioni: cambiano con le prossime manovre. ','After '+jd2(e.today)+' the positions are predictions: they change with the next manoeuvres. '):'')+L2('Nella vista 3D il percorso è pieno fino all\'istante simulato e tratteggiato dopo.','In the 3D view the path is solid up to the simulated instant and dashed after it.')+'</p>';
+  s+='<p class="note">'+L2('Posizioni dalle effemeridi JPL Horizons, con la curva di Hermite fra i punti del file (scarto sotto 1 km). ','Positions from the JPL Horizons ephemerides, with the Hermite curve between the points of the file (error under 1 km). ')+(isFinite(e.today)&&end>e.today?L2('Dopo il '+jd2(e.today)+' sono previsioni: cambiano con le prossime manovre. ','After '+jd2(e.today)+' the positions are predictions: they change with the next manoeuvres. '):'')+L2('Nella vista 3D il percorso è disegnato fino all\'istante simulato; i sorvoli e gli arrivi che devono ancora avvenire sono nell\'elenco qui sopra.','In the 3D view the path is drawn up to the simulated instant; the flybys and arrivals still to come are in the list above.')+'</p>';
   const T=realTarget(p,e);
   if(T){ const I=idealTarget(T.k), row=(l,r,i,u,dd)=>(isFinite(r)||isFinite(i)?'<span class="l">'+l+'</span><span class="v">'+(isFinite(r)?fmt(r,dd)+'<u>'+u+'</u>':'—')+'</span><span class="v">'+(isFinite(i)?fmt(i,dd)+'<u>'+u+'</u>':'—')+'</span>':''), moon=T.k==='moon';
     s+='<p class="hd">'+L2('Reale e ideale','Real and ideal')+'</p><div class="cmp"><span></span><span class="h">'+L2('Reale','Real')+'</span><span class="h">'+L2('Ideale','Ideal')+'</span>'+
@@ -4339,7 +4350,7 @@ function createDesignFromSpec(spec,nm){
   if(!BODY[c]||parts.length<7) return null;
   const nums=parts.slice(1,7).map(Number);
   if(!nums.every(Number.isFinite)||!(nums[0]>0)||!(nums[1]>=0&&nums[1]<1)) return null;
-  const [a,e,incD,raanD,argpD,nuD]=nums, id='D'+(++desSeq), jt=jdOf(simMs)+TDB_UTC;
+  const [a,e,incD,raanD,argpD,nuD]=nums, id='D'+(++desSeq), jt=jtOf(jdOf(simMs));
   const p={id,type:'des',c,a,e:Math.max(1e-6,e),i:incD*D2R,Om:raanD*D2R,w:argpD*D2R,M0:nuToM(nuD*D2R,Math.max(1e-6,e)),nu0:nuD,t0:jt,
     name:String(nm||L2('Missione '+desSeq,'Mission '+desSeq)).slice(0,40),mis:c==='earth'?'eo':c==='sun'?'astro':'planet',cls:'mini'};
   const M=MISSIONS[p.mis]; p.mode=M[1]; p.acc=M[2]; p.slewA=0; p.slewT=0; p.life=5; p.rel=[0,0,0]; p.world=[0,0,0];
@@ -4606,7 +4617,7 @@ function updateOrbit(){
       }
       pOrb.commit(np); mapN=0; return;
     }
-    if(p.type==='eph'){ const K=probeOsc(p,jd0+TDB_UTC,null), a=K.q/Math.abs(1-K.e), T=K.e<1?TAU*Math.sqrt(a*a*a/K.mu)*1000:2*864e5, now=msOfJd(jd0), lo=Math.max(p.t0,now-T/2), hi=Math.min(p.t1,now+T/2), nF=ORB_F.length, q=[0,0,0];
+    if(p.type==='eph'){ const K=probeOsc(p,jtOf(jd0),null), a=K.q/Math.abs(1-K.e), T=K.e<1?TAU*Math.sqrt(a*a*a/K.mu)*1000:2*864e5, now=msOfJd(jd0), lo=Math.max(p.t0,now-T/2), hi=Math.min(p.t1,now+T/2), nF=ORB_F.length, q=[0,0,0];
       if(!(hi>lo)){ pOrb.commit(0); mapN=0; return; } ephAt(p,Math.max(p.t0,Math.min(p.t1,now)),q); toEqd(q[0],q[1],q[2],tD); pOrb.begin(tD[0]*KM,tD[2]*KM,-tD[1]*KM);
       for(let i=0;i<nF;i++){ const ms=lo+(hi-lo)*i/(nF-1); ephAt(p,ms,q); toEqd(q[0],q[1],q[2],tD); const g=(ms-now)/T; pOrb.set(i,tD[0]*KM,tD[2]*KM,-tD[1]*KM,g<0?1+g:g); }
       pOrb.commit(nF); mapN=0; return; }
@@ -4851,11 +4862,67 @@ const REAL_PROBE={ACE:['ace','ACE'],DSCOVR:['dscovr','DSCOVR'],SOHO:['soho','SOH
   VGR1:['voyager','Voyager'],VGR2:['voyager','Voyager'],ARTP1:['themis','THEMIS'],ARTP2:['themis','THEMIS'],APEX:['osirisrex','OSIRIS-REx']};
 function realShape(o){ if(!o) return null; if(o.t==='sat'){ const n=sats[o.i].name; for(const r of REAL_SAT) if(r[0].test(n)) return r; return null; } const r=REAL_PROBE[o.p.id]||(Array.isArray(o.p.model)?o.p.model:null); return r?[null,r[0],r[1]]:null; }
 const glb={};   // file → {st: 0 loading, 1 ready, -1 failed; obj; size}
+/* Faces lying in the same plane and covering each other. The materials are made two-sided below (DoubleSide), so two such
+   triangles fight for the same pixels and the surface flickers (z-fighting): a thin panel modelled with a front and a back face
+   in one plane, a duplicated face, or a box squashed flat when the model was simplified. A triangle wholly covered by other
+   triangles of the same mesh in its plane (either side) adds nothing to the picture, and is left out of the index. Coverage is
+   checked on 45 points spread over the triangle; the union of the faces kept is the same as before. */
+function dropCoveredFaces(root){ let cut=0;
+  root.traverse(n=>{ if(!n.isMesh||!n.geometry||!n.geometry.attributes.position||n.geometry.groups.length) return;
+    const g=n.geometry, pa=g.attributes.position, ix=g.index?g.index.array:null, nt=Math.floor((ix?ix.length:pa.count)/3); if(nt<2) return;
+    g.computeBoundingBox(); const L=g.boundingBox.max.distanceTo(g.boundingBox.min); if(!(L>0)) return;
+    const tol=1e-6*L, P=new Float64Array(9*nt), N=new Float64Array(3*nt), D=new Float64Array(nt), AX=new Uint8Array(nt), B=new Float64Array(4*nt), bk=new Map();
+    for(let t=0;t<nt;t++){ const o=9*t; for(let j=0;j<3;j++){ const v=ix?ix[3*t+j]:3*t+j; P[o+3*j]=pa.getX(v); P[o+3*j+1]=pa.getY(v); P[o+3*j+2]=pa.getZ(v); }
+      const ux=P[o+3]-P[o], uy=P[o+4]-P[o+1], uz=P[o+5]-P[o+2], wx=P[o+6]-P[o], wy=P[o+7]-P[o+1], wz=P[o+8]-P[o+2];
+      let nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx; const l=Math.hypot(nx,ny,nz); if(!(l>tol*L)){ D[t]=NaN; continue; }   // degenerate: left as it is
+      nx/=l; ny/=l; nz/=l; const a=Math.abs(nx)>=Math.abs(ny)&&Math.abs(nx)>=Math.abs(nz)?0:Math.abs(ny)>=Math.abs(nz)?1:2, sg=[nx,ny,nz][a]<0?-1:1;
+      N[3*t]=nx*sg; N[3*t+1]=ny*sg; N[3*t+2]=nz*sg; D[t]=N[3*t]*P[o]+N[3*t+1]*P[o+1]+N[3*t+2]*P[o+2]; AX[t]=a;
+      // bounding box in the plane, dropping the axis closest to the normal
+      const i0=(a+1)%3, i1=(a+2)%3; B[4*t]=Math.min(P[o+i0],P[o+3+i0],P[o+6+i0]); B[4*t+1]=Math.max(P[o+i0],P[o+3+i0],P[o+6+i0]); B[4*t+2]=Math.min(P[o+i1],P[o+3+i1],P[o+6+i1]); B[4*t+3]=Math.max(P[o+i1],P[o+3+i1],P[o+6+i1]);
+      const key=Math.round(N[3*t]*1e4)+','+Math.round(N[3*t+1]*1e4)+','+Math.round(N[3*t+2]*1e4)+'|', kd=Math.round(D[t]/(4*tol));
+      (bk.get(key+kd)||bk.set(key+kd,[]).get(key+kd)).push(t); }
+    const gone=new Uint8Array(nt), M=8;
+    const inside=(t,x,y)=>{ const o=9*t, a=AX[t], i0=(a+1)%3, i1=(a+2)%3, x0=P[o+i0], y0=P[o+i1], x1=P[o+3+i0], y1=P[o+3+i1], x2=P[o+6+i0], y2=P[o+6+i1];
+      const d=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0), b1=((x-x0)*(y2-y0)-(x2-x0)*(y-y0))/d, b2=((x1-x0)*(y-y0)-(x-x0)*(y1-y0))/d, e=-1e-9; return b1>=e&&b2>=e&&1-b1-b2>=e; };
+    for(const [key,ids] of bk){ if(ids.length<1) continue; const kd=+key.slice(key.indexOf('|')+1), base=key.slice(0,key.indexOf('|')+1);
+      const near=ids.concat(bk.get(base+(kd-1))||[],bk.get(base+(kd+1))||[]); if(near.length<2) continue;
+      // many faces in one plane (panels made of thousands of cells): a grid over the plane, so each face meets only its neighbours
+      let grid=null, cs=0; if(near.length>64){ for(const u of near) cs+=Math.max(B[4*u+1]-B[4*u],B[4*u+3]-B[4*u+2]); cs=Math.max(cs/near.length,tol*16); grid=new Map();
+        for(const u of near) for(let gx=Math.floor(B[4*u]/cs);gx<=Math.floor(B[4*u+1]/cs);gx++) for(let gy=Math.floor(B[4*u+2]/cs);gy<=Math.floor(B[4*u+3]/cs);gy++){ const c=gx+','+gy; (grid.get(c)||grid.set(c,[]).get(c)).push(u); } }
+      for(const t of ids){ const a=AX[t], i0=(a+1)%3, i1=(a+2)%3, o=9*t, cand=[]; let pool=near;
+        if(grid){ pool=new Set(); for(let gx=Math.floor(B[4*t]/cs);gx<=Math.floor(B[4*t+1]/cs);gx++) for(let gy=Math.floor(B[4*t+2]/cs);gy<=Math.floor(B[4*t+3]/cs);gy++){ const l=grid.get(gx+','+gy); if(l) for(const u of l) pool.add(u); } }
+        for(const u of pool) if(u!==t&&!gone[u]&&Math.abs(D[u]-D[t])<tol&&N[3*u]*N[3*t]+N[3*u+1]*N[3*t+1]+N[3*u+2]*N[3*t+2]>1-1e-6&&B[4*u]<=B[4*t+1]&&B[4*u+1]>=B[4*t]&&B[4*u+2]<=B[4*t+3]&&B[4*u+3]>=B[4*t+2]) cand.push(u);
+        if(!cand.length) continue; let all=true;
+        for(let p=0;p<=M&&all;p++) for(let q=0;q<=M-p&&all;q++){ const w0=(p+0.5)/(M+1.5), w1=(q+0.5)/(M+1.5), w2=1-w0-w1;   // points strictly inside the triangle
+          const x=w0*P[o+i0]+w1*P[o+3+i0]+w2*P[o+6+i0], y=w0*P[o+i1]+w1*P[o+3+i1]+w2*P[o+6+i1]; let hit=false; for(const u of cand) if(inside(u,x,y)){ hit=true; break; } if(!hit) all=false; }
+        if(all){ gone[t]=1; cut++; } } }
+    if(!cut) return; const keep=[]; for(let t=0;t<nt;t++) if(!gone[t]) keep.push(ix?ix[3*t]:3*t,ix?ix[3*t+1]:3*t+1,ix?ix[3*t+2]:3*t+2);
+    g.setIndex(new THREE.BufferAttribute(pa.count>65535?new Uint32Array(keep):new Uint16Array(keep),1)); });
+  return cut; }
+/* Solar array blankets drawn in one material for both faces. On the real wings the cells (dark blue) are on the side that
+   faces the Sun and the back is the bare Kapton substrate, amber (NASA, "Houston We Have a Podcast: Station Solar Arrays":
+   "two sides that are, like, blue and orange"). The face is told apart by its normal in the body axes of the model: the cells
+   are on the side facing dir (ISS: +x, the zenith side in the attitude held by the station, so that at local noon they face
+   the Sun). The cell colour is the median of the cell faces of the other NASA models of the site (LRO, Landsat 8, ICESat-2,
+   CALIPSO, Spitzer, Terra, JWST, Roman, TDRS); the back keeps the colour of the model. */
+const CELLS={iss:{mat:'ISS_SolarBlanket',dir:[1,0,0],col:[0.18,0.17,0.35]}};
+function solarFaces(root,spec){ root.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(), M=new THREE.Matrix4(), N3=new THREE.Matrix3(), n=V3(), D=V3(spec.dir[0],spec.dir[1],spec.dir[2]); let mat=null, faces=0;
+  root.traverse(o=>{ if(!o.isMesh||Array.isArray(o.material)||o.material.name!==spec.mat) return; const g=o.geometry, nr=g.attributes.normal; if(!nr) return;
+    mat=o.material; N3.getNormalMatrix(M.multiplyMatrices(inv,o.matrixWorld)); const c=new Float32Array(nr.count);
+    for(let i=0;i<nr.count;i++){ n.set(nr.getX(i),nr.getY(i),nr.getZ(i)).applyMatrix3(N3); const l=n.length(); if(l>0&&n.dot(D)/l>0.5){ c[i]=1; faces++; } }
+    g.setAttribute('cella',new THREE.BufferAttribute(c,1)); });
+  if(!mat) return 0;
+  const col=new THREE.Color(spec.col[0],spec.col[1],spec.col[2]);
+  mat.onBeforeCompile=sh=>{ sh.uniforms.cellCol={value:col};
+    sh.vertexShader='attribute float cella;\nvarying float vCella;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vCella=cella;');
+    sh.fragmentShader='uniform vec3 cellCol;\nvarying float vCella;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n  diffuseColor.rgb=mix(diffuseColor.rgb,cellCol,step(0.5,vCella));'); };
+  mat.customProgramCacheKey=()=>'cells'; mat.needsUpdate=true; return faces; }
 function loadShape(k){ let e=glb[k]; if(e) return e; e=glb[k]={st:0,obj:null,size:1};
   if(!THREE.GLTFLoader){ e.st=-1; return e; }
   new THREE.GLTFLoader().load('modelli/'+k+(STANDALONE?'.glb':'.json'),g=>{ /* the embedded viewer serves the same model as JSON with the data embedded */ const b=new THREE.Box3().setFromObject(g.scene), s=b.getSize(new THREE.Vector3()); e.size=Math.max(s.x,s.y,s.z);
     // without an environment map a fully metallic surface renders black: keep the colours, tone the metal down
     g.scene.traverse(n=>{ const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[]; for(const m of ms){ if(m.metalness>0.3) m.metalness=0.3; if(m.roughness<0.55) m.roughness=0.55; m.side=THREE.DoubleSide; } });
+    e.cut=dropCoveredFaces(g.scene); if(CELLS[k]) e.cells=solarFaces(g.scene,CELLS[k]);
     e.obj=g.scene; e.st=1;
     if(sel&&realShape(sel)&&realShape(sel)[1]===k){ glbFade=0; if(tween&&tween.isClose) tween.d1=Math.max(e.size*0.62*3.6e-6,3e-6); } },undefined,()=>{ e.st=-1; });
   return e; }
@@ -4863,6 +4930,15 @@ function loadShape(k){ let e=glb[k]; if(e) return e; e=glb[k]={st:0,obj:null,siz
 const nearScene=new THREE.Scene(), nearCam=new THREE.PerspectiveCamera(40,1,0.1,1000), nearG=new THREE.Group(), nearSun=new THREE.DirectionalLight(0xffffff,1.6), nearBody=new THREE.DirectionalLight(0xa9c8ff,0.25);
 nearScene.add(new THREE.AmbientLight(0xaab2bd,0.8)); /* kept high on purpose: the shape stays readable in eclipse too */ nearScene.add(nearSun); nearScene.add(nearBody); nearScene.add(nearG);
 let scMeshKey='', scSize=1, scReal='', nearOn=false, nearPx=0, glbFade=1, orbFade=1, curOffX=0;
+/* Light reflected by the central body onto the vehicle, as a fraction of the direct sunlight (the direct light has intensity 1,3):
+   irradiance from the planet on a plate facing the nadir, over the whole disc seen from the vehicle, with the local Sun elevation
+   of every point and the Bond albedo of the body (planetFlux, as in the thermal tool). Over the day side of the Earth at 420 km it is
+   about 0,26 × cos ψ; in eclipse it falls to the little light from the lit edge of the disc, and to zero beyond it. Recomputed 4 times a second. */
+let shineT=-1e9, shineV=0, shineC='';
+function bodyShine(){ const now=performance.now(); if(now-shineT<250&&shineC===env.c) return shineV; shineT=now;
+  if(shineC!==env.c){ shineC=env.c; nearBody.color.set(env.c==='earth'?0xa9c8ff:BODY[env.c]&&BODY[env.c].col||0xffffff); }
+  const rad=RAD[env.c], b=BODY[env.c]; if(!rad||!b||!(Math.hypot(env.r[0],env.r[1],env.r[2])>b.R)){ shineV=0; return 0; }
+  const f=planetFlux(b.R,env.r,env.nad,env.sun,rad.A,0,0,false,1).alb; shineV=isFinite(f)?f:0; return shineV; }
 function smoothS(a,b,x){ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }
 function meshKey(){ const r=realShape(sel); return scKey+'|'+(r?r[1]+(glb[r[1]]?glb[r[1]].st:''):''); }
 function buildScMesh(sc){
@@ -4907,7 +4983,7 @@ function renderNear(dt){
   nearCam.near=Math.max(0.02,dm-scSize*2); nearCam.far=dm+scSize*2;
   if(Math.abs(curOffX)>0.2) nearCam.setViewOffset(view.clientWidth,view.clientHeight,curOffX,0,view.clientWidth,view.clientHeight); else nearCam.clearViewOffset();
   nearCam.updateProjectionMatrix();
-  toS(env.sun[0],env.sun[1],env.sun[2],nearSun.position); nearSun.intensity=0.05+1.3*env.lit; toS(env.nad[0],env.nad[1],env.nad[2],nearBody.position); nearBody.intensity=env.c==='sun'?0:0.28;
+  toS(env.sun[0],env.sun[1],env.sun[2],nearSun.position); nearSun.intensity=0.05+1.3*env.lit; toS(env.nad[0],env.nad[1],env.nad[2],nearBody.position); nearBody.intensity=1.3*bodyShine();
   renderer.autoClear=false; renderer.clearDepth(); renderer.render(nearScene,nearCam); renderer.autoClear=true; nearOn=px>36;
 }
 function closeUp(durOv){ if(!sel) return; follow=true; const b=$('btnFollow'); if(b) b.setAttribute('aria-pressed','true'); beginFollowTween(Math.max(scSize*3.6e-6,3e-6),durOv||2.3); }
@@ -5274,7 +5350,7 @@ function evoRun(C,el,jd0,years,onProg){ const st=kepToMee(el.a,el.e,el.i,el.O,el
 // Mean elements of the selected object now, in its body's equatorial frame: TLE mean elements (SGP4 secular drift to now) or the design.
 function evoStart(o,jd){ if(o.t==='sat'){ const r=sats[o.i].rec, mu=398600.8, n=r.no/60, a=Math.cbrt(mu/(n*n)), dt=(jd-(r.jdsatepoch+(r.jdsatepochF||0)))*86400, e=r.ecco, i=r.inclo, pp=a*(1-e*e), k=1.5*1.08262998905e-3*(6378.135/pp)*(6378.135/pp)*n, si=Math.sin(i);
     return {c:'earth',a,e,i,O:r.nodeo-k*Math.cos(i)*dt,w:r.argpo+k*(2-2.5*si*si)*dt}; }
-  const p=o.p; if(p.type!=='des') return null; const K=probeOsc(p,jd+TDB_UTC,null,{}); return {c:p.c,a:K.q/(1-K.e),e:K.e,i:K.i,O:K.O,w:K.w}; }
+  const p=o.p; if(p.type!=='des') return null; const K=probeOsc(p,jtOf(jd),null,{}); return {c:p.c,a:K.q/(1-K.e),e:K.e,i:K.i,O:K.O,w:K.w}; }
 // Direct numerical integration (Cowell, RK4 with a fixed step) with the same accelerations: the check of the averaged propagation.
 function evoCowell(C,r,v,jd,days,step,every){ C.exact=true; const y=[r[0],r[1],r[2],v[0],v[1],v[2]], k=[[],[],[],[]], tmp=[0,0,0,0,0,0], a=[0,0,0], out=[];
   const der=(s,t,d)=>{ evoThird(C,t); evoAcc(C,s[0],s[1],s[2],s[3],s[4],s[5],t,a); const rm=Math.hypot(s[0],s[1],s[2]), g=-C.mu/(rm*rm*rm); d[0]=s[3]; d[1]=s[4]; d[2]=s[5]; d[3]=g*s[0]+a[0]; d[4]=g*s[1]+a[1]; d[5]=g*s[2]+a[2]; return d; };
@@ -5452,7 +5528,7 @@ function buildDesignList(){ const box=$('desRows'); box.textContent='';
   if(!designs.length){ const d=document.createElement('div'); d.className='none'; d.textContent='Nessuna missione. Creane una, oppure parti dall\'orbita di un satellite (pagina Orbita).'; box.appendChild(d); return; }
   for(const p of designs){ const b=document.createElement('button'), dot=document.createElement('span'), n=document.createElement('span'), i=document.createElement('span'); dot.className='dot'; dot.style.setProperty('--c','var(--mg)'); n.className='nm'; n.textContent=p.name; i.className='id'; i.textContent=BODY[p.c].name; b.appendChild(dot); b.appendChild(n); b.appendChild(i); b.onclick=()=>select({t:'probe',p}); box.appendChild(b); } }
 function newDesign(src){
-  const id='D'+(++desSeq), jt=jdOf(simMs)+TDB_UTC; let p;
+  const id='D'+(++desSeq), jt=jtOf(jdOf(simMs)); let p;
   // a satellite: SGP4 mean elements of now (the design's model has only the secular J2 terms, so it needs mean elements to keep the right
   // period); a probe: osculating elements of its model, in the frame of the elements. Undefined node or periapsis: see elementsFull.
   if(src){ let c, el; if(src.t==='sat'){ const rec=sats[src.i].rec, M=sgp4Mean(rec,(jdOf(simMs)-rec.jdsatepoch)*1440); c='earth'; if(!M) return; el={a:M.a,e:Math.max(1e-6,M.e),i:M.i,O:M.O,w:M.w,nu:nuFromM(M.M,Math.max(1e-6,M.e))}; }
@@ -5479,7 +5555,7 @@ function htmlMissione(p){ const b=BODY[p.c], mode=p.inMode||'quote', opt=(o,cur)
   else fields='<div class="form">'+num('mHp','Quota di pericentro, km',R(p.a*(1-p.e)-b.R))+num('mHa','Quota di apocentro, km',R(p.a*(1+p.e)-b.R))+ang+'</div>';
   return '<div class="form wide"><label for="mName">Nome</label><input id="mName" type="text" maxlength="40" value="'+esc(p.name)+'"><label for="mBody">Corpo centrale</label><select id="mBody">'+NAV.map(k=>'<option value="'+k+'"'+(k===p.c?' selected':'')+'>'+BODY[k].name+'</option>').join('')+'</select></div>'+
   '<p class="hd">Orbita</p><div class="form wide"><label for="mIn">Dati che inserisci</label><select id="mIn"><option value="quote"'+(mode==='quote'?' selected':'')+'>quote e angoli</option><option value="kep"'+(mode==='kep'?' selected':'')+'>elementi kepleriani</option><option value="rv"'+(mode==='rv'?' selected':'')+'>vettore di stato r, v</option>'+(p.c==='earth'?'<option value="tle"'+(mode==='tle'?' selected':'')+'>TLE</option>':'')+'</select>'+
-  '<label for="mEp">Epoca, UTC</label><input id="mEp" type="datetime-local" step="1" value="'+new Date(msOfJd(p.t0-TDB_UTC)).toISOString().slice(0,19)+'"></div>'+
+  '<label for="mEp">Epoca, UTC</label><input id="mEp" type="datetime-local" step="1" value="'+new Date(utcMsOfJt(p.t0)).toISOString().slice(0,19)+'"></div>'+
   '<div class="chips" id="mPre" style="margin-top:0">'+desPresets(p.c).map((x,i)=>'<button class="chip" data-i="'+i+'">'+x[0]+'</button>').join('')+'<button class="chip" id="mNow">Epoca = adesso</button></div>'+fields+'<p class="note warn" id="mErr"></p><p class="note" id="mDer"></p>'+
   '<p class="hd">Scopo e requisiti</p><div class="form wide"><label for="mMis">Scopo</label><select id="mMis">'+opt(MISSIONS,p.mis)+'</select><label for="mMode">Puntamento</label><select id="mMode"><option value="nadir"'+(p.mode==='nadir'?' selected':'')+'>nadir, verso il corpo</option><option value="inerziale"'+(p.mode==='inerziale'?' selected':'')+'>inerziale, verso le stelle</option></select><label for="mCls">Classe del veicolo</label><select id="mCls">'+opt(CLS,p.cls)+'</select></div>'+
   '<div class="form">'+num('mAcc','Precisione di puntamento, °',p.acc)+num('mSA','Manovra: angolo, °',p.slewA)+num('mST','Manovra: tempo, s',p.slewT)+num('mLife','Vita operativa, anni',p.life)+'</div>'+
@@ -5488,7 +5564,7 @@ function htmlMissione(p){ const b=BODY[p.c], mode=p.inMode||'quote', opt=(o,cur)
 function wireMissione(p){
   const b=()=>BODY[p.c], val=id=>parseFloat($(id).value), err=t=>set('mErr',t||'');
   const applied=(rerender)=>{ desInfo(p); setProbes(); saveDesigns(); prof=null; adcsAt=0; lastOrb=0; $('tagSel').textContent=p.name; att.mode=p.mode==='inerziale'?'inert':'nadir'; resetAtt(); if(rerender) renderDetail(); computeSel(); frameSelection(false); updateSelState(); };
-  const epoch=()=>{ const v=$('mEp').value, ms=v?Date.parse(v+(v.length===16?':00':'')+'Z'):NaN; return isFinite(ms)?jdOf(ms)+TDB_UTC:p.t0; };
+  const epoch=()=>{ const v=$('mEp').value, ms=v?Date.parse(v+(v.length===16?':00':'')+'Z'):NaN; return isFinite(ms)?jtOf(jdOf(ms)):p.t0; };
   const setEl=(a,e,i,Om,w,nuDeg,rer)=>{ if(!(e>=0&&e<1)||!(a*(1-e)>b().R)){ err('Orbita non valida: deve essere chiusa (e < 1) e con il pericentro sopra la superficie di '+b().name+'.'); return; } if(!(i>=0&&i<=Math.PI)){ err('L\'inclinazione deve stare fra 0° e 180°.'); return; }
     err(''); p.a=a; p.e=Math.max(1e-6,e); p.i=i; p.Om=Om; p.w=w; p.nu0=nuDeg; p.M0=nuToM(nuDeg*D2R,p.e); p.t0=epoch(); applied(!!rer); };
   const mode=p.inMode||'quote';
@@ -5500,13 +5576,13 @@ function wireMissione(p){
       const f=elementsFull(r,v,b().gm); setEl(f.a,f.e,f.i,f.O,f.w,f.nu*R2D); }; ['mR0','mR1','mR2','mV0','mV1','mV2'].forEach(id=>$(id).onchange=go); }
   else { $('mTleGo').onclick=()=>{ const L=$('mTle').value.split(/\r?\n/).map(x=>x.trim()), l1=L.find(x=>/^1 /.test(x)), l2=L.find(x=>/^2 /.test(x)); let rec=null; try{ rec=l1&&l2?satellite.twoline2satrec(l1,l2):null; }catch(e){ rec=null; }
       if(!rec||rec.error||!(rec.no>0)){ err('Non riconosco un TLE valido: servono la riga 1 e la riga 2.'); return; } const n=rec.no/60, a=Math.cbrt(MU_E/(n*n)), e=Math.max(1e-6,rec.ecco);
-      if(!(a*(1-e)>RE)){ err('Il TLE descrive un\'orbita con il perigeo sotto la superficie.'); return; } err(''); p.a=a; p.e=e; p.i=rec.inclo; p.Om=rec.nodeo; p.w=rec.argpo; p.M0=rec.mo; p.nu0=nuFromM(rec.mo,e)*R2D; p.t0=rec.jdsatepoch+TDB_UTC; p.inMode='kep'; applied(true); }; }
+      if(!(a*(1-e)>RE)){ err('Il TLE descrive un\'orbita con il perigeo sotto la superficie.'); return; } err(''); p.a=a; p.e=e; p.i=rec.inclo; p.Om=rec.nodeo; p.w=rec.argpo; p.M0=rec.mo; p.nu0=nuFromM(rec.mo,e)*R2D; p.t0=jtOf(rec.jdsatepoch); p.inMode='kep'; applied(true); }; }
   $('mIn').onchange=()=>{ p.inMode=$('mIn').value; saveDesigns(); renderDetail(); updateSelState(); };
   $('mEp').onchange=()=>{ const t=epoch(); if(t!==p.t0){ p.t0=t; applied(false); } };
-  $('mNow').onclick=()=>{ p.t0=jdOf(simMs)+TDB_UTC; applied(true); };
+  $('mNow').onclick=()=>{ p.t0=jtOf(jdOf(simMs)); applied(true); };
   $('mName').onchange=()=>{ const v=$('mName').value.trim(); if(v){ p.name=v.slice(0,40); applied(true); } else $('mName').value=p.name; };
-  $('mBody').onchange=()=>{ const c=$('mBody').value, nb=BODY[c], hp=Math.max(100,Math.round(nb.R*0.08/50)*50); p.c=c; p.a=c==='sun'?AU:nb.R+(c==='earth'?700:hp); p.e=1e-5; p.i=(c==='earth'?ssoInc(p.a,c):c==='sun'?0:90)*D2R; p.Om=p.w=p.M0=p.nu0=0; p.t0=jdOf(simMs)+TDB_UTC; if(p.inMode==='tle') p.inMode='quote'; desInfo(p); setProbes(); saveDesigns(); setCentre(c,true); applied(true); };
-  $('mPre').querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{ const s=desPresets(p.c)[+x.dataset.i], rp=b().R+s[1], ra=b().R+s[2]; p.a=(rp+ra)/2; p.e=Math.max(1e-6,(ra-rp)/(ra+rp)); p.i=(s[3]==='sso'?ssoInc(p.a,p.c):s[3])*D2R; p.w=s[4]*D2R; p.Om=0; p.nu0=0; p.M0=0; p.t0=jdOf(simMs)+TDB_UTC; applied(true); });
+  $('mBody').onchange=()=>{ const c=$('mBody').value, nb=BODY[c], hp=Math.max(100,Math.round(nb.R*0.08/50)*50); p.c=c; p.a=c==='sun'?AU:nb.R+(c==='earth'?700:hp); p.e=1e-5; p.i=(c==='earth'?ssoInc(p.a,c):c==='sun'?0:90)*D2R; p.Om=p.w=p.M0=p.nu0=0; p.t0=jtOf(jdOf(simMs)); if(p.inMode==='tle') p.inMode='quote'; desInfo(p); setProbes(); saveDesigns(); setCentre(c,true); applied(true); };
+  $('mPre').querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{ const s=desPresets(p.c)[+x.dataset.i], rp=b().R+s[1], ra=b().R+s[2]; p.a=(rp+ra)/2; p.e=Math.max(1e-6,(ra-rp)/(ra+rp)); p.i=(s[3]==='sso'?ssoInc(p.a,p.c):s[3])*D2R; p.w=s[4]*D2R; p.Om=0; p.nu0=0; p.M0=0; p.t0=jtOf(jdOf(simMs)); applied(true); });
   $('mMis').onchange=()=>{ p.mis=$('mMis').value; const M=MISSIONS[p.mis]; p.mode=M[1]; p.acc=M[2]; p.slewA=M[3]; p.slewT=M[4]; applied(true); };
   $('mMode').onchange=()=>{ p.mode=$('mMode').value; applied(false); };
   $('mCls').onchange=()=>{ p.cls=$('mCls').value; const e=SC_EDIT['p'+p.id]; if(e){ ['m','a','b','c','pw','pl','ox','oy','oz'].forEach(k=>delete e[k]); if(!Object.keys(e).length) delete SC_EDIT['p'+p.id]; } applied(false); };
@@ -6255,7 +6331,7 @@ const TOUR=[
 $('btnFilters').onclick=()=>{ const o=$('left').classList.toggle('open'); $('btnFilters').setAttribute('aria-expanded',String(o)); };
 $('btnSee').onclick=()=>{ $('left').classList.remove('open'); $('btnFilters').setAttribute('aria-expanded','false'); };   // phone: close the panel and look at the satellites that pass
 $('chkTrack').onchange=()=>{ trk.line.visible=!!sel&&sel.t==='sat'&&$('chkTrack').checked; pTrk.line.visible=!!sel&&sel.t==='probe'&&sel.p.type!=='L'&&sel.p.c!=='sun'&&$('chkTrack').checked; lastOrb=0; };
-$('chkReal').onchange=$('chkRealAll').onchange=()=>{ rpKey=''; };
+$('chkReal').onchange=()=>{ rpKey=''; };
 $('chkMap').onchange=()=>{ lastOrb=0; if(!$('chkMap').checked) $('map2').hidden=true; };
 $('chkAxes').onchange=()=>{ axes.visible=$('chkAxes').checked; ['tagX','tagY','tagZ'].forEach(i=>$(i).hidden=!axes.visible); };
 $('btnData').onclick=()=>{ labMenuClose(); const p=$('pop'); p.hidden=!p.hidden; $('btnData').setAttribute('aria-expanded',String(!p.hidden)); };
@@ -6427,7 +6503,7 @@ function opmToDesign(text,fname){ const P=/^\s*</.test(text)?xmlParse(text,'opm'
   if(c==='earth'){ rf=toEqd(q.r[0],q.r[1],q.r[2],[0,0,0]); vf=toEqd(q.v[0],q.v[1],q.v[2],[0,0,0]); } else if(c==='sun'){ const ce=Math.cos(EPS0), se=Math.sin(EPS0); rf=[q.r[0],q.r[1]*ce+q.r[2]*se,-q.r[1]*se+q.r[2]*ce]; vf=[q.v[0],q.v[1]*ce+q.v[2]*se,-q.v[1]*se+q.v[2]*ce]; }
   else { const B=BODY[c].basis, d=(u,w)=>u[0]*w[0]+u[1]*w[1]+u[2]*w[2]; rf=[d(q.r,B[0]),d(q.r,B[1]),d(q.r,B[2])]; vf=[d(q.v,B[0]),d(q.v,B[1]),d(q.v,B[2])]; }
   const el=elementsFull(rf,vf,BODY[c].gm); if(!(el.e<1)||!(el.a*(1-el.e)>BODY[c].R)) return 'orbita aperta o sotto la superficie: non diventa una missione';
-  const id='D'+(++desSeq), p={id,type:'des',c,a:el.a,e:Math.max(1e-6,el.e),i:el.i,Om:el.O,w:el.w,nu0:el.nu*R2D,M0:nuToM(el.nu,Math.max(1e-6,el.e)),t0:jdOf(ms)+TDB_UTC,name:String(kv.OBJECT_NAME||fname).slice(0,40),mis:c==='earth'?'eo':c==='sun'?'astro':'planet',cls:'mini',inMode:'kep'};
+  const id='D'+(++desSeq), p={id,type:'des',c,a:el.a,e:Math.max(1e-6,el.e),i:el.i,Om:el.O,w:el.w,nu0:el.nu*R2D,M0:nuToM(el.nu,Math.max(1e-6,el.e)),t0:jtOf(jdOf(ms)),name:String(kv.OBJECT_NAME||fname).slice(0,40),mis:c==='earth'?'eo':c==='sun'?'astro':'planet',cls:'mini',inMode:'kep'};
   if(isFinite(parseFloat(kv.MASS))){ SC_EDIT['p'+id]={m:parseFloat(kv.MASS)}; if(isFinite(parseFloat(kv.DRAG_COEFF))) SC_EDIT['p'+id].cd=parseFloat(kv.DRAG_COEFF); }
   const M=MISSIONS[p.mis]; p.mode=M[1]; p.acc=M[2]; p.slewA=0; p.slewT=0; p.life=5; p.rel=[0,0,0]; p.world=[0,0,0]; desInfo(p); designs.push(p); setProbes(); saveDesigns(); tab='missione'; select({t:'probe',p}); return ''; }
 // the satellite of the catalogue an imported file refers to: international designator, NORAD number or name
@@ -7189,7 +7265,7 @@ function orbRgt(){ const M=meanElNow(), c=M.c, b=BODY[c], g=id=>parseFloat($(id)
 function orbFrozen(){ const M=meanElNow(), c=M.c, b=BODY[c], fr=frozenOf(c,M.a,M.i), box=$('oFrK'); if(!box||!fr) return;
   box.innerHTML=row('Semiasse e inclinazione di adesso','','oF1','')+row('Eccentricità congelata','e','oF2','')+row('Argomento del pericentro','ω','oF3','°')+row('Quote di pericentro e apocentro','','oF4','km')+row('Eccentricità e ω di adesso','','oF5','');
   set('oF1',fmt(M.a,1)+' km · '+fmt(M.i*R2D,3)+'°'); set('oF2',fmt(fr.e,6)); set('oF3',fmt(fr.w*R2D,0)); set('oF4',fmt(M.a*(1-fr.e)-b.R,1)+' · '+fmt(M.a*(1+fr.e)-b.R,1)); set('oF5',fmt(M.e,6)+' · '+(isFinite(M.w)?fmt(M.w*R2D,1)+'°':'—')); }
-function orbApply(p,a,e,i,w){ p.a=a; p.e=Math.max(1e-6,e); p.i=i; if(w!=null) p.w=w; p.M0=nuToM((p.nu0||0)*D2R,p.e); p.t0=jdOf(simMs)+TDB_UTC; desInfo(p); setProbes(); saveDesigns(); prof=null; adcsAt=0; lastOrb=0; resetAtt(); renderDetail(); computeSel(); updateSelState(); }
+function orbApply(p,a,e,i,w){ p.a=a; p.e=Math.max(1e-6,e); p.i=i; if(w!=null) p.w=w; p.M0=nuToM((p.nu0||0)*D2R,p.e); p.t0=jtOf(jdOf(simMs)); desInfo(p); setProbes(); saveDesigns(); prof=null; adcsAt=0; lastOrb=0; resetAtt(); renderDetail(); computeSel(); updateSelState(); }
 function wireOrb(){ if($('oBeta')) $('oBeta').onclick=orbBeta; if($('oRgt')) $('oRgt').onclick=orbRgt; orbFrozen();
   if($('oSso')) $('oSso').onchange=()=>{ $('oI').disabled=$('oSso').checked; }; if($('oI')&&$('oSso')) $('oI').disabled=$('oSso').checked;
   const p=sel.t==='probe'&&sel.p.type==='des'?sel.p:null;
@@ -7476,7 +7552,7 @@ ING_PAGES.cong={html:htmlCong,wire:wireCong};
 const ING_API={planetFlux,orbitSamples,betaOf,lnkBudget,lookFrom,STATIONS,powCos,startState,temeToEqj,eqjToTeme,forceJob,motRun,needField,fieldNow};
 /* ================= fine strumenti di ingegneria ================= */
 
-window.atlante={trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1)};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
+window.atlante={trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,bodyShine,get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
   state:()=>({simMs,N,follow,centre,sel:sel?(sel.t==='sat'?sats[sel.i].norad:sel.p.id):null,pr:renderer.getPixelRatio(),cam:camera.position.length(),P:probes.length}),setTime:ms=>{ simMs=ms; liveLock=false; },
   /* inside of the catalogue filters, for the tests */ filtri:{QK,RG,tr,calcDyn,applyFilter,propagateAll,select:i=>select(i===null?null:{t:'sat',i}),setSim:ms=>{ simMs=ms; },get simMs(){return simMs;},get N(){return N;},get alive(){return alive;},get vis(){return vis;},get sizes(){return sizes;},get ssoA(){return ssoA;},get satCat(){return satCat;},get tdepOn(){return tdepOn;},get ACT(){return ACT;},get p0(){return p0;},get v0(){return v0;},get MISF(){return MISF;},get byNorad(){return byNorad;}}};
 })();

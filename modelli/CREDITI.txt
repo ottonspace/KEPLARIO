@@ -4,6 +4,7 @@ Credito: NASA 3D Resources, NASA (https://github.com/nasa/NASA-3D-Resources). Ma
 negli Stati Uniti (linee guida: https://www.nasa.gov/nasa-brand-center/images-and-media/). Nessun sostegno da parte della NASA o di altri enti.
 Modifiche: compressione Draco rimossa, scala in metri, assi dell'app, geometria alleggerita, texture in WebP (strumenti/modelli/prepara.mjs).
 Nel modello della ISS sono stati tolti 7 elementi staccati dalla stazione (dischi di circa 13 m a circa 80 m dal corpo, nodi bendedtru1-3, bendedtrus, pCylinder1, 2, 8), che non fanno parte del veicolo.
+Nel modello della ISS tre ali dei pannelli solari schiacciate dalla semplificazione (fronte e retro nello stesso piano, o triangoli storti) sono state rifatte come copia spostata di un'ala sana dello stesso lato, identica a quella del modello originale (strumenti/modelli/ripara_ali_iss.mjs).
 Condizioni complete e avvertenze su insegne e parti di terzi: LICENZE.txt, sezione 5.
 
 File del sito | cartella e file originale nella raccolta NASA 3D Resources
