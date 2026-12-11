@@ -3138,7 +3138,12 @@ if(!A||!window.THREE||!window.satellite){ $('loadingMsg').textContent='Non riesc
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true}); }
 catch(e){ $('loadingMsg').textContent='Questo browser non riesce ad avviare la grafica 3D (WebGL).'; return; }
-renderer.setClearColor(0x000000,1);
+renderer.setClearColor(0x000000,1); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // used only by the Sun of the close view (renderNear)
+/* The models draw both sides of every face (thin wings and radiators are one sheet), so the normal of a lit face can point away from the
+   Sun. The normal offset of the shadow lookup is turned toward the Sun: the third row of the shadow matrix is the gradient of the depth,
+   which points away from the light. Without this a sheet lit on its back shadows itself. Only shaders with shadows use the chunk. */
+THREE.ShaderChunk.shadowmap_vertex=THREE.ShaderChunk.shadowmap_vertex.replace('shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias, 0 );',
+  'shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * ( dot( shadowWorldNormal, vec3( directionalShadowMatrix[ i ][ 0 ][ 2 ], directionalShadowMatrix[ i ][ 1 ][ 2 ], directionalShadowMatrix[ i ][ 2 ][ 2 ] ) ) > 0.0 ? - 1.0 : 1.0 ) * directionalLightShadows[ i ].shadowNormalBias, 0 );');
 // If the graphics card drops the 3D context (little video memory, many 3D models, a driver reset) the view stays black for good:
 // wait a moment for the browser to give it back, otherwise reload the page on the same object (the address keeps it).
 let glLost=0;
@@ -5094,6 +5099,11 @@ function loadShape(k){ let e=glb[k]; if(e) return e; e=glb[k]={st:0,obj:null,siz
 // Close view: the vehicle is drawn in a second pass with the camera position taken relative to it, in metres, so that a 10 m object stays sharp at any distance from the origin.
 const nearScene=new THREE.Scene(), nearCam=new THREE.PerspectiveCamera(40,1,0.1,1000), nearG=new THREE.Group(), nearSun=new THREE.DirectionalLight(0xffffff,1.6), nearBody=new THREE.DirectionalLight(0xa9c8ff,0.25);
 nearScene.add(new THREE.AmbientLight(0xaab2bd,0.8)); /* kept high on purpose: the shape stays readable in eclipse too */ nearScene.add(nearSun); nearScene.add(nearBody); nearScene.add(nearG);
+/* Shadows of the vehicle on itself (truss on the wings, antennas on the body) from the true direction of the Sun, with parallel rays as
+   in the surface tables (self-shadowing): one more pass of the model into a 2048 × 2048 depth map, made only when the model fills a
+   good part of the view (at least 12 % of its height) and the Sun is not hidden. The orthographic camera of the shadow is fitted to the
+   sphere around the model in its pose, so a texel is about 1/1000 of the vehicle (6 cm on the ISS). */
+nearSun.shadow.mapSize.set(2048,2048); nearScene.add(nearSun.target); const nearBox=new THREE.Box3(), nearSph=new THREE.Sphere(), nearU=V3();
 let scMeshKey='', scSize=1, scReal='', nearOn=false, nearPx=0, glbFade=1, orbFade=1, curOffX=0;
 // Joints of the model that follow the Sun (ISS: SARJ about the truss axis z, BGA about the axis of each wing), with the same angles as Motore.supArtic
 const scJoints=[], jS=[0,0,0];
@@ -5134,6 +5144,7 @@ function buildScMesh(sc){
       scSize=Math.max(sc.a,sc.b,sc.c+2*sc.pl,sc.pw)*0.62+Math.max(sc.a,sc.b,sc.c)*0.38;
     }
   }
+  nearG.traverse(n=>{ if(n.isMesh){ n.castShadow=true; n.receiveShadow=true; } });
   scMeshKey=meshKey(); const cap=$('inset').querySelector('.it'), t='Assetto del veicolo'+(scReal?' · modello NASA':e&&e.st===0?' · carico il modello':''); if(cap.textContent!==t) cap.textContent=t;
 }
 function syncScMesh(sc){ const r=realShape(sel); if(r) loadShape(r[1]); if(scMeshKey!==meshKey()) buildScMesh(sc); }
@@ -5153,6 +5164,11 @@ function renderNear(dt){
   if(Math.abs(curOffX)>0.2) nearCam.setViewOffset(view.clientWidth,view.clientHeight,curOffX,0,view.clientWidth,view.clientHeight); else nearCam.clearViewOffset();
   nearCam.updateProjectionMatrix();
   toS(env.sun[0],env.sun[1],env.sun[2],nearSun.position); nearSun.intensity=0.05+1.3*env.lit; toS(env.nad[0],env.nad[1],env.nad[2],nearBody.position); nearBody.intensity=1.3*bodyShine();
+  const shOn=px>0.12*view.clientHeight&&env.lit>0.02&&alpha>0.999; nearSun.castShadow=shOn; nearSun.target.position.set(0,0,0);
+  if(shOn){ nearG.updateMatrixWorld(true); nearBox.setFromObject(nearG); nearBox.getBoundingSphere(nearSph); const R=Math.max(nearSph.radius,0.05), c=nearSph.center, sc=nearSun.shadow.camera;
+    nearU.copy(nearSun.position).normalize(); nearSun.target.position.copy(c); nearSun.position.copy(c).addScaledVector(nearU,2*R);   // same direction, the camera 2R from the centre
+    sc.left=sc.bottom=-R; sc.right=sc.top=R; sc.near=0.5*R; sc.far=3.5*R; sc.updateProjectionMatrix();
+    nearSun.shadow.bias=-1e-4; nearSun.shadow.normalBias=3*R/2048; }   // normal offset 1.5 texels, toward the Sun (shadowmap_vertex above); small depth bias
   renderer.autoClear=false; renderer.clearDepth(); renderer.render(nearScene,nearCam); renderer.autoClear=true; nearOn=px>36;
 }
 function closeUp(durOv){ if(!sel) return; follow=true; const b=$('btnFollow'); if(b) b.setAttribute('aria-pressed','true'); beginFollowTween(Math.max(scSize*3.6e-6,3e-6),durOv||2.3); }
