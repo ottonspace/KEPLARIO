@@ -2340,8 +2340,49 @@ function sunFraction(rm,dd,d,Rb){ const a=Math.asin(Math.min(1,R_SUN/d)), b=Math
   const x=(c*c+a*a-b*b)/(2*c), y=Math.sqrt(Math.max(0,a*a-x*x)); return 1-(a*a*Math.acos(Math.max(-1,Math.min(1,x/a)))+b*b*Math.acos(Math.max(-1,Math.min(1,(c-x)/b)))-c*y)/(Math.PI*a*a); }
 
 /* ---------- surface tables of the real shape (see strumenti/modelli/superfici.mjs) ---------- */
-const supO=new Float64Array(16);
-function supAt(e,x,y,z,o){ const fi=Math.acos(Math.max(-1,Math.min(1,z)))/Math.PI*e.nt, ph=Math.atan2(y,x), fj=(ph<0?ph+TAU:ph)/TAU*e.np, np=e.np, d=e.d;
+const supO=new Float64Array(16), supQ=new Float64Array(16), supW=[];
+/* Moving parts (ISS: the SARJ and BGA joints of the solar arrays, strumenti/modelli/giunti_iss.mjs). e.pm holds the table of what does not
+   move (fis), the table of every moving part in its own axes (SARJ: turns about z; BGA: about y, child of its SARJ) and the anchors.
+   The parts are turned to the pose of the joints and summed: R0 → R R0 + A t, N → R N, Q → R Q + t × R N (R, t: part → body).
+   The joints follow the Sun as in «autotrack»: with the Sun along ŝ (body axes) the SARJ turns by α = atan2(ŝy, ŝx) and every BGA by
+   γ = −asin(ŝz), so the cell side of the wings (+x) faces ŝ exactly (supArtic). The sum leaves out the shadow of one part on another:
+   the anchors hold that correction, exact (whole model rasterised in pose, minus the sum) as a function of ŝ, for the sunlight (u = ŝ),
+   the air flow along +y tilted by ε = −3°, 0°, +3° towards ±z (the atmosphere turning with the Earth moves the flow sideways by up to
+   about 2.8° for the ISS) and the light of the planet from the nadir (u = −x). Weights f(d) = (cos d − cos 20°)/(1 − cos 20°) in [0, 1]
+   with d the angle from the anchor (along the family of the flow anchors: interpolation in ε, d from the y-z plane and beyond ±3°),
+   divided by Σw when anchors overlap. Against the exact rasterisation (prova_giunti.mjs): force within 2.9 % for the Sun up to
+   β = 74°, within 2.3 % for the flow tilted up to 4°, within 1 % for the nadir. */
+function supAt(e,x,y,z,o){ return e.pm?supMov(e,x,y,z,o):supLook(e,x,y,z,o); }
+function supArtic(e,sx,sy,sz){ const m=e&&e.pm; if(!m) return; const n=Math.hypot(sx,sy,sz); if(!(n>0)) return; sx/=n; sy/=n; sz/=n;
+  if(m.s[0]===sx&&m.s[1]===sy&&m.s[2]===sz) return; m.s[0]=sx; m.s[1]=sy; m.s[2]=sz;
+  const al=Math.atan2(sy,sx), ga=-Math.asin(Math.max(-1,Math.min(1,sz))), ca=Math.cos(al), sa=Math.sin(al), cg=Math.cos(ga), sg=Math.sin(ga);
+  for(const p of m.parti){ const L=p.asse==='z'?[ca,-sa,0,sa,ca,0,0,0,1]:[cg,0,sg,0,1,0,-sg,0,cg], R=p.R, T=p.T;
+    if(p.pi<0){ for(let k=0;k<9;k++) R[k]=L[k]; T[0]=p.perno[0]; T[1]=p.perno[1]; T[2]=p.perno[2]; continue; }
+    const q=m.parti[p.pi], Q=q.R;
+    for(let r=0;r<3;r++) for(let c=0;c<3;c++) R[3*r+c]=Q[3*r]*L[c]+Q[3*r+1]*L[3+c]+Q[3*r+2]*L[6+c];
+    for(let r=0;r<3;r++) T[r]=q.T[r]+Q[3*r]*p.perno[0]+Q[3*r+1]*p.perno[1]+Q[3*r+2]*p.perno[2]; } }
+const SUP_C20=Math.cos(20*D2R), supFade=d=>{ const f=(Math.cos(d)-SUP_C20)/(1-SUP_C20); return f>0?(f<1?f:1):0; };
+function supMov(e,x,y,z,o){ const m=e.pm, q=supQ; supLook(m.fis,x,y,z,o);
+  for(const p of m.parti){ const R=p.R, T=p.T; supLook(p.t,R[0]*x+R[3]*y+R[6]*z,R[1]*x+R[4]*y+R[7]*z,R[2]*x+R[5]*y+R[8]*z,q); const A=q[0];
+    for(let v=1;v<16;v+=3){ const a=q[v], b=q[v+1], c=q[v+2]; q[v]=R[0]*a+R[1]*b+R[2]*c; q[v+1]=R[3]*a+R[4]*b+R[5]*c; q[v+2]=R[6]*a+R[7]*b+R[8]*c; }
+    o[0]+=A; o[1]+=q[1]+A*T[0]; o[2]+=q[2]+A*T[1]; o[3]+=q[3]+A*T[2]; for(let k=4;k<10;k++) o[k]+=q[k];
+    o[10]+=q[10]+T[1]*q[6]-T[2]*q[5]; o[11]+=q[11]+T[2]*q[4]-T[0]*q[6]; o[12]+=q[12]+T[0]*q[5]-T[1]*q[4];
+    o[13]+=q[13]+T[1]*q[9]-T[2]*q[8]; o[14]+=q[14]+T[2]*q[7]-T[0]*q[9]; o[15]+=q[15]+T[0]*q[8]-T[1]*q[7]; }
+  const s=m.s, an=m.anc, w=supW; let W=0;
+  for(let i=0;i<an.length;i++){ const a=an[i]; w[i]=0; if(a.tipo==='y') continue; const d=a.tipo==='sole'?s:a.u; w[i]=supFade(Math.acos(Math.max(-1,Math.min(1,x*d[0]+y*d[1]+z*d[2])))); }
+  if(m.fam.length&&y>0){ const F=m.fam, ev=Math.atan2(z,y)/D2R, off=Math.asin(Math.max(-1,Math.min(1,x))), e0=an[F[0]].eps, e1=an[F[F.length-1]].eps, f=supFade(Math.hypot(off,ev<e0?(e0-ev)*D2R:ev>e1?(ev-e1)*D2R:0));
+    if(f>0){ if(ev<=e0) w[F[0]]=f; else if(ev>=e1) w[F[F.length-1]]=f;
+      else for(let k=0;k+1<F.length;k++){ const a0=an[F[k]].eps, a1=an[F[k+1]].eps; if(ev>=a0&&ev<=a1){ const l=(ev-a0)/(a1-a0); w[F[k]]=f*(1-l); w[F[k+1]]=f*l; break; } } } }
+  for(let i=0;i<an.length;i++) W+=w[i];
+  if(W>0){ const k1=1/Math.max(1,W); for(let i=0;i<an.length;i++){ if(!w[i]) continue; supLook(an[i].t,s[0],s[1],s[2],q); const c=w[i]*k1; for(let k=0;k<16;k++) o[k]+=c*q[k]; } }
+  return o; }
+// Moving parts from the JSON of superfici.mjs (tables as base64 of float32); the pose starts at rest (joints at zero, ŝ = +x).
+function supParts(j,dec){ if(!j.fisso||!j.parti) return null; const tab=(t,d)=>({nt:t.nt,np:t.np,d:dec(d)}), byName={};
+  const parti=j.parti.map((p,i)=>{ byName[p.nome]=i; return {nome:p.nome,pi:p.padre==null?-1:byName[p.padre],perno:p.perno.slice(),asse:p.asse,t:tab(p,p.dati||j.parti.find(q=>q.nome===p.come).dati),R:new Float64Array(9),T:new Float64Array(3)}; });
+  if(parti.some(p=>p.pi===undefined)) return null;
+  const anc=(j.ancore||[]).map(a=>({tipo:a.tipo,eps:a.eps,u:a.tipo==='nadir'?[-1,0,0]:null,t:tab(a,a.dati)})), fam=anc.map((a,i)=>i).filter(i=>anc[i].tipo==='y').sort((a,b)=>anc[a].eps-anc[b].eps);
+  const m={fis:tab(j.fisso,j.fisso.dati),parti,anc,fam,s:[NaN,NaN,NaN]}; supArtic({pm:m},1,0,0); return m; }
+function supLook(e,x,y,z,o){ const fi=Math.acos(Math.max(-1,Math.min(1,z)))/Math.PI*e.nt, ph=Math.atan2(y,x), fj=(ph<0?ph+TAU:ph)/TAU*e.np, np=e.np, d=e.d;
   const i=Math.min(e.nt-1,Math.floor(fi)), ti=fi-i, j0=Math.floor(fj), tj=fj-j0, j=j0%np, j2=(j+1)%np, a=(i*np+j)*16, b=(i*np+j2)*16, c=a+np*16, g=b+np*16, w0=(1-ti)*(1-tj), w1=(1-ti)*tj, w2=ti*(1-tj), w3=ti*tj;
   for(let k=0;k<16;k++) o[k]=w0*d[a+k]+w1*d[b+k]+w2*d[c+k]+w3*d[g+k]; return o; }
 // Force (N) of radiation of pressure P (N/m²) arriving from the unit direction u, body axes: absorbed, specular, diffuse (ρd = 0.1)
@@ -2383,7 +2424,12 @@ function accel(J,t,y,o){ const x=y[0], yy=y[1], z=y[2], r2=x*x+yy*yy+z*z, r=Math
     o[0]+=g*(f*x+4*rv*vx); o[1]+=g*(f*yy+4*rv*vy); o[2]+=g*(f*z+4*rv*vz); }
   // radiation: direct sunlight with umbra and penumbra, then light and heat from the central body arriving from the nadir
   const S=J.srp, Al=J.alb; let sx=0, sy=0, sz=0, ds=0, lit=0;
-  if(S.on||Al.on){ sunPos(J,t,fT); sx=fT[0]-x; sy=fT[1]-yy; sz=fT[2]-z; ds=Math.hypot(sx,sy,sz); sx/=ds; sy/=ds; sz/=ds; lit=1;
+  const D=J.drag, pmS=S.on&&S.mode==='shape'&&S.e.pm, pmD=D.on&&D.mode==='shape'&&D.e.pm;
+  if(S.on||Al.on||pmS||pmD){ sunPos(J,t,fT); sx=fT[0]-x; sy=fT[1]-yy; sz=fT[2]-z; ds=Math.hypot(sx,sy,sz); sx/=ds; sy/=ds; sz/=ds; }
+  // wings that follow the Sun: pose of the joints for the Sun in body axes (they keep turning in the shadow too)
+  if(pmS){ toBody(y,S.att,[sx,sy,sz],pU); supArtic(S.e,pU[0],pU[1],pU[2]); }
+  if(pmD&&D.e!==S.e){ toBody(y,D.att,[sx,sy,sz],pU); supArtic(D.e,pU[0],pU[1],pU[2]); }
+  if(S.on||Al.on){ lit=1;
     for(const B of J.occ){ let bx=0, by=0, bz=0; if(B.tab){ lag(B.tab,t,fG); bx=fG[0]; by=fG[1]; bz=fG[2]; } const rx=x-bx, ry=yy-by, rz=z-bz, rm=Math.hypot(rx,ry,rz);
       lit=Math.min(lit,sunFraction(rm,rx*sx+ry*sy+rz*sz,ds,B.R)); if(lit<=0) break; } }
   if(S.on&&lit>0){ const P=P1AU*(AU/ds)*(AU/ds)*lit; radForce(J,S,y,[sx,sy,sz],P,o); }
@@ -2391,7 +2437,7 @@ function accel(J,t,y,o){ const x=y[0], yy=y[1], z=y[2], r2=x*x+yy*yy+z*z, r=Math
     const P=Al.A*ps*kk*cz+kk/(CL*1000)*(Al.F!=null?Al.F:Al.eq?(1-Al.A)*Sf/4:Math.max(5.670374e-8*Math.pow(Al.night,4),(1-Al.A)*Sf*cz));
     if(P>0) radForce(J,S,y,[-x/r,-yy/r,-z/r],P,o); }
   // drag in an atmosphere that turns with the body
-  const D=J.drag; if(D.on){ const h=r-J.R; if(h<D.hmax){ let rho=0;
+  if(D.on){ const h=r-J.R; if(h<D.hmax){ let rho=0;
       if(D.model==='msis'){ fR[0]=x; fR[1]=yy; fR[2]=z; mulB(fB,fR,fU); geodetic(fU[0],fU[1],fU[2],fW); const jd=D.jd0+t/86400, sw=swCached(D,jd), ms=(jd-2440587.5)*864e5, dt=new Date(ms), yr=dt.getUTCFullYear();
         const doy=Math.floor((ms-Date.UTC(yr,0,1))/864e5)+1, sec=(ms-Date.UTC(yr,dt.getUTCMonth(),dt.getUTCDate()))/1000;
         rho=MSIS.run(doy,sec,Math.max(0,fW[2]),fW[0]/D2R,fW[1]/D2R,sw.f107a,sw.f107,sw.ap).d[5]*1000; if(!(rho>0)) rho=0; }
@@ -2409,7 +2455,7 @@ function rtn(y,R,T,N){ const r=Math.hypot(y[0],y[1],y[2]); R[0]=y[0]/r; R[1]=y[1
 const aR=[0,0,0], aT=[0,0,0], aN=[0,0,0];
 function toBody(y,att,u,o){ if(att!=='nadir'){ o[0]=u[0]; o[1]=u[1]; o[2]=u[2]; return o; } rtn(y,aR,aT,aN); o[0]=u[0]*aR[0]+u[1]*aR[1]+u[2]*aR[2]; o[1]=u[0]*aT[0]+u[1]*aT[1]+u[2]*aT[2]; o[2]=u[0]*aN[0]+u[1]*aN[1]+u[2]*aN[2]; return o; }
 function fromBody(y,att,f,o){ if(att!=='nadir'){ o[0]=f[0]; o[1]=f[1]; o[2]=f[2]; return o; } rtn(y,aR,aT,aN); for(let q=0;q<3;q++) o[q]=f[0]*aR[q]+f[1]*aT[q]+f[2]*aN[q]; return o; }
-const rU=[0,0,0], rF=[0,0,0], rO=[0,0,0];
+const rU=[0,0,0], rF=[0,0,0], rO=[0,0,0], pU=[0,0,0];
 function radForce(J,S,y,u,P,o){ // u: unit vector toward the source (EQJ)
   if(S.mode==='ball'){ const k=-P*S.CrAm/1000; o[0]+=k*u[0]; o[1]+=k*u[1]; o[2]+=k*u[2]; return; }
   toBody(y,S.att,u,rU); rF[0]=rF[1]=rF[2]=0; if(S.mode==='shape') radShape(S.e,S.rs,rU,P,rF); else radFaces(S.faces,rU,P,rF); fromBody(y,S.att,rF,rO);
@@ -2650,6 +2696,7 @@ function adcsTorque(S,A,E,mc,o){ const sc=S.sc, J=S.J, G=[E[18],E[19],E[20],E[19
   for(let i=0;i<3;i++) for(let j=0;j<3;j++){ let a=0; for(let k=0;k<3;k++) a+=Gb[3*i+k]*J[3*k+j]; GJ[3*i+j]=a; }
   o[0]=GJ[5]-GJ[7]; o[1]=GJ[6]-GJ[2]; o[2]=GJ[1]-GJ[3];
   const lever=(F,r)=>{ o[0]+=r[1]*F[2]-r[2]*F[1]; o[1]+=r[2]*F[0]-r[0]*F[2]; o[2]+=r[0]*F[1]-r[1]*F[0]; };
+  if(sc.e&&sc.e.pm){ const s=rotVec(A,[E[9],E[10],E[11]],[0,0,0]); supArtic(sc.e,s[0],s[1],s[2]); }   // wings that follow the Sun
   // drag
   if(E[14]>0){ const w=rotVec(A,[E[15],E[16],E[17]],[0,0,0]), vm=Math.hypot(w[0],w[1],w[2]), u=[w[0]/vm,w[1]/vm,w[2]/vm], q=0.5*E[14]*sc.cd*vm*vm;
     if(sc.e){ const p=supAt(sc.e,u[0],u[1],u[2],supO), c=sc.cm, rx=p[1]-p[0]*c[0], ry=p[2]-p[0]*c[1], rz=p[3]-p[0]*c[2]; o[0]+=-q*(ry*u[2]-rz*u[1]); o[1]+=-q*(rz*u[0]-rx*u[2]); o[2]+=-q*(rx*u[1]-ry*u[0]); }
@@ -2762,7 +2809,7 @@ const JOBS={
 function startJob(kind,job,sat){ const f=JOBS[kind]; if(!f) throw new Error('lavoro sconosciuto: '+kind); return f(job,sat); }
 function runJob(kind,job,prog,sat){ const it=startJob(kind,job,sat); for(;;){ const r=it.step(250); if(r.done) return r.res; if(prog) prog(r.frac); } }
 
-return {adcsJob,qmul,qA,Aq,lambert,kepProp,JOBS,startJob,runJob,build,utOf,THIRD,lag,shPrep,shAcc,zonalAcc,bodyRot,mulB,mulBT,geodetic,swAt,swCycle,sunFraction,supAt,accel,rtn,newDop,dopStep,dense,kep,cart2mee,mee2cart,trueLong,newProp,runProp,newEnv,runEnv,oneRev,argLat,elOf,stateOf,P1AU};
+return {adcsJob,qmul,qA,Aq,lambert,kepProp,JOBS,startJob,runJob,build,utOf,THIRD,lag,shPrep,shAcc,zonalAcc,bodyRot,mulB,mulBT,geodetic,swAt,swCycle,sunFraction,supAt,supArtic,supParts,accel,rtn,newDop,dopStep,dense,kep,cart2mee,mee2cart,trueLong,newProp,runProp,newEnv,runEnv,oneRev,argLat,elOf,stateOf,P1AU};
 })();
 </script>
 <script>
@@ -2787,6 +2834,7 @@ const LANG=(()=>{ const h=(location.hash||'').slice(1).split('-'); if(h.includes
   try{ const s=localStorage.getItem('atlante-lingua'); if(s==='en'||s==='it') return s; }catch(e){} return /^it\b/i.test(navigator.language||'it')?'it':'en'; })();
 const LOC=LANG==='en'?'en-GB':'it-IT';
 let trT=null;
+/* ali che seguono il Sole */ Object.assign(I18N_EN,{"Le ali dei pannelli solari seguono il Sole come nel modo «autotrack» della stazione: i due giunti SARJ girano il traliccio esterno attorno al suo asse (z) di α = atan2(ŝ":"The solar array wings follow the Sun as in the station's “autotrack” mode: the two SARJ joints turn the outer truss about its axis (z) by α = atan2(ŝ",") e gli otto giunti BGA inclinano ogni ala di −asin ŝ":") and the eight BGA joints tilt each wing by −asin ŝ",", così il lato delle celle guarda il Sole, anche nell'ombra della Terra, dove i giunti continuano a girare. Le tabelle sono fatte per la parte fissa e per ogni parte che si muove, nei suoi assi; nella posa dei giunti vengono ruotate (R₀ → R R₀ + A t, N → R N, Q → R Q + t × R N) e sommate. L'ombra di una parte sull'altra, che la somma perde, è aggiunta con correzioni esatte (modello intero nella posa meno la somma) attorno alla direzione del Sole, del flusso d'aria e del nadir: rispetto al calcolo diretto sul modello nella posa la forza resta entro il 3 % fino a β = 74°. Radiatori e antenne restano nella posizione del modello.":", so the cell side faces the Sun, also in Earth's shadow, where the joints keep turning. The tables are made for the fixed part and for each moving part, in its own axes; in the pose of the joints they are rotated (R₀ → R R₀ + A t, N → R N, Q → R Q + t × R N) and added up. The shadow of one part on another, which the sum misses, is added with exact corrections (whole model in the pose minus the sum) around the direction of the Sun, of the air flow and of the nadir: against the direct calculation on the model in the pose the force stays within 3% up to β = 74°. Radiators and antennas stay where the model has them."," m) più lo scostamento del baricentro indicato. ":" m) plus the centre-of-mass offset given. ","Pannelli e antenne restano nella posizione del modello (quelli veri si orientano): forze entro l'1 % e coppie entro pochi centimetri di braccio rispetto al calcolo a raggi diretto.":"Panels and antennas stay where the model has them (the real ones turn): forces within 1% and torques within a few centimetres of lever arm of a direct ray-traced calculation.","Per la ISS le ali seguono il Sole (giunti SARJ e BGA): con l'area lungo la direzione di volo la media è fatta lungo il giro e sulle posizioni del Sole fuori dal piano dell'orbita (angolo β), con il nodo che ruota; con la media su tutte le direzioni anche su tutti gli orientamenti, tenendo l'angolo vero fra Sole e direzione di volo. ":"For the ISS the wings follow the Sun (SARJ and BGA joints): with the area along the flight direction the average is taken along the orbit and over the Sun's positions out of the orbit plane (angle β), with the node drifting; with the average over all directions, also over all orientations, keeping the true angle between the Sun and the flight direction. "," N₁] e F":" N₁] and F","per la resistenza, forza media lungo il Sole per la radiazione (pagina Disturbi). ":"for drag, mean force along the Sun line for radiation (Disturbances page). ","L'incertezza maggiore resta l'attività solare futura":"The largest uncertainty remains future solar activity"});
 /* percorsi reali */ Object.assign(I18N_EN,{"Percorso reale dell'oggetto scelto":"Real path of the selected object","Traiettoria da JPL Horizons fino all'istante simulato, con sorvoli e arrivi":"JPL Horizons trajectory up to the simulated instant, with flybys and arrivals"});
 const trDone=new WeakMap();
 function trBuild(){ trT=new Map(); for(const k in I18N_EN){ let n=trT; for(let q=0;q<k.length;q++){ let m=n.get(k[q]); if(!m){ m=new Map(); n.set(k[q],m); } n=m; } n.set('',I18N_EN[k]); } }
@@ -4210,12 +4258,15 @@ const TQ=newTQ(), TQs=newTQ(), w1=[0,0,0], w2=[0,0,0], w3=[0,0,0], w4=[0,0,0];
    was rasterised along ŝ with a depth buffer, so only the first surface hit counts (self-shadowing); per direction the integrals over the lit surface
    A = ΣdA, R0 = ΣdA r, N1 = ΣdA n̂, N2 = ΣdA (n̂·ŝ) n̂, Q1 = ΣdA r×n̂, Q2 = ΣdA (n̂·ŝ) r×n̂ (dA projected area, r from the model origin). */
 const SUPF={}, supO=new Float64Array(16), supC=[0,0,0];
-function supTab(k){ let e=SUPF[k]; if(!e){ e=SUPF[k]={st:0}; fetch('modelli/'+k+'_sup.json').then(r=>{ if(!r.ok) throw new Error('superfici'); return r.json(); }).then(j=>{ const b=atob(j.dati), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
-    e.d=new Float32Array(u.buffer); if(e.d.length!==(j.nt+1)*j.np*16) throw new Error('superfici'); e.nt=j.nt; e.np=j.np; e.cm=j.centroide_m; e.area=j.area_m2; e.dim=j.dimensioni_m; e.st=1; prof=null; adcsAt=0; const el=document.getElementById('dShape'); if(el&&sel) el.innerHTML=shapeSheet(); }).catch(()=>{ e.st=-1; }); }
+const supDec=s=>{ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new Float32Array(u.buffer); };
+function supTab(k){ let e=SUPF[k]; if(!e){ e=SUPF[k]={st:0}; fetch('modelli/'+k+'_sup.json').then(r=>{ if(!r.ok) throw new Error('superfici'); return r.json(); }).then(j=>{
+    e.d=supDec(j.dati); if(e.d.length!==(j.nt+1)*j.np*16) throw new Error('superfici'); e.nt=j.nt; e.np=j.np; e.cm=j.centroide_m; e.area=j.area_m2; e.dim=j.dimensioni_m;
+    if(j.fisso){ e.pm=Motore.supParts(j,supDec); if(!e.pm) throw new Error('superfici'); }   // moving parts (ISS: wings that follow the Sun)
+    e.st=1; prof=null; adcsAt=0; const el=document.getElementById('dShape'); if(el&&sel) el.innerHTML=shapeSheet(); }).catch(()=>{ e.st=-1; }); }
   return e.st===1?e:null; }
-function supAt(e,x,y,z,o){ const fi=Math.acos(Math.max(-1,Math.min(1,z)))/Math.PI*e.nt, ph=Math.atan2(y,x), fj=(ph<0?ph+TAU:ph)/TAU*e.np, np=e.np, d=e.d;   // bilinear in (θ, φ)
-  const i=Math.min(e.nt-1,Math.floor(fi)), ti=fi-i, j0=Math.floor(fj), tj=fj-j0, j=j0%np, j2=(j+1)%np, a=(i*np+j)*16, b=(i*np+j2)*16, c=a+np*16, g=b+np*16, w0=(1-ti)*(1-tj), w1=(1-ti)*tj, w2=ti*(1-tj), w3=ti*tj;
-  for(let k=0;k<16;k++) o[k]=w0*d[a+k]+w1*d[b+k]+w2*d[c+k]+w3*d[g+k]; return o; }
+// Bilinear lookup in (θ, φ), or the sum of the moving parts in their pose (Motore.supAt). supSun turns the joints for the Sun along ŝ = A·ŝ_inertial.
+function supAt(e,x,y,z,o){ return Motore.supAt(e,x,y,z,o); }
+const supS=[0,0,0]; function supSun(e,A,s){ if(!e||!e.pm) return; mulA(A,s||env.sun,supS); Motore.supArtic(e,supS[0],supS[1],supS[2]); }
 function supCm(sc,e){ supC[0]=e.cm[0]+sc.ox; supC[1]=e.cm[1]+sc.oy; supC[2]=e.cm[2]+sc.oz; return supC; }   // centre of mass: centroid of the surfaces plus the offset set in the vehicle sheet
 function radiateShape(sc,e,u,P,F,M){ const o=supAt(e,u[0],u[1],u[2],supO), c=supCm(sc,e), rs=sc.rs, rd=0.1, a=-(1-rs)*P, b=-2*rs*P, d=-2/3*rd*P, A=o[0];
   const fx=a*A*u[0]+b*o[7]+d*o[4], fy=a*A*u[1]+b*o[8]+d*o[5], fz=a*A*u[2]+b*o[9]+d*o[6];
@@ -4233,7 +4284,7 @@ function torques(sc,A,T){
   T.gg[0]=gA[5]-gA[7]; T.gg[1]=gA[6]-gA[2]; T.gg[2]=gA[1]-gA[3];
   for(let i=0;i<3;i++) T.drag[i]=T.srp[i]=T.srpE[i]=T.fDrag[i]=T.fRad[i]=0;
   // aerodynamic drag: F_i = −½ ρ C_D A_i (n_i·v̂) v² v̂ on the faces that meet the flow; v is relative to the co-rotating atmosphere
-  const shp=sc.shape&&supTab(sc.shape);
+  const shp=sc.shape&&supTab(sc.shape); supSun(shp,A);   // wings that follow the Sun: pose for this attitude (also in eclipse, as the joints keep turning)
   if(env.rho>0&&shp){ mulA(A,env.vr,w2); const vm=Math.hypot(w2[0],w2[1],w2[2]), ux=w2[0]/vm, uy=w2[1]/vm, uz=w2[2]/vm, q=0.5*env.rho*sc.cd*vm*vm, o=supAt(shp,ux,uy,uz,supO), c=supCm(sc,shp), g=-q*o[0];
     const rx=o[1]-o[0]*c[0], ry=o[2]-o[0]*c[1], rz=o[3]-o[0]*c[2];   // F = −q C_D A v̂, M = −q C_D (R0 − A c) × v̂ on the lit (unshadowed) surface
     T.fDrag[0]=g*ux; T.fDrag[1]=g*uy; T.fDrag[2]=g*uz; T.drag[0]=-q*(ry*uz-rz*uy); T.drag[1]=-q*(rz*ux-rx*uz); T.drag[2]=-q*(rx*uy-ry*ux); }
@@ -4978,6 +5029,8 @@ function loadShape(k){ let e=glb[k]; if(e) return e; e=glb[k]={st:0,obj:null,siz
 const nearScene=new THREE.Scene(), nearCam=new THREE.PerspectiveCamera(40,1,0.1,1000), nearG=new THREE.Group(), nearSun=new THREE.DirectionalLight(0xffffff,1.6), nearBody=new THREE.DirectionalLight(0xa9c8ff,0.25);
 nearScene.add(new THREE.AmbientLight(0xaab2bd,0.8)); /* kept high on purpose: the shape stays readable in eclipse too */ nearScene.add(nearSun); nearScene.add(nearBody); nearScene.add(nearG);
 let scMeshKey='', scSize=1, scReal='', nearOn=false, nearPx=0, glbFade=1, orbFade=1, curOffX=0;
+// Joints of the model that follow the Sun (ISS: SARJ about the truss axis z, BGA about the axis of each wing), with the same angles as Motore.supArtic
+const scJoints=[], jS=[0,0,0];
 /* Light reflected by the central body onto the vehicle, as a fraction of the direct sunlight (the direct light has intensity 1,3):
    irradiance from the planet on a plate facing the nadir, over the whole disc seen from the vehicle, with the local Sun elevation
    of every point and the Bond albedo of the body (planetFlux, as in the thermal tool). Over the day side of the Earth at 420 km it is
@@ -4991,8 +5044,9 @@ function smoothS(a,b,x){ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t
 function meshKey(){ const r=realShape(sel); return scKey+'|'+(r?r[1]+(glb[r[1]]?glb[r[1]].st:''):''); }
 function buildScMesh(sc){
   for(const G of [scG,nearG]) while(G.children.length){ const c=G.children.pop(); if(c.userData.box) c.geometry.dispose(); }
-  const r=realShape(sel), e=r?loadShape(r[1]):null; scReal='';
-  if(e&&e.st===1){ scG.add(e.obj.clone(true)); nearG.add(e.obj.clone(true)); scSize=e.size*0.62; scReal=r[2]; }
+  const r=realShape(sel), e=r?loadShape(r[1]):null; scReal=''; scJoints.length=0;
+  if(e&&e.st===1){ scG.add(e.obj.clone(true)); nearG.add(e.obj.clone(true)); scSize=e.size*0.62; scReal=r[2];
+    for(const G of [scG,nearG]) G.traverse(n=>{ if(/^SARJ_/.test(n.name)) scJoints.push({n,z:true}); else if(/^BGA_/.test(n.name)) scJoints.push({n,z:false}); }); }
   else {
     const gc=sel&&sel.t==='sat'?sats[sel.i].gcat:null, sh=gc&&gc.shape||'b';
     if(sh==='a'||sh==='s'){
@@ -5019,7 +5073,8 @@ function buildScMesh(sc){
 function syncScMesh(sc){ const r=realShape(sel); if(r) loadShape(r[1]); if(scMeshKey!==meshKey()) buildScMesh(sc); }
 const vS=V3(), mS=new THREE.Matrix4(), bX=V3(), bY=V3(), bZ=V3();
 const toS=(x,y,z,o)=>o.set(x,z,-y);           // equator-of-date components to scene axes
-function scAttitude(){ const A=att.A; toS(A[0],A[1],A[2],bX); toS(A[3],A[4],A[5],bY); toS(A[6],A[7],A[8],bZ); mS.makeBasis(bX,bY,bZ); scG.quaternion.setFromRotationMatrix(mS); nearG.quaternion.copy(scG.quaternion); }
+function scAttitude(){ const A=att.A; toS(A[0],A[1],A[2],bX); toS(A[3],A[4],A[5],bY); toS(A[6],A[7],A[8],bZ); mS.makeBasis(bX,bY,bZ); scG.quaternion.setFromRotationMatrix(mS); nearG.quaternion.copy(scG.quaternion);
+  if(scJoints.length){ mulA(A,env.sun,jS); const al=Math.atan2(jS[1],jS[0]), ga=-Math.asin(Math.max(-1,Math.min(1,jS[2]))); for(const j of scJoints){ if(j.z) j.n.rotation.z=al; else j.n.rotation.y=ga; } } }
 function renderNear(dt){
   nearOn=false; nearPx=0; if(!sel||!att.ready||selPre()) return; syncScMesh(scModel(sel));
   vS.copy(camera.position).sub(selPos); const dm=vS.length()*1e6, px=scSize/dm*view.clientHeight/(2*Math.tan(camera.fov*D2R/2)); nearPx=px; if(!(px>2.5)) return;
@@ -5190,7 +5245,7 @@ function htmlDisturbi(){
 function shapeSheet(){ const sc=scModel(sel), r=realShape(sel), e=sc.shape&&supTab(sc.shape);
   if(!r) return '<b>Forma</b> Corpo a parallelepipedo con due ali piane (scheda Veicolo): ogni faccia conta per intero se è rivolta verso il flusso, senza ombre fra le parti.';
   if(!e) return '<b>Forma</b> Carico la tabella delle superfici del modello di '+r[2]+'; nel frattempo vale il parallelepipedo con due ali.';
-  return '<b>Forma vera, con autoschermatura</b> Resistenza e radiazione sono calcolate sul modello 3D di '+r[2]+' (NASA 3D Resources, '+fmt(e.dim[2],1)+' × '+fmt(e.dim[1],1)+' × '+fmt(e.dim[0],1)+' m, '+fmt(e.area,0)+' m² di superficie). Per 25 × 48 direzioni di arrivo ŝ il modello è stato rasterizzato lungo ŝ con un buffer di profondità: conta solo la prima superficie colpita, quindi le parti nascoste da altre parti non ricevono né aria né luce. Per ogni direzione sono salvati A = ΣdA, R₀ = ΣdA r, N₁ = ΣdA n̂, N₂ = ΣdA (n̂·ŝ) n̂, Q₁ = ΣdA r × n̂, Q₂ = ΣdA (n̂·ŝ) r × n̂ (dA area proiettata), interpolati fra le direzioni vicine. Allora F<sub>rad</sub> = −P [(1 − ρ<sub>s</sub>) A ŝ + 2ρ<sub>s</sub> N₂ + ⅔ρ<sub>d</sub> N₁] e F<sub>drag</sub> = −q C<sub>D</sub> A v̂, con i momenti rispetto al baricentro c: M = −P [(1 − ρ<sub>s</sub>)(R₀ − A c) × ŝ + 2ρ<sub>s</sub> (Q₂ − c × N₂) + ⅔ρ<sub>d</sub> (Q₁ − c × N₁)]. ρ<sub>s</sub> è la riflettività speculare del corpo nella scheda Veicolo, ρ<sub>d</sub> = 0,1; c è il centroide delle superfici ('+e.cm.map(x=>fmt(x,2)).join('; ')+' m) più lo scostamento del baricentro indicato. Pannelli e antenne restano nella posizione del modello (quelli veri si orientano): forze entro l\'1 % e coppie entro pochi centimetri di braccio rispetto al calcolo a raggi diretto.'; }
+  return '<b>Forma vera, con autoschermatura</b> Resistenza e radiazione sono calcolate sul modello 3D di '+r[2]+' (NASA 3D Resources, '+fmt(e.dim[2],1)+' × '+fmt(e.dim[1],1)+' × '+fmt(e.dim[0],1)+' m, '+fmt(e.area,0)+' m² di superficie). Per 25 × 48 direzioni di arrivo ŝ il modello è stato rasterizzato lungo ŝ con un buffer di profondità: conta solo la prima superficie colpita, quindi le parti nascoste da altre parti non ricevono né aria né luce. Per ogni direzione sono salvati A = ΣdA, R₀ = ΣdA r, N₁ = ΣdA n̂, N₂ = ΣdA (n̂·ŝ) n̂, Q₁ = ΣdA r × n̂, Q₂ = ΣdA (n̂·ŝ) r × n̂ (dA area proiettata), interpolati fra le direzioni vicine. Allora F<sub>rad</sub> = −P [(1 − ρ<sub>s</sub>) A ŝ + 2ρ<sub>s</sub> N₂ + ⅔ρ<sub>d</sub> N₁] e F<sub>drag</sub> = −q C<sub>D</sub> A v̂, con i momenti rispetto al baricentro c: M = −P [(1 − ρ<sub>s</sub>)(R₀ − A c) × ŝ + 2ρ<sub>s</sub> (Q₂ − c × N₂) + ⅔ρ<sub>d</sub> (Q₁ − c × N₁)]. ρ<sub>s</sub> è la riflettività speculare del corpo nella scheda Veicolo, ρ<sub>d</sub> = 0,1; c è il centroide delle superfici ('+e.cm.map(x=>fmt(x,2)).join('; ')+' m) più lo scostamento del baricentro indicato. '+(e.pm?'Le ali dei pannelli solari seguono il Sole come nel modo «autotrack» della stazione: i due giunti SARJ girano il traliccio esterno attorno al suo asse (z) di α = atan2(ŝ<sub>y</sub>, ŝ<sub>x</sub>) e gli otto giunti BGA inclinano ogni ala di −asin ŝ<sub>z</sub>, così il lato delle celle guarda il Sole, anche nell\'ombra della Terra, dove i giunti continuano a girare. Le tabelle sono fatte per la parte fissa e per ogni parte che si muove, nei suoi assi; nella posa dei giunti vengono ruotate (R₀ → R R₀ + A t, N → R N, Q → R Q + t × R N) e sommate. L\'ombra di una parte sull\'altra, che la somma perde, è aggiunta con correzioni esatte (modello intero nella posa meno la somma) attorno alla direzione del Sole, del flusso d\'aria e del nadir: rispetto al calcolo diretto sul modello nella posa la forza resta entro il 3 % fino a β = 74°. Radiatori e antenne restano nella posizione del modello.':'Pannelli e antenne restano nella posizione del modello (quelli veri si orientano): forze entro l\'1 % e coppie entro pochi centimetri di braccio rispetto al calcolo a raggi diretto.'); }
 // The models in use around body c, for the «Formule usate» sheet.
 function envSheet(c){ const b=BODY[c], M=MAGM[c], R=RAD[c], j2=J2[c], third=c==='sun'?'dei pianeti e della Luna':c==='earth'?'del Sole e della Luna':c==='moon'?'del Sole e della Terra':c==='jupiter'?'del Sole e dei satelliti galileiani':'del Sole';
   let s='<p><b>Gradiente di gravità</b> M<sub>i</sub> = ε<sub>ijk</sub> (Γ J)<sub>jk</sub>, con J il tensore d\'inerzia completo e Γ = ∂a/∂r il tensore del gradiente di gravità in assi corpo. Per una massa puntiforme Γ = (μ/R³)(3 ĉ ĉᵀ − 1) e si ritrova M = (3μ/R³) ĉ × (J ĉ). Qui Γ comprende '+ap('',b)+(j2?' con lo schiacciamento (J₂ = '+sci(j2,3)+')':'')+' e le maree '+third+'.</p>';
@@ -5312,14 +5367,44 @@ function evoCtx(c,jd0,sc,mode,amode){ const b=BODY[c], C={c,mu:b.gm,R:b.R,J:JZ[c
   else C.F=b.basis;
   for(const k of C.third) C.th.push({mu:BODY[k].gm,s:[0,0,0],k});
   C.moons=c==='jupiter'?JMOONS.map((k,i)=>({k,mu:BODY[k].gm,a:[421700,671034,1070412,1882709][i],P:[1.769138,3.551181,7.154553,16.689018][i]*86400,s:[0,0,0]})):[]; C.mfix=[]; C.rings=[]; C.exact=false;
-  const ar=evoAreas(sc,amode==='track'?'nadir':'free'); C.BA=sc.cd*ar.drag/sc.m; C.CRA=ar.rad/sc.m; C.Adrag=ar.drag; C.Arad=ar.rad; C.shape=ar.shape; C.dragDir=ar.dir;
+  const ar=evoAreas(sc,amode==='track'?'nadir':'free',selIncE()); C.BA=sc.cd*ar.drag/sc.m; C.CRA=ar.rad/sc.m; C.Adrag=ar.drag; C.Arad=ar.rad; C.shape=ar.shape; C.dragDir=ar.dir;
   C.hAtm=c==='earth'?2500:ATMO[c]||GIANT[c]?3000:-1; C.dtMax=(c==='earth'?1:c==='moon'?0.5:5)*86400; return C; }
 // Areas from the geometry: drag along body +y (flight direction in the nominal LVLH attitude) or averaged over all directions,
 // and the radiation force along ŝ divided by P, averaged over all directions (the Sun turns around a nadir-pointing vehicle).
-function evoAreas(sc,mode){ const e=sc.shape&&supTab(sc.shape), coef=(x,y,z)=>{ if(e){ const o=supAt(e,x,y,z,supO); return [o[0],(1-sc.rs)*o[0]+2*sc.rs*(o[7]*x+o[8]*y+o[9]*z)+2/3*0.1*(o[4]*x+o[5]*y+o[6]*z)]; }
+function evoAreas(sc,mode,inc){ const e=sc.shape&&supTab(sc.shape); if(e&&e.pm) return evoAreasPm(sc,e,mode,inc); const coef=(x,y,z)=>{ if(e){ const o=supAt(e,x,y,z,supO); return [o[0],(1-sc.rs)*o[0]+2*sc.rs*(o[7]*x+o[8]*y+o[9]*z)+2/3*0.1*(o[4]*x+o[5]*y+o[6]*z)]; }
     let A=0, F=0; for(const f of sc.faces){ const c=f.n[0]*x+f.n[1]*y+f.n[2]*z; if(c<=0) continue; A+=f.A*c; F+=f.A*c*((1-f.rs)+(2*f.rs*c+2/3*f.rd)*c); } return [A,F]; };
   let mA=0, mF=0; const N=400; for(let i=0;i<N;i++){ const z=1-(2*i+1)/N, r=Math.sqrt(1-z*z), ph=i*2.399963229728653, q=coef(r*Math.cos(ph),r*Math.sin(ph),z); mA+=q[0]/N; mF+=q[1]/N; }
   const nad=mode==='nadir'||mode==='pd'; return {drag:nad?coef(0,1,0)[0]:mA,rad:mF,shape:!!e,dir:nad}; }
+/* With wings that follow the Sun (e.pm, the ISS) the pose depends on where the Sun is in body axes, so the areas are averaged over the orbit.
+   In the nominal attitude (body on LVLH) the Sun sits at ŝ = (cos β cos θ, cos β sin θ, sin β), θ uniform along a circular orbit and β the angle of
+   the Sun from the orbit plane: sin β = ŝ⊙·ĥ with the node Ω and the solar longitude λ uniform and independent (the node of a low orbit drifts by
+   degrees a day, the Sun by one), ĥ from the inclination inc on the equator and ŝ⊙ on the ecliptic (obliquity 84381.406″, IAU 2006). Drag along +y,
+   radiation along ŝ. In a free attitude every orientation is equally likely: ŝ uniform over the sphere and the flow at the true angle ψ from ŝ,
+   cos ψ = ŝ·v̂ = cos β sin θ, uniform around ŝ; the radiation always arrives along ŝ. Without the orbit (inc not given) the Sun is isotropic. */
+function selIncE(){ const s=sel&&startState(sel,simMs); return s&&s.c==='earth'?Motore.kep(BODY.earth.gm,s.y).i:undefined; }
+function evoAreasPm(sc,e,mode,inc){ const m=e.pm, nad=mode==='nadir'||mode==='pd', iso=!isFinite(inc), key=(nad?'n':'f')+'|'+(iso?'iso':Math.round(inc/D2R*100))+'|'+sc.rs;
+  m.cache=m.cache||{}; if(m.cache[key]) return m.cache[key];
+  const o=new Float64Array(16), rad=(x,y,z)=>{ Motore.supArtic(e,x,y,z); Motore.supAt(e,x,y,z,o); return (1-sc.rs)*o[0]+2*sc.rs*(o[7]*x+o[8]*y+o[9]*z)+2/3*0.1*(o[4]*x+o[5]*y+o[6]*z); };
+  const NB=36, bw=new Float64Array(NB), bs=new Float64Array(NB), add=be=>{ const k=Math.max(0,Math.min(NB-1,Math.floor((be/Math.PI+0.5)*NB))); bw[k]++; bs[k]+=be; };
+  if(iso){ const M=NB*64; for(let q=0;q<M;q++) add(Math.asin(-1+(2*q+1)/M)); }
+  else { const ep=84381.406/3600*D2R, si=Math.sin(inc), ci=Math.cos(inc), se=Math.sin(ep), ce=Math.cos(ep), N=192;
+    for(let a=0;a<N;a++){ const O=(a+0.5)*TAU/N, hx=si*Math.sin(O), hyz=-si*Math.cos(O)*ce+ci*se;
+      for(let b=0;b<N;b++){ const l=(b+0.5)*TAU/N; add(Math.asin(Math.max(-1,Math.min(1,hx*Math.cos(l)+hyz*Math.sin(l))))); } } }
+  const NT=48; let D=0, F=0, W=0;
+  if(nad){ for(let k=0;k<NB;k++){ if(!bw[k]) continue; const be=bs[k]/bw[k], cb=Math.cos(be), sb=Math.sin(be);
+      for(let j=0;j<NT;j++){ const th=(j+0.5)*TAU/NT; F+=bw[k]*rad(cb*Math.cos(th),cb*Math.sin(th),sb); D+=bw[k]*Motore.supAt(e,0,1,0,o)[0]; W+=bw[k]; } }
+    D/=W; F/=W; }
+  else { const NC=16, cw=new Float64Array(NC), cs=new Float64Array(NC);
+    for(let k=0;k<NB;k++){ if(!bw[k]) continue; const cb=Math.cos(bs[k]/bw[k]); for(let j=0;j<NT;j++){ const c=cb*Math.sin((j+0.5)*TAU/NT), q=Math.max(0,Math.min(NC-1,Math.floor((c+1)/2*NC))); cw[q]+=bw[k]; cs[q]+=bw[k]*c; } }
+    const NS=200, NF=8; let WD=0;
+    for(let i=0;i<NS;i++){ const z=1-(2*i+1)/NS, r=Math.sqrt(1-z*z), ph=i*2.399963229728653, x=r*Math.cos(ph), y=r*Math.sin(ph); F+=rad(x,y,z)/NS;
+      const ax=Math.abs(x)<0.9?[1,0,0]:[0,1,0], e1=[y*ax[2]-z*ax[1],z*ax[0]-x*ax[2],x*ax[1]-y*ax[0]], n1=Math.hypot(e1[0],e1[1],e1[2]); e1[0]/=n1; e1[1]/=n1; e1[2]/=n1;
+      const e2=[y*e1[2]-z*e1[1],z*e1[0]-x*e1[2],x*e1[1]-y*e1[0]];
+      for(let q=0;q<NC;q++){ if(!cw[q]) continue; const c=cs[q]/cw[q], sn=Math.sqrt(Math.max(0,1-c*c));
+        for(let f=0;f<NF;f++){ const a=(f+0.5)*TAU/NF, ca=Math.cos(a)*sn, sa=Math.sin(a)*sn; D+=cw[q]*Motore.supAt(e,c*x+ca*e1[0]+sa*e2[0],c*y+ca*e1[1]+sa*e2[1],c*z+ca*e1[2]+sa*e2[2],o)[0]; WD+=cw[q]; } } }
+    D/=WD; }
+  return m.cache[key]={drag:D,rad:F,shape:true,dir:nad}; }
+function evoPmNote(){ const sc=sel&&scModel(sel), e=sc&&sc.shape&&supTab(sc.shape); return e&&e.pm?'Per la ISS le ali seguono il Sole (giunti SARJ e BGA): con l\'area lungo la direzione di volo la media è fatta lungo il giro e sulle posizioni del Sole fuori dal piano dell\'orbita (angolo β), con il nodo che ruota; con la media su tutte le direzioni anche su tutti gli orientamenti, tenendo l\'angolo vero fra Sole e direzione di volo. ':''; }
 /* Galilean moons around Jupiter. In the direct integration they sit at their true positions at every step. In the averaged rates a moon much slower
    than the spacecraft (period over 3 revolutions) is held still during the revolution, like the Sun; a faster one is replaced by its orbit-averaged
    ring of mass in Jupiter's equatorial plane (double averaging, valid away from resonances; inclinations of the moons below 0.5° are neglected). */
@@ -5418,7 +5503,7 @@ function evoSheet(c){ const b=BODY[c], third=c==='earth'?'Sole e Luna':c==='moon
   return 'Elementi equinoziali modificati medi (p, f, g, h, k) nel piano equatoriale '+ap('di',b)+', integrati con Runge-Kutta 4 a passo variabile (al più 3 giorni in orbita bassa, uno più in alto, mezzo attorno alla Luna, 5 altrove). Le loro derivate sono le equazioni di Gauss mediate su un giro, con quadratura in longitudine vera (24–120 punti, più fitti al pericentro per le orbite eccentriche), e in ogni punto la perturbazione completa: '+
     (c==='earth'?'armoniche zonali J₂, J₃, J₄ (EGM2008)':'J₂ = '+sci(J2[c]||0,3))+'; '+third+' come terzi corpi, fermi durante il giro (effemeridi Astronomy Engine); pressione di radiazione solare con ombra e penombra; '+
     (c==='earth'?'resistenza nell\'atmosfera NRLMSISE-00 che ruota con la Terra, con F10.7 e Ap misurati, poi previsti da NOAA/SWPC e, oltre le previsioni, un ciclo solare medio di 11 anni (F10.7 da 70 a 190)':ATMO[c]||GIANT[c]?'resistenza nell\'atmosfera media '+ap('di',b)+' che ruota con il pianeta':'niente atmosfera')+'. '+
-    'Le aree vengono dalla forma del veicolo (scheda Disturbi): per la resistenza, a scelta, la media su tutte le direzioni (adatta quando i pannelli inseguono il Sole o l\'assetto cambia: è il caso più comune) oppure l\'area proiettata lungo la direzione di volo con il veicolo nell\'assetto nominale e i pannelli fissi come nel modello; per la radiazione la forza lungo ŝ mediata su tutte le direzioni. '+
+    'Le aree vengono dalla forma del veicolo (scheda Disturbi): per la resistenza, a scelta, la media su tutte le direzioni (adatta quando i pannelli inseguono il Sole o l\'assetto cambia: è il caso più comune) oppure l\'area proiettata lungo la direzione di volo con il veicolo nell\'assetto nominale e i pannelli fissi come nel modello; per la radiazione la forza lungo ŝ mediata su tutte le direzioni. '+evoPmNote()+
     'Il rientro è dichiarato quando il semiasse perde lo 0,4 % in un giro (pochi giri prima della caduta, attorno a 120–150 km per la Terra); l\'impatto quando il pericentro scende sotto la superficie. Il metodo segue la media singola al primo ordine: niente oscillazioni di corto periodo né risonanze con la rotazione del corpo; le incertezze maggiori sono l\'attività solare futura e l\'area media del veicolo. La verifica con l\'integrazione diretta è nel file VALIDAZIONE.md del progetto.'; }
 function evoFmtT(d){ return d<2?fmt(d*24,1)+' ore':d<120?fmt(d,1)+' giorni':d<730?fmt(d/30.44,1)+' mesi':fmt(d/365.25,d<3650?2:1)+' anni'; }
 function evoStartRun(){ EVO.met=$('vMet')?$('vMet').value:EVO.met; if(EVO.met==='num') return evoNum(); const sc=scModel(sel), jd=jdOf(simMs), el=evoStart(sel,jd); if(!el) return; const yrs=Math.max(0.05,Math.min(200,parseFloat($('vYrs').value)||25)); EVO.yrs=yrs;
@@ -6787,9 +6872,9 @@ function atmTab(c){ if(!(ATMO[c]||GIANT[c])) return null; const top=c==='venus'|
   for(let h=0;h<=top;h+=dh){ const r=atmDensity(c,h); lnr.push(r>0?Math.log(r):-200); } return {h0:0,dh,lnr}; }
 // spacecraft for radiation and drag: real shape tables, the box with two wings, or a sphere
 function scForce(sc,mode,att){ const e=sc.shape&&supTab(sc.shape);
-  if(mode==='forma'&&e) return {mode:'shape',e:{d:e.d,nt:e.nt,np:e.np},rs:sc.rs,m:sc.m,att,cd:sc.cd};
+  if(mode==='forma'&&e) return {mode:'shape',e:{d:e.d,nt:e.nt,np:e.np,pm:e.pm||null},rs:sc.rs,m:sc.m,att,cd:sc.cd};
   if(mode==='forma') return {mode:'faces',faces:sc.faces.map(f=>({n:f.n,A:f.A,rs:f.rs,rd:f.rd})),m:sc.m,att,cd:sc.cd,rs:sc.rs};
-  const ar=evoAreas(sc,'free'); return {mode:'ball',A:ar.drag,CrAm:ar.rad/sc.m,m:sc.m,cd:sc.cd,rs:sc.rs}; }
+  const ar=evoAreas(sc,'free',selIncE()); return {mode:'ball',A:ar.drag,CrAm:ar.rad/sc.m,m:sc.m,cd:sc.cd,rs:sc.rs}; }
 
 /* ---- numerical propagator page ---- */
 const NUM={dur:1,out:60,N:20,M:20,srp:'forma',drag:'forma',alb:true,rel:true,tide:true,rtol:1e-11,off:{},res:null,key:'',run:null,busy:false,cmp:null};
@@ -6952,7 +7037,7 @@ function ccsdsOut(kind){ const btn=$(kind==='oem'?'nOem':'nOpm'), f=x=>(x<0?'':'
     t+='COMMENT Propagazione numerica di Keplario: '+numSheetShort()+'\n';
     for(let i=0;i<n;i++){ const y=r.y[i]; t+=ccDate(NUM.ms+r.t[i]*1000)+' '+y.map(f).join(' ')+'\n'; }
     csvOut(nm.replace(/[^A-Za-z0-9]+/g,'-').toLowerCase()+'.oem',t,btn); return; }
-  const s=startState(sel,simMs); if(!s) return; const [nm,id]=ccObject(sel), b=BODY[s.c], K=Motore.kep(b.gm,s.y), sc=scModel(sel), ar=evoAreas(sc,'free');
+  const s=startState(sel,simMs); if(!s) return; const [nm,id]=ccObject(sel), b=BODY[s.c], K=Motore.kep(b.gm,s.y), sc=scModel(sel), ar=evoAreas(sc,'free',selIncE());
   const t=ccHeader('OPM')+'OBJECT_NAME = '+nm+'\nOBJECT_ID = '+id+'\nCENTER_NAME = '+CC_CENTER[s.c]+'\nREF_FRAME = EME2000\nTIME_SYSTEM = UTC\n'+
     'COMMENT Stato: '+s.src+'\nEPOCH = '+ccDate(simMs)+'\nX = '+s.y[0].toFixed(6)+' [km]\nY = '+s.y[1].toFixed(6)+' [km]\nZ = '+s.y[2].toFixed(6)+' [km]\nX_DOT = '+s.y[3].toFixed(9)+' [km/s]\nY_DOT = '+s.y[4].toFixed(9)+' [km/s]\nZ_DOT = '+s.y[5].toFixed(9)+' [km/s]\n'+
     'COMMENT Elementi osculanti dello stato\nSEMI_MAJOR_AXIS = '+K.a.toFixed(6)+' [km]\nECCENTRICITY = '+K.e.toFixed(9)+'\nINCLINATION = '+(K.i*R2D).toFixed(8)+' [deg]\nRA_OF_ASC_NODE = '+(K.O*R2D).toFixed(8)+' [deg]\nARG_OF_PERICENTER = '+(K.w*R2D).toFixed(8)+' [deg]\nTRUE_ANOMALY = '+(K.nu*R2D).toFixed(8)+' [deg]\nGM = '+b.gm.toFixed(4)+' [km**3/s**2]\n'+
@@ -6978,11 +7063,11 @@ function evoSheetNum(c){ const b=BODY[c], F=fieldNow(c);
     (c==='earth'?'resistenza in NRLMSISE-00 con F10.7 e Ap misurati, poi previsti da NOAA/SWPC e, oltre le previsioni, un ciclo solare medio di 11 anni':ATMO[c]||GIANT[c]?'resistenza nell\'atmosfera media '+ap('di',b):'niente atmosfera')+'. '+
     'Gli elementi osculanti al passaggio per il nodo ascendente (p, e cos ω, e sin ω, i, Ω) cambiano di poco da un giro all\'altro: la loro sequenza è integrata con Runge–Kutta 4 in passi di molti giri, e la pendenza in ogni punto è la differenza centrale fra un giro in avanti e uno indietro'+(c==='earth'?', presi a un quarto di giorno di distanza perché gli effetti legati alla rotazione terrestre si compensino':'')+'. '+
     'Negli ultimi 40 km sopra '+(c==='earth'?'i 120 km':'la superficie')+' i giri sono seguiti uno per uno fino alla caduta. Confronto con l\'integrazione diretta di ogni giro (Cowell) su casi di 7, 44 e 118 giorni: date di rientro entro lo 0,15 % (VALIDAZIONE.md). '+
-    'Aree: '+(EVO.am==='track'?'area lungo la direzione di volo con il veicolo nell\'assetto nominale':'media su tutte le direzioni')+' per la resistenza, forza media lungo il Sole per la radiazione (pagina Disturbi). L\'incertezza maggiore resta l\'attività solare futura.'; }
+    'Aree: '+(EVO.am==='track'?'area lungo la direzione di volo con il veicolo nell\'assetto nominale':'media su tutte le direzioni')+' per la resistenza, forza media lungo il Sole per la radiazione (pagina Disturbi). '+evoPmNote()+'L\'incertezza maggiore resta l\'attività solare futura.'; }
 function evoNum(){ const s=startState(sel,simMs); if(!s) return; const c=s.c;
   if(GFILE[c]&&!fieldNow(c)){ set('vStat','Carico il campo di gravità…'); needField(c).then(()=>{ if($('vRun')) evoNum(); }); return; }
   if(c==='earth'&&!SW) needSW();
-  const sc=scModel(sel), yrs=Math.max(0.05,Math.min(200,parseFloat($('vYrs').value)||25)); EVO.yrs=yrs; EVO.am=$('vAm').value==='track'?'track':'mean'; const dur=yrs*365.25*86400, ar=evoAreas(sc,EVO.am==='track'?'nadir':'free'), F=fieldNow(c);
+  const sc=scModel(sel), yrs=Math.max(0.05,Math.min(200,parseFloat($('vYrs').value)||25)); EVO.yrs=yrs; EVO.am=$('vAm').value==='track'?'track':'mean'; const dur=yrs*365.25*86400, ar=evoAreas(sc,EVO.am==='track'?'nadir':'free',selIncE()), F=fieldNow(c);
   const hasAtm=c==='earth'||!!(ATMO[c]||GIANT[c]);
   const J=Motore.build(A,{c,epochMs:simMs,durS:dur,bodies:bodiesTab(),field:F,N:F?8:0,M:0,zonal:F?null:(J2[c]?{R:J2R[c]||BODY[c].R,J:[J2[c]]}:null),third:c==='earth'?['sun','moon']:undefined,
     srp:{on:true,mode:'ball',CrAm:ar.rad/sc.m},drag:hasAtm?{on:true,mode:'ball',A:ar.drag,m:sc.m,cd:sc.cd}:{on:false},alb:{on:false},atm:atmTab(c),spin:c==='earth'?WE:(SPIN[c]||0)*D2R/86400,moonStep:dur>180*86400?21600:10800});
@@ -7138,7 +7223,7 @@ function manKeep(){ MAN.isp=Math.max(50,parseFloat($('mIsp').value)||220); const
       set('mK1',fmt(di*R2D,3)); set('mK2',fmt(dvNS,1)); set('mK3',sci(lacc*R2D*86400*86400,3)); set('mK4',fmt(dvEW,2)); set('mK5',fmt(prop((dvNS+dvEW)/1000),1)); }).catch(e=>{ if($('mKeepK')) $('mKeepK').innerHTML='<dt>Esito</dt><dd><span>'+esc(e.message)+'</span></dd>'; });
     return; }
   // drag make-up: mean drag deceleration over one revolution along the osculating ellipse, for several solar activities
-  const ar=evoAreas(sc,EVO.am==='track'?'nadir':'free'), BA=sc.cd*ar.drag/sc.m, jd=jdOf(simMs), cases=c==='earth'?[['indici di adesso',swAt(jd)],['minimo solare (F10.7 70)',{f107:70,f107a:70,ap:4}],['ciclo medio (F10.7 130)',{f107:130,f107a:130,ap:12}],['massimo solare (F10.7 200)',{f107:200,f107a:200,ap:20}]]:[['atmosfera media',null]];
+  const ar=evoAreas(sc,EVO.am==='track'?'nadir':'free',selIncE()), BA=sc.cd*ar.drag/sc.m, jd=jdOf(simMs), cases=c==='earth'?[['indici di adesso',swAt(jd)],['minimo solare (F10.7 70)',{f107:70,f107a:70,ap:4}],['ciclo medio (F10.7 130)',{f107:130,f107a:130,ap:12}],['massimo solare (F10.7 200)',{f107:200,f107a:200,ap:20}]]:[['atmosfera media',null]];
   const T=TAU*Math.sqrt(K.a*K.a*K.a/b.gm), out=[];
   for(const [nm,sw] of cases){ let acc=0; const n=120; for(let q=0;q<n;q++){ const y=Motore.kepProp(b.gm,s.y.slice(0,3),s.y.slice(3),T*q/n), r=y.slice(0,3), rm=vlen(r);
       let rho; if(c==='earth'){ const te=eqjToTeme(jd+T*q/n/86400,r); rho=earthDensity(te,jd+T*q/n/86400,sw); } else rho=atmDensity(c,rm-b.R);
@@ -7147,7 +7232,7 @@ function manKeep(){ MAN.isp=Math.max(50,parseFloat($('mIsp').value)||220); const
   box.innerHTML=out.map((o,k)=>row('Compensazione della resistenza, '+o[0],'Δv','mK'+k,'m/s/anno')).join('')+row('Propellente all\'anno con gli indici di adesso (I<sub>sp</sub> '+fmt(MAN.isp,0)+' s)','','mKp','kg')+row('Coefficiente balistico usato','C<sub>D</sub>A/m','mKb','m²/kg');
   out.forEach((o,k)=>set('mK'+k,fmt(o[1],o[1]<1?3:1))); set('mKp',fmt(prop(out[0][1]/1000),2)); set('mKb',sci(BA,3)); }
 function manEol(){ const s=startState(sel,simMs); if(!s) return; const c=s.c, b=BODY[c], K=Motore.kep(b.gm,s.y), sc=scModel(sel), box=$('mEolK');
-  if(Math.abs(K.a-42164)<500&&c==='earth'){ const ar=evoAreas(sc,'free'), CrAm=ar.rad/sc.m, dh=235+1000*CrAm, r1=K.a, r2=K.a+dh, at=(r1+r2)/2, mu=MU_E, dv=(Math.sqrt(mu*(2/r1-1/at))-Math.sqrt(mu/r1))+(Math.sqrt(mu/r2)-Math.sqrt(mu*(2/r2-1/at)));
+  if(Math.abs(K.a-42164)<500&&c==='earth'){ const ar=evoAreas(sc,'free',selIncE()), CrAm=ar.rad/sc.m, dh=235+1000*CrAm, r1=K.a, r2=K.a+dh, at=(r1+r2)/2, mu=MU_E, dv=(Math.sqrt(mu*(2/r1-1/at))-Math.sqrt(mu/r1))+(Math.sqrt(mu/r2)-Math.sqrt(mu*(2/r2-1/at)));
     box.innerHTML=row('C<sub>R</sub>·A/m (forza media lungo il Sole)','','mE1','m²/kg')+row('Innalzamento minimo sopra la geostazionaria','Δh','mE2','km')+row('Δv totale (due accensioni)','Δv','mE3','m/s')+row('Eccentricità massima ammessa','e','mE4','');
     set('mE1',fmt(CrAm,4)); set('mE2',fmt(dh,1)); set('mE3',fmt(dv*1000,2)); set('mE4','0,003'); return; }
   MAN.hp=parseFloat($('mHp').value); if(!isFinite(MAN.hp)) return; const ra=K.a*(1+K.e), rpN=b.R+MAN.hp, aN=(ra+rpN)/2, va=Math.sqrt(b.gm*(2/ra-1/K.a)), vaN=Math.sqrt(b.gm*Math.max(0,2/ra-1/aN)), dv=Math.abs(va-vaN);
@@ -7157,7 +7242,7 @@ function manLife(){ const s=startState(sel,simMs); if(!s) return; const c=s.c, b
   // state right after the burn at the next apoapsis: two-body coast to the apoapsis, then the new ellipse
   const n=Math.sqrt(b.gm/Math.pow(K.a,3)), E=2*Math.atan(Math.sqrt((1-K.e)/(1+K.e))*Math.tan(K.nu/2)), Mn=((E-K.e*Math.sin(E))%TAU+TAU)%TAU, dt=((Math.PI-Mn)%TAU+TAU)%TAU/n, y=Motore.kepProp(b.gm,s.y.slice(0,3),s.y.slice(3),dt);
   const ra=Math.hypot(y[0],y[1],y[2]), aN=(ra+b.R+MAN.hp)/2, vN=Math.sqrt(b.gm*Math.max(0,2/ra-1/aN)), vm=Math.hypot(y[3],y[4],y[5]), y0=[y[0],y[1],y[2],y[3]*vN/vm,y[4]*vN/vm,y[5]*vN/vm], ms=simMs+dt*1000;
-  if(!fieldNow(c)&&GFILE[c]){ needField(c).then(manLife); return; } const F=fieldNow(c), sc=scModel(sel), ar=evoAreas(sc,'free'), hasAtm=c==='earth'||!!(ATMO[c]||GIANT[c]);
+  if(!fieldNow(c)&&GFILE[c]){ needField(c).then(manLife); return; } const F=fieldNow(c), sc=scModel(sel), ar=evoAreas(sc,'free',selIncE()), hasAtm=c==='earth'||!!(ATMO[c]||GIANT[c]);
   const J=Motore.build(A,{c,epochMs:ms,durS:30*365.25*86400,bodies:bodiesTab(),field:F,N:F?8:0,M:0,third:c==='earth'?['sun','moon']:undefined,srp:{on:true,mode:'ball',CrAm:ar.rad/sc.m},drag:hasAtm?{on:true,mode:'ball',A:ar.drag,m:sc.m,cd:sc.cd}:{on:false},alb:{on:false},atm:atmTab(c),spin:c==='earth'?WE:0,moonStep:21600});
   if(J.drag.on&&c==='earth') J.drag.sw=SW; if(J.field) J.field={gm:F.gm,R:F.R,N:F.N,C:F.C,S:F.S};
   set('mLifeS','Calcolo della vita residua (metodo numerico)… 0 %'); if(MAN.life) MAN.life.cancel();
@@ -7225,7 +7310,7 @@ function adsRun(){ adsRead(); const s=startState(sel,simMs); if(!s){ set('aStat'
     const W=[45,135,225,315].map(a=>[Math.sin(be)*Math.cos(a*D2R),Math.sin(be)*Math.sin(a*D2R),Math.cos(be)]), d2r=D2R;
     const job={dt:0.1,dur,J:Array.from(sc.J),Ji:Array.from(sc.Ji),W,hmax:ADS.hmax,tmax:ADS.tmax,mmax:env.hasB&&MAG_OWN[c]?ADS.mmax:0,kdump:2*TAU/T,wn:ADS.wn,z:ADS.z,mode:ADS.mode,err0:ADS.err0*d2r,know0:0.5*d2r,
       sens:{arw:ADS.arw*d2r/60,rrw:ADS.rrw*d2r/Math.pow(3600,1.5),b0:[ADS.b0,-0.8*ADS.b0,0.5*ADS.b0].map(x=>x*d2r/3600),st:ADS.stS/206264.806,stDt:1/ADS.stHz,mag:ADS.mag*1e-9},
-      sc:{cd:sc.cd,rs:sc.rs,e:e?{d:e.d,nt:e.nt,np:e.np}:null,cm:cm?[cm[0],cm[1],cm[2]]:null,faces:sc.faces.map(f=>({n:f.n,A:f.A,r:f.r,rs:f.rs,rd:f.rd})),mdip:Array.from(sc.mdip)},env:E,logDt:Math.max(5,dur/600),settle:Math.min(dur/2,8/ADS.wn),seed:7};
+      sc:{cd:sc.cd,rs:sc.rs,e:e?{d:e.d,nt:e.nt,np:e.np,pm:e.pm||null}:null,cm:cm?[cm[0],cm[1],cm[2]]:null,faces:sc.faces.map(f=>({n:f.n,A:f.A,r:f.r,rs:f.rs,rd:f.rd})),mdip:Array.from(sc.mdip)},env:E,logDt:Math.max(5,dur/600),settle:Math.min(dur/2,8/ADS.wn),seed:7};
     ADS.key=scId(sel); ADS.ms=simMs; ADS.c=c; ADS.res=null; $('aRun').disabled=true; set('aStat','Simulazione in corso…'); const t0=performance.now();
     const run=ADS.run=motRun('adcs',job); run.then(r=>{ if(ADS.run!==run) return; ADS.run=null; r.wall=(performance.now()-t0)/1000; r.job={hmax:job.hmax,tmax:job.tmax,mmax:job.mmax,dur,settle:job.settle,st:ADS.stS}; ADS.res=r; if($('aK')) adsShow(); })
       .catch(er=>{ ADS.run=null; if($('aRun')){ $('aRun').disabled=false; set('aStat','Simulazione non riuscita: '+er.message); } }); },30); }
@@ -7600,7 +7685,7 @@ ING_PAGES.cong={html:htmlCong,wire:wireCong};
 const ING_API={planetFlux,orbitSamples,betaOf,lnkBudget,lookFrom,STATIONS,powCos,startState,temeToEqj,eqjToTeme,forceJob,motRun,needField,fieldNow};
 /* ================= fine strumenti di ingegneria ================= */
 
-window.atlante={trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,bodyShine,get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
+window.atlante={trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,bodyShine,sup:{Motore,supTab,evoAreas,selIncE,forceJob,motRun,startState,mulA,newTQ,scJoints,get sel(){return sel;},get simMs(){return simMs;}},get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
   state:()=>({simMs,N,follow,centre,sel:sel?(sel.t==='sat'?sats[sel.i].norad:sel.p.id):null,pr:renderer.getPixelRatio(),cam:camera.position.length(),P:probes.length}),setTime:ms=>{ simMs=ms; liveLock=false; },
   /* inside of the catalogue filters, for the tests */ filtri:{QK,RG,tr,calcDyn,applyFilter,propagateAll,select:i=>select(i===null?null:{t:'sat',i}),setSim:ms=>{ simMs=ms; },get simMs(){return simMs;},get N(){return N;},get alive(){return alive;},get vis(){return vis;},get sizes(){return sizes;},get ssoA(){return ssoA;},get satCat(){return satCat;},get tdepOn(){return tdepOn;},get ACT(){return ACT;},get p0(){return p0;},get v0(){return v0;},get MISF(){return MISF;},get byNorad(){return byNorad;}}};
 })();

@@ -56,7 +56,18 @@ Per ogni modello 3D lo script `strumenti/modelli/superfici.mjs` rasterizza la fo
 - un cubo di 2 m con una piastra di 1 m² davanti a una faccia: area proiettata 4,002 m² contro 4 m² esatti, ombra della piastra corretta;
 - ISS, Hubble e GOES contro il tracciamento di raggi indipendente con Embree (`raggi_superfici.py`, 640 000 raggi per direzione) in cinque direzioni fuori griglia: area proiettata entro lo 0,8 %, forza di radiazione entro l'1 %; coppie entro il 3 % per Hubble e GOES; per la ISS, quasi simmetrica, la coppia è un piccolo residuo di bracci grandi e lo scarto va letto come spostamento del centro di pressione: al più 3 cm su 109 m (lo stesso tracciamento di raggi, ripetuto con più raggi, oscilla di quasi altrettanto).
 
-Limite noto: pannelli e antenne restano nella posizione del file NASA. I pannelli veri inseguono il Sole; per questo l'evoluzione orbitale propone come area di resistenza la media su tutte le direzioni.
+**Pannelli che seguono il Sole (ISS).** Il modello è diviso nelle parti che ruotano (`strumenti/modelli/giunti_iss.mjs`): la parte fissa, i due giunti SARJ (traliccio esterno, asse z) e gli otto BGA (un'ala ciascuno, asse y); con i giunti a zero il file disegna la stessa forma di prima (69 349 triangoli, più 140 nati dal taglio della trave centrale sul piano dei SARJ), e la sua tabella intera coincide con la vecchia entro 0,03 m². `superfici.mjs` fa una tabella per la parte fissa (25 × 48 direzioni), una per ogni parte mobile nei suoi assi (13 × 24) e cinque tabelle di correzione per l'ombra di una parte sull'altra, che la somma delle parti perde: sono esatte (modello intero nella posa meno la somma) nella direzione del Sole, del flusso lungo la traccia inclinato di −3°, 0° e +3° e del nadir, in funzione della direzione del Sole. Con il Sole lungo ŝ (assi corpo) i SARJ girano di α = atan2(ŝ<sub>y</sub>, ŝ<sub>x</sub>) e i BGA di −asin ŝ<sub>z</sub>, come nel modo «autotrack» della stazione. Contro il modello intero rasterizzato nella posa (`strumenti/modelli/prova_giunti.mjs`, β da 0° a 74°, otto posizioni lungo il giro, 336 casi), scarto peggiore della forza:
+
+| caso | somma delle parti | con le correzioni d'ombra |
+|---|---|---|
+| luce del Sole | 33,9 % | 2,9 % |
+| flusso lungo la traccia | 13,5 % | 1,5 % |
+| flusso inclinato fino a 4° (vento dell'atmosfera, errore di puntamento) | 13,9 % | 2,3 % |
+| luce e calore del pianeta dal nadir | 8,3 % | 1,0 % |
+
+Nella pagina la somma con le correzioni coincide con quella dello script entro 5·10⁻¹⁵ (150 casi fuori griglia). Per l'evoluzione orbitale le aree si mediano lungo il giro e sulla distribuzione di β (nodo e longitudine del Sole uniformi): per la ISS a 51,6° l'area lungo la traccia sale da 544 m² (ali ferme di taglio) a 1 534 m², la forza di radiazione efficace da 1 821 a 3 602 m².
+
+Limite noto: radiatori e antenne della ISS, e i pannelli degli altri veicoli, restano nella posizione del file NASA; per questi l'evoluzione orbitale propone come area di resistenza la media su tutte le direzioni.
 
 ## 4. Evoluzione orbitale mediata contro integrazione diretta
 
@@ -85,7 +96,7 @@ L'evoluzione a lungo termine integra gli elementi equinoziali medi con le equazi
 
 Nella prima e nell'ultima riga la propagazione mediata parte dagli elementi medi ricavati dalla traiettoria diretta. Il decadimento per resistenza differisce del 4 % in orbita terrestre bassa e del 12 % su Marte: la media al primo ordine non vede le oscillazioni di corto periodo della quota, che con un'atmosfera esponenziale contano un poco. Le derive di nodo, apsidi, inclinazione ed eccentricità da gravità, terzi corpi e radiazione coincidono entro l'1 %. Attorno a Giove i satelliti galileiani più veloci del veicolo sono sostituiti dal loro anello di massa mediato sull'orbita (doppia media), quelli più lenti restano fermi durante il giro come il Sole; l'integrazione diretta li tiene sempre nella posizione vera. La doppia media non vale vicino alle risonanze con i satelliti (periodi in rapporto semplice).
 
-Esempio: la ISS senza manovre (TLE del 14 novembre 2026, 420 km, 420 t, area media del modello 1 725 m², C<sub>D</sub> = 2,2) rientra dopo circa 3,9 anni, nel 2030, attraversando il minimo solare (metodo numerico della sezione 7: 3,83 anni, 12 settembre 2030; metodo rapido: 3,91 anni); con l'area lungo la traccia e i pannelli fissi (544 m²) la durata sale a più di 9 anni. Il valore reale dipende soprattutto dall'orientamento dei pannelli e dall'attività solare.
+Esempio: la ISS senza manovre (TLE del 7 dicembre 2026, partenza l'11 dicembre alle 12 UTC, circa 420 km, 420 t, C<sub>D</sub> = 2,2, ali che seguono il Sole). Con l'area media su tutte le direzioni (1 806 m²) rientra dopo 3,49 anni, il 7 giugno 2030 (metodo numerico della sezione 7; metodo rapido: 3,61 anni); con l'area lungo la traccia nell'assetto nominale, mediata lungo il giro e su β (1 534 m²), dopo 4,45 anni (metodo rapido: 4,59). Con le ali ferme di taglio rispetto al flusso, come nelle versioni precedenti (544 m²), la durata superava i 9 anni. Il valore reale dipende soprattutto dall'attività solare.
 
 ## 5. Passaggi visibili
 
