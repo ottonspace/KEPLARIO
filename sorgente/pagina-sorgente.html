@@ -3028,6 +3028,8 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(40,1,0.001,4e8);
 const controls=new THREE.OrbitControls(camera,canvas);
 controls.enableDamping=true; controls.dampingFactor=0.09; controls.enablePan=false; controls.zoomSpeed=2.4; controls.maxDistance=1.2e8;
+// a wheel turned over a label (planet, probe, event of a path) still zooms the view: the labels sit above the canvas and only take clicks
+$('labels').addEventListener('wheel',ev=>{ ev.preventDefault(); canvas.dispatchEvent(new WheelEvent('wheel',ev)); },{passive:false});
 const maxAniso=renderer.capabilities.getMaxAnisotropy();
 const smallDevice=Math.min(screen.width,screen.height)<700||renderer.capabilities.maxTextureSize<8192;
 // Textures above the device's comfortable size are scaled down before upload.
