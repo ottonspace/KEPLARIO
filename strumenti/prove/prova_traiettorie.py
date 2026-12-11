@@ -10,6 +10,8 @@
 7. Una sonda intera con un "Horizons" finto: eventi, file valido, ricostruzione dei campioni.
 8. Formato del file e dei controlli.
 10. Date di arrivo nei punti L1/L2 (tabella LARR della pagina) per tutte le sonde di tipo L.
+11. Dati impossibili: salti fra archi di dati, punti sotto la superficie o troppo veloci (togli_impossibili), su casi sintetici e sui
+    file del sito; la regola del salto è la stessa nella pagina (rpSeams).
 """
 import json, math, pathlib, sys
 
@@ -443,4 +445,47 @@ if True:
     assert larr['ROMAN'] == '2026-12-08' and larr['JWST'] == '2022-01-24T19:04:57', 'Roman e JWST: date ufficiali'
     assert {'GAIA', 'PLANCK', 'WMAP', 'GENESIS', 'LPF'} <= set(larr) and senza == {'HERSCHEL'}, 'sonde storiche in L1/L2: %s %s' % (sorted(larr), senza)
 print('10. Date di arrivo nei punti L1/L2 (tabella LARR della pagina): ok')
+
+# 11. Dati che non sono un moto possibile. Un arco circolare a 400 000 km (0,998 km/s) campionato ogni 10 minuti; un salto di 5000 km
+#     fra due archi; tre punti a caso in mezzo (velocità di 100 km/s, come Wind l'11-12 novembre 1994); un punto sotto la superficie.
+if True:
+    R0, W0 = 4.0e5, math.sqrt(MU_T / 4.0e5) / 4.0e5
+    def arco(t, dx=0.0):
+        a = W0 * t * 86400
+        return [t, R0 * math.cos(a) + dx, R0 * math.sin(a), 0.0, -R0 * W0 * math.sin(a), R0 * W0 * math.cos(a), 0.0]
+    pulite = [arco(k / 144) for k in range(40)]
+    assert not any(T.salto_nei_dati(a, b) for a, b in zip(pulite, pulite[1:])), 'un arco liscio non ha salti'
+    assert T.togli_impossibili(pulite, 'earth') == (pulite, 0)
+    # un salto: i due capi restano (sono dati veri, ciascuno coerente con il suo arco), la pagina non li unisce
+    salto = pulite[:20] + [arco(k / 144, 5000.0) for k in range(20, 40)]
+    assert [T.salto_nei_dati(a, b) for a, b in zip(salto, salto[1:])].count(True) == 1
+    assert T.togli_impossibili(salto, 'earth') == (salto, 0)
+    # punti a caso fra i due archi: via; resta il salto fra l'ultimo buono e il primo buono
+    rumore = salto[:20] + [[salto[19][0] + (j + 1) / 1440, 4.0e5 + 9000 * (-1) ** j, 3e4 * j, 0.0, 100.0, 0.0, 0.0] for j in range(3)] + salto[20:]
+    via, n_via = T.togli_impossibili(rumore, 'earth')
+    assert n_via == 3 and via == salto, n_via
+    # un punto sotto la superficie della Terra
+    sotto = pulite[:10] + [[pulite[9][0] + 1 / 2880, 3395.0, 0.0, 0.0, 0.0, 8.0, 0.0]] + pulite[10:]
+    assert T.togli_impossibili(sotto, 'earth') == (pulite, 1)
+    # attorno al Sole niente controllo della velocità (Juno a Giove va a 71 km/s rispetto al Sole)
+    assert not T.punto_impossibile([0, 8.1e8, 0, 0, 71.0, 0, 0], 'sun') and T.punto_impossibile([0, 8.1e4, 0, 0, 71.0, 0, 0], 'earth')
+    # i file del sito: nessun punto da togliere, nessun punto sotto la superficie; LPF comincia dopo i dati incoerenti del 3-14 dic 2015
+    cartella = SITO / 'data' / 'traiettorie'
+    n_file = n_salti = 0
+    for f in sorted(cartella.glob('*.json')):
+        if f.name == 'indice.json':
+            continue
+        doc = json.loads(f.read_text(encoding='utf-8'))
+        for fase in doc['fasi']:
+            righe = T.scompatta(fase['dati'])
+            assert T.togli_impossibili(righe, fase['centro'])[1] == 0, '%s: punti impossibili nella fase attorno a %s' % (doc['id'], fase['centro'])
+            assert min(T.norma(r[1:4]) for r in righe) >= T.RAGGIO[fase['centro']], '%s: punto sotto la superficie' % doc['id']
+            n_salti += sum(T.salto_nei_dati(a, b) for a, b in zip(righe, righe[1:]))
+        if doc['id'] == 'LPF':
+            assert doc['fasi'][0]['da'] >= S.jd_di(*T.INIZIO_DATI['LPF']) - 1e-6, 'LPF: dati prima del 14 dic 2015'
+        n_file += 1
+    # la regola della pagina è la stessa
+    pagina = (SITO / 'sorgente' / 'pagina-sorgente.html').read_text(encoding='utf-8')
+    assert 'Math.hypot(d[b+1]-d[a+1],d[b+2]-d[a+2],d[b+3]-d[a+3])>2*v*dt+50' in pagina, 'regola del salto diversa nella pagina (rpSeams)'
+print('11. Dati impossibili: salti lasciati aperti, punti isolati, sotto la superficie o troppo veloci tolti; %d file del sito puliti (%d salti fra archi di dati, non uniti nella pagina): ok' % (n_file, n_salti))
 print('Tutte le prove passate.')

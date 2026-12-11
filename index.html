@@ -3242,6 +3242,7 @@ function fatLine(width,fade,parent,rgb,cap,dashed){ const NC=cap||N_ORB;
     // f: fraction of revolution ahead of the object (0 = here, 1 = back here): the colour fades along the direction of motion
     set(i,x,y,z,f){ const a=this.arr, o=this.o; x-=o.x; y-=o.y; z-=o.z; if(i<NC){ a[6*i]=x; a[6*i+1]=y; a[6*i+2]=z; } if(i>0){ a[6*i-3]=x; a[6*i-2]=y; a[6*i-1]=z; }
       if(fade&&f!=null){ const k=1-0.7*f, c=this.col, r=rgb[0]*k, g=rgb[1]*k, b=rgb[2]*k; if(i<NC){ c[6*i]=r; c[6*i+1]=g; c[6*i+2]=b; } if(i>0){ c[6*i-3]=r; c[6*i-2]=g; c[6*i-1]=b; } } },
+    gap(i){ const a=this.arr; if(i<NC){ a[6*i+3]=a[6*i]; a[6*i+4]=a[6*i+1]; a[6*i+5]=a[6*i+2]; } },   // segment i drawn with no length: a break in the line (call after set)
     tint(r,g,b,w,op){ rgb=[r,g,b]; const c=this.col; for(let i=0;i<c.length;i+=3){ c[i]=r; c[i+1]=g; c[i+2]=b; } mat.linewidth=w; mat.opacity=op; geo.attributes.instanceColorStart.data.needsUpdate=true; },
     commit(n){ geo.instanceCount=Math.max(0,n-1); geo.attributes.instanceStart.data.needsUpdate=true; if(fade) geo.attributes.instanceColorStart.data.needsUpdate=true; if(dashed&&n>1) l.computeLineDistances(); }};
 }
@@ -3793,13 +3794,20 @@ function trjCorr(e,jt,out){ out[0]=out[1]=out[2]=0; let any=0;
     if(!auxBody(g.c,jt,cbA)||!auxBody(g.host.c,jt,cbB)) continue; trjEval(g,jt,cbR); trjEval(g.host,jt,cbH);
     for(let k=0;k<3;k++) out[k]=(1-w)*out[k]+w*(cbA[k]-cbB[k]+cbR[k]-cbH[k]); any=1; }   // windows go from the longest to the shortest: where they overlap, the shorter (more specific) one takes over smoothly
   return any; }
+/* A jump in the data: between two points of a file the position moves more than twice the higher of their two speeds times the
+   time between them, plus 50 km. No real motion does (a chord is shorter than its arc, and within one interval the speed does not
+   double); it happens where Horizons passes from one orbit determination arc to the next (DSCOVR and Aditya-L1 up to 7,000 km in
+   one minute, Psyche 2 million km). The green path is not joined across a jump: a straight line there would be a move that never
+   happened. Same rule as salto_nei_dati in strumenti/aggiorna_traiettorie.py. */
+function rpSeams(d,n){ let s=null; for(let i=0;i<n-1;i++){ const a=7*i, b=a+7, dt=(d[b]-d[a])*86400, v=Math.max(Math.hypot(d[a+4],d[a+5],d[a+6]),Math.hypot(d[b+4],d[b+5],d[b+6]));
+    if(Math.hypot(d[b+1]-d[a+1],d[b+2]-d[a+2],d[b+3]-d[a+3])>2*v*dt+50){ if(!s) s=new Uint8Array(n-1); s[i]=1; } } return s; }
 function trjDecode(s){ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new Float64Array(u.buffer); }
 function trjLoad(id){ let e=TRJ.by[id]; if(e) return e; e=TRJ.by[id]={id,st:0,ph:[],aux:[],ev:[],dep:null,today:NaN,paths:null,evs:null};
   e.p=fetch('data/traiettorie/'+id+'.json').then(r=>{ if(!r.ok) throw new Error('traiettoria'); return r.json(); }).then(j=>{
     if(!j||j.versione!==1||!Array.isArray(j.fasi)||!j.fasi.length) throw new Error('formato');
     const ph=[]; for(const f of j.fasi){ if(!BODY[f.centro]||!(f.n>=2)) throw new Error('fase'); const d=trjDecode(f.dati); if(d.length!==7*f.n) throw new Error('dati');
       for(let i=0;i<d.length;i++) if(!isFinite(d[i])) throw new Error('numero'); for(let i=1;i<f.n;i++) if(!(d[7*i]>d[7*i-7])) throw new Error('ordine');
-      ph.push({c:f.centro,da:d[0],a:d[7*f.n-7],n:f.n,d,k:0}); }
+      ph.push({c:f.centro,da:d[0],a:d[7*f.n-7],n:f.n,d,k:0,seam:rpSeams(d,f.n)}); }
     ph.sort((x,y)=>x.da-y.da);
     // a phase that lies inside a longer one with another centre (a short window around a flyby, centred on the planet) is not a phase of the path: it refines the host phase
     const aux=[], main=ph.filter(g=>{ const h=ph.find(q=>q!==g&&q.c!==g.c&&q.da<=g.da+1e-9&&q.a>=g.a-1e-9&&(q.a-q.da)>(g.a-g.da)); if(h){ g.host=h; aux.push(g); return false; } return true; });
@@ -3845,7 +3853,11 @@ function jumpTo(jt){ simMs=prevSim=utcMsOfJt(jt); liveLock=false; playing=false;
 const RPG=new THREE.Group(); scene.add(RPG);
 const RP_C=[0.55,0.8,0.7], RP_W=1.5, RP_OP=0.85;   // soft mint: apart from the white Sun line, the grey Moon orbit and the violet loop
 // the selected path fades with age: full colour on the last stretch, down to 30% on what was flown long before (one stretch = a quarter of the phase, at least 30 days)
-const rpAge=(q,jt,ti)=>{ const A=Math.max(30,0.25*(q.t[q.m-1]-q.t[0])), x=(jt-ti)/A; return x<0?0:x>1?1:x; };
+// Probes at L1/L2 (ref = the arrival once it is past): full colour on the last RP_LA days of the journey, the way into the orbit, down to
+// RP_LMIN on what came before. Wind took ten years of loops to get there (lunar swingbys, petal orbits, a trip to L2): all of it stays
+// drawn, faint, and lights up as the clock goes through it.
+const RP_LA=180, RP_LMIN=0.15;
+const rpAge=(q,jt,ti,ref)=>{ if(ref!==undefined){ const x=(ref-ti)/RP_LA; return (x<0?0:x>1?1:x)*(1-RP_LMIN)/0.7; } const A=Math.max(30,0.25*(q.t[q.m-1]-q.t[0])), x=(jt-ti)/A; return x<0?0:x>1?1:x; };
 let rpKey='', rpVis=[], rpTickN=0, lastRp=0;
 const EV_CAP=400, evPos=new Float32Array(EV_CAP*3), evCol=new Float32Array(EV_CAP*3), evSz=new Float32Array(EV_CAP);
 const evGeo=new THREE.BufferGeometry(); evGeo.setAttribute('position',new THREE.BufferAttribute(evPos,3)); evGeo.setAttribute('color',new THREE.BufferAttribute(evCol,3)); evGeo.setAttribute('size',new THREE.BufferAttribute(evSz,1)); evGeo.setDrawRange(0,0);
@@ -3854,36 +3866,43 @@ let evList=[]; const evLabs=[];
 // samples of the path: three per interval between file points (positions by Hermite), in km relative to the centre
 // probes at L1/L2 (rpCut): only the transfer, up to the orbit insertion; the orbit about the point is the violet loop
 function rpParts(e){ if(e.paths) return e.paths; const P=[], q=[0,0,0], cD=[0,0,0], cut=rpCut(e.id);
-  for(const f of e.ph){ if(!(f.da<cut)) continue; const d=f.d, n=f.n, S=3, wins=e.aux.filter(g=>g.host===f), tt=[], rr=[];
+  for(const f of e.ph){ if(!(f.da<cut)) continue; const d=f.d, n=f.n, S=3, wins=e.aux.filter(g=>g.host===f), tt=[], rr=[], gaps=[];
     const inWin=jt=>{ for(const g of wins) if(jt>g.da&&jt<g.a) return true; return false; };
-    for(let i=0;i<n-1;i++) for(let s=0;s<S;s++){ const jt=d[7*i]+(d[7*i+7]-d[7*i])*s/S; if(inWin(jt)||!(jt<cut)) continue; tt.push(jt);
-      if(s===0) rr.push(d[7*i+1],d[7*i+2],d[7*i+3]); else { f.k=i; trjEval(f,jt,q); rr.push(q[0],q[1],q[2]); } }
+    for(let i=0;i<n-1;i++){ const sm=f.seam&&f.seam[i]; if(sm) gaps.push(d[7*i],d[7*i+7]);   // a jump in the data: only its two ends, no line between them
+      for(let s=0;s<(sm?1:S);s++){ const jt=d[7*i]+(d[7*i+7]-d[7*i])*s/S; if(inWin(jt)||!(jt<cut)) continue; tt.push(jt);
+      if(s===0) rr.push(d[7*i+1],d[7*i+2],d[7*i+3]); else { f.k=i; trjEval(f,jt,q); rr.push(q[0],q[1],q[2]); } } }
     if(d[7*(n-1)]<=cut){ tt.push(d[7*(n-1)]); rr.push(d[7*(n-1)+1],d[7*(n-1)+2],d[7*(n-1)+3]); } else { trjEval(f,cut,q); tt.push(cut); rr.push(q[0],q[1],q[2]); }
     // inside a flyby window the path is the heliocentric one plus the correction, sampled at the points of the window (at most 400 of them)
     for(const g of wins){ const st=Math.max(1,Math.ceil(g.n/400)); for(let i=0;i<g.n;i+=st){ const jt=g.d[7*i]; if(i>0&&i<g.n-1&&!(jt>g.da&&jt<g.a)||!(jt<=cut)) continue; trjEval(f,jt,q); if(trjCorr(e,jt,cD)){ q[0]+=cD[0]; q[1]+=cD[1]; q[2]+=cD[2]; } tt.push(jt); rr.push(q[0],q[1],q[2]); } }
     const ord=Array.from(tt.keys()).sort((a,b)=>tt[a]-tt[b]), m=ord.length, t=new Float64Array(m), rel=new Float64Array(3*m);
     for(let k=0;k<m;k++){ t[k]=tt[ord[k]]; rel[3*k]=rr[3*ord[k]]; rel[3*k+1]=rr[3*ord[k]+1]; rel[3*k+2]=rr[3*ord[k]+2]; }
-    P.push({f,c:f.c,m,t,rel,sx:new Float64Array(3*m),rotAt:NaN,past:null,key:'',seen:0}); }
+    // brk[k]: the stretch from sample k to sample k+1 crosses a jump in the data and is not drawn
+    let brk=null; for(let g=0;g<gaps.length;g+=2) for(let k=0;k<m-1;k++) if(t[k]<=gaps[g]+1e-9&&t[k+1]>=gaps[g+1]-1e-9){ if(!brk) brk=new Uint8Array(m); brk[k]=1; break; }
+    P.push({f,c:f.c,m,t,rel,brk,sx:new Float64Array(3*m),rotAt:NaN,past:null,key:'',seen:0}); }
   return e.paths=P; }
 function rpRot(q){ for(let i=0;i<q.m;i++){ toEqd(q.rel[3*i],q.rel[3*i+1],q.rel[3*i+2],tA); q.sx[3*i]=tA[0]*KM; q.sx[3*i+1]=tA[2]*KM; q.sx[3*i+2]=-tA[1]*KM; } q.rotAt=rotMs; }
 const rpT=[0,0,0];
-// probes at a Sun-Earth Lagrange point: the path is drawn in the frame that turns with the Sun and the Earth (axes Sun-Earth line,
-// ecliptic normal, origin on the Earth-Moon barycentre), placed at the simulated instant. In a frame fixed to the stars the point
-// itself goes round the Earth once a year and the path would become a ring 1.5 million km wide, half of it on the L1 side.
+// probes at a Sun-Earth Lagrange point: the path is drawn in the frame that turns with the Sun and the Earth (axes: Sun-Earth line,
+// normal to the orbit of the Earth-Moon barycentre; origin on the centre of the Earth), placed at the simulated instant. In a frame
+// fixed to the stars the point itself goes round the Earth once a year and the path would become a ring 1.5 million km wide, half of
+// it on the L1 side. The origin is the Earth and not the Earth-Moon barycentre: the Earth goes round the barycentre once a month at
+// about 4,700 km, so with the barycentre as origin a point flown months earlier would land up to 9,700 km away from where it was
+// relative to the Earth drawn now, and the close perigees of Wind (9,150 km from the centre in Nov 1994) would cross the globe.
+// With the Earth as origin every point keeps its true distance from the Earth (the frame only turns).
 // arrival at a Sun-Earth L1/L2 point: the orbit insertion of LARR (a distance from the Earth does not tell it: Roman was beyond
 // 1.3 million km on 24 Sep 2026 and inserted on 8 Dec). The green path of these probes ends there, the violet loop begins there.
 const rpIsL=id=>!!probeById[id]&&probeById[id].type==='L';
 const rpCut=id=>rpIsL(id)?lArrJt(id):Infinity;
 let rpB0=null, rpB0jd=NaN;
 function rpBasisNow(jd){ if(!(Math.abs(jd-rpB0jd)<0.02)){ rpB0=synBasis(jd); rpB0jd=jd; } return rpB0; }
-function synOf(rel,jt,out){ const B=synBasis(jdOfJt(jt)), rx=rel[0]-B.embMinusE[0], ry=rel[1]-B.embMinusE[1], rz=rel[2]-B.embMinusE[2];
+function synOf(rel,jt,out){ const B=synBasis(jdOfJt(jt)), rx=rel[0], ry=rel[1], rz=rel[2];
   out[0]=rx*B.x[0]+ry*B.x[1]+rz*B.x[2]; out[1]=rx*B.y[0]+ry*B.y[1]+rz*B.y[2]; out[2]=rx*B.z[0]+ry*B.z[1]+rz*B.z[2]; return out; }
-function synTo(B,sx,sy,sz,out){ out[0]=B.embMinusE[0]+sx*B.x[0]+sy*B.y[0]+sz*B.z[0]; out[1]=B.embMinusE[1]+sx*B.x[1]+sy*B.y[1]+sz*B.z[1]; out[2]=B.embMinusE[2]+sx*B.x[2]+sy*B.y[2]+sz*B.z[2]; return out; }
+function synTo(B,sx,sy,sz,out){ out[0]=sx*B.x[0]+sy*B.y[0]+sz*B.z[0]; out[1]=sx*B.x[1]+sy*B.y[1]+sz*B.z[1]; out[2]=sx*B.x[2]+sy*B.y[2]+sz*B.z[2]; return out; }
 function rpRotSyn(q,B0,jd){ const v=[0,0,0], w=[0,0,0];
   if(!q.syn){ q.syn=new Float64Array(3*q.m); for(let i=0;i<q.m;i++){ v[0]=q.rel[3*i]; v[1]=q.rel[3*i+1]; v[2]=q.rel[3*i+2]; synOf(v,q.t[i],w); q.syn[3*i]=w[0]; q.syn[3*i+1]=w[1]; q.syn[3*i+2]=w[2]; } }
   for(let i=0;i<q.m;i++){ synTo(B0,q.syn[3*i],q.syn[3*i+1],q.syn[3*i+2],w); toEqd(w[0],w[1],w[2],tA); q.sx[3*i]=tA[0]*KM; q.sx[3*i+1]=tA[2]*KM; q.sx[3*i+2]=-tA[1]*KM; }
   q.rotAt=rotMs; q.synAt=jd; }
-function rpDraw(e,jt,syn){ const P=rpParts(e), jdN=jdOfJt(jt), B0=syn?rpBasisNow(jdN):null;
+function rpDraw(e,jt,syn){ const P=rpParts(e), jdN=jdOfJt(jt), B0=syn?rpBasisNow(jdN):null, ref=syn?Math.min(jt,rpCut(e.id)):undefined;
   for(const q of P){ const t=q.t, m=q.m;
     if(!(jt>=t[0])) continue;   // this phase has not begun at the simulated instant: nothing flown yet
     if(!q.past){ q.past=fatLine(RP_W,true,RPG,RP_C,m+2); q.past.tint(RP_C[0],RP_C[1],RP_C[2],RP_W,RP_OP); }
@@ -3897,7 +3916,8 @@ function rpDraw(e,jt,syn){ const P=rpParts(e), jdN=jdOfJt(jt), B0=syn?rpBasisNow
       if(inside){ trjEval(q.f,jt,rpT); if(e.aux.length&&trjCorr(e,jt,cbD)){ rpT[0]+=cbD[0]; rpT[1]+=cbD[1]; rpT[2]+=cbD[2]; } toEqd(rpT[0],rpT[1],rpT[2],tA); ox=tA[0]*KM; oy=tA[2]*KM; oz=-tA[1]*KM; }
       else { ox=sx[3*idx]; oy=sx[3*idx+1]; oz=sx[3*idx+2]; }
       const A1=q.past; A1.begin(ox,oy,oz);
-      let np=0; for(let i=0;i<=idx;i++) A1.set(np++,sx[3*i],sx[3*i+1],sx[3*i+2],rpAge(q,jt,t[i])); if(inside) A1.set(np++,ox,oy,oz,0);
+      let np=0; for(let i=0;i<=idx;i++) A1.set(np++,sx[3*i],sx[3*i+1],sx[3*i+2],rpAge(q,jt,t[i],ref)); if(inside) A1.set(np++,ox,oy,oz,rpAge(q,jt,jt,ref));
+      if(q.brk){ for(let i=0;i<idx;i++) if(q.brk[i]) A1.gap(i); if(inside&&q.brk[idx]) A1.gap(idx); }   // jumps in the data: no line across them
       A1.commit(np); A1.line.visible=np>=2; } } }
 function rpSelProbe(){ return sel&&sel.t==='probe'&&sel.p.type!=='des'&&sel.p.type!=='eph'?sel.p:null; }
 // every 250 ms: the path of the selected probe when «Percorso reale» is on, and its geometry
@@ -3908,9 +3928,11 @@ function rpTick(){ const jt=jtOf(jdOf(simMs)), sp=rpSelProbe(), prev=rpVis; rpVi
 function rpPlace(){ for(const q of rpVis){ bodyScene(q.c,tmpW); q.past.line.position.copy(tmpW).add(q.past.o); } }
 function evScene(ev,out,syn){ bodyScene(ev.c,out); let r=ev.rel; if(syn&&ev.c==='earth'){ if(!ev.syn) ev.syn=synOf(ev.rel,ev.jd,[0,0,0]); r=synTo(rpBasisNow(jdOf(simMs)),ev.syn[0],ev.syn[1],ev.syn[2],[0,0,0]); } toEqd(r[0],r[1],r[2],tA); out.x+=tA[0]*KM; out.y+=tA[2]*KM; out.z-=tA[1]*KM; return out; }
 function rpEvents(){ let n=0; evList=[]; const sp=rpSelProbe();
-  if(sp&&$('chkReal').checked){ const e=TRJ.by[sp.id]; if(e&&e.st===1){ const jt=jtOf(jdOf(simMs)), syn=rpIsL(sp.id);
+  if(sp&&$('chkReal').checked){ const e=TRJ.by[sp.id]; if(e&&e.st===1){ const jt=jtOf(jdOf(simMs)), syn=rpIsL(sp.id), ref=syn?Math.min(jt,rpCut(e.id)):undefined;
     for(const ev of trjEvents(e)){ if(n>=EV_CAP||ev.jd>jt) break;   // in order of time: only the events already passed, which sit on the drawn path
-      evScene(ev,tmpW,syn); evPos[3*n]=tmpW.x; evPos[3*n+1]=tmpW.y; evPos[3*n+2]=tmpW.z; evCol[3*n]=RP_C[0]; evCol[3*n+1]=RP_C[1]; evCol[3*n+2]=RP_C[2]; evSz[n]=5.5; evList.push({ev,hi:true,syn}); n++; } } }
+      // at L1/L2 only the events of the bright stretch (the way into the orbit) have a name; the older ones keep a dim mark, like their line
+      const k=syn?1-0.7*rpAge(null,jt,ev.jd,ref):1, hi=k>0.999;
+      evScene(ev,tmpW,syn); evPos[3*n]=tmpW.x; evPos[3*n+1]=tmpW.y; evPos[3*n+2]=tmpW.z; evCol[3*n]=RP_C[0]*k; evCol[3*n+1]=RP_C[1]*k; evCol[3*n+2]=RP_C[2]*k; evSz[n]=hi?5.5:4; evList.push({ev,hi,syn}); n++; } } }
   evGeo.attributes.position.needsUpdate=true; evGeo.attributes.color.needsUpdate=true; evGeo.attributes.size.needsUpdate=true; evGeo.setDrawRange(0,n); evPts.visible=n>0; }
 function rpFrame(now){ if(now-lastRp>250||rpKey===''){ lastRp=now; rpKey='x'; rpTick(); } rpPlace(); rpEvents(); }
 // names of the events of the selected probe, next to their marks (a click moves the clock to the event)
@@ -4643,7 +4665,7 @@ function updateSelState(){
     set('sCn',LANG==='en'?'above '+ap('',b):ap('su',b)); set('sAlt',fmt(el.rm-b.R,dd)); set('sV',fmt(el.vm,4)); set('sR',fmt(el.rm,dd)); set('sFpa',deg(el.fpa,3));
     set('sFrame',helioc?'Eclittica J2000':'Equat. '+b.name); set('rx',fmt(st.r[0],dd)); set('ry',fmt(st.r[1],dd)); set('rz',fmt(st.r[2],dd)); set('vx',fmt(st.v[0],4)); set('vy',fmt(st.v[1],4)); set('vz',fmt(st.v[2],4));
     const jt=jtOf(jd), re=!!realAt(p,jt), stale=!re&&!!p.until&&(jt>p.until+2||jt<probesFrom-30), note=$('sNote');
-    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons, nel riferimento che ruota con il Sole e la Terra (il Sole resta sempre dalla stessa parte). ','Position from JPL Horizons ephemerides, in the frame that turns with the Sun and the Earth (the Sun always stays on the same side). ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):LARR_NO[p.id]?L2('Linea verde chiaro: tutto il percorso dei dati. '+LARR_NO[p.id][0]+', quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. '+LARR_NO[p.id][1]+', so journey and orbit are not told apart.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Per questa data le effemeridi JPL Horizons caricate non ci sono: la sonda è segnata nel punto L'+p.point+' Sole-Terra, senza la sua orbita attorno al punto (posizione indicativa, l\'orbita vera è larga centinaia di migliaia di km).','The loaded JPL Horizons ephemerides do not cover this date: the probe is marked on the Sun-Earth L'+p.point+' point itself, without its orbit around it (indicative position; the real orbit is hundreds of thousands of km wide).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
+    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Le linee sono nel riferimento che ruota con il Sole e la Terra, con l\'origine nel centro della Terra: il Sole resta sempre dalla stessa parte e ogni punto è alla sua vera distanza dalla Terra. ','Position from JPL Horizons ephemerides. The lines are in the frame that turns with the Sun and the Earth, with its origin at the centre of the Earth: the Sun always stays on the same side and every point is at its true distance from the Earth. ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):LARR_NO[p.id]?L2('Linea verde chiaro: tutto il percorso dei dati. '+LARR_NO[p.id][0]+', quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. '+LARR_NO[p.id][1]+', so journey and orbit are not told apart.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Per questa data le effemeridi JPL Horizons caricate non ci sono: la sonda è segnata nel punto L'+p.point+' Sole-Terra, senza la sua orbita attorno al punto (posizione indicativa, l\'orbita vera è larga centinaia di migliaia di km).','The loaded JPL Horizons ephemerides do not cover this date: the probe is marked on the Sun-Earth L'+p.point+' point itself, without its orbit around it (indicative position; the real orbit is hundreds of thousands of km wide).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
     if(note){ if(note.textContent!==msg) note.textContent=msg; note.className='note'+(stale?' warn':''); }
     if(tab==='orbita'){ set('eFrame',(p.type==='L'?L2('Attorno a un punto di Lagrange il moto è a tre corpi (Sole-Terra): la conica osculante a due corpi è solo indicativa. ','Around a Lagrange point the motion is three-body (Sun-Earth): the two-body osculating conic is indicative only. '):'')+'Elementi osculanti rispetto '+ap('a',b)+', piano di riferimento: '+st.frame+'.'); fillElements(el,b.R); }
     if(tab==='dati'&&p.type==='eph') ephSource(p,jd);
@@ -4712,9 +4734,9 @@ function updateOrbit(){
       for(let i=iA;k0&&i<=iB;i++){
         const tk=jd0+(2*i/N_H-1)*90; q[0]=sp[3*i]; q[1]=sp[3*i+1]; q[2]=sp[3*i+2];
         const Bk=i===N_H/2?B0:synBasis(tk);
-        const rx=q[0]-Bk.embMinusE[0], ry=q[1]-Bk.embMinusE[1], rz=q[2]-Bk.embMinusE[2];
+        const rx=q[0], ry=q[1], rz=q[2];   // same frame as the green path (rpRotSyn): turning with the Sun-Earth line, origin on the Earth
         const sx=rx*Bk.x[0]+ry*Bk.x[1]+rz*Bk.x[2], sy=rx*Bk.y[0]+ry*Bk.y[1]+rz*Bk.y[2], sz=rx*Bk.z[0]+ry*Bk.z[1]+rz*Bk.z[2];
-        const px=B0.embMinusE[0]+sx*B0.x[0]+sy*B0.y[0]+sz*B0.z[0], py=B0.embMinusE[1]+sx*B0.x[1]+sy*B0.y[1]+sz*B0.z[1], pz=B0.embMinusE[2]+sx*B0.x[2]+sy*B0.y[2]+sz*B0.z[2];
+        const px=sx*B0.x[0]+sy*B0.y[0]+sz*B0.z[0], py=sx*B0.x[1]+sy*B0.y[1]+sz*B0.z[1], pz=sx*B0.x[2]+sy*B0.y[2]+sz*B0.z[2];
         toEqd(px,py,pz,tD); pOrb.set(np++,tD[0]*KM,tD[2]*KM,-tD[1]*KM,i/N_H);
       }
       pOrb.commit(np); mapN=0; return;
