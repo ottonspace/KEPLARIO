@@ -19,6 +19,11 @@ LEGGI = '''(n=>{ const a=atlante, k=a.sats.findIndex(s=>s.norad===n), sc=a.scMod
   return {env:{mu:e.mu,r:v(e.r),v:v(e.v),sun:v(e.sun),dSun:e.dSun,P:e.P,lit:e.lit,Pir:e.Pir,Pal:e.Pal,nad:v(e.nad),B:v(e.B),rho:e.rho,vr:v(e.vr),alt:e.alt},
     A:v(a.att.A), L:v(a.att.L), J:v(sc.J), Ip:v(sc.Ip), cd:sc.cd, m:v(sc.mdip), faces:sc.faces.map(f=>({n:f.n,A:f.A,r:f.r,rs:f.rs,rd:f.rd})),
     T:{gg:v(T.gg),drag:v(T.drag),srp:v(T.srp),srpE:v(T.srpE),mag:v(T.mag),fDrag:v(T.fDrag),fRad:v(T.fRad)}, ms:a.state().simMs, gmst:satellite.gstime(a.jdOf(a.state().simMs)), perr:a.pErr(), mode:a.att.mode, nome:a.sats[k].name}; })'''
+# La pagina calcola le coppie una volta per fotogramma, insieme ad ambiente e assetto. Fra due fotogrammi altro codice può cambiare
+# quello che entra nel calcolo (un clic sul modo d'assetto, un file di dati che arriva), e le coppie restano quelle di prima fino al
+# fotogramma dopo. Per questo la lettura si fa dentro il secondo requestAnimationFrame: subito dopo un fotogramma intero della pagina,
+# tutto viene dallo stesso istante. (Prima si leggeva dopo 0,7 s, e sul flusso GitHub, più lento, una volta su quattro non bastava.)
+LEGGI_DOPO_FOTOGRAMMA = 'new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r((' + LEGGI + ')(%d)))))'
 
 
 def radiazione(facce, u, P):
@@ -83,7 +88,7 @@ try:
             ev('atlante.select(%d)' % norad); ev('atlante.setTab("disturbi")'); time.sleep(1.2)
             for modo in ('amN', 'amI', 'amF'):
                 ev('atlante.setTab("assetto")'); pg.click('#' + modo); ev('atlante.setTab("disturbi")'); time.sleep(0.7)
-                d = ev(LEGGI + '(%d)' % norad); mio = ricalcola(d)
+                d = ev(LEGGI_DOPO_FOTOGRAMMA % norad); mio = ricalcola(d)
                 # Il ricalcolo usa le facce piane: vale per i satelliti senza forma reale. Per quelli con il modello 3D (ISS, Hubble, GOES)
                 # la pagina usa le tabelle delle superfici, verificate a parte con il tracciamento di raggi (strumenti/validazione/raggi_superfici.py).
                 # Il gradiente di gravità della pagina comprende J2 e le maree (fase 10, verificato contro le differenze finite): qui il ricalcolo
@@ -92,7 +97,9 @@ try:
                     for k, val in mio.items():
                         if k == 'gg': continue
                         pag = np.array(d['T'][k]); scala = max(np.linalg.norm(val), np.linalg.norm(pag))
-                        if scala > 0: peggio = max(peggio, np.linalg.norm(val - pag) / scala)
+                        if scala > 0:
+                            q = np.linalg.norm(val - pag) / scala; peggio = max(peggio, q)
+                            if q >= 1e-9: print('coppia %s di %d in %s: scarto %.3g' % (k, norad, modo, q), file=sys.stderr)
                 amb = ambiente(d); e = d['env']
                 sB = np.linalg.norm(amb['B'] - np.array(e['B'])) / np.linalg.norm(amb['B']); sV = np.linalg.norm(amb['vr'] - np.array(e['vr'])) / np.linalg.norm(amb['vr'])
                 sP = [abs(amb[k] - e[k]) / max(amb[k], 1e-30) for k in ('P', 'Pir', 'Pal') if amb[k] > 0]
