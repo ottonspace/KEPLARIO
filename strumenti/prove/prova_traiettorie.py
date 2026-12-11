@@ -432,12 +432,15 @@ if True:
     formato = re.compile(r'^\d{4}-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2})?)?)?$')
     for k, v in larr.items():
         assert formato.match(v), 'data LARR non valida per %s: %s' % (k, v)
+    m_no = re.search(r'const LARR_NO=\{(.*?)\};', pagina, re.S)
+    senza = set(re.findall(r"([A-Z0-9]+):\[", m_no.group(1))) if m_no else set()
     fisse_l = [x['id'] for x in S.SONDE_FISSE if x['tipo'] == 'L']
-    mancano = [k for k in fisse_l if k not in larr]
+    mancano = [k for k in fisse_l if k not in larr and k not in senza]
     assert not mancano, 'sonde L1/L2 senza data di arrivo in LARR: %s' % mancano
     schede = json.loads((SITO / 'strumenti' / 'sonde_schede.json').read_text(encoding='utf-8'))
     for cmd in ('-211', '-43', '-231', '-171'):         # Roman, IMAP, SWFO-L1, Carruthers: le sonde L scoperte da sole
         assert schede[cmd]['id'] in larr, 'manca la data di arrivo di %s' % schede[cmd]['id']
     assert larr['ROMAN'] == '2026-12-08' and larr['JWST'] == '2022-01-24T19:04:57', 'Roman e JWST: date ufficiali'
+    assert {'GAIA', 'PLANCK', 'WMAP', 'GENESIS', 'LPF'} <= set(larr) and senza == {'HERSCHEL'}, 'sonde storiche in L1/L2: %s %s' % (sorted(larr), senza)
 print('10. Date di arrivo nei punti L1/L2 (tabella LARR della pagina): ok')
 print('Tutte le prove passate.')
