@@ -9,6 +9,8 @@
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 const [, , FILE] = process.argv, io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(FILE);
+// dopo giunti_iss.mjs le ali stanno nei nodi BGA_*, una per nodo: questo controllo vale solo per il modello intero, prima della divisione
+if (doc.getRoot().listNodes().some(n => n.getName() === 'SARJ_P')) { console.log('modello già diviso nei giunti (ali già riparate): niente da fare'); process.exit(0); }
 const TOL = 0.005;   // m
 let fatto = false;
 for (const nd of doc.getRoot().listNodes()) { const mesh = nd.getMesh(); if (!mesh) continue; const W = nd.getWorldMatrix();

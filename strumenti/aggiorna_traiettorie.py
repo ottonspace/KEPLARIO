@@ -78,6 +78,21 @@ CATTURA = {'LRO': 'moon', 'CH2': 'moon', 'KPLO': 'moon', 'ARTP1': 'moon', 'ARTP2
 INIZIO_VICINO_LUNA = {'ARTP1', 'ARTP2'}     # fase che parte dal trasferimento alla Luna, non dal lancio del 2007
 ETA_MASSIMA_GIORNI = 7          # un file più giovane non si rifà
 GIORNI_L = 365.25               # durata della fase per i punti di Lagrange
+# Sonde L1/L2 pluridecennali il cui viaggio verso il punto dura più del primo anno: la prima fase arriva fino all'inserimento più un mese
+# (la linea verde della pagina finisce all'inserimento, data in LARR della pagina; dopo, l'orbita viola comincia dai dati veri).
+# Wind: doppi sorvoli lunari, orbita halo provvisoria attorno a L1, orbite a petalo, orbita prograda distante, visita a L2 e
+# ultimo sorvolo lunare a fine giugno 2004, che la porta in L1 per sempre (Horizons -8, note della sonda).
+FINE_VIAGGIO_L = {'WIND': (2004, 7, 31)}
+# Sonde i cui primi giorni nei dati di Horizons non sono un moto possibile: la fase comincia dopo (anno, mese, giorno, ora TDB).
+# LPF (-141043, file ESA lpf_20160413): dal 3 al 14 dicembre 2015 (orbita bassa e accensioni di innalzamento dell'apogeo) posizioni e
+# velocità del file non sono coerenti fra loro (a passi di 10 minuti lo spostamento si discosta da quello dato dalle velocità fino a
+# migliaia di km) e l'8 dicembre la posizione è a 3.395 km dal centro della Terra, sotto la superficie. Dal 14 dicembre alle 15 TDB
+# i passi di 10 minuti tornano coerenti entro 1 km.
+INIZIO_DATI = {'LPF': (2015, 12, 14, 15.0)}
+# Velocità oltre la quale un punto di una fase attorno a un pianeta o alla Luna non è un moto possibile: quella di fuga più
+# un eccesso iperbolico di 50 km/s (le sonde reali restano sotto i 20 km/s). Le fasi attorno al Sole non hanno questo controllo:
+# vicino a un pianeta la velocità eliocentrica supera di molto quella di fuga dal Sole a quella distanza (Giove, Juno).
+V_INF_MAX = 50.0
 K_PASSO = 6                     # il passo base è la scala di tempo dell'orbita divisa per K_PASSO (errore della cubica ~ (1/K)^4/384, cioè 6e-6 della distanza)
 RIGHE_MAX = 60000               # righe scaricabili al massimo per una sonda a passo base
 RIGHE_RICHIESTA = 20000         # righe al massimo in una risposta di Horizons
@@ -708,6 +723,67 @@ class Elaborazione:
 
 # ---------------------------------------------------------------- documento
 
+def salto_nei_dati(a, b):
+    """Vero se fra due punti (jd, x, y, z, vx, vy, vz) la posizione salta: lo spostamento supera il doppio della velocità
+    più alta dei due punti per il tempo trascorso, più 50 km. Nessun moto reale lo fa (la corda è più corta dell'arco, e in un
+    intervallo la velocità non raddoppia); succede dove Horizons passa da un arco di determinazione orbitale al successivo.
+    La pagina usa la stessa regola (rpSeam) e lì non unisce i due punti con una linea."""
+    dt = (b[0] - a[0]) * 86400.0
+    v = max(norma(a[4:7]), norma(b[4:7]))
+    return norma([b[i] - a[i] for i in (1, 2, 3)]) > 2.0 * v * dt + 50.0
+
+
+def punto_impossibile(r, centro):
+    """Vero se il punto sta sotto la superficie del centro, o (fasi attorno a un pianeta o alla Luna) se va più veloce della
+    velocità di fuga più V_INF_MAX."""
+    d = norma(r[1:4])
+    if d < RAGGIO[centro]:
+        return True
+    return centro != 'sun' and norma(r[4:7]) > math.sqrt(2.0 * GM[centro] / d + V_INF_MAX ** 2)
+
+
+def togli_impossibili(righe, centro):
+    """Toglie i punti che non sono un moto possibile: quelli di punto_impossibile e quelli isolati fra due salti, finché non ne
+    restano. Fra i punti rimasti la pagina interpola come altrove; restituisce (righe, tolti)."""
+    righe = list(righe)
+    tolti = 0
+    while len(righe) >= 3:
+        n = len(righe)
+        salti = [salto_nei_dati(righe[k], righe[k + 1]) for k in range(n - 1)]
+        tieni = [not punto_impossibile(righe[k], centro) and not (0 < k < n - 1 and salti[k - 1] and salti[k]) for k in range(n)]
+        if all(tieni):
+            break
+        tolti += tieni.count(False)
+        righe = [r for r, t in zip(righe, tieni) if t]
+    return righe, tolti
+
+
+def pulisci_documento(doc):
+    """Applica INIZIO_DATI e togli_impossibili a un documento già scritto (opzione --pulisci): nessuna richiesta a Horizons.
+    Restituisce il numero di punti tolti; il documento passa poi da controlla_documento come gli altri."""
+    tolti = 0
+    t0 = S.jd_di(*INIZIO_DATI[doc['id']]) if doc['id'] in INIZIO_DATI else None
+    fasi = []
+    for f in doc['fasi']:
+        righe = scompatta(f['dati'])
+        if t0 is not None:
+            n0 = len(righe)
+            righe = [r for r in righe if r[0] >= t0]
+            tolti += n0 - len(righe)
+        righe, t = togli_impossibili(righe, f['centro'])
+        tolti += t
+        if len(righe) >= 2:
+            fasi.append(dict(f, da=righe[0][0], a=righe[-1][0], n=len(righe), dati=impacchetta(righe)))
+    if tolti:
+        doc['fasi'] = fasi
+        da, a = fasi[0]['da'], fasi[0]['a']
+        doc['eventi'] = [dict(e, jd=round(da, 6)) if e['tipo'] == 'inizio' else e for e in doc['eventi']
+                         if 'jd' not in e or e['tipo'] == 'inizio' or da - 1e-6 <= e['jd'] <= a + 1e-6]
+        if doc.get('partenza') and abs(doc['partenza']['jd'] - da) > 1e-6:
+            doc['partenza'] = None
+    return tolti
+
+
 def jd_adesso(adesso):
     return S.jd_di(adesso.year, adesso.month, adesso.day, adesso.hour + adesso.minute / 60 + adesso.second / 3600)
 
@@ -979,6 +1055,8 @@ def elabora(hz, s, adesso, tabelle, log=print):
     corpo_c = CATTURA.get(sigla) or (s['c'] if s.get('scoperta') and s['tipo'] == 'fit' else None)
     centro = 'earth' if s['tipo'] == 'L' or corpo_c == 'moon' or s.get('c') == 'earth' else 'sun'
     t_a = jd_da_minuto(minuto(cov_a))
+    if sigla in INIZIO_DATI:
+        t_a = max(t_a, jd_da_minuto(minuto(S.jd_di(*INIZIO_DATI[sigla]))))
     t_b_cov = jd_da_minuto(minuto(cov_b))
     if s.get('fine'):
         y_f, m_f, d_f = (int(x) for x in s['fine'].split('-'))
@@ -991,9 +1069,11 @@ def elabora(hz, s, adesso, tabelle, log=print):
         # Sonde L1/L2: se la copertura dura al massimo 12 anni (JWST, Euclid, DSCOVR, Aditya-L1, Roman) la teniamo tutta in una fase,
         # così nessun anno resta senza dati veri (circa 100 punti l'anno, meno di 100 KB); le missioni finite (con una data di fine:
         # Gaia, WMAP, ...) si tengono intere comunque. Per le missioni pluridecennali ancora attive (SOHO, ACE, Wind) teniamo il
-        # primo anno + una seconda fase operativa recente fino a cov_b: fra le due la pagina segna la sonda nel punto stesso.
+        # primo anno (o tutto il viaggio fino all'inserimento, FINE_VIAGGIO_L) + una seconda fase operativa recente fino a cov_b:
+        # fra le due la pagina segna la sonda nel punto stesso.
         if t_b_cov - t_a > 12 * GIORNI_L and not s.get('fine'):
-            t_b = min(t_b_cov, t_a + GIORNI_L)
+            fv = FINE_VIAGGIO_L.get(sigla)
+            t_b = min(t_b_cov, max(t_a + GIORNI_L, S.jd_di(*fv) if fv else 0))
             t2_a = jd_da_minuto(minuto(max(t_b + 1.0, jd_adesso(adesso) - 400.0)))
             if t_b_cov - t2_a > 2.0:
                 finestra_L_recente = (t2_a, t_b_cov)
@@ -1028,7 +1108,7 @@ def elabora(hz, s, adesso, tabelle, log=print):
     if cat:
         el.avvicinamento_cattura(corpo_c, cat['rp'], cat['vp'])
     el.cerca_sorvoli(base)
-    rapporto = el.raffina(base)
+    rapporto = el.raffina(base, richieste_max=max(80, int(span / 15)))   # fasi lunghe con molti pericentri (Wind 1994-2004): più richieste
     # punti da tenere
     for f in FATTORI_TOLL:
         righe, toll = el.assembla(base, f)
@@ -1040,7 +1120,10 @@ def elabora(hz, s, adesso, tabelle, log=print):
     peggio, peggio_km = scarto_massimo(righe, tenuti, toll)
     if peggio > 1 + 1e-9:
         raise RuntimeError('la ricostruzione supera la tolleranza (%.3f)' % peggio)
-    el.eventi.append(dict(tipo='inizio', jd=round(righe[0][0], 6)))
+    punti, n_via = togli_impossibili(punti, centro)
+    if n_via:
+        log('    tolti %d punti che non sono un moto possibile (sotto la superficie, troppo veloci o isolati fra due salti)' % n_via)
+    el.eventi.append(dict(tipo='inizio', jd=round(punti[0][0], 6)))
     # fasi attorno ai corpi, una per ogni sorvolo e cattura
     bersagli = []
     for e in el.eventi:
@@ -1049,6 +1132,8 @@ def elabora(hz, s, adesso, tabelle, log=print):
         elif e['tipo'] == 'cattura' and cat:
             bersagli.append((e['corpo'], e['jd'], cat['rp'], cat['vp'], 'cattura'))
     fasi_c = costruisci_fasi_corpo(hz, cmd, bersagli, punti[0][0], punti[-1][0], log)
+    for x in fasi_c:
+        x['punti'] = togli_impossibili(x['punti'], x['corpo'])[0]
     fattore_c = 1
     for fattore_c in FATTORI_TOLL:
         fasi_d = decima_fasi(fasi_c, fattore_c)
@@ -1076,7 +1161,7 @@ def elabora(hz, s, adesso, tabelle, log=print):
             punti2 = [r2[i] for i in ten2]
             if len(impacchetta(punti2)) / 1024 <= KB_MAX:
                 break
-        fasi_extra.append(punti2)
+        fasi_extra.append(togli_impossibili(punti2, centro)[0])
         log('    fase recente L %s -> %s  %d punti' % (S.testo_data(punti2[0][0]), S.testo_data(punti2[-1][0]), len(punti2)))
     doc = costruisci_documento(sigla, nome, cmd, centro, punti, el.eventi, el.partenza, adesso, fasi_d, fasi_extra)
     riep = dict(passo=passo, righe=len(righe), punti=len(punti), kb=kb, fattore=f, scarto_km=peggio_km, griglia=rapporto,
@@ -1157,7 +1242,27 @@ def main(argv=None):
     ap.add_argument('--in-linea', default='', metavar='INDIRIZZO', help='indirizzo del sito già pubblicato, da cui riprendere i file se più recenti')
     ap.add_argument('--cache', default='', metavar='CARTELLA', help='salva qui le risposte di Horizons e le riusa se già presenti')
     ap.add_argument('--minuti', type=float, default=0, help='tempo massimo: oltre, non comincia altre sonde (0 = senza limite)')
+    ap.add_argument('--pulisci', action='store_true', help='toglie dai file esistenti i punti che non sono un moto possibile, senza chiedere nulla a Horizons')
     arg = ap.parse_args(argv)
+    if arg.pulisci:
+        cartella = pathlib.Path(arg.cartella)
+        solo = {x.strip().upper() for x in arg.solo.split(',') if x.strip()}
+        for f in sorted(cartella.glob('*.json')):
+            d = leggi_file(f)
+            if f.name == 'indice.json' or not d or (solo and d.get('id') not in solo):
+                continue
+            n = pulisci_documento(d)
+            if n:
+                problemi = controlla_documento(d)
+                if problemi:
+                    print('%-8s %d punti da togliere, ma il file non sarebbe valido: %s' % (d['id'], n, '; '.join(problemi)))
+                    continue
+                print('%-8s tolti %d punti' % (d['id'], n))
+                if not arg.prova:
+                    f.write_text(json.dumps(d, separators=(',', ':'), ensure_ascii=False) + '\n', encoding='utf-8')
+        if not arg.prova:
+            scrivi_indice(cartella, datetime.datetime.now(datetime.timezone.utc))
+        return 0
     inizio = time.monotonic()
     cartella = pathlib.Path(arg.cartella)
     solo = {x.strip().upper() for x in arg.solo.split(',') if x.strip()}
