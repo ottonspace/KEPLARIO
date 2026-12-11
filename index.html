@@ -4977,6 +4977,15 @@ function loadShape(k){ let e=glb[k]; if(e) return e; e=glb[k]={st:0,obj:null,siz
 const nearScene=new THREE.Scene(), nearCam=new THREE.PerspectiveCamera(40,1,0.1,1000), nearG=new THREE.Group(), nearSun=new THREE.DirectionalLight(0xffffff,1.6), nearBody=new THREE.DirectionalLight(0xa9c8ff,0.25);
 nearScene.add(new THREE.AmbientLight(0xaab2bd,0.8)); /* kept high on purpose: the shape stays readable in eclipse too */ nearScene.add(nearSun); nearScene.add(nearBody); nearScene.add(nearG);
 let scMeshKey='', scSize=1, scReal='', nearOn=false, nearPx=0, glbFade=1, orbFade=1, curOffX=0;
+/* Light reflected by the central body onto the vehicle, as a fraction of the direct sunlight (the direct light has intensity 1,3):
+   irradiance from the planet on a plate facing the nadir, over the whole disc seen from the vehicle, with the local Sun elevation
+   of every point and the Bond albedo of the body (planetFlux, as in the thermal tool). Over the day side of the Earth at 420 km it is
+   about 0,26 × cos ψ; in eclipse it falls to the little light from the lit edge of the disc, and to zero beyond it. Recomputed 4 times a second. */
+let shineT=-1e9, shineV=0, shineC='';
+function bodyShine(){ const now=performance.now(); if(now-shineT<250&&shineC===env.c) return shineV; shineT=now;
+  if(shineC!==env.c){ shineC=env.c; nearBody.color.set(env.c==='earth'?0xa9c8ff:BODY[env.c]&&BODY[env.c].col||0xffffff); }
+  const rad=RAD[env.c], b=BODY[env.c]; if(!rad||!b||!(Math.hypot(env.r[0],env.r[1],env.r[2])>b.R)){ shineV=0; return 0; }
+  const f=planetFlux(b.R,env.r,env.nad,env.sun,rad.A,0,0,false,1).alb; shineV=isFinite(f)?f:0; return shineV; }
 function smoothS(a,b,x){ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }
 function meshKey(){ const r=realShape(sel); return scKey+'|'+(r?r[1]+(glb[r[1]]?glb[r[1]].st:''):''); }
 function buildScMesh(sc){
@@ -5021,7 +5030,7 @@ function renderNear(dt){
   nearCam.near=Math.max(0.02,dm-scSize*2); nearCam.far=dm+scSize*2;
   if(Math.abs(curOffX)>0.2) nearCam.setViewOffset(view.clientWidth,view.clientHeight,curOffX,0,view.clientWidth,view.clientHeight); else nearCam.clearViewOffset();
   nearCam.updateProjectionMatrix();
-  toS(env.sun[0],env.sun[1],env.sun[2],nearSun.position); nearSun.intensity=0.05+1.3*env.lit; toS(env.nad[0],env.nad[1],env.nad[2],nearBody.position); nearBody.intensity=env.c==='sun'?0:0.28;
+  toS(env.sun[0],env.sun[1],env.sun[2],nearSun.position); nearSun.intensity=0.05+1.3*env.lit; toS(env.nad[0],env.nad[1],env.nad[2],nearBody.position); nearBody.intensity=1.3*bodyShine();
   renderer.autoClear=false; renderer.clearDepth(); renderer.render(nearScene,nearCam); renderer.autoClear=true; nearOn=px>36;
 }
 function closeUp(durOv){ if(!sel) return; follow=true; const b=$('btnFollow'); if(b) b.setAttribute('aria-pressed','true'); beginFollowTween(Math.max(scSize*3.6e-6,3e-6),durOv||2.3); }
@@ -7590,7 +7599,7 @@ ING_PAGES.cong={html:htmlCong,wire:wireCong};
 const ING_API={planetFlux,orbitSamples,betaOf,lnkBudget,lookFrom,STATIONS,powCos,startState,temeToEqj,eqjToTeme,forceJob,motRun,needField,fieldNow};
 /* ================= fine strumenti di ingegneria ================= */
 
-window.atlante={trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
+window.atlante={trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,bodyShine,get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
   state:()=>({simMs,N,follow,centre,sel:sel?(sel.t==='sat'?sats[sel.i].norad:sel.p.id):null,pr:renderer.getPixelRatio(),cam:camera.position.length(),P:probes.length}),setTime:ms=>{ simMs=ms; liveLock=false; },
   /* inside of the catalogue filters, for the tests */ filtri:{QK,RG,tr,calcDyn,applyFilter,propagateAll,select:i=>select(i===null?null:{t:'sat',i}),setSim:ms=>{ simMs=ms; },get simMs(){return simMs;},get N(){return N;},get alive(){return alive;},get vis(){return vis;},get sizes(){return sizes;},get ssoA(){return ssoA;},get satCat(){return satCat;},get tdepOn(){return tdepOn;},get ACT(){return ACT;},get p0(){return p0;},get v0(){return v0;},get MISF(){return MISF;},get byNorad(){return byNorad;}}};
 })();
