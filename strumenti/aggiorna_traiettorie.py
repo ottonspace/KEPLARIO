@@ -63,8 +63,9 @@ PASSO_TABELLA = {'mercury': 1440, 'venus': 2880, 'earth': 2880, 'mars': 5760, 'j
 # Punti di Lagrange: numeri Horizons verificati sul nome restituito (sigla, numero, parola attesa nel nome).
 PUNTI_L_FISSI = {'WIND': ('-8', r'Wind'), 'SOHO': ('-21', r'SOHO'), 'ACE': ('-92', r'ACE|Advanced Composition'), 'DSCOVR': ('-78', r'DSCOVR'),
            'ADITYA': ('-156', r'Aditya'), 'JWST': ('-170', r'James Webb|JWST'), 'EUCLID': ('-680', r'Euclid')}
-# Le sonde scoperte in automatico (aggiorna_sonde.carica_scoperte) portano il loro numero Horizons anche quando sono di tipo L.
-PUNTI_L = dict(PUNTI_L_FISSI, **{s['id']: (s['cmd'], s['nome']) for s in S.SONDE if s['tipo'] == 'L' and s.get('scoperta')})
+# Le sonde scoperte in automatico (aggiorna_sonde.carica_scoperte) e quelle storiche in L1/L2 (Gaia, Planck, Herschel, WMAP, Genesis,
+# LISA Pathfinder) portano il loro numero Horizons e il nome atteso nell'elenco delle sonde.
+PUNTI_L = dict(PUNTI_L_FISSI, **{s['id']: (s['cmd'], s['nome']) for s in S.SONDE if s['tipo'] == 'L' and s.get('nome') and s['id'] not in PUNTI_L_FISSI})
 # Sonde che finiscono in orbita attorno a un corpo (la fase termina alla cattura): sigla -> corpo.
 CATTURA = {'LRO': 'moon', 'CH2': 'moon', 'KPLO': 'moon', 'ARTP1': 'moon', 'ARTP2': 'moon', 'MRO': 'mars', 'ODY': 'mars', 'MEX': 'mars',
            'TGO': 'mars', 'HOPE': 'mars', 'JUNO': 'jupiter', 'BEPI': 'mercury', 'CLIPPER': 'jupiter', 'JUICE': 'jupiter',
@@ -987,9 +988,11 @@ def elabora(hz, s, adesso, tabelle, log=print):
     t_b = t_b_cov
     finestra_L_recente = None
     if s['tipo'] == 'L':
-        # Sonde L1/L2: se la copertura dura al massimo 6 anni (es. JWST, Euclid, Aditya-L1) la teniamo tutta in una fase;
-        # per missioni pluridecennali (SOHO, ACE, DSCOVR) teniamo il primo anno + una seconda fase operativa recente fino a cov_b.
-        if t_b_cov - t_a > 6 * GIORNI_L:
+        # Sonde L1/L2: se la copertura dura al massimo 12 anni (JWST, Euclid, DSCOVR, Aditya-L1, Roman) la teniamo tutta in una fase,
+        # così nessun anno resta senza dati veri (circa 100 punti l'anno, meno di 100 KB); le missioni finite (con una data di fine:
+        # Gaia, WMAP, ...) si tengono intere comunque. Per le missioni pluridecennali ancora attive (SOHO, ACE, Wind) teniamo il
+        # primo anno + una seconda fase operativa recente fino a cov_b: fra le due la pagina segna la sonda nel punto stesso.
+        if t_b_cov - t_a > 12 * GIORNI_L and not s.get('fine'):
             t_b = min(t_b_cov, t_a + GIORNI_L)
             t2_a = jd_da_minuto(minuto(max(t_b + 1.0, jd_adesso(adesso) - 400.0)))
             if t_b_cov - t2_a > 2.0:
