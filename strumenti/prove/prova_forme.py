@@ -22,7 +22,9 @@ try:
         for nome, sel, reale in casi:
             ev(sel); time.sleep(1.2); pg.click('#btnNear')
             if reale: pg.wait_for_function('atlante.near.real!==""', timeout=TEMPO_MAX_MS)
-            time.sleep(3.0); n = ev('atlante.near'); st = ev('atlante.state()')
+            # la camera si avvicina in 2,3 s; con il disegno software (SwiftShader, come su GitHub) un fotogramma può durare più
+            # di un secondo: si aspetta che il veicolo sia davvero grande sullo schermo invece di un tempo fisso
+            pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); time.sleep(1.0); n = ev('atlante.near'); st = ev('atlante.state()')
             R[nome] = dict(vicino=n['on'], modello=n['real'], dimensione_m=round(n['size'] / 0.62, 1) if n['real'] else None, distanza_m=round(ev('(()=>{ const s=atlante.state(); return 0; })()') or 0, 1), segue=st['follow'], didascalia=ev('document.querySelector("#inset .it").textContent'))
             assert n['on'] and st['follow'] and (bool(n['real']) == reale), (nome, n)
             # il veicolo deve stare davvero nella scena ravvicinata, non solo nel riquadro dell'assetto
@@ -33,8 +35,8 @@ try:
         for _ in range(12): pg.mouse.wheel(0, 300); time.sleep(0.05)
         time.sleep(0.8); R['dopo la rotella indietro'] = ev('atlante.near.on')
         for _ in range(40): pg.mouse.wheel(0, -300); time.sleep(0.03)
-        time.sleep(0.8); R['dopo la rotella avanti'] = ev('atlante.near.on'); assert R['dopo la rotella avanti']
-        pg.click('#btnBody'); time.sleep(2.0); R['tornando alla vista del pianeta'] = ev('atlante.near.on'); assert not R['tornando alla vista del pianeta']
+        pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); R['dopo la rotella avanti'] = ev('atlante.near.on')
+        pg.click('#btnBody'); pg.wait_for_function('!atlante.near.on', timeout=TEMPO_MAX_MS); R['tornando alla vista del pianeta'] = ev('atlante.near.on')
         R['modelli caricati'] = ev('atlante.near.loaded'); R['richieste esterne'] = sorted(set(esterni))
         br.close()
 finally:
