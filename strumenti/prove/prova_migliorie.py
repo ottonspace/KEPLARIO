@@ -2,7 +2,7 @@
 """Prova delle migliorie: numeri della pagina Percorso contro valori calcolati a parte, leggi di controllo, margini ADCS."""
 import json, math, sys, time, pathlib
 from playwright.sync_api import sync_playwright
-from comune import ARGOMENTI_CHROMIUM, apri, avvia_server, contesto, ferma_server, nuova_missione
+from comune import ARGOMENTI_CHROMIUM, apri, avvia_server, contesto, ferma_server, fine, nuova_missione, osserva
 
 SITO = pathlib.Path(sys.argv[1]).resolve(); OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True)
 PORT, srv = avvia_server(SITO, 8781)
@@ -15,7 +15,7 @@ try:
         br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
         err = []
         ctx = contesto(br, URL, viewport={'width': 1440, 'height': 900}, locale='it-IT')
-        pg = ctx.new_page(); pg.on('pageerror', lambda e: err.append('pageerror: ' + str(e))); pg.on('console', lambda m: err.append(m.text) if m.type == 'error' else None)
+        pg = osserva(ctx.new_page(), URL, err)
         apri(pg, URL)
         ev = pg.evaluate
         # ---- 1. GTO + apogeo da Kourou e da Cape Canaveral
@@ -102,10 +102,9 @@ try:
         # telefono: nessuno scorrimento orizzontale con la pagina Percorso aperta
         ctx.close()      # la pagina del computer, con la simulazione veloce, toglie la CPU a quella del telefono (disegno software)
         tel = contesto(br, URL, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT')
-        p2 = tel.new_page(); apri(p2, URL, attesa_sonde=False); p2.evaluate('atlante.select(25544)'); p2.evaluate('atlante.setTab("percorso")'); time.sleep(2.5)
+        p2 = osserva(tel.new_page(), URL, err); apri(p2, URL, attesa_sonde=False); p2.evaluate('atlante.select(25544)'); p2.evaluate('atlante.setTab("percorso")'); time.sleep(2.5)
         p2.screenshot(path=str(OUT / '5-telefono-percorso.png')); R['telefono'] = p2.evaluate('[document.documentElement.scrollWidth,innerWidth]')
-        R['errori'] = err[:10]
         br.close()
 finally:
     ferma_server(srv)
-print(json.dumps(R, indent=1, ensure_ascii=False))
+fine(R, err)

@@ -3,7 +3,7 @@
 Uso: python3 strumenti/prove/prova_forme.py . /tmp/schermate      (serve Playwright)"""
 import json, sys, time, pathlib
 from playwright.sync_api import sync_playwright
-from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server
+from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, osserva
 
 SITO = pathlib.Path(sys.argv[1]).resolve(); OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True)
 PORT, srv = avvia_server(SITO, 8785)
@@ -14,7 +14,7 @@ try:
         br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
         err = []; esterni = []
         ctx = contesto(br, URL, esterni, viewport={'width': 1280, 'height': 800}, locale='it-IT')
-        pg = ctx.new_page(); pg.on('pageerror', lambda e: err.append('pageerror: ' + str(e))); pg.on('console', lambda m: err.append(m.text[:200]) if m.type == 'error' else None)
+        pg = osserva(ctx.new_page(), URL, err)
         apri(pg, URL)
         ev = pg.evaluate
         casi = [('iss', 'atlante.select(25544)', True), ('hubble', 'atlante.select(20580)', True), ('goes', 'atlante.select(41866)', True), ('landsat9', 'atlante.select(49260)', True), ('jwst', 'atlante.probe("JWST")', True),
@@ -35,8 +35,8 @@ try:
         for _ in range(40): pg.mouse.wheel(0, -300); time.sleep(0.03)
         time.sleep(0.8); R['dopo la rotella avanti'] = ev('atlante.near.on'); assert R['dopo la rotella avanti']
         pg.click('#btnBody'); time.sleep(2.0); R['tornando alla vista del pianeta'] = ev('atlante.near.on'); assert not R['tornando alla vista del pianeta']
-        R['modelli caricati'] = ev('atlante.near.loaded'); R['richieste esterne'] = sorted(set(esterni)); R['errori'] = err[:8]
+        R['modelli caricati'] = ev('atlante.near.loaded'); R['richieste esterne'] = sorted(set(esterni))
         br.close()
 finally:
     ferma_server(srv)
-print(json.dumps(R, indent=1, ensure_ascii=False))
+fine(R, err)

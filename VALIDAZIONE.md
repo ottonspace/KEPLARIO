@@ -29,6 +29,7 @@ Verifica del 14 novembre 2026, sulla versione con atmosfera NRLMSISE-00, forme v
 | Fattori di vista lastra–pianeta | formule analitiche | esatto al nadir, 0,19 % di lato |
 | Messaggi OEM e OPM | lettura con la libreria `beyond` 0.9 | letti senza errori, stato identico |
 | Radiazione sulla ISS con le proprietà ottiche per materiale (celle, retro delle ali, radiatori) | rasterizzazione esatta classe per classe nella posa dei giunti (`prova_ottica.mjs`) | 2,9 % luce del Sole, 1,1 % luce e calore della Terra |
+| Elementi orbitali mostrati, osculanti e medi SGP4 (ISS, GOES 16, POLAR), nel browser a ogni modifica | python-sgp4 2.27 (`prova_elementi.py`) | 0,5 unità dell'ultima cifra mostrata (l'arrotondamento) |
 
 Le verifiche precedenti (campi magnetici in armoniche sferiche contro un calcolo indipendente in Python, scarto ≤ 10⁻⁹; disco di corrente contro il pacchetto `con2020`, 10⁻¹⁴; tensore del gradiente di gravità con J₂ e terzi corpi contro le differenze finite, 10⁻¹⁰) restano valide.
 
@@ -354,3 +355,20 @@ Nella pagina, ISS l'11 dicembre 2026 alle 12 UTC: forza di radiazione solare 0,0
 Nella vista ravvicinata il modello fa ombra su sé stesso con la luce del Sole nella sua direzione vera (raggi paralleli, come nelle tabelle delle superfici): una mappa di profondità di 2 048 × 2 048 punti adattata alla sfera che contiene il modello nella posa dei giunti (6–9 cm per punto sulla ISS). Si accende quando il modello occupa almeno il 12 % dell'altezza della vista e il Sole non è nascosto. I modelli disegnano le due facce di ogni triangolo (ali e radiatori sono un foglio solo): lo spostamento lungo la normale che evita l'autoombra è rivolto sempre verso il Sole, anche quando la faccia illuminata è il retro.
 
 Controllo indipendente con raggi tracciati verso il Sole (`THREE.Raycaster` sul modello nella posa, ISS l'11 dicembre alle 12 e alle 12:40 UTC, campioni sul lato di ogni triangolo rivolto al Sole): i radiatori risultano in ombra per 84 campioni su 96 e 73 su 80, coperti dal segmento russo, dal traliccio e dagli altri pannelli; nella vista sono scuri negli stessi punti. In eclisse le ombre sono spente e l'immagine è identica a prima.
+
+## 26. Prove nel browser nel flusso di GitHub (11 dic 2026)
+
+Il flusso **Verifica dei modelli** apre il sito in Chromium a ogni modifica e ogni lunedì, con la rete esterna bloccata
+(`prova_sito`, `prova_elementi`, `prova_forme`, `prova_migliorie`, `prova_disturbi`). Prima queste prove si lanciavano solo a mano
+e annotavano gli errori della pagina senza fallire. Ora ogni prova fallisce anche per:
+
+- un'eccezione JavaScript o un errore in console (tranne il caricamento di CelesTrak, che le prove bloccano apposta);
+- un file del sito che risponde con un errore HTTP o non arriva;
+- in `prova_elementi`, un elemento mostrato che si scosta dal calcolo con python-sgp4 di più di una unità dell'ultima cifra
+  (osculanti e medi SGP4, ISS, GOES 16 e POLAR: oggi lo scarto più grande è 0,5 unità, cioè l'arrotondamento);
+- in `prova_sito`, una richiesta a un sito esterno, un dato dell'avvio che manca nella copia locale, la pagina che scorre di lato.
+
+Errore trovato al primo giro: dopo la prima visita, senza rete mancavano il catalogo storico (`data/gcat.json`) e l'elenco
+dei modelli 3D (`modelli/indice.json`). Il service worker li copiava solo quando la pagina li chiedeva di nuovo, cioè alla
+seconda apertura con la rete. Ora si copiano all'installazione insieme agli altri dati che cambiano (prima la rete, la copia
+se la rete manca).

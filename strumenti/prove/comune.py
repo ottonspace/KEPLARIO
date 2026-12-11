@@ -9,8 +9,11 @@ Le prove importano questo file: `from comune import ...` (stanno nella stessa ca
 - apri: apre la pagina con #cielo-it o #cielo-en, che salta la schermata di presentazione (quella che copre i pulsanti) e aspetta
   catalogo e sonde. Tempo massimo di due minuti: il primo caricamento su una macchina occupata è lento.
 - nuova_missione: apre una missione nuova come farebbe il pulsante «Nuova missione» del pannello Laboratorio.
+- osserva / fine: annotano ciò che va storto nella pagina (eccezioni JavaScript, errori in console, file del sito mancanti) e alla
+  fine fanno uscire la prova con errore se c'è qualcosa. Così il flusso «Verifica» su GitHub diventa rosso anche quando i numeri
+  controllati dalla prova tornano ma la pagina ha un errore.
 """
-import os, pathlib, socket, subprocess, sys, time
+import json, os, pathlib, socket, subprocess, sys, time
 
 ARGOMENTI_CHROMIUM = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 TEMPO_MAX_MS = 120000
@@ -70,10 +73,56 @@ def apri(page, url_base, lingua='it', attesa_sonde=True):
 
 
 def nuova_missione(page):
-    """Crea una missione nuova. Con il pannello Laboratorio visibile si preme il suo pulsante; se nella pagina nessun controllo apre
-    quel pannello, si chiama la stessa funzione del pulsante (atlante.newDesign) e si annota nel risultato."""
+    """Crea una missione nuova come una persona: apre il pannello Missioni con il pulsante in alto (se non è già aperto) e preme
+    «Nuova missione». Sul computer il pannello chiuso resta nella pagina sotto la scheda dell'oggetto scelto, che intercetterebbe il
+    clic. Se nella pagina nessun controllo apre quel pannello, si chiama la stessa funzione del pulsante (atlante.newDesign) e si
+    annota nel risultato."""
+    if page.is_visible('#btnMis') and page.get_attribute('#btnMis', 'aria-pressed') != 'true':
+        page.click('#btnMis')
+        page.wait_for_timeout(500)
     if page.is_visible('#btnNewDes'):
         page.click('#btnNewDes')
         return 'pulsante'
     page.evaluate('atlante.newDesign(null)')
     return 'funzione'
+
+
+def osserva(page, url_base, problemi):
+    """Annota in problemi (una lista) ciò che va storto nella pagina:
+    - le eccezioni JavaScript non gestite;
+    - gli errori scritti in console, tranne «Failed to load resource» per un indirizzo esterno: quelle richieste le blocca
+      apposta contesto() (CelesTrak compreso), e la pagina deve continuare a funzionare senza;
+    - i file del sito che rispondono con un errore HTTP (404 e simili) o che non arrivano. Non conta net::ERR_ABORTED: è una
+      richiesta interrotta dal browser stesso, per esempio quando la pagina viene ricaricata.
+    Le richieste del service worker non passano di qui: le controlla prova_sito con la copia locale."""
+    def console(m):
+        if m.type != 'error':
+            return
+        dove = (m.location or {}).get('url') or ''
+        if m.text.startswith('Failed to load resource') and dove and not dove.startswith(url_base):
+            return
+        problemi.append('console: ' + m.text[:300] + (' [' + dove + ']' if dove else ''))
+
+    def risposta(r):
+        if r.status >= 400 and r.url.startswith(url_base):
+            problemi.append('HTTP %d: %s' % (r.status, r.url))
+
+    def fallita(r):
+        if r.url.startswith(url_base) and r.failure != 'net::ERR_ABORTED':
+            problemi.append('richiesta non riuscita: %s (%s)' % (r.url, r.failure))
+    page.on('console', console)
+    page.on('pageerror', lambda e: problemi.append('eccezione JavaScript: ' + str(e)[:300]))
+    page.on('response', risposta)
+    page.on('requestfailed', fallita)
+    return page
+
+
+def fine(risultato, problemi):
+    """Stampa il risultato della prova (JSON) e, se la pagina ha avuto problemi, li elenca ed esce con codice 1."""
+    risultato['problemi nella pagina'] = problemi[:20]
+    print(json.dumps(risultato, indent=1, ensure_ascii=False))
+    if problemi:
+        print('\nLa pagina ha avuto %d problemi:' % len(problemi), file=sys.stderr)
+        for p in problemi[:20]:
+            print('  ' + p, file=sys.stderr)
+        sys.exit(1)
