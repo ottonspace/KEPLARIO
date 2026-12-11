@@ -2,11 +2,12 @@
 // (z = dimensione maggiore, dove stanno le ali; y = intermedia; x = minore), centra, alleggerisce, e scrive un .glb.
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, weld, simplify, quantize, textureCompress } from '@gltf-transform/functions';
+import { dedup, prune, weld, simplify, quantize, textureCompress, cloneDocument } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import draco3d from 'draco3d';
 import sharp from 'sharp';
 import fs from 'fs';
+import { sovrapposizioni } from './facce_doppie.mjs';
 const [, , DA, A, ELENCO] = process.argv;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() });
 await MeshoptSimplifier.ready;
@@ -28,12 +29,27 @@ for (const [chiave, v] of Object.entries(voci)) {
     const corpo = doc.createNode('corpo').setMatrix(M); for (const n of scena.listChildren()) { scena.removeChild(n); corpo.addChild(n); } scena.addChild(corpo);
     if (v.piatto) for (const m of root.listMeshes()) for (const pr of m.listPrimitives()) pr.setAttribute('NORMAL', null);      // facce piane: i vertici si possono unire e il file si riduce molto
     const prima = tris(root); await doc.transform(dedup(), prune(), weld());
-    if (prima > v.tri) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: v.tri / prima, error: v.err || 0.003 }));
-    if (root.listTextures().length) await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024] }));
-    await doc.transform(prune(), quantize());
-    await io.write(`${A}/${chiave}.glb`, doc);
+    let out = doc, nota = '';
+    if (prima > v.tri) {
+      // Controllo della semplificazione: se schiaccia due superfici vicine (le due facce di un'ala sottile) nello stesso piano,
+      // le facce complanari sovrapposte crescono e nell'app sfarfallano. Si riprova con l'errore dimezzato, fino a tre volte;
+      // se non basta il modello resta com'era, più pesante ma giusto.
+      const A0 = sovrapposizioni(doc), soglia = Math.max(1e-3 * A0.area, 1e-4);
+      let err = v.err || 0.003, ok = null;
+      for (let k = 0; k < 4 && !ok; k++, err /= 2) {
+        const cp = cloneDocument(doc); await cp.transform(simplify({ simplifier: MeshoptSimplifier, ratio: v.tri / prima, error: err }));
+        const A1 = sovrapposizioni(cp), cresce = A1.tot - A0.tot;
+        if (cresce <= soglia) ok = { cp, err }; else console.log(chiave.padEnd(10), `errore ${err}: facce sovrapposte da ${A0.tot.toFixed(2)} a ${A1.tot.toFixed(2)} (soglia +${soglia.toFixed(2)}), riprovo`);
+      }
+      if (ok) { out = ok.cp; nota = ok.err === (v.err || 0.003) ? '' : `errore ridotto a ${ok.err}`; } else nota = 'semplificazione saltata';
+    }
+    const R = out.getRoot();
+    if (R.listTextures().length) await out.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024] }));
+    await out.transform(prune(), quantize());
+    await io.write(`${A}/${chiave}.glb`, out);
     const d2 = dim.map(x => x * s).sort((a, b) => a - b);
-    esito[chiave] = { tri: tris(root), da: prima, kB: Math.round(fs.statSync(`${A}/${chiave}.glb`).size / 1024), x: +d2[0].toFixed(2), y: +d2[1].toFixed(2), z: +d2[2].toFixed(2), tex: root.listTextures().length };
+    esito[chiave] = { tri: tris(R), da: prima, kB: Math.round(fs.statSync(`${A}/${chiave}.glb`).size / 1024), x: +d2[0].toFixed(2), y: +d2[1].toFixed(2), z: +d2[2].toFixed(2), tex: R.listTextures().length };
+    if (nota) esito[chiave].nota = nota;
     console.log(chiave.padEnd(10), JSON.stringify(esito[chiave]));
   } catch (e) { console.log(chiave.padEnd(10), 'ERRORE', String(e).slice(0, 160)); }
 }
