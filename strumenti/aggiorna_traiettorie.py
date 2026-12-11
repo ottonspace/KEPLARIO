@@ -78,6 +78,11 @@ CATTURA = {'LRO': 'moon', 'CH2': 'moon', 'KPLO': 'moon', 'ARTP1': 'moon', 'ARTP2
 INIZIO_VICINO_LUNA = {'ARTP1', 'ARTP2'}     # fase che parte dal trasferimento alla Luna, non dal lancio del 2007
 ETA_MASSIMA_GIORNI = 7          # un file più giovane non si rifà
 GIORNI_L = 365.25               # durata della fase per i punti di Lagrange
+# Sonde L1/L2 pluridecennali il cui viaggio verso il punto dura più del primo anno: la prima fase arriva fino all'inserimento più un mese
+# (la linea verde della pagina finisce all'inserimento, data in LARR della pagina; dopo, l'orbita viola comincia dai dati veri).
+# Wind: doppi sorvoli lunari, orbita halo provvisoria attorno a L1, orbite a petalo, orbita prograda distante, visita a L2 e
+# ultimo sorvolo lunare a fine giugno 2004, che la porta in L1 per sempre (Horizons -8, note della sonda).
+FINE_VIAGGIO_L = {'WIND': (2004, 7, 31)}
 K_PASSO = 6                     # il passo base è la scala di tempo dell'orbita divisa per K_PASSO (errore della cubica ~ (1/K)^4/384, cioè 6e-6 della distanza)
 RIGHE_MAX = 60000               # righe scaricabili al massimo per una sonda a passo base
 RIGHE_RICHIESTA = 20000         # righe al massimo in una risposta di Horizons
@@ -991,9 +996,11 @@ def elabora(hz, s, adesso, tabelle, log=print):
         # Sonde L1/L2: se la copertura dura al massimo 12 anni (JWST, Euclid, DSCOVR, Aditya-L1, Roman) la teniamo tutta in una fase,
         # così nessun anno resta senza dati veri (circa 100 punti l'anno, meno di 100 KB); le missioni finite (con una data di fine:
         # Gaia, WMAP, ...) si tengono intere comunque. Per le missioni pluridecennali ancora attive (SOHO, ACE, Wind) teniamo il
-        # primo anno + una seconda fase operativa recente fino a cov_b: fra le due la pagina segna la sonda nel punto stesso.
+        # primo anno (o tutto il viaggio fino all'inserimento, FINE_VIAGGIO_L) + una seconda fase operativa recente fino a cov_b:
+        # fra le due la pagina segna la sonda nel punto stesso.
         if t_b_cov - t_a > 12 * GIORNI_L and not s.get('fine'):
-            t_b = min(t_b_cov, t_a + GIORNI_L)
+            fv = FINE_VIAGGIO_L.get(sigla)
+            t_b = min(t_b_cov, max(t_a + GIORNI_L, S.jd_di(*fv) if fv else 0))
             t2_a = jd_da_minuto(minuto(max(t_b + 1.0, jd_adesso(adesso) - 400.0)))
             if t_b_cov - t2_a > 2.0:
                 finestra_L_recente = (t2_a, t_b_cov)
@@ -1028,7 +1035,7 @@ def elabora(hz, s, adesso, tabelle, log=print):
     if cat:
         el.avvicinamento_cattura(corpo_c, cat['rp'], cat['vp'])
     el.cerca_sorvoli(base)
-    rapporto = el.raffina(base)
+    rapporto = el.raffina(base, richieste_max=max(80, int(span / 15)))   # fasi lunghe con molti pericentri (Wind 1994-2004): più richieste
     # punti da tenere
     for f in FATTORI_TOLL:
         righe, toll = el.assembla(base, f)

@@ -3661,7 +3661,8 @@ const PEND={CASSINI:'2017-09-15',GALILEO:'2003-09-21',MESSENGER:'2015-04-30',ROS
   GRAILA:'2012-12-17',GRAILB:'2012-12-17',MSL:'2012-08-06',LADEE:'2014-04-18',MOM:'2022-10-02',MAVEN:'2026-03-01',GAIA:'2025-03-27',LPF:'2017-07-18',INSIGHT:'2018-11-26',
   MARCOA:'2019-01-05',TIANWEN1:'2021-02-11',M2020:'2021-02-18',DART:'2022-09-27',CAPSTONE:'2026-08-14',ARTEMIS1:'2022-12-11',CH3:'2023-08-23',SLIM:'2024-01-20'};
 /* Arrival at a Sun-Earth L1/L2 point: the orbit insertion that ends the transfer, UTC, as the mission or JPL Horizons gives it (date and time
-   when given, otherwise the date; Wind only the month). The green real path stops here and the violet loop (the orbit about the point) starts.
+   when given, otherwise the date; Wind only the month, and then the green path runs to the end of that month). The green real path stops
+   here and the violet loop (the orbit about the point) starts.
    ROMAN   8 Dec 2026, last burn < 1 m/s (Spaceflight Now, 7 Dec 2026; NASA Roman blog, 14 Sep 2026: insertion about 100 days after launch)
    JWST    24 Jan 2022, MCC2 19:00:00-19:04:57 UTC (JPL Horizons -170; NASA Webb blog, 24 Jan 2022)
    EUCLID  28 Jul 2023, arrival announced by ESA (no insertion burn: one small correction after launch; ESA Euclid news 2023)
@@ -3669,7 +3670,9 @@ const PEND={CASSINI:'2017-09-15',GALILEO:'2003-09-21',MESSENGER:'2015-04-30',ROS
    ACE     12 Dec 1997 (JPL Horizons -92; its Horizons ephemeris starts only in 2006)
    DSCOVR  8 Jun 2015 (JPL Horizons -78; NOAA NESDIS, 8 Jun 2015)
    ADITYA  6 Jan 2024, about 16:00 IST (ISRO, halo orbit insertion)
-   WIND    May 2004, L1 for good after the last lunar swingby (NASA Wind PDMP; Horizons -8: "late June 2004")
+   WIND    June 2004: last major manoeuvre with a lunar gravity assist in May 2004, in its L1 orbit "by late June 2004" (NASA Wind PDMP,
+           p. 6; Horizons -8: "In late June of 2004 ... insert into a L1 Lissajous orbit"); before that ten years of lunar swingbys,
+           petal orbits, distant prograde orbits and a trip to L2, all in the Horizons file
    IMAP 10 Jan 2026 (JHU APL), SWFOL1 23 Jan 2026 (NOAA NESDIS), CARRUTH 8 Jan 2026 insertion burn (UC Berkeley SSL)
    GAIA    8 Jan 2014 (JPL Horizons -139479)
    PLANCK  3 Jul 2009, after the insertion manoeuvre begun on 2 Jul at 13:15 CEST and lasting 12-24 h (ESA Operations, 3 Jul 2009)
@@ -3679,10 +3682,11 @@ const PEND={CASSINI:'2017-09-15',GALILEO:'2003-09-21',MESSENGER:'2015-04-30',ROS
    A probe at L1/L2 that is not listed here has no known arrival: its whole real path stays green and no violet loop is drawn from it.
    LARR_NO: probes with no insertion date at all (Herschel had no insertion burn; ESA gives only "mid-July 2009"). */
 const LARR={ROMAN:'2026-12-08',JWST:'2022-01-24T19:04:57',EUCLID:'2023-07-28',SOHO:'1996-02-14T17:00',ACE:'1997-12-12',DSCOVR:'2015-06-08',ADITYA:'2024-01-06',
-  WIND:'2004-05',IMAP:'2026-01-10',SWFOL1:'2026-01-23',CARRUTH:'2026-01-08',GAIA:'2014-01-08',PLANCK:'2009-07-03',WMAP:'2001-10-01',GENESIS:'2001-11-16T19:08',LPF:'2016-01-22'};
+  WIND:'2004-06',IMAP:'2026-01-10',SWFOL1:'2026-01-23',CARRUTH:'2026-01-08',GAIA:'2014-01-08',PLANCK:'2009-07-03',WMAP:'2001-10-01',GENESIS:'2001-11-16T19:08',LPF:'2016-01-22'};
 const LARR_NO={HERSCHEL:['Herschel non ha fatto una manovra d\'inserimento: è entrato nell\'orbita attorno a L2 a metà luglio 2009, senza una data precisa','Herschel made no insertion burn: it entered its orbit around L2 in mid-July 2009, with no exact date']};
 // TDB Julian date of the arrival, Infinity when unknown
-function lArrJt(id){ const s=LARR[id]; if(!s) return Infinity; const ms=Date.parse(s.length===7?s+'-01T00:00:00Z':s.length===10?s+'T00:00:00Z':s+'Z'); return isFinite(ms)?jtOf(jdOf(ms)):Infinity; }
+// (month only: the end of the month, so that the whole transfer stays green)
+function lArrJt(id){ const s=LARR[id]; if(!s) return Infinity; const ms=s.length===7?Date.UTC(+s.slice(0,4),+s.slice(5,7),1):Date.parse(s.length===10?s+'T00:00:00Z':s+'Z'); return isFinite(ms)?jtOf(jdOf(ms)):Infinity; }
 function lArrText(id){ const s=LARR[id]; if(!s) return ''; const d=new Date(Date.parse((s.length===7?s+'-01':s.slice(0,10))+'T00:00:00Z'));
   return s.length===7?new Intl.DateTimeFormat(LOC,{timeZone:'UTC',month:'long',year:'numeric'}).format(d):fmtDate.format(d); }
 function endJt(p){ if(!p||p.type==='des'||p.type==='eph') return null; const ds=PEND[p.id]; if(ds){ const ms=Date.parse(ds+'T23:59:59Z'); if(isFinite(ms)) return jtOf(jdOf(ms)); } return null; }
@@ -4444,7 +4448,7 @@ function sceneHash(){
   return id+'-t'+Math.round(simMs/1000)+'-'+tbPart+(flt?'-'+flt:''); }
 window.addEventListener('hashchange',fromHash);
 function selLines(){ const o=sel, has=!!o, inI=app.classList.contains('intro');
-  orb.line.visible=has&&o.t==='sat'&&!inI; trk.line.visible=has&&o.t==='sat'&&$('chkTrack').checked&&!inI; pTrk.line.visible=has&&o.t==='probe'&&o.p.type!=='L'&&o.p.c!=='sun'&&$('chkTrack').checked&&!inI; nadLine.visible=has&&(o.t==='sat'||o.p.c!=='sun')&&!inI; pOrb.line.visible=has&&o.t==='probe'&&!inI;
+  orb.line.visible=has&&o.t==='sat'&&!inI; trk.line.visible=has&&o.t==='sat'&&$('chkTrack').checked&&!inI; pTrk.line.visible=has&&o.t==='probe'&&o.p.type!=='L'&&o.p.c!=='sun'&&$('chkTrack').checked&&!inI; nadLine.visible=has&&(o.t==='sat'||o.p.c!=='sun'&&o.p.type!=='L')&&!inI; pOrb.line.visible=has&&o.t==='probe'&&!inI;   // no nadir line at L1/L2: 1.5 million km down to the Earth it only confuses
   if(selPre()){ pTrk.line.visible=false; nadLine.visible=false; pOrb.line.visible=false; } }
 function select(o,quiet){ if(o&&o.t==='probe') o.p.pre=notYet(o.p,jtOf(jdOf(simMs)));
   const wasFollow=follow, wasNear=nearOn;
