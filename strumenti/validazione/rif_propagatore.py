@@ -3,7 +3,8 @@
 
 Stessi modelli fisici, scritti con librerie diverse da quelle della pagina:
   - gravità della Terra EGM2008: pyshtools (SHTOOLS, MakeGravGridPoint), non il codice della pagina;
-  - rotazione della Terra: ERFA (IAU 2006/2000A, matrice GCRS→ITRS con c2t06a, UT1 = UTC, moto del polo nullo);
+  - rotazione della Terra: ERFA (IAU 2006/2000A, matrice GCRS→ITRS con c2t06a), con UT1 − UTC e moto del polo di data/eop.json
+    (gli stessi dati IERS della pagina, interpolati qui da capo: Lagrange a 4 punti su UT1 − TAI, TAI − UTC di ERFA eraDat);
   - effemeridi di Sole, Luna e pianeti: JPL DE421 (jplephem), non Astronomy Engine;
   - densità: NRLMSISE-00 di pymsis; integratore: SciPy DOP853 con tolleranze strette.
 La relatività (termine di Schwarzschild, IERS 2010 eq. 10.12), le maree solide (IERS 2010 eq. 6.6, gradi 2) e l'ombra conica
@@ -38,6 +39,23 @@ def campo():
 
 
 CILM, GM_E, R_E = campo()
+EOPJ = json.load(open(RADICE / 'data/eop.json'))
+EOP_U = np.cumsum(EOPJ['u']) * EOPJ['su']; EOP_X = np.cumsum(EOPJ['x']) * EOPJ['sp']; EOP_Y = np.cumsum(EOPJ['y']) * EOPJ['sp']
+AS2R = np.pi / 648000
+
+
+def tai_utc(mjd):
+    i = int(np.floor(mjd)); y, m, d, _ = erfa.jd2cal(2400000.5, i)
+    return erfa.dat(y, m, d, mjd - i)
+
+
+def eop(jd_utc):
+    """UT1 − UTC (s), xp, yp (rad) all'istante: Lagrange a 4 punti sui giorni di data/eop.json, su UT1 − TAI (continuo nei secondi intercalari)"""
+    mjd = jd_utc - 2400000.5; d = mjd - EOPJ['mjd0']; i = int(np.floor(d)) - 1; p = d - i
+    assert 0 <= i <= len(EOP_U) - 4, 'istante fuori da data/eop.json'
+    w = [-(p - 1) * (p - 2) * (p - 3) / 6, p * (p - 2) * (p - 3) / 2, -p * (p - 1) * (p - 3) / 2, p * (p - 1) * (p - 2) / 6]
+    ut1tai = sum(w[k] * (EOP_U[i + k] - tai_utc(EOPJ['mjd0'] + i + k)) for k in range(4))
+    return (ut1tai + tai_utc(mjd), sum(w[k] * EOP_X[i + k] for k in range(4)) * AS2R, sum(w[k] * EOP_Y[i + k] for k in range(4)) * AS2R)
 
 
 def tempi(jd_utc):
@@ -58,8 +76,8 @@ def pos_geo(k, tt1, tt2):
 
 
 def c2t(jd_utc):
-    tt1, tt2 = tempi(jd_utc)
-    return erfa.c2t06a(tt1, tt2, jd_utc, 0.0, 0.0, 0.0)   # UT1 = UTC, moto del polo nullo
+    tt1, tt2 = tempi(jd_utc); dut1, xp, yp = eop(jd_utc)
+    return erfa.c2t06a(tt1, tt2, jd_utc, dut1 / 86400, xp, yp)   # UT1 = UTC + (UT1 − UTC); polo con s′
 
 
 def frazione_luce(r_sc, r_corpo, R, s_sole):
@@ -138,7 +156,7 @@ def accel_caso(caso):
 
 
 def tabelle(caso):
-    """effemeridi DE421 e rotazione ERFA campionate per il motore della pagina"""
+    """effemeridi DE421 e rotazione ERFA campionate per il motore della pagina (angolo di UT1 più s′, poi le coordinate del polo)"""
     import datetime
     ep = datetime.datetime.fromisoformat(caso['epoca'].replace('Z', '+00:00')); jd0 = 2440587.5 + ep.timestamp() / 86400
     out = {'terzi': {}, 'pn': None, 'th': None}
@@ -151,12 +169,13 @@ def tabelle(caso):
     for i in range(n):
         jd = jd0 + (lo + i * h) / 86400; tt1, tt2 = tempi(jd)
         npb = erfa.pnm06a(tt1, tt2)              # GCRS → vero equatore e equinozio della data
-        g = erfa.gst06a(jd, 0.0, tt1, tt2)       # tempo siderale apparente di Greenwich
+        dut1, xp, yp = eop(jd)
+        g = erfa.gst06a(jd, dut1 / 86400, tt1, tt2) + erfa.sp00(tt1, tt2)   # tempo siderale apparente di Greenwich (UT1) più s′
         if prev is not None:
             g += np.round((prev + W * h - g) / (2 * np.pi)) * 2 * np.pi   # svolge l'angolo: avanza di circa W·h
         prev = g
-        pn += list(npb.ravel()); th.append(g - W * i * h)
-    out['pn'] = {'t0': lo, 'h': h, 'n': n, 'm': 9, 'd': pn}; out['th'] = {'t0': lo, 'h': h, 'n': n, 'm': 1, 'd': th, 'lin': [W]}
+        pn += list(npb.ravel()); th += [g - W * i * h, xp, yp]
+    out['pn'] = {'t0': lo, 'h': h, 'n': n, 'm': 9, 'd': pn}; out['th'] = {'t0': lo, 'h': h, 'n': n, 'm': 3, 'd': th, 'lin': [W, 0, 0]}
     return out
 
 

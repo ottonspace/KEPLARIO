@@ -7,7 +7,7 @@ Uso: python3 strumenti/prove/prova_disturbi.py . /tmp/schermate      (servono Pl
 import datetime, json, math, sys, time, pathlib
 import numpy as np, ppigrf
 from playwright.sync_api import sync_playwright
-from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, nuova_missione
+from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, nuova_missione, osserva
 
 SITO = pathlib.Path(sys.argv[1]).resolve(); OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True)
 PORT, srv = avvia_server(SITO, 8783)
@@ -73,7 +73,7 @@ try:
         br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
         err = []
         ctx = contesto(br, URL, viewport={'width': 1440, 'height': 900}, locale='it-IT')
-        pg = ctx.new_page(); pg.on('pageerror', lambda e: err.append('pageerror: ' + str(e))); pg.on('console', lambda m: err.append(m.text) if m.type == 'error' else None)
+        pg = osserva(ctx.new_page(), URL, err)
         apri(pg, URL)
         pg.wait_for_function('Object.keys(atlante.lanci).length>0', timeout=TEMPO_MAX_MS)
         ev = pg.evaluate
@@ -153,10 +153,9 @@ try:
         ev('atlante.goto("earth")'); time.sleep(0.3); t = lancio('atlante.probe("D1")'); R['missione di progetto'] = t[:200]
         ctx.close()      # una pagina alla volta: con il disegno software due pagine vive si rubano la CPU
         tel = contesto(br, URL, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT')
-        p2 = tel.new_page(); apri(p2, URL, attesa_sonde=False); p2.evaluate('atlante.select(40697)'); p2.evaluate('atlante.setTab("disturbi")'); time.sleep(2.5)
+        p2 = osserva(tel.new_page(), URL, err); apri(p2, URL, attesa_sonde=False); p2.evaluate('atlante.select(40697)'); p2.evaluate('atlante.setTab("disturbi")'); time.sleep(2.5)
         p2.screenshot(path=str(OUT / '3-telefono-disturbi.png'), full_page=False); R['telefono'] = p2.evaluate('[document.documentElement.scrollWidth,innerWidth]')
-        R['errori'] = err[:10]
         br.close()
 finally:
     ferma_server(srv)
-print(json.dumps(R, indent=1, ensure_ascii=False))
+fine(R, err)

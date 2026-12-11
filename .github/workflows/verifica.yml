@@ -1,7 +1,10 @@
 # Verifica dei modelli fisici di Keplario.
 # A ogni modifica caricata (e ogni lunedì) rifà da capo il riferimento indipendente in Python (SHTOOLS, ERFA,
 # effemeridi JPL DE421, SciPy) e lo confronta con il motore della pagina; poi esegue tutte le prove automatiche.
-# Un risultato fuori tolleranza fa fallire il flusso: GitHub lo segnala con una croce rossa e una mail al proprietario.
+# In parallelo apre il sito in un browser vero (Chromium, senza rete esterna) e lo prova come farebbe una persona:
+# sito senza rete, elementi orbitali, modelli 3D, pagine Percorso, Disturbi e ADCS.
+# Un risultato fuori tolleranza, un errore JavaScript o un file del sito che manca fa fallire il flusso: GitHub lo segnala
+# con una croce rossa e una mail al proprietario.
 name: Verifica dei modelli
 
 on:
@@ -26,13 +29,14 @@ jobs:
       - name: Prove automatiche del motore (Node)
         run: node strumenti/prove/prova_motore.js
 
-      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte; senza rete)
+      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra; senza rete)
         run: |
           python3 strumenti/prove/prova_sonde.py
           python3 strumenti/prove/prova_missioni.py
           python3 strumenti/prove/prova_traiettorie.py
           python3 strumenti/prove/prova_scoperta.py
           python3 strumenti/prove/prova_nasa3d.py
+          python3 strumenti/aggiorna_eop.py --prova
 
       - name: Installa le librerie del riferimento indipendente
         run: |
@@ -45,4 +49,53 @@ jobs:
       - name: Ricalcola il riferimento indipendente e confronta
         run: |
           /tmp/venv/bin/python strumenti/validazione/rif_propagatore.py strumenti/validazione/propagatore/casi.json /tmp/rif.json --bsp /tmp/de421.bsp
+          /tmp/venv/bin/python strumenti/validazione/rif_rotazione_terra.py
           node strumenti/prove/prova_motore.js --rif /tmp/rif.json
+
+  browser:
+    name: Prove nel browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SCHERMATE: /tmp/schermate
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v7
+
+      - name: Installa Chromium e le librerie delle prove (Playwright, python-sgp4, NumPy, ppigrf)
+        id: installa
+        run: |
+          python3 -m venv /tmp/venvb
+          /tmp/venvb/bin/pip install --quiet playwright==1.63.0 sgp4 numpy ppigrf
+          /tmp/venvb/bin/python -m playwright install --with-deps chromium
+
+      # Ogni prova avvia da sé un server locale del sito e blocca ogni indirizzo esterno (CelesTrak compreso).
+      # Le prove girano tutte anche se una fallisce, così il riepilogo le mostra insieme.
+      - name: Sito autonomo (service worker, apertura senza rete, installabilità, telefono)
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_sito.py . $SCHERMATE/sito
+
+      - name: Elementi orbitali, posizione a terra e rotazione della Terra (UT1, polo) contro python-sgp4 e un calcolo da capo
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_elementi.py
+
+      - name: Forme reali dei veicoli nella vista ravvicinata
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_forme.py . $SCHERMATE/forme
+
+      - name: Percorso, manovre e controllo d'assetto
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_migliorie.py . $SCHERMATE/migliorie
+
+      - name: Disturbi ricalcolati a parte (IGRF con ppigrf, ombra, atmosfera)
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_disturbi.py . $SCHERMATE/disturbi
+
+      - name: Conserva le schermate se qualcosa non va
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: schermate-prove-browser
+          path: /tmp/schermate
+          retention-days: 14
+          if-no-files-found: ignore

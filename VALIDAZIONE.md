@@ -19,8 +19,8 @@ Verifica del 14 novembre 2026, sulla versione con atmosfera NRLMSISE-00, forme v
 | Evoluzione mediata delle orbite | integrazione diretta (Cowell) con le stesse forze | vedi tabella sotto |
 | Passaggi visibili da Roma | Skyfield 1.55 | 0,5 s sugli orari, 0,003° sull'elevazione, visibilità 21 su 21 |
 | Gravità in armoniche sferiche (EGM2008 120×120, GRGM900C, GMM-2B, MGNP180U) | SHTOOLS 4.14 (pyshtools) | 7·10⁻¹⁵ (relativo) |
-| Propagatore numerico, 5 orbite da 1 a 3 giorni, stessi dati d'ingresso | riferimento indipendente in Python (SHTOOLS, ERFA, DE421, SciPy DOP853) | da 0,7 mm a 1,0 m |
-| Propagatore numerico con le effemeridi della pagina | stesso riferimento con DE421 ed ERFA | da 0,17 a 0,77 m |
+| Propagatore numerico, 5 orbite da 1 a 3 giorni, stessi dati d'ingresso | riferimento indipendente in Python (SHTOOLS, ERFA, DE421, SciPy DOP853) | da 0,7 mm a 0,9 m |
+| Propagatore numerico con le effemeridi della pagina | stesso riferimento con DE421 ed ERFA | da 0,16 a 1,06 m |
 | Vita orbitale con il metodo a inviluppo, 4 casi da 7 giorni a 3 anni | integrazione diretta (Cowell) giro per giro | da 0,03 % a 0,22 % sulla data di rientro |
 | Problema di Lambert (Izzo), 1 722 casi casuali | propagazione a due corpi dell'arco trovato | 1,7 mm all'arrivo |
 | Lambert, esempio 5.2 di Curtis | soluzione pubblicata | 5·10⁻⁵ km/s |
@@ -29,6 +29,9 @@ Verifica del 14 novembre 2026, sulla versione con atmosfera NRLMSISE-00, forme v
 | Fattori di vista lastra–pianeta | formule analitiche | esatto al nadir, 0,19 % di lato |
 | Messaggi OEM e OPM | lettura con la libreria `beyond` 0.9 | letti senza errori, stato identico |
 | Radiazione sulla ISS con le proprietà ottiche per materiale (celle, retro delle ali, radiatori) | rasterizzazione esatta classe per classe nella posa dei giunti (`prova_ottica.mjs`) | 2,9 % luce del Sole, 1,1 % luce e calore della Terra |
+| Elementi orbitali mostrati, osculanti e medi SGP4 (ISS, GOES 16, POLAR), nel browser a ogni modifica | python-sgp4 2.27 (`prova_elementi.py`) | 0,5 unità dell'ultima cifra mostrata (l'arrotondamento) |
+| Rotazione della Terra con UT1 − UTC e moto del polo (IERS), 9 istanti dal 1962 al 2023 | pyerfa 2.0.1.5 (`c2t06a`, IAU 2006/2000A) | 0,013 mas sulla rotazione dovuta ai parametri; 82 mas sulla matrice intera (nutazione di Astronomy Engine) |
+| Tempo siderale e posizione ITRS nella pagina, 8 istanti dal 1961 a oltre la fine dei dati | calcolo da capo in Python (`prova_elementi.py`) | 2·10⁻⁶″ e 0,08 mm |
 
 Le verifiche precedenti (campi magnetici in armoniche sferiche contro un calcolo indipendente in Python, scarto ≤ 10⁻⁹; disco di corrente contro il pacchetto `con2020`, 10⁻¹⁴; tensore del gradiente di gravità con J₂ e terzi corpi contro le differenze finite, 10⁻¹⁰) restano valide.
 
@@ -110,17 +113,17 @@ Il propagatore della scheda Ingegneria integra le equazioni del moto di Cowell i
 
 **Gravità.** Coefficienti completamente normalizzati: EGM2008 (NGA) fino a 120, GRGM900C (GRAIL) fino a 100, GMM-2B (Marte) fino a 80, MGNP180U (Venere) fino a 70, nei file `data/gravita_*.json` (`strumenti/gravita/converti_campi.py`). Ricorrenza di Legendre per colonne su P̄/cos φ, senza singolarità ai poli. Confronto con `MakeGravGridPoint` di SHTOOLS su 40 punti a caso dei quattro corpi e gradi fra 8 e 120: scarto massimo 7·10⁻¹⁵ relativo. Vicino ai poli (oltre 89,99°) è SHTOOLS a perdere cifre (divisione per sin θ); la pagina resta continua fino al polo.
 
-**Orbite.** Il riferimento è scritto da capo con librerie diverse (`rif_propagatore.py`): gravità con SHTOOLS, rotazione terrestre IAU 2006/2000A con ERFA (`c2t06a`), effemeridi JPL DE421 con `jplephem`, densità con `pymsis`, integratore DOP853 di SciPy con tolleranza 10⁻¹³; relatività, maree solide (IERS 2010, eq. 6.6) e ombra conica riscritte dalle formule pubblicate. Casi in `strumenti/validazione/propagatore/casi.json`, partenza 14 novembre 2026:
+**Orbite.** Il riferimento è scritto da capo con librerie diverse (`rif_propagatore.py`): gravità con SHTOOLS, rotazione terrestre IAU 2006/2000A con ERFA (`c2t06a`) e UT1 − UTC e polo di `data/eop.json` (dall'11 dicembre 2026, vedi la sezione 27), effemeridi JPL DE421 con `jplephem`, densità con `pymsis`, integratore DOP853 di SciPy con tolleranza 10⁻¹³; relatività, maree solide (IERS 2010, eq. 6.6) e ombra conica riscritte dalle formule pubblicate. Casi in `strumenti/validazione/propagatore/casi.json`, partenza 14 novembre 2026:
 
 | Caso | Durata | Stessi dati d'ingresso | Effemeridi e rotazione della pagina |
 |---|---|---|---|
-| Orbita bassa 400 km, 51,6°, EGM2008 70×70, Sole, Luna, relatività, maree | 1 giorno | 0,06 m | 0,17 m |
-| Orbita bassa 400 km, EGM2008 120×120, Sole, Luna, Venere, Marte, Giove, Saturno | 1 giorno | 0,34 m | 0,77 m |
-| Orbita bassa 300 km eliosincrona, 20×20, resistenza NRLMSISE-00 e radiazione con ombra | 1 giorno | 1,0 m | 0,29 m |
-| GPS, 26 560 km, 12×12, Sole, Luna, Giove, radiazione | 2 giorni | 0,20 m | 0,76 m |
-| Geostazionaria, 8×8, Sole, Luna, radiazione | 3 giorni | 0,7 mm | 0,67 m |
+| Orbita bassa 400 km, 51,6°, EGM2008 70×70, Sole, Luna, relatività, maree | 1 giorno | 0,09 m | 0,16 m |
+| Orbita bassa 400 km, EGM2008 120×120, Sole, Luna, Venere, Marte, Giove, Saturno | 1 giorno | 0,09 m | 0,85 m |
+| Orbita bassa 300 km eliosincrona, 20×20, resistenza NRLMSISE-00 e radiazione con ombra | 1 giorno | 0,90 m | 0,28 m |
+| GPS, 26 560 km, 12×12, Sole, Luna, Giove, radiazione | 2 giorni | 0,43 m | 0,40 m |
+| Geostazionaria, 8×8, Sole, Luna, radiazione | 3 giorni | 0,7 mm | 1,06 m |
 
-«Stessi dati d'ingresso»: il motore della pagina riceve le effemeridi DE421 e la rotazione ERFA campionate dal riferimento, così resta solo la differenza di implementazione. Nel caso con resistenza il metro di scarto viene dalla differenza fra la traduzione in JavaScript di NRLMSISE-00 e pymsis (5·10⁻⁵ sulla densità, su un decadimento di circa 150 km lungo la traccia in un giorno). Con le effemeridi e la rotazione della pagina (Astronomy Engine) lo scarto resta sotto il metro dopo uno–tre giorni.
+«Stessi dati d'ingresso»: il motore della pagina riceve le effemeridi DE421 e la rotazione ERFA campionate dal riferimento, così resta solo la differenza di implementazione. Nel caso con resistenza il metro di scarto viene dalla differenza fra la traduzione in JavaScript di NRLMSISE-00 e pymsis (5·10⁻⁵ sulla densità, su un decadimento di circa 150 km lungo la traccia in un giorno). Con le effemeridi e la rotazione della pagina (Astronomy Engine) lo scarto resta attorno al metro dopo uno–tre giorni: il Sole e la Luna di Astronomy Engine distano da DE421 circa 600 km e 12 km. Il caso GPS attraversa l'ombra della Terra (5 istanti d'uscita su 97 in ombra o penombra): l'integratore passa sul bordo della penombra senza fermarsi lì, e il risultato cambia di qualche decimetro (fino a 1,4 m con tolleranza 10⁻¹²) secondo la tolleranza; senza radiazione lo stesso caso non cambia al millimetro.
 
 **Stato iniziale dei satelliti.** SGP4 dà la posizione in TEME; la pagina la porta al vero equatore della data con l'equazione degli equinozi (tempo siderale apparente meno quello medio) e poi a J2000 con precessione e nutazione. L'incertezza del TLE (da centinaia di metri a qualche chilometro) resta: per la ISS il propagatore numerico e SGP4 si allontanano di circa 5 km in 6 ore, che è la differenza fra i due modelli, non un errore del calcolo.
 
@@ -177,7 +180,7 @@ Tutti i calcoli lunghi (propagazione, vita orbitale, simulazione ADCS, congiunzi
 
 - Gli elementi TLE e SGP4 hanno errori di qualche chilometro dopo pochi giorni dall'epoca; i passaggi si spostano di conseguenza.
 - L'evoluzione orbitale non modella manovre, le lune di Saturno, Urano e Nettuno, variazioni d'assetto nel tempo; il metodo rapido a elementi medi non vede nemmeno risonanze e armoniche tesserali.
-- Il propagatore trascura UT1 − UTC e il moto del polo (alcuni metri sulla rotazione terrestre), le maree oceaniche, la pressione di radiazione terrestre come sorgente estesa e le accelerazioni da manovre non pianificate. La Luna usa l'orientamento IAU con coefficienti GRGM900C riferiti agli assi principali (0,02° di differenza).
+- Il propagatore trascura le maree oceaniche, la pressione di radiazione terrestre come sorgente estesa e le accelerazioni da manovre non pianificate. La Luna usa l'orientamento IAU con coefficienti GRGM900C riferiti agli assi principali (0,02° di differenza).
 - La simulazione ADCS non modella vibrazioni, flessibilità, ritardi di calcolo e quantizzazione dei sensori; le ruote sono ideali entro i limiti di coppia e momento.
 - Il modello termico ha un nodo per faccia e uno interno: serve per un primo dimensionamento, non sostituisce un modello termico dettagliato.
 - Le atmosfere di Venere, Marte e dei giganti sono profili medi senza dipendenza dall'ora e dal ciclo solare.
@@ -348,3 +351,67 @@ Nella pagina, ISS l'11 dicembre 2026 alle 12 UTC: forza di radiazione solare 0,0
 
 **Termica.** Le proprietà α ed ε della pagina Termica sono ora valori misurati con fonte: Henninger, NASA RP-1121 (1984), per MLI (strato esterno in Kapton alluminato da 1 mil, 0,38 e 0,67), vernice bianca Z-93 (0,17 e 0,92), vernice nera Chemglaze Z306 (0,96 e 0,91), radiatore in Teflon argentato da 5 mil (0,08 e 0,81), alluminio lucidato (0,16 e 0,03) e celle al silicio (mediana, 0,81 e 0,81); celle a tripla giunzione dal foglio dati Spectrolab XTJ Prime del 28 luglio 2016 (0,88 e 0,85). Prima erano numeri tondi senza fonte (per esempio MLI 0,40 e 0,62, celle 0,91 e 0,85). Il retro delle ali si sceglie fra gli stessi rivestimenti (prima α 0,2 per l'albedo ed ε 0,88 fissi). Dalla luce diretta assorbita dalle celle si toglie la potenza elettrica che lascia l'ala, η × fattore di riempimento × perdite inerenti della pagina Potenza (0,30 × 0,85 × 0,77 = 19,6 % con i valori di partenza). Esempio, NOAA 20 con la forma di partenza: temperatura massima delle ali da 70,2 °C a 48,6 °C, 730 W medi verso i carichi. La potenza dissipata all'interno, l'area dei pannelli, i carichi e la batteria tornano ai valori del veicolo quando si sceglie un altro oggetto (prima restavano quelli dell'oggetto precedente: dopo la ISS un satellite piccolo riceveva 210 kW).
 
+
+## 25. Ombre nella vista ravvicinata (11 dic 2026)
+
+Nella vista ravvicinata il modello fa ombra su sé stesso con la luce del Sole nella sua direzione vera (raggi paralleli, come nelle tabelle delle superfici): una mappa di profondità di 2 048 × 2 048 punti adattata alla sfera che contiene il modello nella posa dei giunti (6–9 cm per punto sulla ISS). Si accende quando il modello occupa almeno il 12 % dell'altezza della vista e il Sole non è nascosto. I modelli disegnano le due facce di ogni triangolo (ali e radiatori sono un foglio solo): lo spostamento lungo la normale che evita l'autoombra è rivolto sempre verso il Sole, anche quando la faccia illuminata è il retro.
+
+Controllo indipendente con raggi tracciati verso il Sole (`THREE.Raycaster` sul modello nella posa, ISS l'11 dicembre alle 12 e alle 12:40 UTC, campioni sul lato di ogni triangolo rivolto al Sole): i radiatori risultano in ombra per 84 campioni su 96 e 73 su 80, coperti dal segmento russo, dal traliccio e dagli altri pannelli; nella vista sono scuri negli stessi punti. In eclisse le ombre sono spente e l'immagine è identica a prima.
+
+## 26. Prove nel browser nel flusso di GitHub (11 dic 2026)
+
+Il flusso **Verifica dei modelli** apre il sito in Chromium a ogni modifica e ogni lunedì, con la rete esterna bloccata
+(`prova_sito`, `prova_elementi`, `prova_forme`, `prova_migliorie`, `prova_disturbi`). Prima queste prove si lanciavano solo a mano
+e annotavano gli errori della pagina senza fallire. Ora ogni prova fallisce anche per:
+
+- un'eccezione JavaScript o un errore in console (tranne il caricamento di CelesTrak, che le prove bloccano apposta);
+- un file del sito che risponde con un errore HTTP o non arriva;
+- in `prova_elementi`, un elemento mostrato che si scosta dal calcolo con python-sgp4 di più di una unità dell'ultima cifra
+  (osculanti e medi SGP4, ISS, GOES 16 e POLAR: oggi lo scarto più grande è 0,5 unità, cioè l'arrotondamento);
+- in `prova_sito`, una richiesta a un sito esterno, un dato dell'avvio che manca nella copia locale, la pagina che scorre di lato.
+
+Errore trovato al primo giro: dopo la prima visita, senza rete mancavano il catalogo storico (`data/gcat.json`) e l'elenco
+dei modelli 3D (`modelli/indice.json`). Il service worker li copiava solo quando la pagina li chiedeva di nuovo, cioè alla
+seconda apertura con la rete. Ora si copiano all'installazione insieme agli altri dati che cambiano (prima la rete, la copia
+se la rete manca).
+
+## 27. Rotazione della Terra con UT1 − UTC e moto del polo (11 dic 2026)
+
+La Terra della pagina girava con il tempo siderale di UTC e il polo fermo. Ora usa i parametri di orientamento dell'IERS, in
+`data/eop.json` (un valore al giorno dal 1° gennaio 1962, poi la previsione del Bollettino A per un anno). Il flusso di pubblicazione lo
+riscrive ogni giorno con `strumenti/aggiorna_eop.py`:
+
+- fino a poche settimane fa la serie di riferimento EOP 20 C04 (Osservatorio di Parigi), dopo il Bollettino A (USNO, `finals2000A`).
+  Le colonne del Bollettino B dei file `finals` non si usano: per gli anni '70 sono la vecchia serie del BIH, con il polo anche 30 mas
+  lontano dalla C04;
+- prima di scrivere controlla |UT1 − UTC| < 0,95 s dal 1972, |x|, |y| < 1,5″, UT1 − TAI che non salta più di 5 ms in un giorno e
+  nessun giorno mancante; se un controllo non passa, il file resta com'era.
+
+Nella pagina e nel motore: UT1 − TAI interpolato con Lagrange a 4 punti (non salta con i secondi intercalari), polo
+r(ITRS) = R1(−y<sub>p</sub>) R2(−x<sub>p</sub>) R3(s′) r(TIRS) come in ERFA `pom00`, s′ = −47 µas · T. Prima del 1962 restano UT1 = UTC e
+polo fermo; dopo l'ultimo giorno del file restano gli ultimi valori. Il tempo siderale di UT1 entra in posizione a terra, traccia,
+passaggi, campo magnetico, densità, mappa 2D, lanci, rotazione della Terra disegnata e propagatore; il moto del polo in latitudine,
+longitudine, angoli di vista dalle stazioni, propagatore e passaggio fra ITRF e J2000 dei messaggi CCSDS.
+
+**Correzione trovata durante il lavoro.** Astronomy Engine calcola TT dal tempo civile con una formula di ΔT estrapolata
+(Espenak e Meeus): 75,05 s nel 2026, mentre TT − UTC vero è 69,184 s. Sole, Luna, pianeti e precessione–nutazione erano presi
+5,9 s avanti. Ora la pagina gli passa TT − UTC esatto (32,184 s + TAI − UTC, la stessa tabella di ERFA `eraDat`, anche per gli
+anni '60); prima del 1960 resta la formula.
+
+**Confronti** (`strumenti/validazione/rif_rotazione_terra.py` e `prova_motore.js`, sezione 7; `prova_elementi.py` nel browser):
+
+| Cosa | Riferimento | Scarto |
+|---|---|---|
+| TT − UTC il 1° gennaio 2026 e il 27 agosto 1962 | 69,184 s e 32,184 + 2,1131796 s (eraDat) | 6·10⁻⁸ s |
+| UT1 − UTC e polo interpolati, 9 istanti dal 1962 al 2023 (anche attorno ai secondi intercalari del 1972 e del 2016) | calcolo a parte in Python | 7·10⁻⁹ µs, 9·10⁻⁹ µas |
+| Rotazione dovuta ai soli parametri (fino a 9,6″) | ERFA `c2t06a` con e senza parametri | 0,013 mas |
+| Matrice intera dal riferimento inerziale all'ITRS | ERFA `c2t06a` (IAU 2006/2000A) | 82 mas |
+| Tempo siderale e posizione ITRS nella pagina, 8 istanti dal 1961 a oltre la fine del file | GMST 1982 e polo calcolati da capo | 2,3·10⁻⁶″, 0,08 mm |
+| Latitudine, longitudine e quota della pagina Stato (ISS, GOES 16, POLAR) | python-sgp4 + rotazione qui sopra + WGS 84 | entro l'ultima cifra mostrata |
+
+L'effetto dei parametri su un punto a 6 800 km dal centro va da 22 a 293 m negli istanti provati; su un'orbita bassa propagata per un
+giorno sposta la posizione da 2,3 a 3,1 m (GPS in due giorni 0,2 m, geostazionaria in tre 5 mm). Il riferimento del propagatore ora usa gli stessi dati, così i
+confronti della sezione 6 restano alla pari: con i parametri nel riferimento e non nel motore, lo scarto saliva fino a 2,8 m.
+
+Limite rimasto: Astronomy Engine usa solo i 5 termini più grandi della nutazione IAU 2000B, che si scostano dalla serie intera fino a
+0,08″, cioè circa 2,5 m sulla superficie. È la parte più grande degli 82 mas della matrice intera.
