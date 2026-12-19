@@ -8,6 +8,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      asteroidi:
+        description: 'Asteroidi da aggiungere al laboratorio (numeri o designazioni, separati da virgole, per esempio: 101955, 2024 YR4)'
+        required: false
+        default: ''
 
 permissions:
   contents: write                 # per salvare i dati nel repository una volta alla settimana
@@ -62,6 +67,28 @@ jobs:
       - name: Aggiorna l'orientamento della Terra (UT1 − UTC e polo, IERS)
         timeout-minutes: 5
         run: python3 strumenti/aggiorna_eop.py || echo "::warning::Orientamento della Terra non aggiornato, restano i dati di prima"
+
+      # Effemeridi precise degli asteroidi per il laboratorio (Orbite e manovre, «Missione con più sorvoli»): un file per ogni asteroide
+      # dell'elenco strumenti/asteroidi.json, rifatto solo se JPL pubblica una soluzione nuova dell'orbita (controllata al più una volta
+      # alla settimana per asteroide). Per aggiungerne: scheda Actions, «Run workflow», campo «asteroidi». Al più 20 minuti: oltre,
+      # gli asteroidi rimasti si fanno al giro dopo e il sito si pubblica con i file di prima.
+      - name: Aggiorna le effemeridi degli asteroidi (JPL Horizons)
+        timeout-minutes: 20
+        continue-on-error: true
+        env:
+          NUOVI: ${{ github.event.inputs.asteroidi }}
+        run: python3 -u strumenti/aggiorna_asteroidi.py --minuti 15 --aggiungi "$NUOVI" --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Effemeridi degli asteroidi non aggiornate, restano i dati di prima"
+
+      # Gli asteroidi aggiunti a mano vanno subito nel repository (elenco e file), altrimenti al giro dopo non ci sarebbero più.
+      - name: Salva nel repository gli asteroidi aggiunti
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.asteroidi != ''
+        env:
+          NUOVI: ${{ github.event.inputs.asteroidi }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add strumenti/asteroidi.json data/asteroidi
+          git diff --cached --quiet || { git commit -m "Asteroidi aggiunti al laboratorio: $NUOVI" && git push; } || echo "::warning::Asteroidi aggiunti non salvati nel repository"
 
       # GitHub sospende i flussi pianificati dei repository fermi da 60 giorni: il salvataggio del lunedì lo evita
       # e tiene nel repository una copia recente dei dati.

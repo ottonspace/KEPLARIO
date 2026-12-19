@@ -92,6 +92,7 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Sonde oltre l'orbita terrestre | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno |
 | Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni |
 | Orientamento della Terra (UT1 − UTC, polo) | `data/eop.json` | IERS: serie C04 (Osservatorio di Parigi) e Bollettino A (USNO) | `strumenti/aggiorna_eop.py`, ogni giorno |
+| Asteroidi del laboratorio (sorvoli multipli) | `data/asteroidi/<ID>.json`, `data/asteroidi/indice.json` | JPL Horizons | `strumenti/aggiorna_asteroidi.py`, un file si rifà quando JPL pubblica una soluzione nuova dell'orbita (controllo settimanale) |
 | Pianeti e lune | calcolati nella pagina | Astronomy Engine | niente da aggiornare |
 | Stelle, texture | `data/stars.json`, `tex/` | fissi | niente da aggiornare |
 
@@ -112,6 +113,8 @@ python3 strumenti/aggiorna_traiettorie.py --solo BEPI,VGR1 --prova    # una sond
 python3 strumenti/aggiorna_traiettorie.py --forza --cache tmp/horizons  # tutte, salvando le risposte
 python3 strumenti/prove/prova_traiettorie.py   # prova senza rete
 python3 strumenti/aggiorna_eop.py              # UT1 − UTC e polo dall'IERS; con --prova controlla il file senza rete
+python3 strumenti/aggiorna_asteroidi.py --solo 143506 --forza   # un asteroide, rifatto da capo
+python3 strumenti/aggiorna_asteroidi.py --prova  # prova senza rete: adattamento e controllo dei file in data/asteroidi/
 ```
 
 Le sonde nuove si aggiungono da sole: ogni giorno `strumenti/scopri_sonde.py` incrocia il SATCAT di CelesTrak (ogni oggetto
@@ -124,6 +127,21 @@ Il riepilogo del flusso su GitHub elenca anche gli oggetti attivi che Horizons n
 Per aggiungere a mano una sonda (per esempio una storica): una riga nella tabella `SONDE_FISSE` di `strumenti/aggiorna_sonde.py`
 (sigla, numero Horizons, tipo) e la sua scheda nella tabella `PINFO` della pagina.
 Se finisce in orbita attorno a un corpo, anche una riga in `CATTURA` di `strumenti/aggiorna_traiettorie.py`.
+
+### Asteroidi del laboratorio
+
+Nella pagina Orbite e manovre, «Missione con più sorvoli», un asteroide può essere partenza, sorvolo o arrivo. Il browser non può
+chiedere le posizioni a JPL Horizons (il servizio non accetta richieste da altri siti), quindi le prepara `strumenti/aggiorna_asteroidi.py`
+per ogni asteroide di `strumenti/asteroidi.json`: posizione e velocità rispetto al centro del Sole, eclittica e equinozio J2000, tempo TDB,
+dal 1° gennaio 1950 al 1° gennaio 2100, ridotte a polinomi di Chebyshev di grado 14 a tratti (128 giorni, più corti vicino al Sole e ai
+pianeti, fino a 22,5 minuti). Ogni file porta la soluzione JPL usata, massa e raggio se JPL li dà, gli elementi dell'orbita, l'errore massimo
+misurato su una griglia di verifica mai usata per adattare (sotto 0,1 km) e quattro campioni di Horizons per il controllo nella pagina.
+
+Per aggiungere asteroidi: scheda Actions su GitHub, flusso «Aggiorna i dati e pubblica il sito», «Run workflow», campo «asteroidi»
+(numeri o designazioni separati da virgole, per esempio `101955, 2024 YR4`). Il flusso li cerca in Horizons, li aggiunge all'elenco, prepara
+i file e salva tutto nel repository. Da qui: `python3 strumenti/aggiorna_asteroidi.py --aggiungi "2024 YR4"`. Un nome scritto meglio di quello
+di Horizons si mette nell'elenco come `{"id": "2867", "nome": "Šteins"}`. Nella pagina, `AST_LIST` di `sorgente/laboratorio/orbite.html` è
+l'elenco di partenza per i menu; gli asteroidi aggiunti dopo arrivano dall'indice.
 
 ### Traiettorie reali
 

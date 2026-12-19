@@ -415,3 +415,55 @@ confronti della sezione 6 restano alla pari: con i parametri nel riferimento e n
 
 Limite rimasto: Astronomy Engine usa solo i 5 termini più grandi della nutazione IAU 2000B, che si scostano dalla serie intera fino a
 0,08″, cioè circa 2,5 m sulla superficie. È la parte più grande degli 82 mas della matrice intera.
+
+## 28. Asteroidi nella missione con più sorvoli (19 dic 2026)
+
+Nella «Missione con più sorvoli» un asteroide può essere partenza, sorvolo o arrivo. Le posizioni sono di JPL Horizons, preparate da
+`strumenti/aggiorna_asteroidi.py` (vedi il LEGGIMI) come polinomi di Chebyshev di grado 14 a tratti, dal 1950 al 2100.
+
+**Adattamento.** Ogni tratto si adatta ai minimi quadrati su campioni giornalieri (almeno 60 per tratto) e si controlla su una griglia
+sfalsata ogni 3,7 giorni; se sbaglia più di 0,1 km si divide a metà. Ai tratti corti si danno campioni più fitti, chiesti tutti insieme
+con un elenco di istanti (Horizons ne accetta fino a 10 000 per richiesta; prima, una richiesta per tratto: Phaethon chiedeva 15 minuti,
+ora uno). La verifica finale usa una terza griglia, ogni 9,1 giorni più 24 istanti in ogni tratto sotto i 64 giorni, mai usata per adattare.
+Il passaggio da Horizons a istanti chiesti per elenco è stato controllato: stessi vettori, al millimetro, degli istanti chiesti con passo fisso.
+
+| Asteroidi (elenco di partenza, 30) | Tratti | Errore massimo di verifica |
+|---|---|---|
+| Fascia principale e troiani (Ceres, Vesta, 143506, Gaspra, Ida, Eurybates…) | 428 | 0,083 km, 0,63 mm/s |
+| Eros, Torifune, Kamoʻoalewa | 433–659 | 0,088–0,096 km |
+| Vicini alla Terra (Toutatis, Itokawa, Ryugu, Didymos, Bennu, 1998 KY26) | 508–626 | 0,083–0,100 km |
+| Apophis (passaggio a 38 000 km dalla Terra nel 2029: tratti fino a 3 ore) | 687 | 0,089 km, 5,5 mm/s |
+| Phaethon (perielio a 0,14 UA) | 1 359 | 0,0997 km, 10 mm/s |
+
+Prova sintetica senza rete (`--prova`): un'orbita di Kepler con l'oscillazione del Sole (0,009 km) e un passaggio ravvicinato che cambia
+la velocità di 0,5 km/s in circa un'ora (0,045 km, tratti fino a 6 ore).
+
+**Tempo.** La pagina conta in UTC, Horizons in TDB: TDB = UTC + (TT − UTC) + (TDB − TT), con TT − UTC dai secondi intercalari, dal 1960
+al 1972 dalla tabella di TAI − UTC dell'IERS (gli stessi valori di ERFA `eraDat` per il 1° gennaio 1961 e 1965 e il 1° febbraio 1968) e
+prima del 1960 da ΔT di Espenak e Meeus; TDB − TT con la formula a due termini dell'Astronomical Almanac. Confronto con Horizons
+chiesto in UT: dal 1962 in poi TT − UTC coincide (35,724 s il 1° gennaio 1965, 69,186 s con TDB − TT nel 2032). Prima del 1962
+Horizons usa un UT1 storico che si scosta dalle tabelle di ΔT fino a 0,64 s (1955–1956), cioè fino a circa 10 km sulla posizione di
+un asteroide della fascia principale: è scritto fra i limiti della pagina.
+
+**Confronti nella pagina** (`selfTest`, anche nel flusso Verifica con `strumenti/prove/prova_asteroidi.py`):
+
+| Cosa | Riferimento | Scarto |
+|---|---|---|
+| Campioni di Horizons scritti nei file di 143506, Gaspra e Ida | Horizons | 0,069 km |
+| 143506 il 13 aprile 2032 alle 05:30 UTC (data in UTC, conversione della pagina) | Horizons, ore UT | 0,022 km, 0,15 mm/s |
+| 143506 il 1° gennaio 1965 alle 00:00 UTC (tabella di TAI − UTC) | Horizons, ore UT | 0,036 km |
+| Galileo, Terra–Gaspra–Terra–Ida con le ore dei massimi avvicinamenti (traiettoria della sonda −77 in Horizons): v∞ a Gaspra | velocità relativa di Galileo e Gaspra, 7,989 km/s | 7,991 km/s |
+| Stesso caso: spinta chiesta a Gaspra | sorvolo senza spinta | 0,020 km/s |
+| Stesso caso: v∞ a Ida | velocità relativa di Galileo e Ida, 12,383 km/s | 12,381 km/s |
+| Stesso caso: quota al secondo passaggio dalla Terra | 302 km nella traiettoria JPL | 232 km (effemeridi di Standish per la Terra) |
+
+Lucy fra i troiani (dal secondo passaggio dalla Terra a Orus, traiettoria prevista di Horizons): le velocità d'arrivo della pagina
+tornano con quelle relative di Horizons entro 0,003 km/s a Donaldjohanson, Polymele e Leucus e entro 0,012 km/s a Orus; a Eurybates
+v∞⁺ coincide (5,791 km/s) mentre v∞⁻ è 5,664 km/s: fra Donaldjohanson e Eurybates la sonda accende il motore, e il modello mette
+quella spinta nel sorvolo. Per questo l'esempio dice che le spinte chieste (da 0,06 a 0,26 km/s) comprendono le manovre fra gli incontri.
+
+**Sorvolo di un asteroide.** Senza massa (JPL non la dà per 20 dei 30 asteroidi) Δv = |v∞⁺ − v∞⁻|. Con la massa: sorvolo con spinta al
+pericentro se r<sub>p</sub> resta sopra il minimo (0,1 raggi di quota); altrimenti la gravità gira v∞ di δ<sub>g</sub> = 2 arcsin(1/(1 + r<sub>min</sub> v<sub>min</sub>²/μ))
+alla velocità più bassa delle due e il motore fa il resto, prima o dopo il passaggio. È una manovra che si può volare, quindi la spinta
+minima vera non è più grande. Prove: Δv = √31 km/s per 5 → 6 km/s e δ = 60°; Cerere a 100 km di quota e 5 km/s gira v∞ di 0,5017°; nessuna
+spinta per metà di quella svolta; Δv continuo dove la gravità smette di bastare.
