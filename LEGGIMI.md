@@ -135,7 +135,7 @@ chiedere le posizioni a JPL Horizons (il servizio non accetta richieste da altri
 per ogni asteroide di `strumenti/asteroidi.json`: posizione e velocità rispetto al centro del Sole, eclittica e equinozio J2000, tempo TDB,
 dal 1° gennaio 1950 al 1° gennaio 2100, ridotte a polinomi di Chebyshev di grado 14 a tratti (128 giorni, più corti vicino al Sole e ai
 pianeti, fino a 22,5 minuti). Ogni file porta la soluzione JPL usata, massa e raggio se JPL li dà, gli elementi dell'orbita, l'errore massimo
-misurato su una griglia di verifica mai usata per adattare (sotto 0,1 km) e quattro campioni di Horizons per il controllo nella pagina.
+misurato su una griglia di verifica mai usata per adattare (circa 0,1 km al massimo) e quattro campioni di Horizons per il controllo nella pagina.
 
 Per aggiungere asteroidi: scheda Actions su GitHub, flusso «Aggiorna i dati e pubblica il sito», «Run workflow», campo «asteroidi»
 (numeri o designazioni separati da virgole, per esempio `101955, 2024 YR4`). Il flusso li cerca in Horizons, li aggiunge all'elenco, prepara

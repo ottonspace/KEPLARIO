@@ -98,7 +98,7 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    In probes.json sono sintesi calcolate (elementi medi e deriva lineare), non l'output originale; l'accuratezza è indicata nel file.
    In data/traiettorie/ sono posizioni e velocità di Horizons ridotte ai punti necessari (tolleranza dichiarata nel LEGGIMI), con gli eventi
    (sorvoli, cattura, partenza) calcolati da quei dati; scaricate con una richiesta alla volta e una pausa di almeno un secondo.
-   In data/asteroidi/ sono posizioni di Horizons ridotte a polinomi di Chebyshev (errore massimo dichiarato in ogni file, sotto 0,1 km).
+   In data/asteroidi/ sono posizioni di Horizons ridotte a polinomi di Chebyshev (errore massimo dichiarato in ogni file, circa 0,1 km al massimo).
  - Stelle (data/stars.json): catalogo Hipparcos, ESA 1997, «The Hipparcos and Tycho Catalogues», ESA SP-1200
    (Perryman, M.A.C., et al. 1997, A&A 323, L49), limitato alla magnitudine 6.
  - Campo geomagnetico: coefficienti IGRF-14 (International Geomagnetic Reference Field, quattordicesima generazione),
