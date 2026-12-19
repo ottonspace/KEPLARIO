@@ -93,7 +93,8 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni |
 | Orientamento della Terra (UT1 − UTC, polo) | `data/eop.json` | IERS: serie C04 (Osservatorio di Parigi) e Bollettino A (USNO) | `strumenti/aggiorna_eop.py`, ogni giorno |
 | Asteroidi del laboratorio (sorvoli multipli) | `data/asteroidi/<ID>.json`, `data/asteroidi/indice.json` | JPL Horizons | `strumenti/aggiorna_asteroidi.py`, un file si rifà quando JPL pubblica una soluzione nuova dell'orbita (controllo settimanale) |
-| Pianeti e lune | calcolati nella pagina | Astronomy Engine | niente da aggiornare |
+| Pianeti del laboratorio (Tra pianeti, sorvoli) | `data/pianeti/<pianeta>_<anno>.json`, `data/pianeti/indice.json` | JPL DE440 | `strumenti/aggiorna_pianeti.py`, a mano: DE440 non cambia |
+| Pianeti e lune del Cielo | calcolati nella pagina | Astronomy Engine | niente da aggiornare |
 | Stelle, texture | `data/stars.json`, `tex/` | fissi | niente da aggiornare |
 
 Un file nuovo sostituisce quello vecchio solo se supera i controlli (formato, cifre di controllo
@@ -115,6 +116,10 @@ python3 strumenti/prove/prova_traiettorie.py   # prova senza rete
 python3 strumenti/aggiorna_eop.py              # UT1 − UTC e polo dall'IERS; con --prova controlla il file senza rete
 python3 strumenti/aggiorna_asteroidi.py --solo 143506 --forza   # un asteroide, rifatto da capo
 python3 strumenti/aggiorna_asteroidi.py --prova  # prova senza rete: adattamento e controllo dei file in data/asteroidi/
+python3 strumenti/aggiorna_pianeti.py --bsp de440.bsp   # rifà i 64 file dei pianeti (senza --bsp scarica DE440, 114 MB)
+python3 strumenti/aggiorna_pianeti.py --verifica --bsp de440.bsp   # ricontrolla i file contro DE440 in istanti nuovi
+python3 strumenti/aggiorna_pianeti.py --horizons 80   # confronta i file con JPL Horizons in 80 istanti per pianeta
+python3 strumenti/aggiorna_pianeti.py --prova    # prova senza rete: adattamento e controllo dei file in data/pianeti/
 ```
 
 Le sonde nuove si aggiungono da sole: ogni giorno `strumenti/scopri_sonde.py` incrocia il SATCAT di CelesTrak (ogni oggetto
@@ -142,6 +147,18 @@ Per aggiungere asteroidi: scheda Actions su GitHub, flusso «Aggiorna i dati e p
 i file e salva tutto nel repository. Da qui: `python3 strumenti/aggiorna_asteroidi.py --aggiungi "2024 YR4"`. Un nome scritto meglio di quello
 di Horizons si mette nell'elenco come `{"id": "2867", "nome": "Šteins"}`. Nella pagina, `AST_LIST` di `sorgente/laboratorio/orbite.html` è
 l'elenco di partenza per i menu; gli asteroidi aggiunti dopo arrivano dall'indice.
+
+### Pianeti del laboratorio
+
+Nella pagina Orbite e manovre («Tra pianeti», «Sorvolo di un pianeta» con la data, «Missione con più sorvoli») posizioni e velocità dei
+pianeti vengono dalle effemeridi JPL DE440. `strumenti/aggiorna_pianeti.py` le legge dal file di JPL (de440.bsp, con controllo dello
+sha256) e le riduce a polinomi di Chebyshev a tratti: rispetto al centro del Sole, eclittica e equinozio J2000, tempo TDB, un file per
+pianeta ogni 50 anni dal 1800 al 2200 (`mercury_1800.json` … `neptune_2150.json`), con 2 giorni di margine per parte. Per Mercurio,
+Venere e Terra il punto è il centro del pianeta, da Marte a Nettuno il baricentro del sistema con le lune (DE440 dà quelli). Ogni file porta
+l'errore massimo misurato su istanti mai usati per adattare (al massimo 6,21 m) e 20 campioni di DE440 per il controllo nella pagina.
+La pagina scarica solo i file che servono e converte le sue date UTC in TDB come Horizons (dettagli e misure in VALIDAZIONE.md, § 29).
+DE440 non cambia, quindi i file si rifanno solo per cambiare formato o intervallo. `--delta-t` ricava da Horizons la tabella di ΔT
+prima del 1962 che sta nella pagina (`DT_SMH`).
 
 ### Traiettorie reali
 

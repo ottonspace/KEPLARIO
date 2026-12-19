@@ -557,7 +557,7 @@
         <div class="fx">v∞₁ = |v₁ − V<sub>p1</sub>(t₁)| &nbsp;&nbsp; v∞₂ = |V<sub>p2</sub>(t₂) − v₂| &nbsp;&nbsp; C3 = v∞₁²</div>
         <div class="fx">Δv = √(v∞² + 2μ/r) − √(μ/r) &nbsp;&nbsp; (<span data-en="from or into a circular orbit of radius r">da o verso un'orbita circolare di raggio r</span>)</div>
         <p data-en="The porkchop plot shows the Δv for every pair of dates: brighter means cheaper, the thin lines join equal Δv, the dashed lines are times of flight in days. The hatched cells break the v∞ limits you gave. The grid has up to about 200 × 200 points; the best cell is then refined with the simplex.">Il grafico porkchop mostra il Δv per ogni coppia di date: più chiaro vuol dire meno caro, le linee sottili uniscono i Δv uguali, quelle tratteggiate sono i tempi di volo in giorni. Le caselle a righe superano i limiti di v∞ che hai dato. La griglia ha fino a circa 200 × 200 punti; la casella migliore viene poi rifinita con il simplesso.</p>
-        <p data-en="Planet positions and velocities come from the JPL approximate Keplerian elements (E. M. Standish, table for 1800–2050, ecliptic and equinox J2000). With them the Earth–Mars transfer of June 2003 costs 5.67 km/s, as for ESA's Mars Express, and it is part of the page's self-check. They are good to a few arcminutes for the inner planets: enough to design a mission at this level, not to navigate it. The times of flight leave out the difference between UTC and dynamical time (about a minute).">Posizioni e velocità dei pianeti vengono dagli elementi kepleriani approssimati del JPL (E. M. Standish, tabella per il 1800–2050, eclittica ed equinozio J2000). Con questi il trasferimento Terra–Marte di giugno 2003 costa 5,67 km/s, come per Mars Express dell'ESA, e fa parte della prova interna della pagina. Sono buoni a pochi primi d'arco per i pianeti interni: bastano per progettare una missione a questo livello, non per navigarla. I tempi di volo trascurano la differenza tra UTC e tempo dinamico (circa un minuto).</p>
+        <p data-en="Planet positions and velocities come from the JPL planetary ephemerides DE440 (Park and others, 2021), relative to the centre of the Sun, in the ecliptic and equinox J2000. A tool of the site turns them into piecewise Chebyshev polynomials, one file per planet every 50 years from 1800 to 2200, and the page downloads only the ones it needs. The difference from DE440, measured at thousands of instants never used to fit the polynomials, is at most 6.21 m in position and 1.24 mm/s in velocity, and is written in each file. For Mercury, Venus and the Earth the point is the centre of the planet; from Mars to Neptune it is the barycentre of the planet and its moons, which is what DE440 gives: it lies less than 1 m from the centre for Mars, up to 220 km for Jupiter and 312 km for Saturn. The page counts in UTC and the ephemerides in TDB: the date is converted as Horizons does (see “Asteroids” under “Multiple-flyby missions”), so a date here and the same date asked of Horizons in UT are the same instant. With these ephemerides the Earth–Mars transfer of June 2003 costs 5.67 km/s, as for ESA's Mars Express, and it is part of the page's self-check. The error that remains comes from the patched-conic model, not from the planet positions.">Posizioni e velocità dei pianeti vengono dalle effemeridi planetarie JPL DE440 (Park e altri, 2021), rispetto al centro del Sole, nell'eclittica ed equinozio J2000. Uno strumento del sito le riduce a polinomi di Chebyshev a tratti, un file per pianeta ogni 50 anni dal 1800 al 2200, e la pagina scarica solo quelli che servono. Lo scarto da DE440, misurato a migliaia di istanti mai usati per adattare i polinomi, è al massimo di 6,21 m in posizione e 1,24 mm/s in velocità, ed è scritto in ogni file. Per Mercurio, Venere e Terra il punto è il centro del pianeta; da Marte a Nettuno è il baricentro del pianeta con le sue lune, che è quello che DE440 dà: dal centro dista meno di 1 m per Marte, fino a 220 km per Giove e 312 km per Saturno. La pagina conta in UTC e le effemeridi in TDB: la data viene convertita come fa Horizons (vedi «Asteroidi» in «Missioni con più sorvoli»), così una data qui e la stessa data chiesta a Horizons in UT sono lo stesso istante. Con queste effemeridi il trasferimento Terra–Marte di giugno 2003 costa 5,67 km/s, come per Mars Express dell'ESA, e fa parte della prova interna della pagina. L'errore che resta viene dal modello delle coniche raccordate, non dalle posizioni dei pianeti.</p>
       </div>
       <div class="pnl">
         <h2 data-en="Flybys, departure and arrival">Sorvoli, partenza e arrivo</h2>
@@ -581,11 +581,11 @@
         <div class="fx">Δv = |√((v∞⁺)² + 2μ/r<sub>p</sub>) − √((v∞⁻)² + 2μ/r<sub>p</sub>)|</div>
         <p data-en="The two hyperbolas share the periapsis: the page finds r<sub>p</sub> from the angle δ (Newton guarded by bisection), then the burn needed there. With equal magnitudes and r<sub>p</sub> above the minimum the flyby costs nothing. Below the minimum the trajectory cannot be flown as it is: for the search the page adds 0.01 km/s for every missing km (0.001 for the giants), as GTOP does, and flags it in amber. Total cost: departure (v∞, or the burn from a circular orbit) + flyby burns + arrival (v∞, capture into an orbit with periapsis r<sub>p</sub> and eccentricity e, or nothing if the last planet is only a pass). With more revolutions a leg has several arcs: the page picks the cheapest combination along the whole chain (dynamic programming). The side of the pass tells whether the periapsis lies in front of or behind the planet, relative to its motion.">Le due iperboli hanno lo stesso pericentro: la pagina trova r<sub>p</sub> dall'angolo δ (Newton protetto da bisezione), poi la spinta che serve lì. Con moduli uguali e r<sub>p</sub> sopra il minimo il sorvolo non costa nulla. Sotto il minimo la traiettoria così non si vola: per la ricerca la pagina aggiunge 0,01 km/s per ogni km mancante (0,001 per i giganti), come GTOP, e lo segnala in ambra. Costo totale: partenza (v∞, oppure l'accensione da un'orbita circolare) + spinte ai sorvoli + arrivo (v∞, cattura su un'orbita con pericentro r<sub>p</sub> ed eccentricità e, oppure nulla se l'ultimo pianeta è solo un passaggio). Con più giri un tratto ha più archi: la pagina sceglie la combinazione più economica lungo tutta la catena (programmazione dinamica). Il lato del passaggio dice se il pericentro sta davanti o dietro al pianeta rispetto al suo moto.</p>
         <div class="fx">Δv = √((v∞⁻)² + (v∞⁺)² − 2 v∞⁻ v∞⁺ cos(δ − δ<sub>g</sub>)) &nbsp;&nbsp; δ<sub>g</sub> = 2 arcsin(1/(1 + r<sub>min</sub> v<sub>min</sub>²/μ)), <span data-en="or 0 without mass">oppure 0 senza massa</span></div>
-        <p data-en="Asteroids. An asteroid can be the departure, a flyby or the arrival. Its positions come from JPL Horizons: a tool of the site asks Horizons for position and velocity relative to the centre of the Sun, from 1950 to 2100, with JPL's latest orbit solution (integrated with the DE441 planets, the 16 largest asteroids and general relativity), and turns them into piecewise Chebyshev polynomials of degree 14, like the DE ephemerides. The difference from Horizons, measured at thousands of instants never used to fit the polynomials, is at most about 0.1 km and is written in each file. Horizons counts in TDB, the page in UTC: for an asteroid it converts the date with TT − UTC (leap seconds; from 1960 to 1972 the IERS table of TAI − UTC; before 1960 ΔT by Espenak and Meeus) and TDB − TT. For the planets, approximate to a few arcminutes, the difference of about a minute is still neglected. An asteroid bends the trajectory little or not at all. If JPL gives no mass the page sets it to zero, and the engine makes the whole turn from v∞⁻ to v∞⁺. If the mass is known, the page first tries the flyby with a burn at periapsis, as for the planets; if the periapsis falls below the minimum (by default a tenth of the radius), the craft passes at the minimum, gravity turns v∞ by the largest angle δ<sub>g</sub> it can give at the lower of the two speeds, and the engine does the rest, before or after the pass. That manoeuvre can be flown, so the true smallest burn is not larger. For example Ceres, with μ = 62.6 km³/s², turns v∞ by 0.50° at v∞ = 5 km/s and 100 km altitude.">Asteroidi. Un asteroide può essere partenza, sorvolo o arrivo. Le sue posizioni vengono da JPL Horizons: uno strumento del sito chiede a Horizons posizione e velocità rispetto al centro del Sole, dal 1950 al 2100, con la soluzione dell'orbita più recente di JPL (integrata con i pianeti DE441, i 16 asteroidi più grandi e la relatività generale), e le riduce a polinomi di Chebyshev a tratti di grado 14, come le effemeridi DE. La differenza da Horizons, misurata su migliaia di istanti mai usati per adattare i polinomi, è al massimo di circa 0,1 km ed è scritta in ogni file. Horizons conta in TDB, la pagina in UTC: per un asteroide converte la data con TT − UTC (secondi intercalari; dal 1960 al 1972 la tabella di TAI − UTC dell'IERS; prima del 1960 ΔT di Espenak e Meeus) e TDB − TT. Per i pianeti, approssimati a qualche primo d'arco, la differenza di circa un minuto resta trascurata. Un asteroide piega poco o nulla la traiettoria. Se JPL non dà la massa la pagina la pone a zero, e la svolta da v∞⁻ a v∞⁺ la fa tutta il motore. Se la massa c'è, prima prova il sorvolo con spinta al pericentro, come per i pianeti; se il pericentro scende sotto il minimo (di base un decimo del raggio), la sonda passa al minimo, la gravità gira v∞ dell'angolo massimo δ<sub>g</sub> che può dare alla più bassa delle due velocità e il motore fa il resto, prima o dopo il passaggio. È una manovra che si può volare, quindi la spinta minima vera non è più grande. Per esempio Cerere, con μ = 62,6 km³/s², a v∞ = 5 km/s e 100 km di quota gira v∞ di 0,50°.</p>
+        <p data-en="Asteroids. An asteroid can be the departure, a flyby or the arrival. Its positions come from JPL Horizons: a tool of the site asks Horizons for position and velocity relative to the centre of the Sun, from 1950 to 2100, with JPL's latest orbit solution (integrated with the DE441 planets, the 16 largest asteroids and general relativity), and turns them into piecewise Chebyshev polynomials of degree 14, like the DE ephemerides. The difference from Horizons, measured at thousands of instants never used to fit the polynomials, is at most about 0.1 km and is written in each file. Horizons counts in TDB, the page in UTC: for asteroids and planets it converts the date as Horizons does. From 1962 it adds TT − UTC (leap seconds; up to 1972 the IERS table of TAI − UTC) and TDB − TT (USNO Circular 179; from 1962 to 2030 within 8 µs of Horizons). Before 1962 there was no UTC and the date is universal time UT1: the difference is ΔT, from the curve of Stephenson, Morrison and Hohenkerk (2016, with the 2020 addendum) that Horizons uses, within 1 µs of its values. An asteroid bends the trajectory little or not at all. If JPL gives no mass the page sets it to zero, and the engine makes the whole turn from v∞⁻ to v∞⁺. If the mass is known, the page first tries the flyby with a burn at periapsis, as for the planets; if the periapsis falls below the minimum (by default a tenth of the radius), the craft passes at the minimum, gravity turns v∞ by the largest angle δ<sub>g</sub> it can give at the lower of the two speeds, and the engine does the rest, before or after the pass. That manoeuvre can be flown, so the true smallest burn is not larger. For example Ceres, with μ = 62.6 km³/s², turns v∞ by 0.50° at v∞ = 5 km/s and 100 km altitude.">Asteroidi. Un asteroide può essere partenza, sorvolo o arrivo. Le sue posizioni vengono da JPL Horizons: uno strumento del sito chiede a Horizons posizione e velocità rispetto al centro del Sole, dal 1950 al 2100, con la soluzione dell'orbita più recente di JPL (integrata con i pianeti DE441, i 16 asteroidi più grandi e la relatività generale), e le riduce a polinomi di Chebyshev a tratti di grado 14, come le effemeridi DE. La differenza da Horizons, misurata su migliaia di istanti mai usati per adattare i polinomi, è al massimo di circa 0,1 km ed è scritta in ogni file. Horizons conta in TDB, la pagina in UTC: per asteroidi e pianeti converte la data come Horizons. Dal 1962 aggiunge TT − UTC (secondi intercalari; fino al 1972 la tabella di TAI − UTC dell'IERS) e TDB − TT (USNO Circular 179; dal 1962 al 2030 entro 8 µs da Horizons). Prima del 1962 non c'era UTC e la data è tempo universale UT1: la differenza è ΔT, dalla curva di Stephenson, Morrison e Hohenkerk (2016, con l'aggiunta del 2020) che usa Horizons, entro 1 µs dai suoi valori. Un asteroide piega poco o nulla la traiettoria. Se JPL non dà la massa la pagina la pone a zero, e la svolta da v∞⁻ a v∞⁺ la fa tutta il motore. Se la massa c'è, prima prova il sorvolo con spinta al pericentro, come per i pianeti; se il pericentro scende sotto il minimo (di base un decimo del raggio), la sonda passa al minimo, la gravità gira v∞ dell'angolo massimo δ<sub>g</sub> che può dare alla più bassa delle due velocità e il motore fa il resto, prima o dopo il passaggio. È una manovra che si può volare, quindi la spinta minima vera non è più grande. Per esempio Cerere, con μ = 62,6 km³/s², a v∞ = 5 km/s e 100 km di quota gira v∞ di 0,50°.</p>
         <p data-en="Search. The unknowns are the departure date and the times of flight (D in all). The page tries 60·D points spread over the windows (Latin hypercube), evolves the best ones with self-adaptive differential evolution (rand/1/bin, each individual with its own F and CR) and restarts from a new sampling when the population stalls, up to 20 000·D trajectories; then it refines the best with the Nelder-Mead simplex at smaller and smaller steps. The work runs in 25 ms slices, so the page stays usable and you can stop it. It is random but repeatable (fixed seed); “Search again” restarts with another seed and keeps the best. No method of this kind guarantees the global minimum.">Ricerca. Le incognite sono la data di partenza e i tempi di volo (D in tutto). La pagina prova 60·D punti sparsi nelle finestre (ipercubo latino), fa evolvere i migliori con l'evoluzione differenziale auto-adattiva (rand/1/bin, F e CR propri di ogni individuo) e riparte da un nuovo campionamento quando la popolazione si ferma, fino a 20 000·D traiettorie; poi rifinisce il migliore con il simplesso di Nelder-Mead a passi sempre più piccoli. Il conto gira a pezzi di 25 ms, così la pagina resta usabile e puoi fermarlo. È casuale ma ripetibile (seme fisso); «Cerca ancora» riparte con un altro seme e tiene il migliore. Nessun metodo di questo tipo garantisce il minimo globale.</p>
-        <p data-en="Self-check: the GTOP problem “Cassini1” (Earth–Venus–Venus–Earth–Jupiter–Saturn, capture with r<sub>p</sub> = 108 950 km and e = 0.98). With the published decision vector and with GTOP's analytical ephemerides and constants the page gives 4.9307 km/s, the best known solution. With the page's Standish ephemerides the same vector costs 6.74 km/s (5.87 plus 0.87 of penalty): there the Venus–Venus leg lasts almost exactly two Venus years (Δθ = 359.99°), a nearly degenerate Lambert arc that changes a lot with the planet position, and the two ephemerides differ by 0.5–0.8° in the longitude of the Earth and Venus. With the page's ephemerides, in the same windows, the search finds 5.307 km/s. Other checks: with two planets the cost is that of “Between planets”; given v∞⁻ and v∞⁺ of a flyby computed forwards, with or without a burn, the page finds r<sub>p</sub> and the burn again; for Earth–Mars 2003 the search finds the porkchop minimum again, 5.670 km/s; for Mariner 10 with the real dates the model asks Venus for 5 741 km altitude and 5 m/s of thrust, against the 5 768 km published by NASA. With the asteroids: for 143506 the position the page gives at a UTC time matches Horizons within 0.022 km in 2032 and 0.036 km in 1965. For Galileo, with the times of closest approach in the trajectory reconstructed by JPL (Earth 8 December 1990, Gaspra 29 October 1991, Earth 8 December 1992, Ida 28 August 1993), the model asks Gaspra for 0.020 km/s, so the two Lambert arcs almost join by themselves as in a pass without thrust, and v∞ is 7.991 km/s at Gaspra and 12.381 km/s at Ida, against relative speeds of 7.989 and 12.383 km/s in the JPL trajectory.">Prova interna: il problema GTOP «Cassini1» (Terra–Venere–Venere–Terra–Giove–Saturno, cattura con r<sub>p</sub> = 108 950 km ed e = 0,98). Con il vettore delle decisioni pubblicato e con le effemeridi analitiche e le costanti di GTOP la pagina dà 4,9307 km/s, la miglior soluzione nota. Con le effemeridi di Standish della pagina lo stesso vettore costa 6,74 km/s (5,87 più 0,87 di penalità): lì il tratto Venere–Venere dura quasi esattamente due anni di Venere (Δθ = 359,99°), un arco di Lambert quasi degenere che cambia molto con la posizione del pianeta, e le due effemeridi differiscono di 0,5–0,8° sulla longitudine di Terra e Venere. Con le effemeridi della pagina, nelle stesse finestre, la ricerca trova 5,307 km/s. Altre prove: con due pianeti il costo è quello di «Tra pianeti»; dati v∞⁻ e v∞⁺ di un sorvolo calcolato in avanti, con o senza spinta, la pagina ritrova r<sub>p</sub> e la spinta; per Earth–Mars 2003 la ricerca ritrova il minimo del porkchop, 5,670 km/s; per Mariner 10 con le date vere il modello chiede a Venere 5 741 km di quota e 5 m/s di spinta, contro i 5 768 km pubblicati dalla NASA. Con gli asteroidi: per 143506 la posizione che la pagina dà a un'ora UTC coincide con quella di Horizons entro 0,022 km nel 2032 e 0,036 km nel 1965. Per Galileo, con le ore dei massimi avvicinamenti nella traiettoria ricostruita da JPL (Terra 8 dicembre 1990, Gaspra 29 ottobre 1991, Terra 8 dicembre 1992, Ida 28 agosto 1993), a Gaspra il modello chiede 0,020 km/s, cioè i due archi di Lambert quasi si raccordano da soli come in un sorvolo senza spinta, e v∞ è 7,991 km/s a Gaspra e 12,381 km/s a Ida, contro velocità relative di 7,989 e 12,383 km/s nella traiettoria JPL.</p>
-        <p data-en="Assumptions and limits: patched conics; burns are instantaneous and only at flyby periapses, no deep-space manoeuvres (real missions use them: with their dates the model puts that thrust into the flybys); the time inside the spheres of influence is not counted; arcs are always prograde; the planet ephemerides are approximate, good from 1800 to 2050 (those of the asteroids, from JPL, run from 1950 to 2100). Before 1962 the historical ΔT tables and Horizons differ by up to 0.6 s, that is up to about ten km in the position of an asteroid. A leg between the same planet that lasts a whole number of its periods (a resonant flyby, like Galileo's two-year Earth–Earth leg) has both ends at almost the same point: the Lambert arc in the plane the page picks does not describe the real orbit, which can have many inclinations. Those cases need a model with deep-space manoeuvres (MGA-1DSM).">Ipotesi e limiti: coniche raccordate; spinte istantanee e solo al pericentro dei sorvoli, nessuna manovra nello spazio profondo (le missioni vere ne usano: con le loro date il modello mette quella spinta nei sorvoli); il tempo dentro le sfere d'influenza non conta; archi sempre progradi; effemeridi dei pianeti approssimate, buone dal 1800 al 2050 (quelle degli asteroidi, di JPL, vanno dal 1950 al 2100). Prima del 1962 le tabelle storiche di ΔT e Horizons differiscono fino a 0,6 s, cioè fino a una decina di km sulla posizione di un asteroide. Un tratto tra lo stesso pianeta che dura un numero intero dei suoi periodi (sorvolo risonante, come Terra–Terra in due anni per Galileo) ha i due capi quasi nello stesso punto: l'arco di Lambert nel piano che la pagina sceglie non descrive l'orbita vera, che può avere molte inclinazioni. Per questi casi serve un modello con manovre nello spazio profondo (MGA-1DSM).</p>
-        <p data-en="Sources: H. D. Curtis, “Orbital Mechanics for Engineering Students”, 4th ed., chapter 8; D. A. Vallado, “Fundamentals of Astrodynamics and Applications”, 4th ed., chapter 12; D. Izzo, “Revisiting Lambert's problem”, Celestial Mechanics and Dynamical Astronomy 121, 2015; T. Vinkó, D. Izzo, “Global optimisation heuristics and test problems for preliminary spacecraft trajectory design”, ESA Advanced Concepts Team, ACT-TNT-MAD-GOHTPPSTD, 2008, and ESA's GTOP database (Cassini1 problem, MGA code); J. Brest and others, “Self-adapting control parameters in differential evolution”, IEEE Transactions on Evolutionary Computation 10, 2006; J. A. Nelder, R. Mead, “A simplex method for function minimization”, The Computer Journal 7, 1965; NASA mission pages for Cassini (flyby dates), Mariner 10 (dates, times and distance at Venus) and Galileo; JPL Horizons (J. D. Giorgini and others, “JPL's On-Line Solar System Data Service”, Bulletin of the American Astronomical Society 28, 1996): asteroid ephemerides and the trajectories of Galileo and Lucy; IERS, table of TAI − UTC; F. Espenak, J. Meeus, “Five Millennium Canon of Solar Eclipses: −1999 to +3000”, NASA TP-2006-214141, 2006 (ΔT before 1960); U.S. Naval Observatory, <i>The Astronomical Almanac</i>, section B (TDB − TT).">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; D. Izzo, «Revisiting Lambert's problem», Celestial Mechanics and Dynamical Astronomy 121, 2015; T. Vinkó, D. Izzo, «Global optimisation heuristics and test problems for preliminary spacecraft trajectory design», ESA Advanced Concepts Team, ACT-TNT-MAD-GOHTPPSTD, 2008, e il database GTOP dell'ESA (problema Cassini1, codice MGA); J. Brest e altri, «Self-adapting control parameters in differential evolution», IEEE Transactions on Evolutionary Computation 10, 2006; J. A. Nelder, R. Mead, «A simplex method for function minimization», The Computer Journal 7, 1965; NASA, schede delle missioni Cassini (date dei sorvoli), Mariner 10 (date, ore e distanza a Venere) e Galileo; JPL Horizons (J. D. Giorgini e altri, «JPL's On-Line Solar System Data Service», Bulletin of the American Astronomical Society 28, 1996): effemeridi degli asteroidi e traiettorie di Galileo e Lucy; IERS, tabella di TAI − UTC; F. Espenak, J. Meeus, «Five Millennium Canon of Solar Eclipses: −1999 to +3000», NASA TP-2006-214141, 2006 (ΔT prima del 1960); U.S. Naval Observatory, <i>The Astronomical Almanac</i>, sezione B (TDB − TT).</p>
+        <p data-en="Self-check: the GTOP problem “Cassini1” (Earth–Venus–Venus–Earth–Jupiter–Saturn, capture with r<sub>p</sub> = 108 950 km and e = 0.98). With the published decision vector and with GTOP's analytical ephemerides and constants the page gives 4.9307 km/s, the best known solution. With the page's JPL DE440 ephemerides the same vector costs 6.69 km/s (5.86 plus 0.83 of penalty): there the Venus–Venus leg lasts almost exactly two Venus years (Δθ = 359.98°), a nearly degenerate Lambert arc that changes a lot with the planet position, and GTOP's analytical ephemerides are 0.5° off DE440 in the longitude of the Earth and 0.8° in that of Venus. With the page's ephemerides, in the same windows, the search finds 5.304 km/s. Other checks: with two planets the cost is that of “Between planets”; given v∞⁻ and v∞⁺ of a flyby computed forwards, with or without a burn, the page finds r<sub>p</sub> and the burn again; for Earth–Mars 2003 the search finds the porkchop minimum again, 5.667 km/s; for Mariner 10 with the real dates the model asks Venus for 5 739 km altitude and 5 m/s of thrust, against the 5 768 km published by NASA. With the planets: at 11 UT times from 1805 to 2200, one or more for each planet, the position the page gives matches Horizons within 2.3 m, and TDB − UTC matches the values of Horizons within 1 µs before 1962 and 3 µs after. With the asteroids: for 143506 the position the page gives at a UTC time matches Horizons within 0.022 km in 2032 and 0.036 km in 1965. For Galileo, with the times of closest approach in the trajectory reconstructed by JPL (Earth 8 December 1990, Gaspra 29 October 1991, Earth 8 December 1992, Ida 28 August 1993), the model asks Gaspra for 0.020 km/s, so the two Lambert arcs almost join by themselves as in a pass without thrust, and v∞ is 7.991 km/s at Gaspra and 12.381 km/s at Ida, against relative speeds of 7.989 and 12.383 km/s in the JPL trajectory.">Prova interna: il problema GTOP «Cassini1» (Terra–Venere–Venere–Terra–Giove–Saturno, cattura con r<sub>p</sub> = 108 950 km ed e = 0,98). Con il vettore delle decisioni pubblicato e con le effemeridi analitiche e le costanti di GTOP la pagina dà 4,9307 km/s, la miglior soluzione nota. Con le effemeridi JPL DE440 della pagina lo stesso vettore costa 6,69 km/s (5,86 più 0,83 di penalità): lì il tratto Venere–Venere dura quasi esattamente due anni di Venere (Δθ = 359,98°), un arco di Lambert quasi degenere che cambia molto con la posizione del pianeta, e le effemeridi analitiche di GTOP si scostano da DE440 di 0,5° sulla longitudine della Terra e di 0,8° su quella di Venere. Con le effemeridi della pagina, nelle stesse finestre, la ricerca trova 5,304 km/s. Altre prove: con due pianeti il costo è quello di «Tra pianeti»; dati v∞⁻ e v∞⁺ di un sorvolo calcolato in avanti, con o senza spinta, la pagina ritrova r<sub>p</sub> e la spinta; per Terra–Marte 2003 la ricerca ritrova il minimo del porkchop, 5,667 km/s; per Mariner 10 con le date vere il modello chiede a Venere 5 739 km di quota e 5 m/s di spinta, contro i 5 768 km pubblicati dalla NASA. Con i pianeti: a 11 ore UT dal 1805 al 2200, almeno una per pianeta, la posizione che la pagina dà coincide con quella di Horizons entro 2,3 m, e TDB − UTC coincide con i valori di Horizons entro 1 µs prima del 1962 e 3 µs dopo. Con gli asteroidi: per 143506 la posizione che la pagina dà a un'ora UTC coincide con quella di Horizons entro 0,022 km nel 2032 e 0,036 km nel 1965. Per Galileo, con le ore dei massimi avvicinamenti nella traiettoria ricostruita da JPL (Terra 8 dicembre 1990, Gaspra 29 ottobre 1991, Terra 8 dicembre 1992, Ida 28 agosto 1993), a Gaspra il modello chiede 0,020 km/s, cioè i due archi di Lambert quasi si raccordano da soli come in un sorvolo senza spinta, e v∞ è 7,991 km/s a Gaspra e 12,381 km/s a Ida, contro velocità relative di 7,989 e 12,383 km/s nella traiettoria JPL.</p>
+        <p data-en="Assumptions and limits: patched conics; burns are instantaneous and only at flyby periapses, no deep-space manoeuvres (real missions use them: with their dates the model puts that thrust into the flybys); the time inside the spheres of influence is not counted; arcs are always prograde; the JPL ephemerides run from 1800 to 2200 for the planets and from 1950 to 2100 for the asteroids. A leg between the same planet that lasts a whole number of its periods (a resonant flyby, like Galileo's two-year Earth–Earth leg) has both ends at almost the same point: the Lambert arc in the plane the page picks does not describe the real orbit, which can have many inclinations. Those cases need a model with deep-space manoeuvres (MGA-1DSM).">Ipotesi e limiti: coniche raccordate; spinte istantanee e solo al pericentro dei sorvoli, nessuna manovra nello spazio profondo (le missioni vere ne usano: con le loro date il modello mette quella spinta nei sorvoli); il tempo dentro le sfere d'influenza non conta; archi sempre progradi; le effemeridi JPL vanno dal 1800 al 2200 per i pianeti e dal 1950 al 2100 per gli asteroidi. Un tratto tra lo stesso pianeta che dura un numero intero dei suoi periodi (sorvolo risonante, come Terra–Terra in due anni per Galileo) ha i due capi quasi nello stesso punto: l'arco di Lambert nel piano che la pagina sceglie non descrive l'orbita vera, che può avere molte inclinazioni. Per questi casi serve un modello con manovre nello spazio profondo (MGA-1DSM).</p>
+        <p data-en="Sources: H. D. Curtis, “Orbital Mechanics for Engineering Students”, 4th ed., chapter 8; D. A. Vallado, “Fundamentals of Astrodynamics and Applications”, 4th ed., chapter 12; D. Izzo, “Revisiting Lambert's problem”, Celestial Mechanics and Dynamical Astronomy 121, 2015; T. Vinkó, D. Izzo, “Global optimisation heuristics and test problems for preliminary spacecraft trajectory design”, ESA Advanced Concepts Team, ACT-TNT-MAD-GOHTPPSTD, 2008, and ESA's GTOP database (Cassini1 problem, MGA code); J. Brest and others, “Self-adapting control parameters in differential evolution”, IEEE Transactions on Evolutionary Computation 10, 2006; J. A. Nelder, R. Mead, “A simplex method for function minimization”, The Computer Journal 7, 1965; NASA mission pages for Cassini (flyby dates), Mariner 10 (dates, times and distance at Venus) and Galileo; JPL Horizons (J. D. Giorgini and others, “JPL's On-Line Solar System Data Service”, Bulletin of the American Astronomical Society 28, 1996): asteroid ephemerides and the trajectories of Galileo and Lucy; R. S. Park, W. M. Folkner, J. G. Williams, D. H. Boggs, “The JPL Planetary and Lunar Ephemerides DE440 and DE441”, The Astronomical Journal 161, 105, 2021 (planet positions); IERS, table of TAI − UTC; F. R. Stephenson, L. V. Morrison, C. Y. Hohenkerk, “Measurement of the Earth's rotation: 720 BC to AD 2015”, Proceedings of the Royal Society A 472, 20160404, 2016, and L. V. Morrison and others, “Addendum 2020”, Proceedings of the Royal Society A 477, issue 2246, 2021 (ΔT before 1962); G. H. Kaplan, USNO Circular 179, 2005, eq. 2.6 (TDB − TT).">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; D. Izzo, «Revisiting Lambert's problem», Celestial Mechanics and Dynamical Astronomy 121, 2015; T. Vinkó, D. Izzo, «Global optimisation heuristics and test problems for preliminary spacecraft trajectory design», ESA Advanced Concepts Team, ACT-TNT-MAD-GOHTPPSTD, 2008, e il database GTOP dell'ESA (problema Cassini1, codice MGA); J. Brest e altri, «Self-adapting control parameters in differential evolution», IEEE Transactions on Evolutionary Computation 10, 2006; J. A. Nelder, R. Mead, «A simplex method for function minimization», The Computer Journal 7, 1965; NASA, schede delle missioni Cassini (date dei sorvoli), Mariner 10 (date, ore e distanza a Venere) e Galileo; JPL Horizons (J. D. Giorgini e altri, «JPL's On-Line Solar System Data Service», Bulletin of the American Astronomical Society 28, 1996): effemeridi degli asteroidi e traiettorie di Galileo e Lucy; R. S. Park, W. M. Folkner, J. G. Williams, D. H. Boggs, «The JPL Planetary and Lunar Ephemerides DE440 and DE441», The Astronomical Journal 161, 105, 2021 (posizioni dei pianeti); IERS, tabella di TAI − UTC; F. R. Stephenson, L. V. Morrison, C. Y. Hohenkerk, «Measurement of the Earth's rotation: 720 BC to AD 2015», Proceedings of the Royal Society A 472, 20160404, 2016, e L. V. Morrison e altri, «Addendum 2020», Proceedings of the Royal Society A 477, fascicolo 2246, 2021 (ΔT prima del 1962); G. H. Kaplan, USNO Circular 179, 2005, eq. 2.6 (TDB − TT).</p>
       </div>
       <div class="pnl">
         <h2 data-en="Central bodies">Corpi centrali</h2>
@@ -608,7 +608,7 @@
           <li data-en="H. D. Curtis, “Orbital Mechanics for Engineering Students”, 4th ed., Butterworth-Heinemann, 2020, chapters 2–6 and 8.">H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., Butterworth-Heinemann, 2020, capitoli 2–6 e 8.</li>
           <li data-en="D. A. Vallado, “Fundamentals of Astrodynamics and Applications”, 4th ed., Microcosm Press, 2013, chapters 2, 6 and 9. Example 6-1 (Hohmann to geostationary orbit) is part of the page's self-check.">D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., Microcosm Press, 2013, capitoli 2, 6 e 9. L'esempio 6-1 (Hohmann verso l'orbita geostazionaria) fa parte della prova interna della pagina.</li>
           <li data-en="D. Izzo, “Revisiting Lambert's problem”, Celestial Mechanics and Dynamical Astronomy 121, 2015, pp. 1–15. R. H. Battin, “An Introduction to the Mathematics and Methods of Astrodynamics”, AIAA, 1999, chapter 7. J. E. Prussing, B. A. Conway, “Orbital Mechanics”, Oxford University Press, 1993, chapter 2.">D. Izzo, «Revisiting Lambert's problem», Celestial Mechanics and Dynamical Astronomy 121, 2015, pp. 1–15. R. H. Battin, «An Introduction to the Mathematics and Methods of Astrodynamics», AIAA, 1999, capitolo 7. J. E. Prussing, B. A. Conway, «Orbital Mechanics», Oxford University Press, 1993, capitolo 2.</li>
-          <li data-en="E. M. Standish, “Keplerian Elements for Approximate Positions of the Major Planets”, JPL Solar System Dynamics. Curtis, example 5.2 (Lambert in 3D), is part of the page's self-check.">E. M. Standish, «Keplerian Elements for Approximate Positions of the Major Planets», JPL Solar System Dynamics. L'esempio 5.2 di Curtis (Lambert in 3D) fa parte della prova interna della pagina.</li>
+          <li data-en="R. S. Park, W. M. Folkner, J. G. Williams, D. H. Boggs, “The JPL Planetary and Lunar Ephemerides DE440 and DE441”, The Astronomical Journal 161, 105, 2021: positions and velocities of the planets. E. M. Standish, “Keplerian Elements for Approximate Positions of the Major Planets”, JPL Solar System Dynamics: mean semi-major axes and the planet orbits drawn. Curtis, example 5.2 (Lambert in 3D), is part of the page's self-check.">R. S. Park, W. M. Folkner, J. G. Williams, D. H. Boggs, «The JPL Planetary and Lunar Ephemerides DE440 and DE441», The Astronomical Journal 161, 105, 2021: posizioni e velocità dei pianeti. E. M. Standish, «Keplerian Elements for Approximate Positions of the Major Planets», JPL Solar System Dynamics: semiassi maggiori medi e orbite dei pianeti disegnate. L'esempio 5.2 di Curtis (Lambert in 3D) fa parte della prova interna della pagina.</li>
           <li data-en="Constants: Earth from WGS 84 and EGM96; μ of the other bodies from the JPL ephemerides; radii from the IAU (WGCCRE 2015); J2 and year length from the NASA Planetary Fact Sheets.">Costanti: Terra da WGS 84 ed EGM96; μ degli altri corpi dalle effemeridi del JPL; raggi dall'IAU (WGCCRE 2015); J2 e durata dell'anno dalle NASA Planetary Fact Sheets.</li>
         </ul>
       </div>
@@ -808,7 +808,8 @@ const LM = (() => {
   }
   const parabolicT = (s, c, mu, longWay) => Math.sqrt(2 / mu) / 3 * (Math.pow(s, 1.5) + (longWay ? 1 : -1) * Math.pow(s - c, 1.5));
 
-  /* effemeridi approssimate dei pianeti: JPL, E. M. Standish, tabella 1 (1800–2050), eclittica ed equinozio J2000 */
+  /* elementi medi dei pianeti: JPL, E. M. Standish, tabella 1 (1800–2050), eclittica ed equinozio J2000. Servono solo per il semiasse
+     medio (sfera d'influenza, finestre di base) e per disegnare le orbite: posizioni e velocità vengono da JPL DE440 (plEph, più avanti). */
   const AU = 149597870.7, MU_SUN = 132712440018;
   const PL = {
     mercury: [0.38709927, 0.00000037, 0.20563593, 0.00001906, 7.00497902, -0.00594749, 252.25032350, 149472.67411175, 77.45779628, 0.16047689, 48.33076593, -0.12534081],
@@ -827,7 +828,6 @@ const LM = (() => {
     const M = L - wbar, E = keplerE(M, e), nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
     return { a, e, i, raan, argp: wbar - raan, nu };
   }
-  function planet(key, jd) { const o = planetCoe(key, jd), s = coe2rv(o, MU_SUN); s.coe = o; return s; }
   const jdOf = d => d.getTime() / 86400000 + 2440587.5, dateOf = jd => new Date((jd - 2440587.5) * 86400000);
 
   /* simplesso di Nelder–Mead in due dimensioni */
@@ -845,7 +845,7 @@ const LM = (() => {
     S.sort((a, b) => a.f - b.f); return S[0];
   }
 
-  return { add, sub, mul, dot, cross, norm, unit, coe2rv, rv2coe, prop, lambert, motionNormal, lagrangeT, parabolicT, x2tof, planet, planetCoe, jdOf, dateOf, nelder, AU, MU_SUN, PLANETS: Object.keys(PL), keplerE };
+  return { add, sub, mul, dot, cross, norm, unit, coe2rv, rv2coe, prop, lambert, motionNormal, lagrangeT, parabolicT, x2tof, planetCoe, jdOf, dateOf, nelder, AU, MU_SUN, PLANETS: Object.keys(PL), keplerE };
 })();
 
 /* ---------- corpi centrali: μ km³/s², raggio equatoriale km, J2, anno (giorni), rotazione siderale (s) ---------- */
@@ -2222,19 +2222,84 @@ MAN.tra = (B, msgs) => {
 };
 function tickTxt(v, st) { return fmt(v, Math.max(0, Math.min(4, -Math.floor(Math.log10(st) + 1e-9)))); }
 
+/* ---------- pianeti: effemeridi JPL DE440 a polinomi di Chebyshev (data/pianeti/, strumenti/aggiorna_pianeti.py) ----------
+   Per ogni pianeta un file ogni 50 anni, dal 1800 al 2200: posizione e velocità rispetto al centro del Sole, nell'eclittica e equinozio
+   J2000, in tempo TDB, a tratti di 32 o 128 giorni con 23–25 coefficienti per coordinata, entro 10 m da DE440 (la verifica su migliaia di
+   istanti è scritta nel file). Mercurio, Venere e Terra: il centro del pianeta; da Marte a Nettuno il baricentro del pianeta con le sue
+   lune, che è il punto che DE440 dà (dal centro dista meno di 1 m per Marte, fino a 220 km per Giove e 312 km per Saturno) e quello
+   attorno a cui gira il resto del sistema. La pagina scarica solo i file che servono e ricalcola quando arrivano.
+   Scale di tempo: la pagina conta in UTC, JPL in TDB. Dal 1962: TDB − UTC = (TAI − UTC) + 32,184 s + (TDB − TT), con i secondi
+   intercalari (IERS, Bulletin C), la tabella con le derive dell'IERS fino al 1972 e TDB − TT dalla serie della USNO Circular 179
+   (Kaplan 2005, eq. 2.6; entro 8 µs da Horizons fra il 1962 e il 2030). Prima non c'era UTC e le date sono tempo universale UT1:
+   TDB − UT1 = ΔT, dalla curva di Stephenson, Morrison e Hohenkerk (2016) con l'aggiunta del 2020 (Morrison e altri 2021), che è quella
+   di Horizons: qui a pezzi cubici sui suoi nodi (1° gennaio 1800, 1810, …), entro 1 µs dai valori di Horizons. Il passaggio è dove lo
+   fa Horizons, il 19 gennaio 1962 alle 12 h: così una data della pagina e la stessa data chiesta a Horizons in UT sono lo stesso istante. */
+const UTC_DA = 2437684.0;
+const DT_SMH = [[2378496.5, 18.62243503, -0.3514330752, -0.01125252375, 0.001918788304], [2382148.5, 15.90164141, -0.0009738893816, 0.04631324524, -0.003813566377], [2385800.5, 16.70996007, -0.2185333629, -0.06803080885, 0.003248665817], [2389453.5, 10.97038375, -0.6045339067, 0.02945860684, -9.603814956e-05], [2393105.5, 7.774927639, -0.04403460914, 0.02658328179, -0.0005387782324], [2396758.5, 9.455577593, 0.3262161452, 0.01045333741, -0.007066891756], [2398584.5, 10.46369809, -0.09933654974, -0.0955756857, 0.01246913174], [2400410.5, 9.136346686, -0.1201693098, 0.09129561591, -0.01979161247], [2402237.5, 8.341517997, -0.6932065842, -0.205965887, 0.02176894774], [2404063.5, 2.448223173, -1.120559667, 0.120483557, -0.007315003573], [2405889.5, -1.057543869, -0.4645641253, 0.01077346537, -0.0003121211821], [2407715.5, -3.149782808, -0.3800396707, 0.006085544137, 0.004498457038], [2409542.5, -4.335497561, 0.01871302371, 0.07371086216, -0.01150874232], [2411368.5, -3.838680019, -0.1075986092, -0.09897644389, 0.01497413735], [2413194.5, -4.978334493, 0.02552541166, 0.1255649491, -0.00185676452], [2415020.5, -1.94446088, 1.141984075, 0.09775723775, -0.01006012081], [2416846.5, 4.949941031, 1.364719898, -0.05316394074, 0.005762357843], [2418672.5, 11.16387087, 1.265211924, 0.0332596849, -0.006602712726], [2420498.5, 17.49632877, 1.102895354, -0.06572741504, 0.002096857886], [2422324.5, 21.63031484, 0.6030019052, -0.03420133569, 6.392379244e-05], [2424151.5, 23.79882708, 0.2659921197, -0.03323858284, 0.001016425679], [2425977.5, 24.42486939, 0.0098627481, -0.01795439315, 0.001136470333], [2427803.5, 24.16844, -0.08424470218, -0.0008696341818, 0.005618300497], [2429629.5, 24.42853854, 0.3285373185, 0.08338212887, -0.008837115436], [2431456.5, 27.05116461, 0.4996464754, -0.04928288422, 0.004914012715], [2433282.5, 28.93231964, 0.3754644776, 0.02444411757, -0.01025230046], [2434378.5, 30.00206634, 0.2457803299, -0.067858257, 0.02341793068], [2435473.5, 30.76000016, 0.4695591578, 0.1423797176, -0.02957239578], [2436569.5, 32.65199994, 0.5255468708, -0.123832467, 0.01876495061]];      // [nodo, c0, c1, c2, c3]: ΔT = c0 + c1 u + c2 u² + c3 u³ s, u = (jd − nodo)/365,25; fino a UTC_DA
+// TAI − UTC dal 1962 al 1972 (IERS e USNO, tai-utc.dat): dal giorno giuliano indicato, a + (MJD − m) · b secondi
+const TAI_UTC_62 = [[2437665.5, 1.8458580, 37665, 0.0011232], [2438334.5, 1.9458580, 37665, 0.0011232], [2438395.5, 3.2401300, 38761, 0.001296], [2438486.5, 3.3401300, 38761, 0.001296],
+  [2438639.5, 3.4401300, 38761, 0.001296], [2438761.5, 3.5401300, 38761, 0.001296], [2438820.5, 3.6401300, 38761, 0.001296], [2438942.5, 3.7401300, 38761, 0.001296],
+  [2439004.5, 3.8401300, 38761, 0.001296], [2439126.5, 4.3131700, 39126, 0.002592], [2439887.5, 4.2131700, 39126, 0.002592]];
+function ttUtc(jd) {        // TT − UTC in secondi per un giorno giuliano UTC, dal 1962
+  const dat = TF.taiUtc(jd); if (dat != null) return dat + 32.184;
+  let e = TAI_UTC_62[0]; for (const x of TAI_UTC_62) if (jd >= x[0]) e = x;
+  return e[1] + (Math.max(jd, 2437684.5) - 2400000.5 - e[2]) * e[3] + 32.184;     // come Horizons: dalle 12 h del 19 gennaio 1962 vale il valore delle 0 h del 20
+}
+function tdbTt(jdTT) {      // TDB − TT in secondi, USNO Circular 179, eq. 2.6
+  const T = (jdTT - 2451545) / 36525;
+  return 0.001657 * Math.sin(628.3076 * T + 6.2401) + 0.000022 * Math.sin(575.3385 * T + 4.2970) + 0.000014 * Math.sin(1256.6152 * T + 6.1969) + 0.000005 * Math.sin(606.9777 * T + 4.0212)
+    + 0.000005 * Math.sin(52.9691 * T + 0.4444) + 0.000002 * Math.sin(21.3299 * T + 5.5431) + 0.000010 * T * Math.sin(628.3076 * T + 4.2490);
+}
+function tdbUtc(jd) {       // TDB − UTC in secondi per un giorno giuliano della pagina (prima del 1962 TDB − UT1 = ΔT)
+  if (jd < UTC_DA) { let e = DT_SMH[0]; for (const x of DT_SMH) if (jd >= x[0]) e = x; const u = (jd - e[0]) / 365.25; return e[1] + u * (e[2] + u * (e[3] + u * e[4])); }
+  const tt = ttUtc(jd); return tt + tdbTt(jd + tt / DAY);
+}
+const PE = { data: {}, busy: {}, err: {} };
+const PE_ANNI = [1800, 1850, 1900, 1950, 2000, 2050, 2100, 2150, 2201], PE_B = PE_ANNI.map(y => Date.UTC(y, 0, 1) / 864e5 + 2440587.5), PE_MIN = PE_B[0], PE_MAX = PE_B[8];
+const peIdx = jd => { let i = 0; while (i < 7 && jd >= PE_B[i + 1]) i++; return i; };      // il file di 50 anni che contiene jd (ognuno va 2 giorni oltre i suoi confini)
+const peId = (k, i) => k + '_' + PE_ANNI[i];
+const peRange = () => t('dal 1° gennaio 1800 al 31 dicembre 2200', 'from 1 January 1800 to 31 December 2200');
+function plEph(k, jd) {     // pianeta k al giorno giuliano jd (UTC) → { r, v } in km e km/s; null fuori dal 1800–2200 o finché il file non è arrivato
+  if (!(jd >= PE_MIN && jd < PE_MAX)) return null;
+  const A = PE.data[peId(k, peIdx(jd))]; return A ? astAt(A, jd, tdbUtc(jd) / DAY) : null;
+}
+function plLoad(id) {       // scarica un file dei pianeti; quando non ne manca più nessuno, ricalcola
+  if (PE.data[id] || PE.busy[id]) return; PE.busy[id] = true; delete PE.err[id];
+  fetch('data/pianeti/' + id + '.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+    if (d.id !== id || d.tempo !== 'TDB') throw new Error(t('file non valido', 'invalid file'));
+    PE.data[id] = astDecode(d);
+  }).catch(e => { PE.err[id] = String(e && e.message || e); }).finally(() => {
+    PE.busy[id] = false;
+    if (Object.values(PE.busy).some(Boolean)) return;
+    const mv = $('mv').value; if (mv === 'ipl' || mv === 'fly' || mv === 'mga') { const frac = MA.S && MA.S.total > 0 ? MA.t / MA.S.total : 0; runMan(frac); }
+  });
+}
+function plNeed(req, msgs) {    // req: [[pianeta, da jd, a jd], …] → null se i file ci sono, 'wait' se arrivano, 'fail' se non sono arrivati
+  const ids = [];
+  req.forEach(([k, a, b]) => { for (let i = peIdx(a); i <= peIdx(b); i++) if (!ids.includes(peId(k, i))) ids.push(peId(k, i)); });
+  const miss = ids.filter(id => !PE.data[id]); if (!miss.length) return null;
+  const names = L => [...new Set(L.map(id => plName(id.split('_')[0])))].join(', '), fail = miss.filter(id => PE.err[id] && !PE.busy[id]);
+  if (fail.length) {
+    msgs.push([t('Le effemeridi JPL di ', 'The JPL ephemerides of ') + names(fail) + t(' non si sono caricate (', ' did not load (') + PE.err[fail[0]] + t('): controlla la connessione, poi cambia un dato.', '): check the connection, then change a value.')]);
+    fail.forEach(id => { delete PE.err[id]; }); return 'fail';
+  }
+  miss.forEach(plLoad); msgs.push([t('Carico le effemeridi JPL di ', 'Loading the JPL ephemerides of ') + names(miss) + '…', 'info']); return 'wait';
+}
+
 /* ---------- Tra pianeti ---------- */
 const SUNB = BODIES.sun;
 function dateJd(id) { const v = $(id).value; if (!v) return null; const d = new Date(v + 'T00:00:00Z'); return Number.isFinite(d.getTime()) ? LM.jdOf(d) : NaN; }
 function iplCost(dep, arr, jd1, jd2, P) {
   const tof = (jd2 - jd1) * DAY; if (!(tof > 0)) return null;
-  const A = LM.planet(dep, jd1), Bp = LM.planet(arr, jd2), MN = V3.motionNormal(A.r, Bp.r, 'pro', V3.cross(A.r, A.v));
+  const A = plEph(dep, jd1), Bp = plEph(arr, jd2); if (!A || !Bp) return null;
+  const MN = V3.motionNormal(A.r, Bp.r, 'pro', V3.cross(A.r, A.v));
   const L = LM.lambert(MU_SUN, A.r, Bp.r, tof, MN.n, 0), q = L.sols[0]; if (!q) return null;
   const w1 = V3.sub(q.v1, A.v), w2 = V3.sub(Bp.v, q.v2), v1 = V3.norm(w1), v2 = V3.norm(w2);
   const burn = (vinf, h, mu, R, e) => h == null ? vinf : Math.sqrt(vinf * vinf + 2 * mu / (R + h)) - Math.sqrt(mu * (1 + (e || 0)) / (R + h));
   const d1 = burn(v1, P.h1, PLMU[dep], PLR[dep]), d2 = burn(v2, P.h2, PLMU[arr], PLR[arr], P.e2);
   const obj = P.obj === 'dep' ? d1 : P.obj === 'arr' ? d2 : d1 + d2;
   const ok = (P.vmax == null || v1 <= P.vmax) && (P.vamax == null || v2 <= P.vamax);
-  return { A, Bp, q, w1, w2, v1, v2, d1, d2, obj, ok, pen: Math.max(0, v1 - (P.vmax == null ? Infinity : P.vmax)) + Math.max(0, v2 - (P.vamax == null ? Infinity : P.vamax)), tof, n: MN.n, dth: L.dth };
+  return { A, Bp, q, w1, w2, v1, v2, d1, d2, obj, ok, pen: Math.max(0, v1 - (P.vmax == null ? Infinity : P.vmax)) + Math.max(0, v2 - (P.vamax == null ? Infinity : P.vamax)), tof, n: MN.n, dth: L.dth, jd1, jd2 };
 }
 MAN.ipl = (B0, msgs) => {
   const dep = $('pdep').value, arr = $('parr').value;
@@ -2246,7 +2311,7 @@ MAN.ipl = (B0, msgs) => {
   if (!(d1 > d0)) { K.bad('pd1'); msgs.push([t('La finestra di partenza deve finire dopo che inizia.', 'The departure window must end after it starts.')]); return null; }
   if (!(a1 > a0)) { K.bad('pa1'); msgs.push([t('La finestra d\'arrivo deve finire dopo che inizia.', 'The arrival window must end after it starts.')]); return null; }
   if (!(a1 > d0)) { K.bad('pa1'); msgs.push([t('Tutto l\'arrivo cade prima della partenza.', 'The whole arrival window falls before departure.')]); return null; }
-  if (d0 < LM.jdOf(new Date(Date.UTC(1800, 0, 1))) || a1 > LM.jdOf(new Date(Date.UTC(2051, 0, 1)))) msgs.push([t('Le effemeridi approssimate valgono dal 1800 al 2050: fuori da lì l\'errore cresce.', 'The approximate ephemerides hold from 1800 to 2050: outside that the error grows.'), 'info']);
+  if (d.some(x => !(x >= PE_MIN && x < PE_MAX))) { ids.forEach((id, k) => { if (!(d[k] >= PE_MIN && d[k] < PE_MAX)) K.bad(id); }); msgs.push([t('Le effemeridi JPL della pagina vanno ', 'The page\'s JPL ephemerides run ') + peRange() + t(': scegli le date lì dentro.', ': pick dates inside.')]); return null; }
   const nv = ['pvmax', 'pvamax', 'ph1', 'ph2'].map(num);
   if (nv.some(Number.isNaN)) { ['pvmax', 'pvamax', 'ph1', 'ph2'].forEach((id, k) => { if (Number.isNaN(nv[k])) K.bad(id); }); msgs.push([NOTNUM]); return null; }
   const [vmax, vamax, h1, h2] = nv;
@@ -2254,6 +2319,7 @@ MAN.ipl = (B0, msgs) => {
   if ((h1 != null && h1 < 0) || (h2 != null && h2 < 0)) { K.bad(h1 != null && h1 < 0 ? 'ph1' : 'ph2'); msgs.push([t('Le quote non possono essere negative.', 'The altitudes cannot be negative.')]); return null; }
   const e2 = fyCapE(arr, h2, msgs); if (Number.isNaN(e2)) return null;
   const P = { vmax, vamax, h1, h2, e2, obj: $('pobj').value };
+  const need = plNeed([[dep, d0, d1], [arr, a0, a1]], msgs); if (need) return need === 'wait' ? { pending: true } : null;
   const span = Math.max(d1 - d0, a1 - a0), nx = Math.max(80, Math.min(220, Math.round((d1 - d0) / span * 200))), ny = Math.max(80, Math.min(220, Math.round((a1 - a0) / span * 200)));
   const key = ['ipl', dep, arr, d0, d1, a0, a1, vmax, vamax, h1, h2, e2, P.obj].join('|');
   const search = { key, nx, ny, x0: d0, x1: d1, y0: a0, y1: a1, cons: vmax != null || vamax != null, tofLines: true,
@@ -2272,7 +2338,8 @@ MAN.ipl = (B0, msgs) => {
   S.view = MVIEW === 'obl' ? planeView([0, 0, 1], [1, 0, 0], 'obl') : TOP; S.arcMode = false; S.helio = true;
   S.unit = 'k'; S.real = 14;
   const pre = S.legs[0].dur, jdStart = p.x - pre / DAY;
-  S.dots = [{ color: C.cy, f: tt => LM.planet(dep, jdStart + tt / DAY).r, label: plName(dep) }, { color: C.ic, f: tt => LM.planet(arr, jdStart + tt / DAY).r, label: plName(arr) }];
+  const dot = (k, st, j0) => tt => { const j = jdStart + tt / DAY, q = plEph(k, j); return q ? q.r : LM.prop(st.r, st.v, (j - j0) * DAY, MU_SUN).r; };      // dove il file non c'è: due corpi dallo stato JPL
+  S.dots = [{ color: C.cy, f: dot(dep, c.A, p.x), label: plName(dep) }, { color: C.ic, f: dot(arr, c.Bp, p.y), label: plName(arr) }];
   S.clock = tt => dShort(jdStart + tt / DAY);
   S.pts = [];
   S.search = search;
@@ -3350,9 +3417,10 @@ function fyPlanetState(k, msgs) {     // { R distanza dal Sole, a semiasse, Vp [
     const jd = dateJd('fdt');
     if (jd == null) { msgs.push([t('Dai la data del sorvolo: la pagina prende posizione e velocità del pianeta da lì.', 'Give the flyby date: the page takes the planet position and velocity from it.'), 'info']); return null; }
     if (Number.isNaN(jd)) { K.bad('fdt'); msgs.push([t('La data non è valida.', 'The date is not valid.')]); return null; }
-    if (jd < LM.jdOf(new Date(Date.UTC(1800, 0, 1))) || jd > LM.jdOf(new Date(Date.UTC(2051, 0, 1)))) msgs.push([t('Le effemeridi approssimate valgono dal 1800 al 2050: fuori da lì l\'errore cresce.', 'The approximate ephemerides hold from 1800 to 2050: outside that the error grows.'), 'info']);
-    const P = LM.planet(k, jd), rh = V3.unit(P.r), hh = V3.unit(V3.cross(P.r, P.v)), th = V3.cross(hh, rh);
-    return { R: V3.norm(P.r), a: P.coe.a, Vp: [V3.dot(P.v, th), -V3.dot(P.v, rh)], jd };
+    if (!(jd >= PE_MIN && jd < PE_MAX)) { K.bad('fdt'); msgs.push([t('Le effemeridi JPL della pagina vanno ', 'The page\'s JPL ephemerides run ') + peRange() + t(': scegli una data lì dentro.', ': pick a date inside.')]); return null; }
+    if (plNeed([[k, jd, jd]], msgs)) return null;
+    const P = plEph(k, jd), rh = V3.unit(P.r), hh = V3.unit(V3.cross(P.r, P.v)), th = V3.cross(hh, rh);
+    return { R: V3.norm(P.r), a: LM.planetCoe(k, jd).a, Vp: [V3.dot(P.v, th), -V3.dot(P.v, rh)], jd };
   }
   const a0 = LM.planetCoe(k, 2451545).a, x = num('fRo');
   K.der('fRo', a0 / 1e6, 3);
@@ -3513,7 +3581,7 @@ function fyEndScene(K2) {     // K2: { kind 'dep' | 'arr', B, H, e2, sun }
   return S;
 }
 function fyIpl(S, c, P, dep, arr, w1e, msgs) {      // chiamata alla fine di MAN.ipl: righe in più e viste «partenza» e «arrivo»
-  const B1 = fyBody(dep), B2 = fyBody(arr), soi1 = fySoi(c.A.coe.a, B1.mu), soi2 = fySoi(c.Bp.coe.a, B2.mu), lat = num('plat');
+  const B1 = fyBody(dep), B2 = fyBody(arr), soi1 = fySoi(LM.planetCoe(dep, c.jd1).a, B1.mu), soi2 = fySoi(LM.planetCoe(arr, c.jd2).a, B2.mu), lat = num('plat');
   if (Number.isNaN(lat) || (lat != null && !(Math.abs(lat) <= 90))) { K.bad('plat'); msgs.push([Number.isNaN(lat) ? NOTNUM : t('La latitudine va da −90° a +90°.', 'The latitude goes from −90° to +90°.')]); }
   if (lat != null && dep !== 'earth' && Number.isFinite(lat)) msgs.push([t('La latitudine del sito vale solo per le partenze dalla Terra: per gli altri pianeti la pagina non ha l\'orientazione dell\'equatore.', 'The site latitude is used only for departures from the Earth: for the other planets the page does not have the orientation of the equator.'), 'info']);
   const R1 = [['#', t('Iperbole di partenza da ', 'Departure hyperbola from ') + plName(dep)]];
@@ -3577,7 +3645,7 @@ function buildFyPanels() {
     '<div class="f nou wsel"><label for="fvm">' + t('Velocità del pianeta', 'Planet velocity') + '</label><select id="fvm"><option value="circ">' + t('orbita circolare', 'circular orbit') + '</option><option value="eph">' + t('effemeridi, a una data', 'ephemerides, on a date') + '</option></select></div>' +
     '<div data-fv="circ">' + fld('fRo', t('Raggio dell\'orbita', 'Orbit radius') + s('R'), '10⁶ km') + '</div>' +
     '<div data-fv="eph" hidden><div class="f nou"><label for="fdt">' + t('Data del sorvolo', 'Flyby date') + '</label><input id="fdt" type="date" min="1800-01-01" max="2200-12-31"></div></div>' +
-    '<p class="why">' + t('Orbita circolare: V = √(μ☉/R), con R vuoto uguale al semiasse maggiore del pianeta. Con una data la pagina prende posizione e velocità vere dalle effemeridi.', 'Circular orbit: V = √(μ☉/R), with an empty R equal to the planet\'s semi-major axis. With a date the page takes the true position and velocity from the ephemerides.') + '</p></div>' +
+    '<p class="why">' + t('Orbita circolare: V = √(μ☉/R), con R vuoto uguale al semiasse maggiore del pianeta. Con una data la pagina prende posizione e velocità vere dalle effemeridi JPL DE440, dal 1800 al 2200.', 'Circular orbit: V = √(μ☉/R), with an empty R equal to the planet\'s semi-major axis. With a date the page takes the true position and velocity from the JPL DE440 ephemerides, from 1800 to 2200.') + '</p></div>' +
     '<div class="pnl" data-mv="fly"><h2>' + t('Come arriva la sonda', 'How the spacecraft arrives') + '</h2>' +
     fld('fvi', t('Velocità d\'eccesso', 'Excess speed') + s('v∞'), 'km/s') + fld('fphi', t('Angolo dalla velocità del pianeta', 'Angle from the planet velocity') + s('φ'), '°') +
     '<div class="grp"></div>' + fld('fvt', t('oppure: velocità trasversale', 'or: transverse speed') + s('V<sub>θ</sub>'), 'km/s') + fld('fvr', t('velocità radiale', 'radial speed') + s('V<sub>r</sub>'), 'km/s') +
@@ -3660,7 +3728,7 @@ function selfTestSorvoli(ck) {
 /* =====================================================================================================
    Missione con più sorvoli (voce «mga» nel gruppo «Sorvoli»): coniche raccordate come nel modello MGA dei
    problemi GTOP dell'ESA (Advanced Concepts Team). Per ogni tratto un arco di Lambert (LM.lambert, Izzo) fra
-   le posizioni dei pianeti (LM.planet, Standish); a ogni sorvolo v∞ in arrivo e in partenza: se l'angolo δ
+   le posizioni dei corpi (plEph per i pianeti, astEph per gli asteroidi: effemeridi JPL); a ogni sorvolo v∞ in arrivo e in partenza: se l'angolo δ
    fra le due e i moduli non tornano con un'iperbole sola, sorvolo con spinta al pericentro (r_p dalle due
    iperboli, poi Δv = |√(v⁺² + 2μ/r_p) − √(v⁻² + 2μ/r_p)|), con penalità se r_p scende sotto il minimo.
    Ricerca delle date: campionamento + evoluzione differenziale auto-adattiva con ripartenze, poi Nelder-Mead
@@ -3671,8 +3739,7 @@ function selfTestSorvoli(ck) {
 /* ---------- asteroidi: effemeridi precise di JPL Horizons, a polinomi di Chebyshev (data/asteroidi/, strumenti/aggiorna_asteroidi.py) ----------
    Ogni file dà posizione e velocità del centro dell'asteroide rispetto al centro del Sole, nell'eclittica e equinozio J2000, in tempo TDB,
    dal 1950 al 2100: tratti di 128 giorni (più corti vicino ai pianeti) con 15 coefficienti per coordinata, a circa 0,1 km al massimo da Horizons
-   (la verifica su migliaia di istanti è scritta nel file). La pagina conta in UTC: per gli asteroidi converte in TDB; per i pianeti,
-   approssimati a pochi primi d'arco, la differenza (circa un minuto) resta trascurata come prima.
+   (la verifica su migliaia di istanti è scritta nel file). La pagina conta in UTC e converte in TDB come per i pianeti (tdbUtc).
    La chiave di un asteroide nei menu è «a-» più il numero (a-143506) o la designazione con «_» (a-1998_KY26). */
 const AST_LIST = { "1": ["1 Ceres", "Ceres"], "4": ["4 Vesta", "Vesta"], "16": ["16 Psyche", "Psyche"], "21": ["21 Lutetia", "Lutetia"], "243": ["243 Ida", "Ida"], "253": ["253 Mathilde", "Mathilde"], "433": ["433 Eros", "Eros"], "617": ["617 Patroclus", "Patroclus"], "951": ["951 Gaspra", "Gaspra"], "2867": ["2867 Šteins", "Šteins"], "3200": ["3200 Phaethon", "Phaethon"], "3548": ["3548 Eurybates", "Eurybates"], "4179": ["4179 Toutatis", "Toutatis"], "5535": ["5535 Annefrank", "Annefrank"], "9969": ["9969 Braille", "Braille"], "11351": ["11351 Leucus", "Leucus"], "15094": ["15094 Polymele", "Polymele"], "21900": ["21900 Orus", "Orus"], "25143": ["25143 Itokawa", "Itokawa"], "52246": ["52246 Donaldjohanson", "Donaldjohanson"], "65803": ["65803 Didymos", "Didymos"], "98943": ["98943 Torifune", "Torifune"], "99942": ["99942 Apophis", "Apophis"], "101955": ["101955 Bennu", "Bennu"], "143506": ["143506 (2003 DO17)", "143506"], "152830": ["152830 Dinkinesh", "Dinkinesh"], "162173": ["162173 Ryugu", "Ryugu"], "469219": ["469219 Kamoʻoalewa", "Kamoʻoalewa"], "486958": ["486958 Arrokoth", "Arrokoth"], "1998_KY26": ["1998 KY26", "1998 KY26"] };       // elenco di partenza (strumenti/asteroidi.json): menu ed esempi funzionano prima che arrivi l'indice
 const AST = { names: Object.assign({}, AST_LIST), data: {}, err: {}, busy: {}, idx: 0 };
@@ -3684,29 +3751,18 @@ const mgShort = k => isAst(k) ? astNames(k)[1] : plName(k);       // nome breve 
 const mgMu = k => isAst(k) ? ((AST.data[astIdOf(k)] || {}).gm || 0) : PLMU[k];     // μ di un asteroide: 0 se JPL non dà la massa
 const mgRad = k => isAst(k) ? ((AST.data[astIdOf(k)] || {}).R || 0) : PLR[k];
 const mgHmin = k => isAst(k) ? 0.1 * mgRad(k) : fyHmin(k);        // quota minima di base: un decimo del raggio, come per i giganti
-// TAI − UTC dal 1960 al 1972 (IERS e USNO, tai-utc.dat): dal giorno giuliano indicato, a + (MJD − m) · b secondi
-const TAI_UTC_60 = [[2436934.5, 1.4178180, 37300, 0.001296], [2437300.5, 1.4228180, 37300, 0.001296], [2437512.5, 1.3728180, 37300, 0.001296], [2437665.5, 1.8458580, 37665, 0.0011232],
-  [2438334.5, 1.9458580, 37665, 0.0011232], [2438395.5, 3.2401300, 38761, 0.001296], [2438486.5, 3.3401300, 38761, 0.001296], [2438639.5, 3.4401300, 38761, 0.001296],
-  [2438761.5, 3.5401300, 38761, 0.001296], [2438820.5, 3.6401300, 38761, 0.001296], [2438942.5, 3.7401300, 38761, 0.001296], [2439004.5, 3.8401300, 38761, 0.001296],
-  [2439126.5, 4.3131700, 39126, 0.002592], [2439887.5, 4.2131700, 39126, 0.002592]];
-function mgTtUtc(jd) {      // TT − UTC in secondi per un giorno giuliano UTC
-  const dat = TF.taiUtc(jd); if (dat != null) return dat + 32.184;
-  if (jd >= TAI_UTC_60[0][0]) { let e = TAI_UTC_60[0]; for (const x of TAI_UTC_60) if (jd >= x[0]) e = x; return e[1] + (jd - 2400000.5 - e[2]) * e[3] + 32.184; }
-  const u = (jd - 2451544.5) / 365.25 + 50;           // prima del 1960 non c'era UTC: ΔT = TT − UT di Espenak e Meeus per il 1941–1961 (u = anno − 1950)
-  return 29.07 + 0.407 * u - u * u / 233 + u * u * u / 2547;
-}
-const mgTdbTt = jd => { const g = (357.53 + 0.98560028 * (jd - 2451545)) * D2R; return 0.001657 * Math.sin(g) + 0.000014 * Math.sin(2 * g); };    // TDB − TT, s
 function astDecode(d) {
   const n1 = d.grado + 1, t = Float64Array.from(d.t), c = new Float64Array(d.c.length), u = d.unita_km;
   if (!(n1 >= 2) || c.length !== 3 * n1 * (t.length - 1)) throw new Error('file non valido');
   for (let i = 0; i < c.length; i++) c[i] = d.c[i] * u;
   return { id: d.id, t, c, n1, t0: t[0], t1: t[t.length - 1], gm: d.gm > 0 ? d.gm : 0, R: d.raggio > 0 ? d.raggio : 0, el: d.elementi || {}, d };
 }
-function astAt(A, jd) {     // jd in TDB → { r, v } in km e km/s (Clenshaw per valore e derivata); null fuori dall'intervallo dei dati
-  if (!(jd >= A.t0 && jd <= A.t1)) return null;
+function astAt(A, jd, dt) { // istante jd + dt (giorni) in TDB → { r, v } in km e km/s (Clenshaw per valore e derivata); null fuori dall'intervallo dei dati
+  dt = dt || 0; const j = jd + dt;      // jd e dt separati: la somma in un solo numero arrotonda l'istante a 40 µs
+  if (!(j >= A.t0 && j <= A.t1)) return null;
   const T = A.t; let lo = 0, hi = T.length - 2;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[m] <= jd) lo = m; else hi = m - 1; }
-  const s0 = T[lo], s1 = T[lo + 1], w = s1 - s0, x = (2 * jd - s0 - s1) / w, n1 = A.n1, c = A.c, r = [0, 0, 0], v = [0, 0, 0];
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[m] <= j) lo = m; else hi = m - 1; }
+  const s0 = T[lo], s1 = T[lo + 1], w = s1 - s0, x = (2 * ((jd - s0) + dt) - w) / w, n1 = A.n1, c = A.c, r = [0, 0, 0], v = [0, 0, 0];
   for (let k = 0; k < 3; k++) {
     const o = 3 * n1 * lo + k * n1; let T0 = 1, T1 = x, D0 = 0, D1 = 1, p = c[o] + c[o + 1] * x, d = c[o + 1];
     for (let j = 2; j < n1; j++) { const T2 = 2 * x * T1 - T0, D2 = 2 * T1 + 2 * x * D1 - D0; p += c[o + j] * T2; d += c[o + j] * D2; T0 = T1; T1 = T2; D0 = D1; D1 = D2; }
@@ -3714,8 +3770,8 @@ function astAt(A, jd) {     // jd in TDB → { r, v } in km e km/s (Clenshaw per
   }
   return { r, v };
 }
-function astEph(k, jd) { const A = AST.data[astIdOf(k)]; if (!A) return null; const tt = jd + mgTtUtc(jd) / DAY; return astAt(A, tt + mgTdbTt(tt) / DAY); }
-const mgEph = (k, jd) => isAst(k) ? astEph(k, jd) : LM.planet(k, jd);
+function astEph(k, jd) { const A = AST.data[astIdOf(k)]; return A ? astAt(A, jd, tdbUtc(jd) / DAY) : null; }
+const mgEph = (k, jd) => isAst(k) ? astEph(k, jd) : plEph(k, jd);
 function astSpan(k) { const A = AST.data[astIdOf(k)]; return A ? [A.t0 - 69.2 / DAY, A.t1 - 69.2 / DAY] : null; }      // intervallo dei dati, in UTC (circa)
 function astOptions(sel) {  // voci del gruppo «Asteroidi» di un menu: prima i numerati in ordine di numero, poi le designazioni
   const ids = Object.keys(AST.names).sort((a, b) => (/^\d+$/.test(a) ? +a : 1e12) - (/^\d+$/.test(b) ? +b : 1e12) || a.localeCompare(b));
@@ -3899,7 +3955,7 @@ function buildMgPanels() {
     '</optgroup><optgroup label="' + t('Asteroidi', 'Asteroids') + '" data-ast>' + astOptions(k) + '</optgroup>';
   let h = '<div class="pnl" data-mv="mga"><h2>' + t('Pianeti e asteroidi, in ordine', 'Planets and asteroids, in order') + '</h2>';
   for (let i = 1; i <= 6; i++) h += '<div class="f nou"><label for="mgp' + i + '" id="l-mgp' + i + '"></label><select id="mgp' + i + '">' + pls(def[i - 1], i > 2) + '</select></div>';
-  h += '<p class="why">' + t('Da 2 a 6 corpi: il primo è la partenza, l\'ultimo l\'arrivo, quelli in mezzo i sorvoli. Un corpo può tornare più volte. La lista si ferma al primo «—». Gli asteroidi hanno le effemeridi di JPL Horizons, dal 1950 al 2100.', 'From 2 to 6 bodies: the first is the departure, the last the arrival, those in between the flybys. A body can come back more than once. The list stops at the first “—”. Asteroids use JPL Horizons ephemerides, from 1950 to 2100.') + '</p><p class="why" id="mgast" hidden></p></div>';
+  h += '<p class="why">' + t('Da 2 a 6 corpi: il primo è la partenza, l\'ultimo l\'arrivo, quelli in mezzo i sorvoli. Un corpo può tornare più volte. La lista si ferma al primo «—». I pianeti hanno le effemeridi JPL DE440, dal 1800 al 2200; gli asteroidi quelle di JPL Horizons, dal 1950 al 2100.', 'From 2 to 6 bodies: the first is the departure, the last the arrival, those in between the flybys. A body can come back more than once. The list stops at the first “—”. Planets use the JPL DE440 ephemerides, from 1800 to 2200; asteroids those of JPL Horizons, from 1950 to 2100.') + '</p><p class="why" id="mgast" hidden></p></div>';
   h += '<div class="pnl" data-mv="mga"><h2>' + t('Date', 'Dates') + '</h2>' +
     '<div class="f nou"><label for="mgtm">' + t('Date', 'Dates') + '</label><select id="mgtm"><option value="opt">' + t('cerca le più economiche', 'find the cheapest') + '</option><option value="fix">' + t('le do io', 'I give them') + '</option></select></div>' +
     '<div data-mgt="opt">' + ['mgw0|Partenza dal|Earliest departure', 'mgw1|Partenza fino al|Latest departure'].map(x => { const [id, a, b] = x.split('|'); return '<div class="f nou"><label for="' + id + '">' + t(a, b) + '</label><input id="' + id + '" type="date" min="1800-01-01" max="2200-12-31"></div>'; }).join('') + '</div>' +
@@ -4008,8 +4064,7 @@ MAN.mga = (B0, msgs) => {
   }
   if (park && isAst(k0) && !(mgMu(k0) > 0)) msgs.push([mgName(k0) + t(': senza massa nota non c\'è un\'orbita di parcheggio; la partenza costa v∞.', ': with no known mass there is no parking orbit; the departure costs v∞.'), 'info']);
   const P = { seq, eph: mgEph, mus: MU_SUN, mu: seq.map(mgMu), small: seq.map(isAst), rmin, pk, N, dep: { mu: mgMu(k0), R: mgRad(k0), h: park ? (h0 != null ? h0 : 300) : null, vmax: c3 != null ? Math.sqrt(c3) : null, c3 }, arr };
-  const plOut = (a, b) => seq.some((k, i) => !isAst(k) && (a[i] < jMin || b[i] > jMax));     // un pianeta fuori dal 1800–2050
-  const jMin = LM.jdOf(new Date(Date.UTC(1800, 0, 1))), jMax = LM.jdOf(new Date(Date.UTC(2051, 0, 1)));
+  const pls = [...new Set(seq.filter(k => !isAst(k)))];      // pianeti della sequenza: le loro effemeridi JPL arrivano a pezzi di 50 anni
   let x = null, lo = null, hi = null;
   if (fix) {
     $('mgbar').hidden = true; if (MG.busy || MG.key) { MG.gen++; MG.busy = false; MG.key = ''; }
@@ -4017,9 +4072,10 @@ MAN.mga = (B0, msgs) => {
     if (d.some(v => v == null)) { msgs.push([t('Dai una data per ogni corpo.', 'Give a date for each body.'), 'info']); return null; }
     for (let i = 0; i < n; i++) { if (Number.isNaN(d[i])) return bad('mgd' + (i + 1), t('Una data non è valida.', 'A date is not valid.')); if (i && !(d[i] > d[i - 1])) return bad('mgd' + (i + 1), t('Le date devono venire una dopo l\'altra: ', 'The dates must follow one another: ') + mgShort(seq[i]) + t(' viene prima di ', ' comes before ') + mgShort(seq[i - 1]) + '.'); }
     for (let i = 0; i < n; i++) if (isAst(seq[i])) { const sp = astSpan(seq[i]); if (d[i] < sp[0] || d[i] > sp[1]) return bad('mgd' + (i + 1), t('Le effemeridi di ', 'The ephemerides of ') + mgName(seq[i]) + t(' vanno dal ', ' run from ') + dShort(sp[0] + 0.5) + t(' al ', ' to ') + dShort(sp[1]) + t(': scegli una data lì dentro.', ': pick a date inside.')); }
+      else if (!(d[i] >= PE_MIN && d[i] < PE_MAX)) return bad('mgd' + (i + 1), t('Le effemeridi JPL dei pianeti vanno ', 'The JPL planet ephemerides run ') + peRange() + t(': scegli una data lì dentro.', ': pick a date inside.'));
     x = [d[0]].concat(d.slice(1).map((v, i) => v - d[i]));
     for (let i = 1; i < n; i++) $('l-mgl' + i).textContent += ' · ' + fmt(x[i], 1) + ' d';
-    if (plOut(d, d)) msgs.push([t('Le effemeridi approssimate dei pianeti valgono dal 1800 al 2050: fuori da lì l\'errore cresce.', 'The approximate planet ephemerides hold from 1800 to 2050: outside that the error grows.'), 'info']);
+    const need = plNeed(pls.map(k => [k, d[0], d[n - 1]]), msgs); if (need) return need === 'wait' ? { pending: true } : null;
   } else {
     const w0 = mgJd('mgw0'), w1 = mgJd('mgw1');
     if (w0 == null || w1 == null) { $('mgbar').hidden = true; msgs.push([t('Dai la finestra delle date di partenza.', 'Give the window of departure dates.'), 'info']); return null; }
@@ -4035,12 +4091,17 @@ MAN.mga = (B0, msgs) => {
       K.der('mgta' + i, A, 0); K.der('mgtb' + i, Bv, 0); lo.push(A); hi.push(Bv);
     }
     const e0 = seq.map((_, i) => w0 + lo.slice(1, i + 1).reduce((s, v) => s + v, 0)), e1 = seq.map((_, i) => w1 + hi.slice(1, i + 1).reduce((s, v) => s + v, 0));     // date possibili di ogni incontro
-    if (plOut(e0, e1)) msgs.push([t('Le effemeridi approssimate dei pianeti valgono dal 1800 al 2050: fuori da lì l\'errore cresce.', 'The approximate planet ephemerides hold from 1800 to 2050: outside that the error grows.'), 'info']);
+    for (let i = 0; i < n; i++) if (!isAst(seq[i])) {
+      if (e1[i] < PE_MIN || e0[i] >= PE_MAX) { $('mgbar').hidden = true; msgs.push([t('Con queste finestre l\'incontro con ', 'With these windows the encounter with ') + mgName(seq[i]) + t(' cade fuori dalle effemeridi JPL dei pianeti, che vanno ', ' falls outside the JPL planet ephemerides, which run ') + peRange() + t(': sposta la partenza o i tempi di volo.', ': move the departure or the times of flight.')]); return null; }
+      if (e0[i] < PE_MIN || e1[i] >= PE_MAX) msgs.push([t('Parte delle date possibili per ', 'Part of the possible dates for ') + mgName(seq[i]) + t(' cade fuori dalle effemeridi JPL dei pianeti (1800–2200): la ricerca le scarta.', ' falls outside the JPL planet ephemerides (1800–2200): the search discards them.'), 'info']);
+    }
     for (let i = 0; i < n; i++) if (isAst(seq[i])) {
       const sp = astSpan(seq[i]);
       if (e1[i] < sp[0] || e0[i] > sp[1]) { $('mgbar').hidden = true; msgs.push([t('Con queste finestre l\'incontro con ', 'With these windows the encounter with ') + mgName(seq[i]) + t(' cade fuori dalle sue effemeridi (dal ', ' falls outside its ephemerides (from ') + dShort(sp[0] + 0.5) + t(' al ', ' to ') + dShort(sp[1]) + t('): sposta la partenza o i tempi di volo.', '): move the departure or the times of flight.')]); return null; }
       if (e0[i] < sp[0] || e1[i] > sp[1]) msgs.push([t('Parte delle date possibili per ', 'Part of the possible dates for ') + mgName(seq[i]) + t(' cade fuori dalle sue effemeridi: la ricerca le scarta.', ' falls outside its ephemerides: the search discards them.'), 'info']);
     }
+    const need = plNeed(pls.map(k => [k, e0[0], e1[n - 1]]), msgs);
+    if (need) { $('mgbar').hidden = true; if (MG.busy || MG.key) { MG.gen++; MG.busy = false; MG.key = ''; } return need === 'wait' ? { pending: true } : null; }
     const base = JSON.stringify([seq, N, rmin, P.dep, arr, lo, hi]), key = base + '|' + MG.runs;
     $('mgbar').hidden = false;
     if (MG.key !== key) mgStart(P, lo, hi, key, base);
@@ -4198,11 +4259,11 @@ MEX.mga = [
     v: { mgp1: 'earth', mgp2: 'venus', mgp3: 'venus', mgp4: 'earth', mgp5: 'jupiter', mgp6: 'saturn', mgtm: 'opt', mgw0: '1997-04-06', mgw1: '2000-01-01', mgta1: '30', mgtb1: '400', mgta2: '100', mgtb2: '470', mgta3: '30', mgtb3: '400', mgta4: '400', mgtb4: '2000', mgta5: '1000', mgtb5: '6000', mgh2: '300', mgh3: '300', mgh4: '400', mgh5: '528508', mgam: 'cap', mgha: '48682', mgea: '0.98' } },
   { it: 'Cassini con le date vere (NASA; ore 12 UTC dove la fonte dà solo il giorno): lancio 15 ottobre 1997, Venere 26 aprile 1998 e 24 giugno 1999, Terra 18 agosto 1999, Giove 30 dicembre 2000, Saturno 1° luglio 2004. Il modello chiede spinta soprattutto ai due passaggi da Venere: mette ogni spinta al pericentro di un sorvolo, mentre una sonda vera può accendere il motore anche lontano dai pianeti', en: 'Cassini with the real dates (NASA; 12:00 UTC where the source gives only the day): launch 15 October 1997, Venus 26 April 1998 and 24 June 1999, Earth 18 August 1999, Jupiter 30 December 2000, Saturn 1 July 2004. The model asks for thrust mostly at the two Venus passes: it puts every burn at a flyby periapsis, while a real spacecraft can also fire its engine far from the planets',
     v: { mgp1: 'earth', mgp2: 'venus', mgp3: 'venus', mgp4: 'earth', mgp5: 'jupiter', mgp6: 'saturn', mgtm: 'fix', mgd1: '1997-10-15T12:00', mgd2: '1998-04-26T12:00', mgd3: '1999-06-24T12:00', mgd4: '1999-08-18T12:00', mgd5: '2000-12-30T10:12', mgd6: '2004-07-01T12:00', mgam: 'cap', mgha: '48682', mgea: '0.98' } },
-  { it: 'Mariner 10, Terra–Venere–Mercurio, con le date e le ore vere (NASA): con queste date il modello chiede a Venere un passaggio a 5 741 km di quota e quasi nessuna spinta; la sonda passò a 5 768 km', en: 'Mariner 10, Earth–Venus–Mercury, with the real dates and times (NASA): with these dates the model asks Venus for a pass at 5 741 km altitude and almost no thrust; the spacecraft passed at 5 768 km',
+  { it: 'Mariner 10, Terra–Venere–Mercurio, con le date e le ore vere (NASA): con queste date il modello chiede a Venere un passaggio a 5 739 km di quota e quasi nessuna spinta; la sonda passò a 5 768 km', en: 'Mariner 10, Earth–Venus–Mercury, with the real dates and times (NASA): with these dates the model asks Venus for a pass at 5 739 km altitude and almost no thrust; the spacecraft passed at 5 768 km',
     v: { mgp1: 'earth', mgp2: 'venus', mgp3: 'mercury', mgtm: 'fix', mgd1: '1973-11-03T05:45', mgd2: '1974-02-05T17:01', mgd3: '1974-03-29T20:47', mgp4: '', mgp5: '', mgp6: '', mgam: 'none' } },
   { it: '143506 (2003 DO17), Terra–143506–Terra: la pagina cerca le date di un giro che passa dall\'asteroide e torna alla Terra, dove la sonda può prendere una spinta gravitazionale verso altre mete (come Galileo con Gaspra)', en: '143506 (2003 DO17), Earth–143506–Earth: the page searches the dates of a loop that passes the asteroid and comes back to Earth, where the spacecraft can get a gravity assist towards other targets (as Galileo did with Gaspra)',
     v: { mgp1: 'earth', mgp2: 'a-143506', mgp3: 'earth', mgp4: '', mgp5: '', mgp6: '', mgtm: 'opt', mgw0: '2027-01-01', mgw1: '2033-01-01', mgta1: '200', mgtb1: '1100', mgta2: '200', mgtb2: '1100', mgam: 'none' } },
-  { it: 'Galileo, Terra–Gaspra–Terra–Ida, con le date e le ore della traiettoria ricostruita da JPL (Horizons): a Gaspra il modello chiede 0,020 km/s, perché i due archi di Lambert quasi si raccordano da soli, come in un sorvolo senza spinta; a Ida dà v∞ = 12,381 km/s, la traiettoria JPL 12,383 km/s. Alla Terra serve un passaggio a 232 km di quota (qui il minimo è 200 km): la sonda passò a 302 km', en: 'Galileo, Earth–Gaspra–Earth–Ida, with the dates and times of the trajectory reconstructed by JPL (Horizons): at Gaspra the model asks for 0.020 km/s, because the two Lambert arcs almost join by themselves, as in a pass without thrust; at Ida it gives v∞ = 12.381 km/s, the JPL trajectory 12.383 km/s. At Earth it needs a pass at 232 km altitude (here the minimum is 200 km): the spacecraft passed at 302 km',
+  { it: 'Galileo, Terra–Gaspra–Terra–Ida, con le date e le ore della traiettoria ricostruita da JPL (Horizons): a Gaspra il modello chiede 0,020 km/s, perché i due archi di Lambert quasi si raccordano da soli, come in un sorvolo senza spinta; a Ida dà v∞ = 12,381 km/s, la traiettoria JPL 12,383 km/s. Alla Terra serve un passaggio a 229 km di quota (qui il minimo è 200 km): la sonda passò a 302 km', en: 'Galileo, Earth–Gaspra–Earth–Ida, with the dates and times of the trajectory reconstructed by JPL (Horizons): at Gaspra the model asks for 0.020 km/s, because the two Lambert arcs almost join by themselves, as in a pass without thrust; at Ida it gives v∞ = 12.381 km/s, the JPL trajectory 12.383 km/s. At Earth it needs a pass at 229 km altitude (here the minimum is 200 km): the spacecraft passed at 302 km',
     v: { mgp1: 'earth', mgp2: 'a-951', mgp3: 'earth', mgp4: 'a-243', mgp5: '', mgp6: '', mgtm: 'fix', mgd1: '1990-12-08T20:35', mgd2: '1991-10-29T22:37', mgd3: '1992-12-08T15:09', mgd4: '1993-08-28T16:52', mgh3: '200', mgam: 'none' } },
   { it: 'Lucy fra i troiani di Giove: dal secondo passaggio dalla Terra (13 dicembre 2024) a Donaldjohanson, Eurybates, Polymele, Leucus e Orus, con le date e le ore della traiettoria prevista da JPL (Horizons). A ogni asteroide il modello chiede da 0,06 a 0,26 km/s: mette nei sorvoli anche le manovre che la sonda fa fra un incontro e l\'altro', en: 'Lucy among Jupiter\'s Trojans: from the second Earth pass (13 December 2024) to Donaldjohanson, Eurybates, Polymele, Leucus and Orus, with the dates and times of the trajectory predicted by JPL (Horizons). At each asteroid the model asks for 0.06 to 0.26 km/s: it also puts into the flybys the manoeuvres the spacecraft makes between one encounter and the next',
     v: { mgp1: 'earth', mgp2: 'a-52246', mgp3: 'a-3548', mgp4: 'a-15094', mgp5: 'a-11351', mgp6: 'a-21900', mgtm: 'fix', mgd1: '2024-12-13T04:16', mgd2: '2025-04-20T17:51', mgd3: '2027-08-11T19:41', mgd4: '2027-09-15T03:12', mgd5: '2028-04-18T19:33', mgd6: '2028-11-11T20:50', mgam: 'none' } },
@@ -4219,10 +4280,6 @@ function selfTestAst(ck) {
   Q = mgSmallFly(muC, rC, 5, 5, 10 * D2R);
   ck('  10° turn: lowest pass, the engine turns the rest, Δv = 2 v∞ sin((δ − δ_g)/2) [km/s]', Q.dv, 10 * Math.sin((10 * D2R - dmax) / 2), 1e-12);
   ck('  continuous where gravity stops being enough [km/s]', Math.abs(mgSmallFly(muC, rC, 5, 5, dmax * (1 - 1e-9)).dv - mgSmallFly(muC, rC, 5, 5, dmax * (1 + 1e-9)).dv), 0, 1e-6, true);
-  // scale di tempo: TT − UTC dai secondi intercalari e dalla tabella 1960–1972 dell'IERS; prima del 1960 ΔT di Espenak e Meeus
-  ck('TT − UTC on 19 Dec 2026 [s]', mgTtUtc(2461393.5), 69.184, 1e-9, true);
-  ck('TT − UTC on 1 Feb 1968, IERS drift table [s]', mgTtUtc(2439887.5), 4.21317 + (39887 - 39126) * 0.002592 + 32.184, 1e-9, true);
-  ck('ΔT on 1 Jan 1950 [s] (NASA table 29.1)', mgTtUtc(2433282.5), 29.1, 0.1, true);
   // polinomi di Chebyshev: un file minimo con valori noti, x = 1 + 2τ + 3(2τ² − 1) km su due giorni
   const A0 = astDecode({ id: 't', grado: 2, unita_km: 1e-3, t: [2451545, 2451547], c: [1000, 2000, 3000, 0, 1000, 0, 0, 0, 1000] });
   let s = astAt(A0, 2451546.5);
@@ -4230,24 +4287,58 @@ function selfTestAst(ck) {
   ck('  outside the data: no position', astAt(A0, 2451547.5) === null ? 1 : 0, 1, 0, true);
   // file pubblicati: i campioni di Horizons scritti nei file, vettori di Horizons a ore UTC, Galileo con le ore vere
   const ld = id => fetch('data/asteroidi/' + id + '.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + id); return r.json(); }).then(astDecode);
-  const tdb = jd => { const tt = jd + mgTtUtc(jd) / DAY; return tt + mgTdbTt(tt) / DAY; };
+  const at = (X, jd) => astAt(X, jd, tdbUtc(jd) / DAY);      // ora UTC → posizione, con TDB − UTC come Horizons
   return Promise.all(['143506', '951', '243'].map(ld)).then(([A1, Ga, Id]) => {
     for (const X of [A1, Ga, Id]) { let e = 0; X.d.rif.forEach(q => { e = Math.max(e, LM.norm(LM.sub(astAt(X, q[0]).r, q.slice(1, 4)))); }); ck('asteroid ' + X.id + ': Horizons samples written in the file [km]', e, 0, 0.1, true); }
     // JPL Horizons, 143506, centro del Sole, eclittica J2000, ore UT (TIME_TYPE UT): 2032-04-13 05:30 e 1965-01-01 00:00
-    s = astAt(A1, tdb(2463335.729167));
+    s = at(A1, 2463335.729167);
     ck('143506 on 2032-04-13 05:30 UTC vs JPL Horizons: position [km]', LM.norm(LM.sub(s.r, [-373151567.181225, -267417804.657268, -62379488.723470])), 0, 0.1, true);
     ck('  velocity [km/s]', LM.norm(LM.sub(s.v, [10.173707893752, -13.747537385125, -1.027223503870])), 0, 1e-6, true);
-    s = astAt(A1, tdb(2438761.5));
+    s = at(A1, 2438761.5);
     ck('143506 on 1965-01-01 00:00 UTC vs JPL Horizons: position [km]', LM.norm(LM.sub(s.r, [-96237129.906782, -441847470.045930, -65297853.381128])), 0, 0.1, true);
     // Galileo: ore dei massimi avvicinamenti nella traiettoria ricostruita da JPL (Horizons, sonda −77), al minuto
     const D = { 'a-951': Ga, 'a-243': Id }, seq = ['earth', 'a-951', 'earth', 'a-243'], jdU = (y, m, d, h, mi) => LM.jdOf(new Date(Date.UTC(y, m - 1, d, h, mi)));
-    const P = { seq, eph: (k, jd) => isAst(k) ? astAt(D[k], tdb(jd)) : LM.planet(k, jd), mus: MU_SUN, mu: [PLMU.earth, Ga.gm, PLMU.earth, Id.gm], small: seq.map(isAst), rmin: [0, 1.1 * Ga.R, PLR.earth + 200], pk: [0, 0, 0.01], N: [0, 0, 0], dep: { h: null, vmax: null }, arr: { mode: 'none' } };
+    const P = { seq, eph: (k, jd) => isAst(k) ? at(D[k], jd) : plEph(k, jd), mus: MU_SUN, mu: [PLMU.earth, Ga.gm, PLMU.earth, Id.gm], small: seq.map(isAst), rmin: [0, 1.1 * Ga.R, PLR.earth + 200], pk: [0, 0, 0.01], N: [0, 0, 0], dep: { h: null, vmax: null }, arr: { mode: 'none' } };
     const d = [jdU(1990, 12, 8, 20, 35), jdU(1991, 10, 29, 22, 37), jdU(1992, 12, 8, 15, 9), jdU(1993, 8, 28, 16, 52)], R = mgEval(P, [d[0], d[1] - d[0], d[2] - d[1], d[3] - d[2]], true);
     ck('Galileo, real times: v∞ arriving at Gaspra [km/s] (JPL trajectory 7.989)', R.fb[0].vi, 7.989, 0.01, true);
     ck('  burn asked at Gaspra: the two arcs nearly join [km/s], measured', R.fb[0].dv, 0.020, 0.01, true);
     ck('  v∞ at Ida [km/s] (JPL trajectory 12.383)', R.arr.v, 12.383, 0.01, true);
-    ck('  second Earth pass: altitude [km], measured (the spacecraft passed at 302)', R.fb[1].rp - PLR.earth, 231.97, 1, true);
+    ck('  second Earth pass: altitude [km], measured (the spacecraft passed at 302)', R.fb[1].rp - PLR.earth, 229.06, 1, true);
   }).catch(e => ck('asteroid files: ' + (e && e.message || e), NaN, 0, 0, true));
+}
+/* ---------- prova interna dei pianeti (da selfTest): scale di tempo e file DE440 contro JPL; la promessa finisce dopo aver caricato i file ---------- */
+function selfTestPl(ck) {
+  // TDB − UTC della pagina contro JPL Horizons («TDB-UT» a ore UT): prima del 1962 ΔT della curva di Stephenson e altri, poi la scala UTC
+  [[2378496.5, 18.622435], [2398750.0, 10.400224], [2415020.5, -1.944461], [2433282.5, 28.93232], [2437451.5, 33.463223], [2437683.993055556, 33.635763]]
+    .forEach(([jd, v]) => ck('TDB − UT1 at JD ' + jd + ' vs JPL Horizons [s]', tdbUtc(jd), v, 2e-6, true));
+  [[2437684.25, 34.05166], [2437684.5, 34.051667], [2439887.5, 38.370474], [2451544.499305556, 64.183889], [2461393.5, 69.183553], [2488069.5, 69.183912], [2524957.5, 69.183764]]
+    .forEach(([jd, v]) => ck('TDB − UTC at JD ' + jd + ' vs JPL Horizons [s]', tdbUtc(jd), v, 1e-5, true));
+  const ids = ['mercury_1950', 'mercury_2000', 'venus_1950', 'venus_2000', 'earth_1800', 'earth_1950', 'earth_2000', 'earth_2150', 'mars_1950', 'mars_2000', 'mars_2150', 'jupiter_1850', 'jupiter_1950', 'jupiter_2000', 'saturn_1950', 'saturn_2000', 'uranus_1950', 'neptune_1950'];
+  const ld = id => PE.data[id] ? Promise.resolve(PE.data[id]) : fetch('data/pianeti/' + id + '.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + id); return r.json(); }).then(d => (PE.data[id] = astDecode(d)));
+  return Promise.all(ids.map(ld)).then(As => {
+    // campioni di DE440 scritti in ogni file, a istanti mai usati per adattare i polinomi
+    As.forEach(X => {
+      let e = 0, ev = 0; X.d.rif.forEach(q => { const s = astAt(X, q[0]); e = Math.max(e, LM.norm(LM.sub(s.r, q.slice(1, 4)))); ev = Math.max(ev, LM.norm(LM.sub(s.v, q.slice(4, 7)))); });
+      ck('planet file ' + X.id + ': DE440 samples, position [km]', e, 0, 0.01, true); ck('  velocity [km/s]', ev, 0, 2e-6, true);
+    });
+    // JPL Horizons (DE441): centro del Sole, eclittica e equinozio J2000, ore UT (TIME_TYPE UT); Marte e i giganti sono i baricentri dei loro sistemi
+    [['earth', '1805-03-10 06:00', 2380390.75, [-1.472388638238167E+08, 2.072244569125533E+07, 3.927861932743341E+03], [-4.629142941099734E+00, -2.960046988566416E+01, -1.215153709920003E-02]],
+      ['jupiter', '1870-01-01 00:00', 2404063.5, [4.541009526832211E+08, 5.937540643749158E+08, -1.259873308291033E+07], [-1.055422149582631E+01, 8.560149083472258E+00, 2.023064668351506E-01]],
+      ['mars', '1965-07-15 01:00', 2438956.541666667, [-1.547180096597307E+08, -1.735498454963486E+08, 1.812889514540955E+05], [1.900688990010767E+01, -1.405522625039363E+01, -7.628633464256378E-01]],
+      ['venus', '1974-02-05 17:01', 2442084.209027778, [-8.759928134017122E+07, 6.201959982457596E+07, 5.901078961952843E+06], [-2.037480735350039E+01, -2.875836994928987E+01, 7.855754546062830E-01]],
+      ['uranus', '1986-01-24 17:59', 2446455.249305556, [-5.487348843187600E+08, -2.807548751648683E+09, -3.293954580780387E+06], [6.641595695515435E+00, -1.615569523265235E+00, -9.233755637260466E-02]],
+      ['neptune', '1989-08-25 03:56', 2447763.663888889, [8.976332910601672E+08, -4.429293644658504E+09, 7.052795831760502E+07], [5.282636752962389E+00, 1.111636825616414E+00, -1.446304828205057E-01]],
+      ['saturn', '2004-07-01 02:48', 2453187.616666667, [-3.841146487959227E+08, 1.297013240007918E+09, -7.287583406940639E+06], [-9.782581049552814E+00, -2.773685390866027E+00, 4.373797259203055E-01]],
+      ['mercury', '2011-03-18 01:00', 2455638.541666667, [1.601347528429293E+06, 4.597024663369966E+07, 3.609061091476047E+06], [-5.845471666021140E+01, 3.474917922342310E+00, 5.647492116465965E+00]],
+      ['earth', '2026-12-19 00:00', 2461393.5, [8.455308927531058E+06, 1.469549513401430E+08, -9.583985739536583E+03], [-3.021916952512416E+01, 1.587552520855993E+00, -4.963514206351993E-04]],
+      ['earth', '2150-06-30 12:00', 2506512.0, [1.767538497635831E+07, -1.510421494243681E+08, 5.056152517127246E+04], [2.910756601606446E+01, 3.357904260819358E+00, -2.348967603732710E-03]],
+      ['mars', '2200-12-30 18:00', 2524957.25, [1.042345494879311E+08, -1.825268001777323E+08, -6.352572769826442E+06], [2.192634072482247E+01, 1.411066647587578E+01, -2.328241874693502E-01]]
+    ].forEach(([k, txt, jd, r, v]) => { const q = plEph(k, jd); ck(k + ' on ' + txt + ' UT vs JPL Horizons: position [km]', LM.norm(LM.sub(q.r, r)), 0, 0.01, true); ck('  velocity [km/s]', LM.norm(LM.sub(q.v, v)), 0, 2e-6, true); });
+    // due file vicini danno la stessa Terra dove si sovrappongono; fuori dal 1800–2200 nessuna posizione
+    const a = astAt(PE.data.earth_1950, 2451544.5), b = astAt(PE.data.earth_2000, 2451544.5);
+    ck('earth on 2000-01-01 00:00 TDB from the 1950 and 2000 files [km]', LM.norm(LM.sub(a.r, b.r)), 0, 0.02, true);
+    ck('no planet position outside 1800–2200', plEph('earth', PE_MIN - 1e-3) === null && plEph('earth', PE_MAX) === null ? 1 : 0, 1, 0, true);
+  });
 }
 /* ---------- prova interna della missione con più sorvoli (da selfTest) ---------- */
 function selfTestMga(ck) {
@@ -4258,11 +4349,11 @@ function selfTestMga(ck) {
   let R = mgEval(G, xg, true);
   ck('GTOP Cassini1, published vector, GTOP ephemerides: total [km/s] (best known 4.9307)', R.f, 4.9307, 1e-3, true);
   ck('  launch v∞ [km/s]', R.dep.v, 2.75464, 1e-4, true); ck('  first Venus flyby, burn [km/s]', R.fb[0].dv, 1.09065, 1e-4, true); ck('  second Venus flyby, burn [km/s]', R.fb[1].dv, 0.61577, 1e-4, true); ck('  Saturn insertion [km/s]', R.arr.c, 0.46967, 1e-4, true);
-  const P = Object.assign({}, G, { eph: LM.planet, mus: MU_SUN, mu: sq.map(k => PLMU[k]), arr: { mode: 'cap', mu: PLMU.saturn, rp: 108950, e: 0.98 } });
-  ck('  same vector, page ephemerides (Standish): total with penalties [km/s], measured', mgEval(P, [2451544.5 + xg[0]].concat(xg.slice(1)), false).f, 6.7415, 2e-3, true);
+  const P = Object.assign({}, G, { eph: plEph, mus: MU_SUN, mu: sq.map(k => PLMU[k]), arr: { mode: 'cap', mu: PLMU.saturn, rp: 108950, e: 0.98 } });
+  ck('  same vector, page ephemerides (JPL DE440): total with penalties [km/s], measured', mgEval(P, [2451544.5 + xg[0]].concat(xg.slice(1)), false).f, 6.6933, 2e-3, true);
   // due pianeti: lo stesso conto di «Tra pianeti»
   const j1 = jdU(2003, 6, 7), j2 = jdU(2003, 12, 28), c = iplCost('earth', 'mars', j1, j2, { h1: 300, h2: 300, e2: 0.5, obj: 'sum' });
-  const E2 = { seq: ['earth', 'mars'], eph: LM.planet, mus: MU_SUN, mu: [PLMU.earth, PLMU.mars], rmin: [0], pk: [0], N: [0], dep: { mu: PLMU.earth, R: PLR.earth, h: 300, vmax: null }, arr: { mode: 'cap', mu: PLMU.mars, rp: PLR.mars + 300, e: 0.5 } };
+  const E2 = { seq: ['earth', 'mars'], eph: plEph, mus: MU_SUN, mu: [PLMU.earth, PLMU.mars], rmin: [0], pk: [0], N: [0], dep: { mu: PLMU.earth, R: PLR.earth, h: 300, vmax: null }, arr: { mode: 'cap', mu: PLMU.mars, rp: PLR.mars + 300, e: 0.5 } };
   ck('two planets = «Between planets»: parking + capture Δv [km/s]', mgEval(E2, [j1, j2 - j1], false).f, c.obj, 1e-9, true);
   // sorvolo senza spinta: v∞ in e out con lo stesso modulo e δ raggiungibile → r_p di partenza e Δv = 0
   const ang = (a, b) => Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]));
@@ -4273,20 +4364,20 @@ function selfTestMga(ck) {
   Q = mgPowInv(398600.4418, 5, 6, 60 * D2R);
   ck('hand case, Earth, v∞ 5 → 6 km/s, δ 60°: r_p [km]', Q.rp, 13323.6656, 1e-8); ck('  Δv = |√(v⁺² + 2μ/r_p) − √(v⁻² + 2μ/r_p)| [km/s]', Q.dv, 0.578948, 1e-6, true);
   // Mariner 10 con le date vere (NASA): quota a Venere pubblicata 5 768 km
-  const M10 = { seq: ['earth', 'venus', 'mercury'], eph: LM.planet, mus: MU_SUN, mu: [PLMU.earth, PLMU.venus, PLMU.mercury], rmin: [0, 0], pk: [0, 0], N: [0, 0], dep: { h: null, vmax: null }, arr: { mode: 'none' } };
+  const M10 = { seq: ['earth', 'venus', 'mercury'], eph: plEph, mus: MU_SUN, mu: [PLMU.earth, PLMU.venus, PLMU.mercury], rmin: [0, 0], pk: [0, 0], N: [0, 0], dep: { h: null, vmax: null }, arr: { mode: 'none' } };
   const d10 = [jdU(1973, 11, 3, 5, 45), jdU(1974, 2, 5, 17, 1), jdU(1974, 3, 29, 20, 47)];
   R = mgEval(M10, [d10[0], d10[1] - d10[0], d10[2] - d10[1]], true);
   ck('Mariner 10, real dates: Venus flyby altitude [km] (NASA 5768)', R.fb[0].rp - PLR.venus, 5768, 50, true); ck('  burn needed at Venus [km/s]', R.fb[0].dv, 0, 0.01, true);
   // più giri: una soluzione in più non può costare di più (Galileo, Terra–Terra in due anni)
-  const GA = { seq: ['earth', 'venus', 'earth', 'earth', 'jupiter'], eph: LM.planet, mus: MU_SUN, mu: [PLMU.earth, PLMU.venus, PLMU.earth, PLMU.earth, PLMU.jupiter], rmin: [0, 0, 0, 0], pk: [0, 0, 0, 0], N: [0, 0, 0, 0], dep: { h: null, vmax: null }, arr: { mode: 'vinf', mu: PLMU.jupiter } };
+  const GA = { seq: ['earth', 'venus', 'earth', 'earth', 'jupiter'], eph: plEph, mus: MU_SUN, mu: [PLMU.earth, PLMU.venus, PLMU.earth, PLMU.earth, PLMU.jupiter], rmin: [0, 0, 0, 0], pk: [0, 0, 0, 0], N: [0, 0, 0, 0], dep: { h: null, vmax: null }, arr: { mode: 'vinf', mu: PLMU.jupiter } };
   const dg5 = [jdU(1989, 10, 18, 16, 54), jdU(1990, 2, 10, 12), jdU(1990, 12, 8, 12), jdU(1992, 12, 8, 12), jdU(1995, 12, 7, 12)], xga = [dg5[0]].concat(dg5.slice(1).map((v, i) => v - dg5[i]));
   const f0 = mgEval(GA, xga, false).f, f1 = mgEval(Object.assign({}, GA, { N: [0, 0, 1, 0] }), xga, false).f;
   ck('more revolutions allowed never cost more: max(0, f(N ≤ 1) − f(N = 0))', Math.max(0, f1 - f0), 0, 1e-12, true);
   // la ricerca ritrova il minimo del porkchop di «Tra pianeti» (Mars Express 2003)
-  const MX = { seq: ['earth', 'mars'], eph: LM.planet, mus: MU_SUN, mu: [PLMU.earth, PLMU.mars], rmin: [0], pk: [0], N: [0], dep: { h: null, vmax: null }, arr: { mode: 'vinf', mu: PLMU.mars } };
+  const MX = { seq: ['earth', 'mars'], eph: plEph, mus: MU_SUN, mu: [PLMU.earth, PLMU.mars], rmin: [0], pk: [0], N: [0], dep: { h: null, vmax: null }, arr: { mode: 'vinf', mu: PLMU.mars } };
   const st = { best: { x: null, f: Infinity }, evals: 0, budget: 30000, hist: [], stop: false }, it = mgSearch(x => { const r = mgEval(MX, x); return r ? r.f : 1e3; }, [jdU(2003, 5, 1), 150], [jdU(2003, 7, 31), 250], st, { seed: 1, stall: 40, nm: 2000 });
   while (!it.next().done);
-  ck('search, Earth–Mars 2003: smallest v∞₁ + v∞₂ [km/s] (porkchop 5.6696)', st.best.f, 5.6696, 2e-3, true);
+  ck('search, Earth–Mars 2003: smallest v∞₁ + v∞₂ [km/s] (porkchop 5.6675)', st.best.f, 5.6675, 2e-3, true);
 }
 
 /* ---------- vista, tempo, schede ---------- */
@@ -5220,15 +5311,18 @@ function selfTest() {
   ck('multi-revolution: number of solutions up to N = 5', Lm.sols.length, 11, 0, true);
   ck('multi-revolution: worst landing error on r2 [km]', Math.max(...Lm.sols.map(q => q.err)), 0, 1e-5, true);
   const jdM = (y, m, d) => LM.jdOf(new Date(Date.UTC(y, m - 1, d))), MP = { obj: 'sum' };
-  const Rm = LM.nelder(p => { const c = iplCost('earth', 'mars', p[0], p[1], MP); return c ? c.obj : 1e9; }, [jdM(2003, 6, 5), jdM(2003, 12, 25)], [3, 3], 400);
-  ck('Mars Express 2003: smallest Δv, departure + arrival [km/s]', Rm.f, 5.6696, 2e-3, true);
-  ck('  departure, days after 2003-06-07 00:00', Rm.p[0] - jdM(2003, 6, 7), 0.94, 0.6, true);
-  ck('  arrival, days after 2003-12-28 00:00', Rm.p[1] - jdM(2003, 12, 28), 0.60, 0.6, true);
   selfTestManovreGeneriche(ck);
   gtSelfTest(ck); tiSelfTest(ck);
   selfTestSorvoli(ck);
-  selfTestMga(ck);
-  selfTestAst(ck).then(() => console.info('selfTest', all ? 'ALL OK' : 'SOME CHECKS FAILED'));      // le prove degli asteroidi aspettano i file
+  // le prove con i pianeti e con gli asteroidi aspettano i loro file
+  selfTestPl(ck).then(() => {
+    const Rm = LM.nelder(p => { const c = iplCost('earth', 'mars', p[0], p[1], MP); return c ? c.obj : 1e9; }, [jdM(2003, 6, 5), jdM(2003, 12, 25)], [3, 3], 400);
+    ck('Mars Express 2003: smallest Δv, departure + arrival [km/s]', Rm.f, 5.6675, 2e-3, true);
+    ck('  departure, days after 2003-06-06 00:00', Rm.p[0] - jdM(2003, 6, 6), 0.35, 0.6, true);
+    ck('  arrival, days after 2003-12-27 00:00', Rm.p[1] - jdM(2003, 12, 27), 0.71, 0.6, true);
+    selfTestMga(ck);
+    return selfTestAst(ck);
+  }).catch(e => ck('self-test with the JPL files: ' + (e && e.message || e), NaN, 0, 0, true)).then(() => console.info('selfTest', all ? 'ALL OK' : 'SOME CHECKS FAILED'));
 }
 
 /* ---------- avvio ---------- */

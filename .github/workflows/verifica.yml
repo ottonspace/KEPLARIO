@@ -1,8 +1,9 @@
 # Verifica dei modelli fisici di Keplario.
 # A ogni modifica caricata (e ogni lunedì) rifà da capo il riferimento indipendente in Python (SHTOOLS, ERFA,
-# effemeridi JPL DE421, SciPy) e lo confronta con il motore della pagina; poi esegue tutte le prove automatiche.
+# effemeridi JPL DE421, SciPy) e lo confronta con il motore della pagina; ricontrolla i file dei pianeti del laboratorio contro
+# le effemeridi JPL DE440 in istanti nuovi; poi esegue tutte le prove automatiche.
 # In parallelo apre il sito in un browser vero (Chromium, senza rete esterna) e lo prova come farebbe una persona:
-# sito senza rete, elementi orbitali, modelli 3D, pagine Percorso, Disturbi e ADCS.
+# sito senza rete, elementi orbitali, modelli 3D, pagine Percorso, Disturbi e ADCS, asteroidi e pianeti in Orbite e manovre.
 # Un risultato fuori tolleranza, un errore JavaScript o un file del sito che manca fa fallire il flusso: GitHub lo segnala
 # con una croce rossa e una mail al proprietario.
 name: Verifica dei modelli
@@ -29,7 +30,7 @@ jobs:
       - name: Prove automatiche del motore (Node)
         run: node strumenti/prove/prova_motore.js
 
-      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi; senza rete)
+      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi, pianeti; senza rete)
         run: |
           python3 strumenti/prove/prova_sonde.py
           python3 strumenti/prove/prova_missioni.py
@@ -38,6 +39,7 @@ jobs:
           python3 strumenti/prove/prova_nasa3d.py
           python3 strumenti/aggiorna_eop.py --prova
           python3 strumenti/aggiorna_asteroidi.py --prova
+          python3 strumenti/aggiorna_pianeti.py --prova
 
       - name: Installa le librerie del riferimento indipendente
         run: |
@@ -52,6 +54,11 @@ jobs:
           /tmp/venv/bin/python strumenti/validazione/rif_propagatore.py strumenti/validazione/propagatore/casi.json /tmp/rif.json --bsp /tmp/de421.bsp
           /tmp/venv/bin/python strumenti/validazione/rif_rotazione_terra.py
           node strumenti/prove/prova_motore.js --rif /tmp/rif.json
+
+      - name: Ricontrolla i file dei pianeti del laboratorio contro JPL DE440 (istanti nuovi a ogni giro)
+        run: |
+          curl -sSfL --retry 3 -o /tmp/de440.bsp https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp
+          /tmp/venv/bin/python strumenti/aggiorna_pianeti.py --verifica --bsp /tmp/de440.bsp
 
   browser:
     name: Prove nel browser
@@ -95,6 +102,10 @@ jobs:
       - name: Asteroidi nei sorvoli multipli (prova interna di Orbite e manovre, Galileo a Gaspra e Ida contro la traiettoria JPL)
         if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
         run: /tmp/venvb/bin/python strumenti/prove/prova_asteroidi.py . $SCHERMATE/asteroidi
+
+      - name: Pianeti con le effemeridi JPL DE440 (Tra pianeti, sorvolo con la data contro Horizons, date fuori, file che non arriva)
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_pianeti.py . $SCHERMATE/pianeti
 
       - name: Conserva le schermate se qualcosa non va
         if: failure()

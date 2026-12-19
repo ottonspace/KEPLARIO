@@ -302,9 +302,9 @@ Le espressioni chiuse del ciclo limite (ampiezza, periodo, consumo) sono ricavat
 | Prova | Riferimento | Risultato |
 |---|---|---|
 | GTOP «Cassini1» (ESA), vettore delle decisioni pubblicato, con le effemeridi e le costanti di GTOP | 4,9307 km/s | 4,93073 km/s (ricontrollato in Python integrando gli archi) |
-| Stesso vettore con le effemeridi di Standish della pagina | — | 6,74 km/s: il tratto Venere–Venere dura quasi due anni di Venere (Δθ = 359,99°) ed è molto sensibile alle effemeridi; la ricerca con quelle della pagina trova 5,307 km/s |
+| Stesso vettore con le effemeridi di Standish della pagina | — | 6,74 km/s: il tratto Venere–Venere dura quasi due anni di Venere (Δθ = 359,99°) ed è molto sensibile alle effemeridi; la ricerca con quelle della pagina trova 5,307 km/s (con DE440, dal 19 dic 2026: 6,69 e 5,304 km/s, § 29) |
 | Missione con due soli pianeti | «Tra pianeti» | scarto sotto 10⁻⁹ |
-| Mariner 10, date e ore NASA | quota al sorvolo di Venere 5 768 km | 5 741 km, con 3 m/s di spinta |
+| Mariner 10, date e ore NASA | quota al sorvolo di Venere 5 768 km | 5 741 km, con 3 m/s di spinta (con DE440: 5 739 km e 5,0 m/s, § 29) |
 | Equazione di Riccati (Newton–Kleinman) | scipy.linalg.solve_continuous_are | residuo 3,9·10⁻¹⁶, scarto sul guadagno 1,6·10⁻¹⁴ |
 | Assegnazione dei poli | poli chiesti | scarto 1,5·10⁻⁹ |
 | Momento totale corpo + ruote senza coppie esterne | conservazione | deriva 4,7·10⁻¹³ |
@@ -443,7 +443,8 @@ al 1972 dalla tabella di TAI − UTC dell'IERS (gli stessi valori di ERFA `eraDa
 prima del 1960 da ΔT di Espenak e Meeus; TDB − TT con la formula a due termini dell'Astronomical Almanac. Confronto con Horizons
 chiesto in UT: dal 1962 in poi TT − UTC coincide (35,724 s il 1° gennaio 1965, 69,186 s con TDB − TT nel 2032). Prima del 1962
 Horizons usa un UT1 storico che si scosta dalle tabelle di ΔT fino a 0,64 s (1955–1956), cioè fino a circa 10 km sulla posizione di
-un asteroide della fascia principale: è scritto fra i limiti della pagina.
+un asteroide della fascia principale: è scritto fra i limiti della pagina. (Superato il 19 dic 2026: ora la pagina converte come Horizons,
+con lo stesso ΔT prima del 1962 e TDB − TT a 7 termini; vedi § 29.)
 
 **Confronti nella pagina** (`selfTest`, anche nel flusso Verifica con `strumenti/prove/prova_asteroidi.py`):
 
@@ -455,7 +456,7 @@ un asteroide della fascia principale: è scritto fra i limiti della pagina.
 | Galileo, Terra–Gaspra–Terra–Ida con le ore dei massimi avvicinamenti (traiettoria della sonda −77 in Horizons): v∞ a Gaspra | velocità relativa di Galileo e Gaspra, 7,989 km/s | 7,991 km/s |
 | Stesso caso: spinta chiesta a Gaspra | sorvolo senza spinta | 0,020 km/s |
 | Stesso caso: v∞ a Ida | velocità relativa di Galileo e Ida, 12,383 km/s | 12,381 km/s |
-| Stesso caso: quota al secondo passaggio dalla Terra | 302 km nella traiettoria JPL | 232 km (effemeridi di Standish per la Terra) |
+| Stesso caso: quota al secondo passaggio dalla Terra | 302 km nella traiettoria JPL | 232 km (effemeridi di Standish per la Terra; con DE440 229 km, § 29) |
 
 Lucy fra i troiani (dal secondo passaggio dalla Terra a Orus, traiettoria prevista di Horizons): le velocità d'arrivo della pagina
 tornano con quelle relative di Horizons entro 0,003 km/s a Donaldjohanson, Polymele e Leucus e entro 0,012 km/s a Orus; a Eurybates
@@ -467,3 +468,79 @@ pericentro se r<sub>p</sub> resta sopra il minimo (0,1 raggi di quota); altrimen
 alla velocità più bassa delle due e il motore fa il resto, prima o dopo il passaggio. È una manovra che si può volare, quindi la spinta
 minima vera non è più grande. Prove: Δv = √31 km/s per 5 → 6 km/s e δ = 60°; Cerere a 100 km di quota e 5 km/s gira v∞ di 0,5017°; nessuna
 spinta per metà di quella svolta; Δv continuo dove la gravità smette di bastare.
+
+## 29. Pianeti con le effemeridi JPL DE440 (19 dic 2026)
+
+In «Tra pianeti», nel «Sorvolo di un pianeta» con la data e nella «Missione con più sorvoli» posizioni e velocità dei pianeti venivano
+dagli elementi kepleriani approssimati di Standish (tabella 1, 1800–2050, qualche primo d'arco; per la Terra il baricentro Terra–Luna).
+Ora vengono da JPL DE440 (Park e altri 2021, AJ 161, 105), preparate da `strumenti/aggiorna_pianeti.py` come polinomi di Chebyshev a
+tratti: un file per pianeta ogni 50 anni dal 1800 al 2200 (`data/pianeti/`, 64 file, 7,3 MB; la pagina scarica solo quelli che servono,
+da 28 a 131 kB compressi l'uno). Gli elementi di Standish restano per il semiasse medio (sfera d'influenza) e per le orbite disegnate.
+
+**Punti.** DE440 dà il centro di Mercurio, Venere e Terra e il baricentro dei sistemi di Marte, Giove, Saturno, Urano e Nettuno. Distanza
+baricentro–centro misurata con Horizons (2020–2026): Marte meno di 1 m, Giove fino a 220 km (2,33 m/s), Saturno 312 km (1,43 m/s), Urano
+45 km, Nettuno 74 km. La Terra di Standish era il baricentro Terra–Luna, fino a 4 941 km e 13,4 m/s dal centro della Terra.
+
+**DE440 e Horizons.** Horizons usa DE441: a 10 epoche dal 1800 al 2200, in TDB, i pianeti coincidono con DE440 entro 1 cm e la Terra
+entro 0,49 m (1800); velocità entro 0,001 mm/s.
+
+**Adattamento.** Tratti uniformi allineati all'inizio di DE440 (JD 2287184,5): 32 giorni per Mercurio e Terra, 128 per gli altri; grado da
+22 a 24. Minimi quadrati sui 3(N + 1) nodi di Chebyshev di ogni tratto; coefficienti interi in unità di 10⁻⁴ km. I tempi vanno a jplephem in
+due parti (`compute_and_differentiate(jd, jd2)`): un giorno giuliano in un solo numero si arrotonda a circa 40 µs, cioè fino a 2 m per
+Mercurio. Ogni file copre il suo mezzo secolo con 2 giorni di margine per parte. Verifica: 40 istanti sfalsati e i due estremi di ogni
+tratto, mai usati per adattare; tolleranza 10 m.
+
+| Pianeta | Tratto, grado | Verifica scritta nei file | `--verifica`: 3 200 istanti nuovi contro DE440 | `--horizons 80` (DE441, TDB) |
+|---|---|---|---|---|
+| Mercurio | 32 d, 22 | 1,59 m, 0,50 mm/s | 1,5 m | 0,9 m |
+| Venere | 128 d, 24 | 6,21 m, 0,24 mm/s | 4,9–5,3 m | 3,0 m |
+| Terra | 32 d, 23 | 4,86 m, 1,24 mm/s | 4,2–5,0 m | 4,4 m |
+| Marte | 128 d, 23 | 3,67 m, 0,17 mm/s | 3,7 m | 2,9 m |
+| Giove | 128 d, 22 | 5,12 m, 0,21 mm/s | 5,0 m | 4,5 m |
+| Saturno | 128 d, 22 | 5,16 m, 0,21 mm/s | 5,0 m | 4,8 m |
+| Urano | 128 d, 22 | 5,16 m, 0,21 mm/s | 5,1–5,2 m | 4,2 m |
+| Nettuno | 128 d, 22 | 5,15 m, 0,21 mm/s | 5,1 m | 4,4 m |
+
+Con Horizons le velocità coincidono entro 0,12 mm/s. Prova senza rete (`--prova`): un'orbita di Kepler con l'oscillazione della Luna,
+adattata e controllata come i file veri (1,1·10⁻⁶ km, 1,3·10⁻⁴ mm/s), e il controllo di tutti i file pubblicati (indice, campioni,
+continuità ai confini fra i file). Nel flusso Verifica girano a ogni modifica `--prova` e `--verifica` contro DE440 scaricato da JPL
+(istanti nuovi a ogni giro).
+
+**Tempo.** La pagina conta in UTC, JPL in TDB. La pagina converte come Horizons (manuale di Horizons, «Time scales»): dal 1962
+TDB − UTC = (TAI − UTC) + 32,184 s + (TDB − TT); prima «UT» è UT1 e TDB − UT1 = ΔT dalla curva di Stephenson, Morrison e Hohenkerk
+(2016) con l'aggiunta del 2020 (Morrison e altri 2021), senza il termine periodico TDB − TT.
+- ΔT: chiesto a Horizons ogni 5 giorni e al 1° gennaio di ogni anno dal 1800 al 1962 (`--delta-t`). È una curva a pezzi cubici con i nodi
+  al 1° gennaio del 1800, 1810, …, 1850, 1855, …, 1950, 1953, 1956 e 1959, con salti di circa 1 ms in alcuni nodi; la pagina ha gli stessi
+  29 pezzi, a 0,96 µs al massimo dai valori di Horizons. Prima la pagina usava ΔT di Espenak e Meeus, fino a 0,64 s diverso (§ 28).
+- Passaggio: Horizons conta in UT1 fino al 19 gennaio 1962 alle 12 h (JD 2437684,0); dalle 12 alle 24 tiene TAI − UTC al valore delle
+  0 h del 20, il primo giorno della sua tabella, e la pagina fa lo stesso.
+- TDB − TT: serie a 7 termini della USNO Circular 179 (eq. 2.6), entro 8 µs da Horizons dal 1962 al 2030 (la formula a 2 termini usata
+  prima per gli asteroidi: 35 µs). 8 µs per i 59 km/s di Mercurio fanno 0,5 m.
+- Dopo l'ultimo secondo intercalare (37 s dal 2017) la differenza resta costante, come in Horizons.
+
+**Confronti nella pagina** (`selfTestPl` in `selfTest`; nel flusso Verifica con `strumenti/prove/prova_asteroidi.py`):
+
+| Cosa | Riferimento | Scarto |
+|---|---|---|
+| TDB − UT1 a 6 istanti dal 1800 al 1962 | Horizons, «TDB-UT» | 1,0 µs al massimo |
+| TDB − UTC a 7 istanti dal 1962 al 2200, compreso il 19 gennaio 1962 alle 18 h | Horizons, «TDB-UT» | 2,7 µs al massimo |
+| Campioni di DE440 scritti in 18 file | DE440 | 4,4 m al massimo |
+| 11 posizioni a ore UT dal 1805 al 2200, almeno una per pianeta | Horizons, ore UT | 2,3 m al massimo (Marte, 30 dicembre 2200), velocità 0,025 mm/s |
+| Terra il 1° gennaio 2000 dal file del 1950 e da quello del 2000 | stessa DE440 | sotto 1 mm |
+
+**Esempi rimisurati con DE440** (prima con Standish → ora):
+
+| Caso | Riferimento | Prima → ora |
+|---|---|---|
+| Mars Express 2003, minimo del porkchop (finestre dell'esempio) | — | 5,6696 → 5,6675 km/s (partenza 6 giugno 08:17, arrivo 27 dicembre 17:04 UTC) |
+| GTOP Cassini1, vettore pubblicato con le effemeridi della pagina | 4,9307 km/s con quelle di GTOP | 6,74 → 6,69 km/s (5,86 più 0,83 di penalità; Δθ Venere–Venere 359,98°); GTOP si scosta da DE440 di 0,47–0,48° sulla longitudine della Terra e 0,77–0,78° su quella di Venere |
+| Ricerca nelle finestre di Cassini1 | — | 5,307 → 5,304 km/s |
+| Mariner 10, quota a Venere | NASA: 5 768 km | 5 741 → 5 739 km, spinta 5,0 m/s |
+| Galileo, Terra–Gaspra–Terra–Ida: v∞ a Gaspra, spinta a Gaspra, v∞ a Ida | traiettoria JPL: 7,989 e 12,383 km/s | 7,991, 0,020 e 12,381 km/s, invariati |
+| Galileo: quota al secondo passaggio dalla Terra | traiettoria JPL: 302 km | 232 → 229 km |
+| Lucy: v∞ d'arrivo a Donaldjohanson | Horizons: 13,3946 km/s | 13,3955 km/s |
+| Rosetta alla Terra, 4 marzo 2005, 00:00 UTC: velocità e distanza della Terra (`prova_pianeti.py`) | Horizons: 30,037949 km/s, 0,991585 UA | 30,0379 km/s, 0,9916 UA (le cifre che la pagina mostra) |
+
+`strumenti/prove/prova_pianeti.py` apre la pagina come una persona (indirizzo con i dati): Mars Express in italiano e in inglese (scarica
+solo `earth_2000` e `mars_2000`), il sorvolo di Rosetta con la data, date fuori dal 1800–2200 (messaggio, campi segnati, nessun file
+scaricato) e un file che non arriva (risposta 404 simulata: messaggio, nessun errore JavaScript).

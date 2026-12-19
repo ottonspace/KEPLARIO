@@ -99,6 +99,11 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    In data/traiettorie/ sono posizioni e velocità di Horizons ridotte ai punti necessari (tolleranza dichiarata nel LEGGIMI), con gli eventi
    (sorvoli, cattura, partenza) calcolati da quei dati; scaricate con una richiesta alla volta e una pausa di almeno un secondo.
    In data/asteroidi/ sono posizioni di Horizons ridotte a polinomi di Chebyshev (errore massimo dichiarato in ogni file, circa 0,1 km al massimo).
+ - Effemeridi dei pianeti del laboratorio (data/pianeti/): JPL DE440, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/planets/eph_export.html.
+   Citazione: Park, R.S., Folkner, W.M., Williams, J.G., Boggs, D.H. 2021, «The JPL Planetary and Lunar Ephemerides DE440 and DE441»,
+   The Astronomical Journal 161, 105. Sono posizioni e velocità di DE440 ridotte a polinomi di Chebyshev (errore massimo dichiarato in
+   ogni file, al massimo 6,21 m). La tabella di ΔT prima del 1962 nella pagina Orbite e manovre è ricavata dai valori di JPL Horizons, che
+   seguono Stephenson, F.R., Morrison, L.V., Hohenkerk, C.Y. 2016, Proc. R. Soc. A 472, 20160404, con l'aggiunta del 2020 (Morrison et al. 2021).
  - Stelle (data/stars.json): catalogo Hipparcos, ESA 1997, «The Hipparcos and Tycho Catalogues», ESA SP-1200
    (Perryman, M.A.C., et al. 1997, A&A 323, L49), limitato alla magnitudine 6.
  - Campo geomagnetico: coefficienti IGRF-14 (International Geomagnetic Reference Field, quattordicesima generazione),
