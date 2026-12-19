@@ -29,7 +29,7 @@ jobs:
       - name: Prove automatiche del motore (Node)
         run: node strumenti/prove/prova_motore.js
 
-      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra; senza rete)
+      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi; senza rete)
         run: |
           python3 strumenti/prove/prova_sonde.py
           python3 strumenti/prove/prova_missioni.py
@@ -37,6 +37,7 @@ jobs:
           python3 strumenti/prove/prova_scoperta.py
           python3 strumenti/prove/prova_nasa3d.py
           python3 strumenti/aggiorna_eop.py --prova
+          python3 strumenti/aggiorna_asteroidi.py --prova
 
       - name: Installa le librerie del riferimento indipendente
         run: |
@@ -90,6 +91,10 @@ jobs:
       - name: Disturbi ricalcolati a parte (IGRF con ppigrf, ombra, atmosfera)
         if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
         run: /tmp/venvb/bin/python strumenti/prove/prova_disturbi.py . $SCHERMATE/disturbi
+
+      - name: Asteroidi nei sorvoli multipli (prova interna di Orbite e manovre, Galileo a Gaspra e Ida contro la traiettoria JPL)
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_asteroidi.py . $SCHERMATE/asteroidi
 
       - name: Conserva le schermate se qualcosa non va
         if: failure()

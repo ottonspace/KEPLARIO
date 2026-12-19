@@ -91,7 +91,10 @@ for s in S.SONDE:
         scala = vecchia['a'] if vecchia['type'] == 'fit' else math.sqrt(sum(x * x for x in a))   # orbiter: rispetto al semiasse
         peggio = max(peggio, math.dist(a, b) / scala); n += 1
         t += 0.37
-    stato = 'ok' if peggio < (S.TOLL_FIT if s['tipo'] == 'fit' else 0.5 if s.get('cattura') else 5e-3) else 'DIVERSA'      # il modello pubblicato ha salti ai sorvoli: lì lo scarto è atteso
+    # soglia: per gli orbiter e per i tratti attorno alla Terra (TESS) quella con cui lo strumento adatta i campioni,
+    # in frazioni del semiasse (TOLL_FIT) o della distanza (TOLL_PIANETA); con i sorvoli il modello pubblicato ha salti e lì lo scarto è atteso
+    soglia = S.TOLL_FIT if s['tipo'] == 'fit' else 0.5 if s.get('cattura') else S.TOLL_PIANETA if s.get('c') == 'earth' else 5e-3
+    stato = 'ok' if peggio < soglia else 'DIVERSA'
     print('2. %-8s %s · scarto relativo dal modello pubblicato %.1e su %d istanti · %s' % (s['id'], stato, peggio, n, nota))
     assert stato == 'ok', s['id']
 

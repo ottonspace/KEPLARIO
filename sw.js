@@ -5,6 +5,8 @@
    - Dati che cambiano (data/active.txt, meta.json, missioni.json, probes.json, lanci.json, meteo_spaziale.json, sonde_storie.json, gcat.json, eop.json,
      traiettorie/ e l'elenco dei modelli modelli/indice.json): prima la rete, la copia locale se la rete manca. Si copiano tutti
      all'installazione, così dalla seconda apertura in poi anche senza rete non manca niente di ciò che la pagina chiede all'avvio.
+   - Effemeridi degli asteroidi (data/asteroidi/): anche loro prima la rete; l'indice si copia all'installazione, i file degli
+     asteroidi (da 110 a 420 kB l'uno) al primo uso nel laboratorio.
    - Tutto il resto (librerie, caratteri, texture, stelle, icone): subito la copia locale,
      che viene poi rinfrescata in sottofondo per l'apertura successiva. I modelli 3D (modelli/) si copiano
      al primo uso: senza rete si vedono quelli già aperti almeno una volta.
@@ -31,9 +33,9 @@ const FISSI = [
   'data/gravita_terra.json', 'data/gravita_luna.json', 'data/gravita_marte.json', 'data/gravita_venere.json',
 ];
 const VARIABILI = ['data/meta.json', 'data/active.txt', 'data/missioni.json', 'data/probes.json', 'data/lanci.json', 'data/meteo_spaziale.json',
-  'data/sonde_storie.json', 'data/gcat.json', 'data/eop.json', 'data/traiettorie/indice.json', 'modelli/indice.json'];
+  'data/sonde_storie.json', 'data/gcat.json', 'data/eop.json', 'data/traiettorie/indice.json', 'modelli/indice.json', 'data/asteroidi/indice.json'];
 // Le traiettorie reali delle sonde (data/traiettorie/<ID>.json, circa 0,9 MB in tutto) si rigenerano ogni tanto: anche loro prima la rete.
-const eVariabile = rel => VARIABILI.includes(rel) || /^data\/traiettorie\/[A-Za-z0-9_-]+\.json$/.test(rel);
+const eVariabile = rel => VARIABILI.includes(rel) || /^data\/(traiettorie|asteroidi)\/[A-Za-z0-9_-]+\.json$/.test(rel);
 
 const chiave = url => { const u = new URL(url); return u.origin + u.pathname; };   // senza ?query e #frammento
 
