@@ -70,12 +70,16 @@ try:
         mancano = [i for i in indice if 'a-' + i not in menu]
         assert not mancano, ('asteroidi dell\'indice che mancano nel menu', mancano)
         risultati = {}
+        # la pagina ricalcola 160 ms dopo la scelta (K.live) e poi scarica il file: fino ad allora resta il risultato
+        # dell'asteroide di prima, quindi si aspetta la riga «<nome> · sorvolo 1» o un messaggio che nomina proprio questo asteroide
         for i in indice:
             pg.select_option('#mgp2', 'a-' + i)
-            pg.wait_for_function("/Δv|svolta|gravità/.test(document.getElementById('mmsg').innerText + document.getElementById('mgtab').innerText) "
-                                 "&& !/Carico le effemeridi/.test(document.getElementById('mmsg').innerText)")
-            testo = pg.evaluate("document.getElementById('mgtab').innerText")
-            risultati[i] = 'tabella' if re.search(r'sorvolo 1', testo) else pg.evaluate("document.getElementById('mmsg').innerText")[:120]
+            risultati[i] = pg.wait_for_function("""k => {
+                const nome = mgName(k), tab = document.getElementById('mgtab').innerText, msg = document.getElementById('mmsg').innerText;
+                if (/Carico le effemeridi|Loading the JPL/.test(msg)) return false;
+                if (tab.includes(nome + ' · ') && /sorvolo 1|flyby 1/.test(tab)) return 'tabella';
+                return msg.includes(nome) ? msg.slice(0, 120) : false;
+            }""", arg='a-' + i).json_value()
         R['asteroidi nel menu'] = len(menu)
         R['asteroidi provati come sorvolo'] = risultati
         senza = {k: v for k, v in risultati.items() if v != 'tabella'}
