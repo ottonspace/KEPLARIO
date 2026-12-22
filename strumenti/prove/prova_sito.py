@@ -70,6 +70,14 @@ try:
         mancanti = [f for f in ('/index.html', '/data/active.txt', '/data/probes.json', '/data/gcat.json', '/data/eop.json', '/modelli/indice.json',
                                 '/data/traiettorie/indice.json', '/vendor/three.min.js', '/tex/day.jpg') if f not in esito['copie_locali']]
         assert not mancanti, ('mancano nella copia locale', mancanti)
+        # i percorsi veri delle sonde si caricano e si copiano subito, tranne i file oltre 500 kB: quelli quando si sceglie la loro sonda
+        sonde = json.loads((SITO / 'data' / 'traiettorie' / 'indice.json').read_text(encoding='utf-8'))['sonde']
+        copiate = {pathlib.PurePosixPath(f).stem for f in esito['copie_locali'] if f.startswith('/data/traiettorie/')} - {'indice'}
+        pesanti = sorted((i for i, s in sonde.items() if s['kb'] > 500), key=lambda i: sonde[i]['kb'])
+        assert copiate == set(sonde) - set(pesanti), ('percorsi delle sonde nella copia locale: mancano o non dovevano esserci', sorted(copiate ^ (set(sonde) - set(pesanti))))
+        if pesanti:
+            s = sonde[pesanti[0]]; page.evaluate('t=>atlante.setTime(t)', ((s['da'] + s['a']) / 2 - 2440587.5) * 864e5)
+            with page.expect_response(lambda r: r.url.endswith(f'/data/traiettorie/{pesanti[0]}.json') and r.ok, timeout=TEMPO_MAX_MS): page.evaluate('i=>atlante.probe(i)', pesanti[0])
         # installabilità (protocollo di Chrome)
         cdp = ctx.new_cdp_session(page)
         man = cdp.send('Page.getAppManifest')

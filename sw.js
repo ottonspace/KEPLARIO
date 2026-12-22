@@ -34,7 +34,7 @@ const FISSI = [
 ];
 const VARIABILI = ['data/meta.json', 'data/active.txt', 'data/missioni.json', 'data/probes.json', 'data/lanci.json', 'data/meteo_spaziale.json',
   'data/sonde_storie.json', 'data/gcat.json', 'data/eop.json', 'data/traiettorie/indice.json', 'modelli/indice.json', 'data/asteroidi/indice.json'];
-// Le traiettorie reali delle sonde (data/traiettorie/<ID>.json, circa 0,9 MB in tutto) si rigenerano ogni tanto: anche loro prima la rete.
+// Le traiettorie reali delle sonde (data/traiettorie/<ID>.json) si rigenerano ogni tanto: anche loro prima la rete.
 const eVariabile = rel => VARIABILI.includes(rel) || /^data\/(traiettorie|asteroidi)\/[A-Za-z0-9_-]+\.json$/.test(rel);
 
 const chiave = url => { const u = new URL(url); return u.origin + u.pathname; };   // senza ?query e #frammento
@@ -56,10 +56,12 @@ self.addEventListener('install', ev => {
       const url = new URL(rel, BASE).href;
       try { const r = await fetch(url, { cache: 'no-cache' }); if (r.status === 200) await cache.put(chiave(url), r); } catch (e) {}
     }));
-    // Traiettorie reali: i file elencati nell'indice si copiano subito, così il Cielo mostra i percorsi veri anche senza rete.
+    // Traiettorie reali: i file elencati nell'indice si copiano subito (circa 3 MB), così il Cielo mostra i percorsi veri anche senza rete.
+    // Quelli oltre 500 kB (migliaia di orbite attorno alla Luna) si copiano quando si sceglie la sonda, come nella pagina (TRJ_KB).
     try {
       const ind = await cache.match(chiave(new URL('data/traiettorie/indice.json', BASE).href));
-      const ids = ind ? Object.keys((await ind.json()).sonde || {}).filter(id => /^[A-Za-z0-9_-]+$/.test(id)) : [];
+      const sonde = ind ? (await ind.json()).sonde || {} : {};
+      const ids = Object.keys(sonde).filter(id => /^[A-Za-z0-9_-]+$/.test(id) && !(sonde[id].kb > 500));
       await Promise.all(ids.map(async id => {
         const url = new URL('data/traiettorie/' + id + '.json', BASE).href;
         try { const r = await fetch(url, { cache: 'no-cache' }); if (r.status === 200) await cache.put(chiave(url), r); } catch (e) {}

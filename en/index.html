@@ -3941,6 +3941,7 @@ function probeState(p,jd){
    1 km of the full ephemeris: between two points the position is that curve. Where a file covers the simulated instant, the probe takes its position,
    velocity and osculating conic from it; elsewhere the earlier models (JPL elements, fits, Lagrange geometry) stay in charge. */
 const TRJ={by:{},ids:null,off:false};   // off: tests only, back to the earlier models
+const TRJ_KB=500;   // a file above this size is not loaded at start (Chandrayaan-1 9 MB, Kaguya/Ouna 2 MB: more than all the others together); same limit in sw.js
 const BEN={sun:'Sun',mercury:'Mercury',venus:'Venus',earth:'Earth',moon:'Moon',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune',io:'Io',europa:'Europa',ganymede:'Ganymede',callisto:'Callisto'};
 const bnm=k=>LANG==='en'?(BEN[k]||k):(BODY[k]?BODY[k].name:k);
 function realAt(p,jt){ if(TRJ.off||p.type==='des'||p.type==='eph') return null; const e=TRJ.by[p.id]; if(!e||e.st!==1) return null; for(const f of e.ph) if(jt>=f.da&&jt<=f.a) return f; return null; }
@@ -3991,7 +3992,8 @@ function trjChanged(e){ e.paths=null; e.evs=null; rpKey=''; lastOrb=0; trAt=0; n
 // index first, then the files, a few at a time so that they do not compete with the catalogue
 function trjStart(){
   fetch('data/traiettorie/indice.json').then(r=>{ if(!r.ok) throw new Error('indice'); return r.json(); }).then(j=>{ if(!j||!j.sonde) throw new Error('indice');
-    TRJ.ids=new Set(Object.keys(j.sonde).filter(id=>/^[A-Za-z0-9]+$/.test(id)&&probeById[id])); const ids=[...TRJ.ids]; let k=0;
+    TRJ.ids=new Set(Object.keys(j.sonde).filter(id=>/^[A-Za-z0-9]+$/.test(id)&&probeById[id])); let k=0;
+    const ids=[...TRJ.ids].filter(id=>!(j.sonde[id].kb>TRJ_KB));   // the heavy ones (thousands of orbits about the Moon) wait until their probe is chosen: trjWant
     const next=()=>{ while(k<ids.length){ const e=trjLoad(ids[k++]); if(e.p) return e.p.then(next,next); } };
     for(let i=0;i<3;i++) next(); }).catch(()=>{});
   storieLoad(); }
