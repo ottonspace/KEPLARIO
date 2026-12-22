@@ -5125,6 +5125,7 @@ function updateHover(){
   const t=$('tip'); if(!sameSel(o,hoverO)){ hoverO=o; t.innerHTML=o.t==='sat'?esc(sats[o.i].name)+'<small>'+REG[sats[o.i].regime].k+'</small>':esc(o.p.name)+'<small>sonda</small>'; t.hidden=false; canvas.style.cursor='pointer'; }
   t.style.transform='translate('+Math.min(hoverXY[0]+14,view.clientWidth-t.offsetWidth-8)+'px,'+Math.max(4,hoverXY[1]-28)+'px)';
 }
+let insetBox=null;   // where the attitude box is in this frame, frame included: left, top, right, bottom. A name over it would look like part of the drawing
 function place(el,v,dx,dy,occ){
   tmpV.copy(v); if(occ&&behindCentre(tmpV)){ el.style.visibility='hidden'; return null; } tmpV.project(camera);
   if(!(tmpV.z<1&&Math.abs(tmpV.x)<1.02&&Math.abs(tmpV.y)<1.02)){ el.style.visibility='hidden'; return null; }
@@ -5132,8 +5133,9 @@ function place(el,v,dx,dy,occ){
   const padL=(!mqPhone.matches&&!app.classList.contains('intro'))?(parseFloat(getComputedStyle(app).getPropertyValue('--lw'))||292):0;
   const padR=(!mqPhone.matches&&!app.classList.contains('intro')&&app.classList.contains('has-sel'))?(parseFloat(getComputedStyle(app).getPropertyValue('--rw'))||352):0;
   if(el._wt!==el.textContent||!el._w){ const w=el.offsetWidth; if(w){ el._wt=el.textContent; el._w=w; } }   // width measured again only when the text changes
-  let lx=x+dx; if(dx>=0&&el._w&&lx+el._w>W-padR-6&&x-dx-el._w>=padL+6) lx=x-dx-el._w;   // past the right edge: on the other side of the point
-  if(lx<padL+6||lx>W-padR-38||ly<topMin||ly>view.clientHeight-18){ el.style.visibility='hidden'; return null; }
+  const q=insetBox&&ly+22>insetBox[1]&&ly<insetBox[3]?insetBox:null, edge=q&&x<q[0]?q[0]:W-padR;   // next to the attitude box, the box is the edge
+  let lx=x+dx; if(dx>=0&&el._w&&lx+el._w>edge-6&&x-dx-el._w>=padL+6) lx=x-dx-el._w;   // past the right edge: on the other side of the point
+  if(lx<padL+6||lx>W-padR-38||ly<topMin||ly>view.clientHeight-18||(q&&lx<q[2]&&lx+(el._w||40)>q[0])){ el.style.visibility='hidden'; return null; }
   el.style.visibility=''; el.style.transform='translate('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px)'; return [x,y,lx,ly];   // [x,y] = projected point for parent distance; [lx,ly] = actual label corner for clash boxes
 }
 const bodyLabs={};
@@ -5342,9 +5344,10 @@ function updateInset(){
 function renderInset(){
   const box=$('inset'), hide=!sel||!att.ready||selPre()||!$('chkInset').checked||nearOn||app.classList.contains('intro');
   box.hidden=false; box.classList.toggle('off',hide);
-  if(hide) return;
+  insetBox=null; if(hide) return;
   const s=box.clientWidth, x=box.offsetLeft+box.clientLeft, y=view.clientHeight-box.offsetTop-box.clientTop-s;   // exactly inside the frame, also while it slides
   if(!s) return;
+  insetBox=[x-2,view.clientHeight-y-s-2,x+s+2,view.clientHeight-y+2];
   updateInset(); fadeModel(1);
   renderer.autoClear=false; renderer.setScissorTest(true); renderer.setViewport(x,y,s,s); renderer.setScissor(x,y,s,s); renderer.clear(true,true,true); renderer.render(insetScene,insetCam);
   renderer.setScissorTest(false); renderer.setViewport(0,0,view.clientWidth,view.clientHeight); renderer.autoClear=true;

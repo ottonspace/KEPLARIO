@@ -30,6 +30,10 @@ ORLO = '''async b=>{ const i=new Image(); i.src='data:image/png;base64,'+b; awai
   const g=k.getContext('2d'); g.drawImage(i,0,0); const d=g.getImageData(0,0,W,H).data, u=(x,y)=>{ const q=4*(y*W+x); return d[q]+d[q+1]+d[q+2]; };
   const r=n=>[...Array(n).keys()]; return [r(W).map(x=>u(x,0)),r(H).map(y=>u(W-1,y)),r(W).map(x=>u(x,H-1)),r(H).map(y=>u(0,y))].map(a=>Math.max(...a)); }'''
 
+# i nomi della vista grande (corpi, sonde, oggetto scelto, assi) che si vedono sopra il riquadro
+SOPRA = '''()=>{ const b=document.getElementById('inset').getBoundingClientRect(), visto=e=>{ const s=getComputedStyle(e); return !e.hidden&&s.visibility!=='hidden'&&+s.opacity>0.05; };
+  return [...document.querySelectorAll('#labels>*,.tag')].filter(visto).filter(e=>{ const r=e.getBoundingClientRect(); return r.width&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top; }).map(e=>e.textContent); }'''
+
 
 try:
     with sync_playwright() as pw:
@@ -91,6 +95,13 @@ try:
         R['orlo del riquadro sul telefono, punto più chiaro per lato'] = orlo = tel.evaluate(ORLO, base64.b64encode(tel.screenshot(
             clip={'x': b['x'] + 1, 'y': b['y'] + 1, 'width': b['width'] - 2, 'height': b['height'] - 2})).decode())
         assert max(orlo) <= 12, 'lungo la cornice del riquadro dell\'assetto si vede la scena dietro (%s)' % orlo
+        # nessun nome della vista grande finisce sopra il riquadro, da qualunque lato si guardi
+        tel.evaluate('atlante.select(25544)'); time.sleep(1.5); sopra = []
+        for k in range(8):
+            tel.mouse.move(120, 200); tel.mouse.down(); tel.mouse.move(160, 206 if k % 2 else 194, steps=2); tel.mouse.up(); time.sleep(0.25)
+            sopra += tel.evaluate(SOPRA)
+        R['nomi sopra il riquadro in otto viste'] = sopra
+        assert not sopra, 'nomi della vista grande sopra il riquadro dell\'assetto: %s' % sopra
         R['modelli caricati'] = ev('atlante.near.loaded'); R['richieste esterne'] = sorted(set(esterni))
         br.close()
 finally:
