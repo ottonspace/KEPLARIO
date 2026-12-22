@@ -544,7 +544,9 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 /* barre e scheda: comandi come testo; quello attivo ha la riga ciano sotto, come le schede */
 .datawrap>.sk,#btnNow,.nav .sk,.d-actions .sk{background:none;border-color:transparent}
 .nav .sk{color:var(--tx2)}
-@media (hover:hover){.datawrap>.sk:hover,#btnNow:hover,.nav .sk:hover,.d-actions .sk:hover{border-color:transparent;background:var(--pn2);color:var(--tx)}.vis .sk+.sk:hover{border-left-color:var(--ln)}}
+@media (hover:hover){.datawrap>.sk:hover,#btnNow:hover,.nav .sk:hover,.d-actions .sk:hover{border-color:transparent;background:var(--pn2);color:var(--tx)}.vis .sk+.sk:hover{border-left-color:var(--ln)}
+/* la vista scelta si vede accesa anche finché il mouse resta sopra al tasto: il suo fondo sta dietro, e quello del passaggio lo coprirebbe */
+.vis .sk[aria-pressed="true"]:hover{background:none}}
 .vis .sk+.sk{border-left-color:var(--ln)}
 .datawrap>.sk[aria-pressed="true"],.datawrap>.sk[aria-expanded="true"]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
 /* dove se ne sceglie uno fra tanti (viste, sezioni, pagine, pianeti) il segno della scelta è un pezzo a parte, che scorre dal vecchio al nuovo */

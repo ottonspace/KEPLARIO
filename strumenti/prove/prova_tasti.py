@@ -7,8 +7,9 @@ Per ogni tasto controlla che:
 - mentre premi sia acceso lui e nessun altro, e che si spenga quando lo lasci;
 - il tocco arrivi proprio a lui, anche premuto sul bordo (mentre premi il tasto si stringe e potrebbe sfuggire da sotto il dito);
 - dopo il tocco gli altri tasti siano rimasti dov'erano: niente deve spostarsi sotto il dito.
-Nella scheda controlla poi che sia accesa una vista per volta (Vicino, Segui, Vista Terra) e quella giusta, che la conferma di «Link»
-compaia e sparisca, che un dito che scivola via non faccia scattare il tasto e che solo «Laboratorio» porti a un'altra pagina.
+Nella scheda controlla poi che sia accesa una vista per volta (Vicino, Segui, Vista Terra) e quella giusta, al computer anche con il
+mouse ancora sopra al tasto; che la conferma di «Link» compaia e sparisca, che un dito che scivola via non faccia scattare il tasto e
+che solo «Laboratorio» porti a un'altra pagina.
 Gli schermi hanno i bordi di un iPhone (barra di stato e barra in basso), a schermo pieno e con l'altezza più corta che iOS 26 dà alle
 app installate; in più un telefono stretto, l'iPhone più piccolo in inglese e il computer."""
 import pathlib, sys
@@ -163,6 +164,11 @@ def scheda(br, nome, w, h, sopra, sotto, lingua, dito):
             if page.evaluate(VISTE) != [VISTA[sel]]:
                 ko.append(f'{chi}: vista accesa {page.evaluate(VISTE)}')
             page.wait_for_timeout(300)
+            if not dito:   # al computer il mouse resta sopra al tasto: la vista scelta si deve vedere accesa come quando lo porti via
+                col_mouse = t(sel).screenshot(animations='disabled')
+                page.locator('#detail .dhead').hover(); page.wait_for_timeout(100)
+                if t(sel).screenshot(animations='disabled') != col_mouse:
+                    ko.append(f'{chi}: con il mouse ancora sopra non si vede acceso')
         if sel == '#btnLink':
             conferma(page, '.d-msg', '#btnLink', gruppo, prima, ko)
 
