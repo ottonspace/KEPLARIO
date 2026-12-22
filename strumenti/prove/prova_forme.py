@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prova delle forme reali: avvicina la camera a più veicoli e controlla che il modello 3D venga caricato e disegnato, e che nel
-riquadro dell'assetto ci sia ancora quando la camera si è allontanata e si distingua anche quando il satellite è nell'ombra della Terra.
+riquadro dell'assetto ci sia ancora quando la camera si è allontanata e si distingua da ogni lato, anche nell'ombra della Terra.
 Uso: python3 strumenti/prove/prova_forme.py . /tmp/schermate      (serve Playwright)"""
 import base64, json, sys, time, pathlib
 from playwright.sync_api import sync_playwright
@@ -60,14 +60,21 @@ try:
         for _ in range(40): pg.mouse.wheel(0, -300); time.sleep(0.03)
         pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); R['dopo la rotella avanti'] = ev('atlante.near.on')
         pg.click('#btnBody'); pg.wait_for_function('!atlante.near.on', timeout=TEMPO_MAX_MS); R['tornando alla vista del pianeta'] = ev('atlante.near.on')
-        # nell'ombra della Terra il Sole non illumina il veicolo, ma il riquadro serve a leggerne l'assetto: si deve distinguere dal fondo nero.
-        # Hubble ci passa a ogni giro (95 minuti); con la luce di prima quasi tutti i suoi punti restavano sotto 60 su 765 e il riquadro sembrava vuoto
-        ev('atlante.select(20580)'); time.sleep(1)
-        for _ in range(30):
-            if ev('atlante.env.ecl'): break
-            ev('atlante.setTime(atlante.sup.simMs + 4 * 60e3)'); time.sleep(0.4)
-        assert ev('atlante.env.ecl'), 'Hubble non entra mai nell\'ombra della Terra'
-        time.sleep(1); R['riquadro nell\'ombra della Terra, % ben visibile'] = pieno = riquadro_pieno(pg, 90)
+        # il riquadro serve a leggere l'assetto, quindi il veicolo si deve distinguere dal fondo nero anche quando il Sole gli sta dietro e quando è
+        # nell'ombra della Terra. Hubble è scuro e nell'ombra ci passa a ogni giro (95 minuti); con la luce di una volta quasi tutti i suoi punti
+        # restavano sotto 60 su 765 e il riquadro sembrava vuoto
+        def hubble(ombra):
+            for _ in range(30):
+                if ev('atlante.env.ecl') == ombra: return
+                ev('atlante.setTime(atlante.sup.simMs + 4 * 60e3)'); time.sleep(0.4)
+            raise AssertionError('Hubble non è mai %s dell\'ombra della Terra' % ('dentro' if ombra else 'fuori'))
+        ev('atlante.select(20580)'); time.sleep(1); hubble(False); giro = []
+        for _ in range(6):      # un giro completo intorno al veicolo, trascinando la vista
+            time.sleep(0.8); giro.append(riquadro_pieno(pg, 60))
+            pg.mouse.move(400, 520); pg.mouse.down(); pg.mouse.move(480, 520, steps=3); pg.mouse.move(560, 520, steps=3); pg.mouse.up()
+        R['riquadro al Sole girando intorno a Hubble, % ben visibile'] = giro
+        assert min(giro) >= 2, 'da un lato il veicolo non si distingue nel riquadro dell\'assetto (%s%%)' % giro
+        hubble(True); time.sleep(1); R['riquadro nell\'ombra della Terra, % ben visibile'] = pieno = riquadro_pieno(pg, 90)
         assert pieno >= 2, 'nell\'ombra della Terra il veicolo non si distingue nel riquadro dell\'assetto (%s%%)' % pieno
         R['modelli caricati'] = ev('atlante.near.loaded'); R['richieste esterne'] = sorted(set(esterni))
         br.close()
