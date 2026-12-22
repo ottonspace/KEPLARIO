@@ -2,7 +2,7 @@
 // (z = dimensione maggiore, dove stanno le ali; y = intermedia; x = minore), centra, alleggerisce, e scrive un .glb.
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, weld, simplify, quantize, textureCompress, cloneDocument } from '@gltf-transform/functions';
+import { dedup, prune, weld, simplify, simplifyPrimitive, quantize, textureCompress, cloneDocument } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import draco3d from 'draco3d';
 import sharp from 'sharp';
@@ -13,6 +13,8 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 await MeshoptSimplifier.ready;
 const solo = process.argv[5] ? process.argv[5].split(',') : null, tutte = JSON.parse(fs.readFileSync(ELENCO, 'utf8')), voci = solo ? Object.fromEntries(Object.entries(tutte).filter(([k]) => solo.includes(k))) : tutte;
 let esito = {}; try { esito = JSON.parse(fs.readFileSync(`${A}/esito.json`, 'utf8')); } catch (e) {}
+// come simplify(), ma lascia intere le mesh elencate in "intere" (ali sottili fatte di celle: semplificandole restano dei vuoti)
+const semplifica = (opz, intere) => !intere ? simplify(opz) : doc => { for (const m of doc.getRoot().listMeshes()) if (!intere.includes(m.getName())) for (const p of m.listPrimitives()) { simplifyPrimitive(p, opz); if (!p.getIndices().getCount()) p.dispose(); } };
 const tris = root => { let t = 0; for (const m of root.listMeshes()) for (const p of m.listPrimitives()) { const i = p.getIndices(); t += (i ? i.getCount() : p.getAttribute('POSITION').getCount()) / 3; } return Math.round(t); };
 for (const [chiave, v] of Object.entries(voci)) {
   try {
@@ -37,7 +39,7 @@ for (const [chiave, v] of Object.entries(voci)) {
       const A0 = sovrapposizioni(doc), soglia = Math.max(1e-3 * A0.area, 1e-4);
       let err = v.err || 0.003, ok = null;
       for (let k = 0; k < 4 && !ok; k++, err /= 2) {
-        const cp = cloneDocument(doc); await cp.transform(simplify({ simplifier: MeshoptSimplifier, ratio: v.tri / prima, error: err }));
+        const cp = cloneDocument(doc); await cp.transform(semplifica({ simplifier: MeshoptSimplifier, ratio: v.tri / prima, error: err }, v.intere));
         const A1 = sovrapposizioni(cp), cresce = A1.tot - A0.tot;
         if (cresce <= soglia) ok = { cp, err }; else console.log(chiave.padEnd(10), `errore ${err}: facce sovrapposte da ${A0.tot.toFixed(2)} a ${A1.tot.toFixed(2)} (soglia +${soglia.toFixed(2)}), riprovo`);
       }

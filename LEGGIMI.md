@@ -86,7 +86,7 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 
 | Dato | File | Fonte | Chi lo aggiorna |
 | --- | --- | --- | --- |
-| Satelliti terrestri | `data/active.txt`, `data/meta.json` | CelesTrak, con una copia su GitHub come riserva | `strumenti/aggiorna_tle.py`, ogni giorno |
+| Satelliti terrestri | `data/active.txt`, `data/meta.json` | CelesTrak, con una copia su GitHub come riserva (i satelliti con numero da 100 000 in su, che la copia non ha, restano quelli del catalogo precedente) | `strumenti/aggiorna_tle.py`, ogni giorno |
 | Data e sito reali dei lanci | `data/lanci.json` | catalogo SATCAT di CelesTrak | `strumenti/aggiorna_tle.py`, ogni giorno |
 | Tipo di missione dei satelliti | `data/missioni.json` | gruppi GP di CelesTrak, più i nomi delle costellazioni | `strumenti/aggiorna_missioni.py`, ogni giorno |
 | Sonde oltre l'orbita terrestre | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno |
@@ -106,6 +106,7 @@ Gli strumenti si possono lanciare anche a mano, dalla cartella del sito:
 
 ```
 python3 strumenti/aggiorna_tle.py
+python3 strumenti/prove/prova_catalogo.py      # prova senza rete
 python3 strumenti/aggiorna_missioni.py         # serve data/active.txt; con --prova non scrive nulla
 python3 strumenti/aggiorna_sonde.py            # tutte le sonde, circa due minuti
 python3 strumenti/aggiorna_sonde.py --solo MRO,JUNO --prova
@@ -309,12 +310,14 @@ python3 strumenti/prove/prova_migliorie.py . /tmp/schermate # pagina Percorso, c
 python3 strumenti/prove/prova_disturbi.py . /tmp/schermate  # disturbi ricalcolati a parte, IGRF, ombra, lancio reale (servono anche numpy e ppigrf)
 python3 strumenti/prove/prova_forme.py . /tmp/schermate     # forme reali: camera vicina a più veicoli (serve Playwright)
 python3 strumenti/prove/prova_elementi.py                   # elementi orbitali, posizione a terra e rotazione della Terra (UT1, polo) contro python-sgp4 e un calcolo da capo (servono Playwright e sgp4)
+python3 strumenti/prove/prova_laboratorio.py . /tmp/schermate # ogni scheda del Laboratorio su computer e telefono, stile comune (serve Playwright)
+python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
 ```
 
 Il flusso **Verifica dei modelli** (`.github/workflows/verifica.yml`) esegue `prova_motore.js` a ogni modifica e ogni lunedì,
 e in più ricalcola il riferimento indipendente in Python (SHTOOLS, ERFA, effemeridi JPL DE421, SciPy) per confrontarlo con
-il motore della pagina. Nello stesso flusso, in parallelo, le cinque prove nel browser qui sopra aprono il sito in Chromium:
+il motore della pagina. Nello stesso flusso, in parallelo, le prove nel browser qui sopra aprono il sito in Chromium:
 falliscono anche quando la pagina ha un errore JavaScript, quando un file del sito manca o quando senza rete manca qualcosa
 (`osserva` e `fine` in `strumenti/prove/comune.py`); se qualcosa non va, il flusso conserva le schermate per 14 giorni.
 Anche il flusso di pubblicazione esegue `prova_motore.js`: se una prova non passa, il sito non viene

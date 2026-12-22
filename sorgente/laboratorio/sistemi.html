@@ -49,7 +49,25 @@
 .bt .x:hover{color:var(--cy);border-color:var(--ln2)}
 .bt .wx{width:34px;padding-right:0}
 .bt .w1{width:80px}.bt .w2{width:74px}.bt .w3{width:90px}.bt .w4{width:60px}
+/* nomi delle voci: vanno a capo, così sul telefono si leggono interi; la copia invisibile del testo (::after) dà l'altezza */
+.bt .nm{display:grid;align-content:center;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);padding:4px 7px;cursor:text}
+.bt .nm:focus-within{border-color:var(--cy)}
+.bt .nm::after,.bt .nm textarea{grid-area:1/1;min-width:0;font:inherit;font-size:13px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.bt .nm::after{content:attr(data-v) ' ';visibility:hidden}
+.bt .nm textarea{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--tx);resize:none;overflow:hidden;outline:none}
+@media (max-width:760px){.bt .nm{min-height:44px;padding:3px 6px}.bt .x{height:44px}}
 @media (max-width:520px){.bt .hm{display:none}.bt .w1{width:70px}.bt .w2{width:66px}.bt .w4{width:54px}}
+@media (max-width:430px){   /* il nome sopra, i numeri sotto: per le manovre (quattro colonne) su ogni telefono */
+  #t-dv,#t-dv thead,#t-dv tbody{display:block}#t-dv th.hm,#t-dv td.hm{display:none}
+  #t-dv tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 34px;align-items:end;border-bottom:1px solid var(--ln)}
+  #t-dv th,#t-dv td{width:auto;border:0}#t-dv tr > :first-child{grid-column:1/-1;padding-right:0}
+}
+@media (max-width:360px){   /* telefoni stretti: anche per le altre tabelle */
+  .bt,.bt thead,.bt tbody{display:block}.bt th.hm,.bt td.hm{display:none}
+  .bt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 34px;align-items:end;border-bottom:1px solid var(--ln)}
+  #t-mass tr{grid-template-columns:repeat(2,minmax(0,1fr)) 34px}
+  .bt th,.bt td{width:auto!important;border:0}.bt tr > :first-child{grid-column:1/-1;padding-right:0}
+}
 .mbar svg{display:block;width:100%;height:auto;overflow:visible}
 .mbar text{font-family:var(--num);font-size:12px;fill:var(--tx3)}
 .leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 22px;margin:10px 0 0;padding:0;list-style:none;font-size:13px}
@@ -761,7 +779,7 @@ const FM = ['n', 'm', 'k'], FD = ['n', 'dv', 'x', 'k'], FP = ['n', 'p', 'd', 'e'
 const blank = k => k === 'mass' ? { n: '', m: '', k: '20' } : k === 'dv' ? { n: '', dv: '', x: '1', k: '5' } : { n: '', p: '', d: '', e: '' };
 const ser = (a, f) => a.map(r => f.map(k => String(r[k] == null ? '' : r[k]).replace(/[~*]/g, '-')).join('*')).join('~');
 const des = (s, f) => s.split('~').map(x => { const p = x.split('*'), r = {}; f.forEach((k, j) => { r[k] = p[j] || ''; }); return r; });
-const inp = (i, f, v, cls, lab, ph) => '<input class="' + cls + '" data-i="' + i + '" data-f="' + f + '" value="' + K.esc(v == null ? '' : v) + '" aria-label="' + K.esc(lab) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + (cls === 'n' ? ' inputmode="decimal"' : '') + '>';
+const inp = (i, f, v, cls, lab, ph) => cls === 't' ? '<label class="nm" data-v="' + K.esc(v == null ? '' : v) + '"><textarea rows="1" spellcheck="false" data-i="' + i + '" data-f="' + f + '" aria-label="' + K.esc(lab) + '" placeholder="' + ph + '">' + K.esc(v == null ? '' : v) + '</textarea></label>' : '<input class="' + cls + '" data-i="' + i + '" data-f="' + f + '" value="' + K.esc(v == null ? '' : v) + '" aria-label="' + K.esc(lab) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + (cls === 'n' ? ' inputmode="decimal"' : '') + '>';
 const sel = (i, f, v, opts, lab) => '<select data-i="' + i + '" data-f="' + f + '" aria-label="' + K.esc(lab) + '">' + opts.map(o => '<option value="' + o + '"' + (o === v ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
 const xb = (k, i) => '<button class="x" type="button" data-del="' + k + '" data-i="' + i + '" title="' + t('Togli la riga', 'Remove the row') + '" aria-label="' + t('Togli la riga ', 'Remove row ') + (i + 1) + '">×</button>';
 function renderTables() {
@@ -772,8 +790,11 @@ function renderTables() {
 const ARR = { mass: () => MASS, dv: () => DV, pw: () => PW };
 [['t-mass', 'mass'], ['t-dv', 'dv'], ['t-pw', 'pw']].forEach(([id, k]) => {
   const tb = $(id).tBodies[0];
-  const on = e => { const el = e.target, a = ARR[k](), r = a[+el.dataset.i]; if (!r || !el.dataset.f) return; r[el.dataset.f] = el.value; };
+  const on = e => { const el = e.target, a = ARR[k](), r = a[+el.dataset.i]; if (!r || !el.dataset.f) return;
+    if (el.tagName === 'TEXTAREA') { if (/[\r\n]/.test(el.value)) el.value = el.value.replace(/\s*[\r\n]+\s*/g, ' '); el.parentNode.dataset.v = el.value; }
+    r[el.dataset.f] = el.value; };
   tb.addEventListener('input', on); tb.addEventListener('change', on);
+  tb.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'TEXTAREA') e.preventDefault(); });   // il nome resta su una riga di testo
   tb.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const a = ARR[k](); a.splice(+b.dataset.i, 1); if (!a.length) a.push(blank(k)); renderTables(); run(); });
 });
 const PAL = ['#35d4f2', '#cfe3f5', '#a995ff', '#1aa9c7', '#8fb2cc', '#7d68e0', '#86e6f8', '#e9f2fb', '#cbbfff', '#127f96', '#6c8aa3', '#5e4bb8'];

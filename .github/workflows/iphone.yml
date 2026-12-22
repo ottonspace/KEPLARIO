@@ -1,10 +1,15 @@
-# Prova di Keplario su un iPhone simulato, installato sulla schermata Home e toccato come da una persona.
+# Prova di Keplario su un iPhone simulato: installato sulla schermata Home e toccato come da una persona.
+# Si avvia a mano dalla scheda Actions; dura circa venti minuti.
 name: Prova su iPhone
 
 on:
   push:
     branches-ignore: [main]
   workflow_dispatch:
+    inputs:
+      prima:
+        description: Commit da provare come confronto (facoltativo)
+        default: ''
 
 permissions:
   contents: read
@@ -13,7 +18,7 @@ jobs:
   iphone:
     name: iOS ${{ matrix.ios }}
     runs-on: ${{ matrix.macchina }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -23,19 +28,21 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/${{ matrix.xcode }}.app/Contents/Developer
       HOMEBREW_NO_AUTO_UPDATE: "1"
+      PRIMA: ${{ inputs.prima || '751f9d1dd54ae0bcd4bb34ce3e7d9936444f6f8f' }}
     steps:
       - uses: actions/checkout@v7
       - name: Prepara le versioni da provare
         run: |
-          mkdir -p /tmp/iphone /tmp/prima /tmp/dopo
-          git fetch -q --depth 1 origin 751f9d1dd54ae0bcd4bb34ce3e7d9936444f6f8f
-          git archive FETCH_HEAD | tar -x -C /tmp/prima
-          git archive HEAD | tar -x -C /tmp/dopo
+          mkdir -p /tmp/iphone /tmp/prima /tmp/nuova
           S=strumenti/prove/iphone/server.py
-          python3 $S /tmp/prima 8901 /tmp/iphone/registro-Prima.txt Prima &
-          python3 $S /tmp/dopo 8902 /tmp/iphone/registro-Dopo.txt Dopo black-translucent &
-          python3 $S /tmp/dopo 8903 /tmp/iphone/registro-Nuova.txt Nuova &
-          sleep 1; for p in 8901 8902 8903; do curl -sI http://localhost:$p/index.html | head -1; done
+          git archive HEAD | tar -x -C /tmp/nuova
+          python3 $S /tmp/nuova 8902 /tmp/iphone/registro-Icona.txt Icona black-translucent &
+          python3 $S /tmp/nuova 8903 /tmp/iphone/registro-Nuova.txt Nuova &
+          if [ -n "$PRIMA" ]; then
+            git fetch -q --depth 1 origin "$PRIMA"; git archive FETCH_HEAD | tar -x -C /tmp/prima
+            python3 $S /tmp/prima 8901 /tmp/iphone/registro-Prima.txt Prima &
+          fi
+          sleep 1; curl -sI http://localhost:8902/index.html | head -1
       - name: Accende l'iPhone
         run: |
           xcodebuild -version; xcrun simctl list runtimes
@@ -48,13 +55,14 @@ jobs:
           cd strumenti/prove/iphone && xcodegen generate
           xcodebuild build-for-testing -project ProvaIPhone.xcodeproj -scheme ProvaIPhone -destination "id=$ID" -derivedDataPath /tmp/dd -quiet
       - name: Tocca
+        timeout-minutes: 40
         run: |
+          set -o pipefail
           cd strumenti/prove/iphone
-          export TEST_RUNNER_CARTELLA=/tmp/iphone
-          xcodebuild test-without-building -project ProvaIPhone.xcodeproj -scheme ProvaIPhone -destination "id=$ID" -derivedDataPath /tmp/dd 2>&1 | grep -v "^    t = \|nw_endpoint\|nw_connection" | tail -500
+          export TEST_RUNNER_CARTELLA=/tmp/iphone TEST_RUNNER_PRIMA="$PRIMA"
+          xcodebuild test-without-building -project ProvaIPhone.xcodeproj -scheme ProvaIPhone -destination "id=$ID" -derivedDataPath /tmp/dd 2>&1 | grep --line-buffered "@@\|error:\|Test Case\|Executed\|\*\* TEST"
       - name: Registro e schermate
         if: always()
         run: |
-          for n in Prima Dopo Nuova; do echo "=== REGISTRO $n"; cat /tmp/iphone/registro-$n.txt; done
-          echo "=== WEBCLIP"; for f in ~/Library/Developer/CoreSimulator/Devices/$ID/data/Library/WebClips/*/Info.plist; do echo "$f"; plutil -p "$f" | cut -c1-300; done || true
+          for f in /tmp/iphone/registro-*.txt; do echo "=== REGISTRO $(basename "$f" .txt | cut -d- -f2)"; cat "$f"; done
           cd /tmp/iphone; for f in *.png; do sips -s format jpeg -s formatOptions 45 --resampleWidth 393 "$f" --out "${f%.png}.jpg" >/dev/null; echo "=== FOTO ${f%.png}"; base64 -b 4000 -i "${f%.png}.jpg"; echo "=== FINE"; done

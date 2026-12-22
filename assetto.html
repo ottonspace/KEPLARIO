@@ -225,8 +225,8 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
   .lab .kb-tm{order:-1;margin:-4px 0 18px!important}
   .kb-dock:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--pn);border-top:1px solid var(--ln2);padding-bottom:env(safe-area-inset-bottom,0px)}
   .kb-dock button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:46px;padding:0 18px;background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;text-align:left;cursor:pointer}
-  .kb-dock .k{display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap}
-  .kb-dock .k span{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.7}
+  .kb-dock .k{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
+  .kb-dock .k span{min-width:0;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}   /* i nomi lunghi vanno su due righe */
   .kb-dock .k b{flex:none;font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:400;color:var(--gr)}
   .kb-dock .k b small{color:var(--tx3);font-size:12px;margin-left:4px}
   .kb-dock .k.am span,.kb-dock .k.am b{color:var(--am)}
@@ -237,6 +237,18 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 @media (max-width:900px) and (max-height:480px){   /* telefono di traverso: troppo basso per tenere ferma la vista */
   .lab .kb-live{position:relative}
   .lab .view.kb-live{height:max(220px,78vh)!important}
+}
+
+/* telefoni stretti: numeri lunghi, unità e nomi dei menu si leggono interi */
+@media (max-width:420px){.f > .u{font-size:12px}}
+@media (max-width:360px){
+  .f input,.f select,.mx input{font-size:12px}
+  .mx{gap:4px}
+  main .f input:not([type=range]):not([type=checkbox]):not([type=radio]){padding-left:4px;padding-right:4px}
+  main .mx input:not([type=range]):not([type=checkbox]):not([type=radio]){padding-left:2px;padding-right:2px}
+  .kb-dock .k span{font-size:12px;line-height:1.25;-webkit-line-clamp:3}
+  .f.nou:has(select){grid-template-columns:minmax(0,1fr);gap:4px}
+  .tbl th,.tbl td{padding-right:5px}
 }
 
 /* sul telefono tutto quello che si tocca è alto almeno 44 px, come nel Cielo */
@@ -296,6 +308,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .stlib svg text{font-family:var(--ui);font-size:12px;fill:var(--tx2)}
 #v-yoyo,#v-damp{aspect-ratio:auto;height:clamp(300px,46vw,440px)}
 .f.nou.cmw{grid-template-columns:minmax(0,1fr) minmax(0,212px)}
+@media (max-width:420px){.f.nou.cmw:has(select){grid-template-columns:minmax(0,1fr);gap:4px}}   /* il nome del sensore si legge intero */
 p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale per i messaggi K.msg(…, 'info') */
 </style>
 <style>
@@ -579,7 +592,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         <h2 data-en="Measured directions">Direzioni misurate</h2>
         <p class="why" data-en="Each sensor gives a direction in the body; the page knows the same direction in the reference frame. You need at least two that are not parallel. Empty weight: 1/σ², the best choice.">Ogni sensore dà una direzione nel corpo; la pagina conosce la stessa direzione nel riferimento. Ne servono almeno due non parallele. Peso vuoto: 1/σ², la scelta migliore.</p>
         <div class="dtm" id="dtm1">
-          <div class="f nou cmw"><label for="dts1" data-en="Direction 1">Direzione 1</label><select id="dts1"><option value="" data-en="none">nessuna</option><option value="sun" data-en="Sun · fine Sun sensor">Sole · sensore solare fine</option><option value="sunc" data-en="Sun · coarse Sun sensor">Sole · sensore solare grossolano</option><option value="mag" data-en="Magnetic field (dipole) · magnetometer">Campo magnetico (dipolo) · magnetometro</option><option value="magd" data-en="Magnetic field, given direction · magnetometer">Campo magnetico, direzione data · magnetometro</option><option value="nad" data-en="Nadir · horizon sensor">Nadir · sensore d'orizzonte</option><option value="star" data-en="Star · star tracker">Stella · sensore stellare</option></select></div>
+          <div class="f nou cmw"><label for="dts1" data-en="Direction 1">Direzione 1</label><select id="dts1"><option value="" data-en="none">nessuna</option><option value="sun" data-en="Sun · fine Sun sensor">Sole · sensore solare fine</option><option value="sunc" data-en="Sun · coarse Sun sensor">Sole · sensore solare grossolano</option><option value="mag" data-en="Field (dipole) · magnetometer">Campo (dipolo) · magnetometro</option><option value="magd" data-en="Magnetic field, given direction · magnetometer">Campo magnetico, direzione data · magnetometro</option><option value="nad" data-en="Nadir · horizon sensor">Nadir · sensore d'orizzonte</option><option value="star" data-en="Star · star tracker">Stella · sensore stellare</option></select></div>
           <div class="f nou cmw" id="dtsr1" hidden><label for="dtst1" data-en="Star">Stella</label><select id="dtst1"></select></div>
           <div class="f" id="dtar1" hidden><label for="dta1" data-en="Right ascension α">Ascensione retta α</label><input id="dta1" inputmode="decimal"><span class="u">°</span></div>
           <div class="f" id="dtdr1" hidden><label for="dtd1" data-en="Declination δ">Declinazione δ</label><input id="dtd1" inputmode="decimal"><span class="u">°</span></div>
@@ -588,7 +601,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
           <p class="hint" id="dth1" hidden></p>
         </div>
         <div class="dtm" id="dtm2">
-          <div class="f nou cmw"><label for="dts2" data-en="Direction 2">Direzione 2</label><select id="dts2"><option value="" data-en="none">nessuna</option><option value="sun" data-en="Sun · fine Sun sensor">Sole · sensore solare fine</option><option value="sunc" data-en="Sun · coarse Sun sensor">Sole · sensore solare grossolano</option><option value="mag" data-en="Magnetic field (dipole) · magnetometer">Campo magnetico (dipolo) · magnetometro</option><option value="magd" data-en="Magnetic field, given direction · magnetometer">Campo magnetico, direzione data · magnetometro</option><option value="nad" data-en="Nadir · horizon sensor">Nadir · sensore d'orizzonte</option><option value="star" data-en="Star · star tracker">Stella · sensore stellare</option></select></div>
+          <div class="f nou cmw"><label for="dts2" data-en="Direction 2">Direzione 2</label><select id="dts2"><option value="" data-en="none">nessuna</option><option value="sun" data-en="Sun · fine Sun sensor">Sole · sensore solare fine</option><option value="sunc" data-en="Sun · coarse Sun sensor">Sole · sensore solare grossolano</option><option value="mag" data-en="Field (dipole) · magnetometer">Campo (dipolo) · magnetometro</option><option value="magd" data-en="Magnetic field, given direction · magnetometer">Campo magnetico, direzione data · magnetometro</option><option value="nad" data-en="Nadir · horizon sensor">Nadir · sensore d'orizzonte</option><option value="star" data-en="Star · star tracker">Stella · sensore stellare</option></select></div>
           <div class="f nou cmw" id="dtsr2" hidden><label for="dtst2" data-en="Star">Stella</label><select id="dtst2"></select></div>
           <div class="f" id="dtar2" hidden><label for="dta2" data-en="Right ascension α">Ascensione retta α</label><input id="dta2" inputmode="decimal"><span class="u">°</span></div>
           <div class="f" id="dtdr2" hidden><label for="dtd2" data-en="Declination δ">Declinazione δ</label><input id="dtd2" inputmode="decimal"><span class="u">°</span></div>
@@ -597,7 +610,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
           <p class="hint" id="dth2" hidden></p>
         </div>
         <div class="dtm" id="dtm3">
-          <div class="f nou cmw"><label for="dts3" data-en="Direction 3">Direzione 3</label><select id="dts3"><option value="" data-en="none">nessuna</option><option value="sun" data-en="Sun · fine Sun sensor">Sole · sensore solare fine</option><option value="sunc" data-en="Sun · coarse Sun sensor">Sole · sensore solare grossolano</option><option value="mag" data-en="Magnetic field (dipole) · magnetometer">Campo magnetico (dipolo) · magnetometro</option><option value="magd" data-en="Magnetic field, given direction · magnetometer">Campo magnetico, direzione data · magnetometro</option><option value="nad" data-en="Nadir · horizon sensor">Nadir · sensore d'orizzonte</option><option value="star" data-en="Star · star tracker">Stella · sensore stellare</option></select></div>
+          <div class="f nou cmw"><label for="dts3" data-en="Direction 3">Direzione 3</label><select id="dts3"><option value="" data-en="none">nessuna</option><option value="sun" data-en="Sun · fine Sun sensor">Sole · sensore solare fine</option><option value="sunc" data-en="Sun · coarse Sun sensor">Sole · sensore solare grossolano</option><option value="mag" data-en="Field (dipole) · magnetometer">Campo (dipolo) · magnetometro</option><option value="magd" data-en="Magnetic field, given direction · magnetometer">Campo magnetico, direzione data · magnetometro</option><option value="nad" data-en="Nadir · horizon sensor">Nadir · sensore d'orizzonte</option><option value="star" data-en="Star · star tracker">Stella · sensore stellare</option></select></div>
           <div class="f nou cmw" id="dtsr3" hidden><label for="dtst3" data-en="Star">Stella</label><select id="dtst3"></select></div>
           <div class="f" id="dtar3" hidden><label for="dta3" data-en="Right ascension α">Ascensione retta α</label><input id="dta3" inputmode="decimal"><span class="u">°</span></div>
           <div class="f" id="dtdr3" hidden><label for="dtd3" data-en="Declination δ">Declinazione δ</label><input id="dtd3" inputmode="decimal"><span class="u">°</span></div>
@@ -606,7 +619,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
           <p class="hint" id="dth3" hidden></p>
         </div>
         <div class="dtm" id="dtm4">
-          <div class="f nou cmw"><label for="dts4" data-en="Direction 4">Direzione 4</label><select id="dts4"><option value="" data-en="none">nessuna</option><option value="sun" data-en="Sun · fine Sun sensor">Sole · sensore solare fine</option><option value="sunc" data-en="Sun · coarse Sun sensor">Sole · sensore solare grossolano</option><option value="mag" data-en="Magnetic field (dipole) · magnetometer">Campo magnetico (dipolo) · magnetometro</option><option value="magd" data-en="Magnetic field, given direction · magnetometer">Campo magnetico, direzione data · magnetometro</option><option value="nad" data-en="Nadir · horizon sensor">Nadir · sensore d'orizzonte</option><option value="star" data-en="Star · star tracker">Stella · sensore stellare</option></select></div>
+          <div class="f nou cmw"><label for="dts4" data-en="Direction 4">Direzione 4</label><select id="dts4"><option value="" data-en="none">nessuna</option><option value="sun" data-en="Sun · fine Sun sensor">Sole · sensore solare fine</option><option value="sunc" data-en="Sun · coarse Sun sensor">Sole · sensore solare grossolano</option><option value="mag" data-en="Field (dipole) · magnetometer">Campo (dipolo) · magnetometro</option><option value="magd" data-en="Magnetic field, given direction · magnetometer">Campo magnetico, direzione data · magnetometro</option><option value="nad" data-en="Nadir · horizon sensor">Nadir · sensore d'orizzonte</option><option value="star" data-en="Star · star tracker">Stella · sensore stellare</option></select></div>
           <div class="f nou cmw" id="dtsr4" hidden><label for="dtst4" data-en="Star">Stella</label><select id="dtst4"></select></div>
           <div class="f" id="dtar4" hidden><label for="dta4" data-en="Right ascension α">Ascensione retta α</label><input id="dta4" inputmode="decimal"><span class="u">°</span></div>
           <div class="f" id="dtdr4" hidden><label for="dtd4" data-en="Declination δ">Declinazione δ</label><input id="dtd4" inputmode="decimal"><span class="u">°</span></div>
