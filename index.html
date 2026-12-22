@@ -34,18 +34,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Keplario">
+<script>if(navigator.standalone)document.documentElement.classList.add('installata')</script>
 <style>
 /* Regole di base che il visualizzatore integrato aggiunge da solo e su cui la pagina conta. */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{background:#000;scroll-padding-top:env(safe-area-inset-top,0px)}
-/* App installata su iPhone senza tasto Home: iOS chiede 34 px liberi in fondo, ma la linea per tornare alla Home ne occupa 13 e le barre di iOS
-   arrivano a una ventina dal bordo. Con 34 la barra dei pianeti lasciava sotto di sé una fascia vuota. Solo iOS: altrove può esserci una barra vera. */
-@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:root{padding-bottom:min(20px,env(safe-area-inset-bottom,0px))}}}
-/* App installata su iPhone (iOS 26 e 27): con la barra di stato sopra la pagina, iOS dà alla pagina un'altezza più corta dello
-   schermo, quanto la barra di stato, e la allunga di colpo al primo trascinamento: resta una fascia nera in fondo e i comandi si
-   spostano sotto il dito (WebKit 301108). Se il documento è alto quanto lo schermo, l'altezza è giusta fin dall'inizio e non cambia.
-   Dove la barra di stato non copre la pagina, il margine vale zero e la regola non fa niente. */
-@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
+/* App installata su iPhone o iPad, riconosciuta dallo script qui sopra: display-mode:standalone non basta, vale solo se iOS ha letto il manifesto
+   quando si è messa l'icona. Due regole:
+   - in fondo iOS chiede 34 px liberi, ma la linea per tornare alla Home ne occupa 13 e le barre di iOS arrivano a una ventina dal bordo: con 34
+     la barra dei pianeti lasciava sotto di sé una fascia vuota;
+   - se la barra di stato sta sopra la pagina, iOS 26 e 27 le danno un'altezza più corta dello schermo, quanto la barra di stato, e la allungano di
+     colpo al primo trascinamento: resta una fascia nera in fondo e i comandi si spostano sotto il dito (WebKit 301108). Se il documento è alto quanto
+     lo schermo, l'altezza è giusta fin dall'inizio e non cambia. Dove la barra di stato non copre la pagina, il margine vale zero e non cambia niente. */
+html.installata{padding-bottom:min(20px,env(safe-area-inset-bottom,0px));min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
 body{margin:0;padding:0}
 img{max-width:100%}
 [hidden]:not([hidden=until-found i]){display:none!important}
@@ -3939,6 +3940,7 @@ function probeState(p,jd){
    1 km of the full ephemeris: between two points the position is that curve. Where a file covers the simulated instant, the probe takes its position,
    velocity and osculating conic from it; elsewhere the earlier models (JPL elements, fits, Lagrange geometry) stay in charge. */
 const TRJ={by:{},ids:null,off:false};   // off: tests only, back to the earlier models
+const TRJ_KB=500;   // a file above this size is not loaded at start (Chandrayaan-1 9 MB, Kaguya/Ouna 2 MB: more than all the others together); same limit in sw.js
 const BEN={sun:'Sun',mercury:'Mercury',venus:'Venus',earth:'Earth',moon:'Moon',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune',io:'Io',europa:'Europa',ganymede:'Ganymede',callisto:'Callisto'};
 const bnm=k=>LANG==='en'?(BEN[k]||k):(BODY[k]?BODY[k].name:k);
 function realAt(p,jt){ if(TRJ.off||p.type==='des'||p.type==='eph') return null; const e=TRJ.by[p.id]; if(!e||e.st!==1) return null; for(const f of e.ph) if(jt>=f.da&&jt<=f.a) return f; return null; }
@@ -3989,7 +3991,8 @@ function trjChanged(e){ e.paths=null; e.evs=null; rpKey=''; lastOrb=0; trAt=0; n
 // index first, then the files, a few at a time so that they do not compete with the catalogue
 function trjStart(){
   fetch('data/traiettorie/indice.json').then(r=>{ if(!r.ok) throw new Error('indice'); return r.json(); }).then(j=>{ if(!j||!j.sonde) throw new Error('indice');
-    TRJ.ids=new Set(Object.keys(j.sonde).filter(id=>/^[A-Za-z0-9]+$/.test(id)&&probeById[id])); const ids=[...TRJ.ids]; let k=0;
+    TRJ.ids=new Set(Object.keys(j.sonde).filter(id=>/^[A-Za-z0-9]+$/.test(id)&&probeById[id])); let k=0;
+    const ids=[...TRJ.ids].filter(id=>!(j.sonde[id].kb>TRJ_KB));   // the heavy ones (thousands of orbits about the Moon) wait until their probe is chosen: trjWant
     const next=()=>{ while(k<ids.length){ const e=trjLoad(ids[k++]); if(e.p) return e.p.then(next,next); } };
     for(let i=0;i<3;i++) next(); }).catch(()=>{});
   storieLoad(); }

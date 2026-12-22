@@ -61,66 +61,61 @@ jobs:
           curl -sSfL --retry 3 -o /tmp/de440.bsp https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp
           /tmp/venv/bin/python strumenti/aggiorna_pianeti.py --verifica --bsp /tmp/de440.bsp
 
+  # Ogni prova ha la sua macchina: girano tutte insieme e il tempo è quello della più lunga (circa 8 minuti invece di 22). Se una fallisce le altre
+  # finiscono lo stesso, e si può rifare solo quella. Ognuna avvia da sé un server locale del sito e blocca ogni indirizzo esterno (CelesTrak compreso).
   browser:
-    name: Prove nel browser
+    name: ${{ matrix.nome }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    env:
-      SCHERMATE: /tmp/schermate
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: Sito autonomo (senza rete, installabile, telefono)
+            prova: prova_sito
+            argomenti: . /tmp/schermate
+          - nome: Elementi orbitali e rotazione della Terra (contro python-sgp4)
+            prova: prova_elementi
+          - nome: Forme reali dei veicoli e riquadro dell'assetto
+            prova: prova_forme
+            argomenti: . /tmp/schermate
+          - nome: Percorso, manovre e controllo d'assetto
+            prova: prova_migliorie
+            argomenti: . /tmp/schermate
+          - nome: Disturbi (campo magnetico contro ppigrf, ombra, atmosfera)
+            prova: prova_disturbi
+            argomenti: . /tmp/schermate
+          - nome: Asteroidi nei sorvoli multipli (Galileo contro la traiettoria JPL)
+            prova: prova_asteroidi
+            argomenti: . /tmp/schermate
+          - nome: Pianeti con le effemeridi JPL DE440 (contro Horizons)
+            prova: prova_pianeti
+            argomenti: . /tmp/schermate
+          - nome: Laboratorio su computer e telefono
+            prova: prova_laboratorio
+            argomenti: . /tmp/schermate
+          - nome: Tasti premuti con il dito e con il mouse
+            prova: prova_tasti
+            argomenti: .
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7
 
       - name: Installa Chromium e le librerie delle prove (Playwright, python-sgp4, NumPy, ppigrf)
-        id: installa
+        timeout-minutes: 5            # di solito mezzo minuto; se la rete della macchina si blocca, meglio saperlo subito
         run: |
           python3 -m venv /tmp/venvb
           /tmp/venvb/bin/pip install --quiet playwright==1.63.0 sgp4 numpy ppigrf
           /tmp/venvb/bin/python -m playwright install --with-deps chromium
 
-      # Ogni prova avvia da sé un server locale del sito e blocca ogni indirizzo esterno (CelesTrak compreso).
-      # Le prove girano tutte anche se una fallisce, così il riepilogo le mostra insieme.
-      - name: Sito autonomo (service worker, apertura senza rete, installabilità, telefono)
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_sito.py . $SCHERMATE/sito
-
-      - name: Elementi orbitali, posizione a terra e rotazione della Terra (UT1, polo) contro python-sgp4 e un calcolo da capo
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_elementi.py
-
-      - name: Forme reali dei veicoli nella vista ravvicinata
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_forme.py . $SCHERMATE/forme
-
-      - name: Percorso, manovre e controllo d'assetto
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_migliorie.py . $SCHERMATE/migliorie
-
-      - name: Disturbi ricalcolati a parte (IGRF con ppigrf, ombra, atmosfera)
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_disturbi.py . $SCHERMATE/disturbi
-
-      - name: Asteroidi nei sorvoli multipli (prova interna di Orbite e manovre, Galileo a Gaspra e Ida contro la traiettoria JPL)
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_asteroidi.py . $SCHERMATE/asteroidi
-
-      - name: Pianeti con le effemeridi JPL DE440 (Tra pianeti, sorvolo con la data contro Horizons, date fuori, file che non arriva)
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_pianeti.py . $SCHERMATE/pianeti
-
-      - name: Laboratorio su computer e telefono (vista ferma in cima, comandi da 44 px) e stile comune con il Cielo
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_laboratorio.py . $SCHERMATE/laboratorio
-
-      - name: Tasti della scheda e del Laboratorio, premuti con il dito e con il mouse (luce, bersaglio, niente che si sposta)
-        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
-        run: /tmp/venvb/bin/python strumenti/prove/prova_tasti.py .
+      - name: Prova
+        run: /tmp/venvb/bin/python strumenti/prove/${{ matrix.prova }}.py ${{ matrix.argomenti }}
 
       - name: Conserva le schermate se qualcosa non va
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: schermate-prove-browser
+          name: schermate-${{ matrix.prova }}
           path: /tmp/schermate
           retention-days: 14
           if-no-files-found: ignore

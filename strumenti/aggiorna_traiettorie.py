@@ -32,8 +32,10 @@ Metodo, in breve:
 Uso:   python3 strumenti/aggiorna_traiettorie.py              (dalla cartella del sito)
        python3 strumenti/aggiorna_traiettorie.py --solo BEPI,VGR1 --prova
        python3 strumenti/aggiorna_traiettorie.py --in-linea https://utente.github.io/atlante
-Con --in-linea si riprendono i file del sito già pubblicato se più recenti di quelli nella cartella.
-Un file più giovane di 7 giorni non si rifà (la storia non cambia, solo la parte prevista), salvo --forza.
+Con --in-linea si riprendono i file del sito già pubblicato se più recenti di quelli nella cartella; con --solo-ripresa ci si ferma lì,
+senza chiedere nulla a Horizons (lo fa il flusso di pubblicazione quando cambia solo il sito: così la modifica è in linea in pochi minuti).
+Un file più giovane di 7 giorni non si rifà (la storia non cambia, solo la parte prevista), e nemmeno quello di una missione già
+finita quando è stato fatto, salvo --forza.
 Con --cache CARTELLA le risposte di Horizons si salvano lì e, se ci sono già, non si scaricano di nuovo.
 Il file nuovo sostituisce il vecchio solo se supera i controlli (formato, ricostruzione dei campioni, eventi plausibili).
 Serve solo Python 3, senza librerie aggiuntive. Esce con 0 se almeno un file è valido o recente, con 1 se non ne risulta nessuno.
@@ -89,6 +91,9 @@ FINE_VIAGGIO_L = {'WIND': (2004, 7, 31)}
 # migliaia di km) e l'8 dicembre la posizione è a 3.395 km dal centro della Terra, sotto la superficie. Dal 14 dicembre alle 15 TDB
 # i passi di 10 minuti tornano coerenti entro 1 km.
 INIZIO_DATI = {'LPF': (2015, 12, 14, 15.0)}
+# Lo stesso in fondo: SLIM gira attorno alla Luna dal 25 dicembre 2023, ma dalle 00:00 del 26 dicembre alle 00:00 del 9 gennaio 2024 Horizons la
+# dà vicino alla Terra, a 390 000 km dalla Luna. La fase si ferma prima, dopo due orbite attorno alla Luna.
+FINE_DATI = {'SLIM': (2023, 12, 25, 23.5)}
 # Velocità oltre la quale un punto di una fase attorno a un pianeta o alla Luna non è un moto possibile: quella di fuga più
 # un eccesso iperbolico di 50 km/s (le sonde reali restano sotto i 20 km/s). Le fasi attorno al Sole non hanno questo controllo:
 # vicino a un pianeta la velocità eliocentrica supera di molto quella di fuga dal Sole a quella distanza (Giove, Juno).
@@ -1030,8 +1035,9 @@ def costruisci_fasi_corpo(hz, cmd, bersagli, cov_a, cov_b, log=print):
 
 
 def decima_fasi(fasi, fattore):
-    """Punti tenuti di ogni fase con la tolleranza moltiplicata per `fattore`. Aggiunge a ogni fase 'punti', 'kb' e 'confronti'
-    (per ogni evento: istante, distanza dall'evento in km, distanza ricavata dai punti della fase in km o None)."""
+    """Punti tenuti di ogni fase con la tolleranza moltiplicata per `fattore`, senza quelli che non sono un moto possibile. Aggiunge a ogni
+    fase 'punti', 'kb' e 'confronti' (per ogni evento: istante, distanza dall'evento in km, distanza ricavata dai punti della fase in km o
+    None). Una fase a cui restano meno di due punti non c'è."""
     out = []
     for f in fasi:
         toll = [fattore * t for t in f['toll']]
@@ -1039,7 +1045,9 @@ def decima_fasi(fasi, fattore):
         peggio, _ = scarto_massimo(f['righe'], tenuti, toll)
         if peggio > 1 + 1e-9:
             raise RuntimeError('la fase attorno a %s supera la tolleranza (%.3f)' % (f['corpo'], peggio))
-        punti = [f['righe'][i] for i in tenuti]
+        punti, _ = togli_impossibili([f['righe'][i] for i in tenuti], f['corpo'])
+        if len(punti) < 2:
+            continue
         confronti = [(tp, rp, pericentro_fase(punti, tp) if tipo == 'sorvolo' else None, tipo) for tp, rp, vp, tipo in f['eventi']]
         out.append(dict(f, punti=punti, kb=len(impacchetta(punti)) / 1024, confronti=confronti))
     return out
@@ -1058,6 +1066,8 @@ def elabora(hz, s, adesso, tabelle, log=print):
     if sigla in INIZIO_DATI:
         t_a = max(t_a, jd_da_minuto(minuto(S.jd_di(*INIZIO_DATI[sigla]))))
     t_b_cov = jd_da_minuto(minuto(cov_b))
+    if sigla in FINE_DATI:
+        t_b_cov = min(t_b_cov, jd_da_minuto(minuto(S.jd_di(*FINE_DATI[sigla]))))
     if s.get('fine'):
         y_f, m_f, d_f = (int(x) for x in s['fine'].split('-'))
         jd_f = S.jd_di(y_f, m_f, d_f) + 1.0
@@ -1132,13 +1142,14 @@ def elabora(hz, s, adesso, tabelle, log=print):
         elif e['tipo'] == 'cattura' and cat:
             bersagli.append((e['corpo'], e['jd'], cat['rp'], cat['vp'], 'cattura'))
     fasi_c = costruisci_fasi_corpo(hz, cmd, bersagli, punti[0][0], punti[-1][0], log)
-    for x in fasi_c:
-        x['punti'] = togli_impossibili(x['punti'], x['corpo'])[0]
     fattore_c = 1
     for fattore_c in FATTORI_TOLL:
         fasi_d = decima_fasi(fasi_c, fattore_c)
         if kb + sum(x['kb'] for x in fasi_d) <= KB_SONDA_MAX:
             break
+    else:                                                  # pesa la fase principale (TESS): le altre restano alla tolleranza piena, se no i pericentri non tornano
+        fattore_c = 1
+        fasi_d = decima_fasi(fasi_c, fattore_c)
     for x in fasi_d:
         for tp, rp, dmin, tipo in x['confronti']:
             log('    fase %-8s %s -> %s  %d punti  %.1f KB  %s' % (x['corpo'], S.testo_data(x['da']), S.testo_data(x['a']), len(x['punti']), x['kb'],
@@ -1240,6 +1251,7 @@ def main(argv=None):
     ap.add_argument('--prova', action='store_true', help='calcola e stampa, ma non scrive nulla')
     ap.add_argument('--forza', action='store_true', help='rifà anche i file più giovani di 7 giorni')
     ap.add_argument('--in-linea', default='', metavar='INDIRIZZO', help='indirizzo del sito già pubblicato, da cui riprendere i file se più recenti')
+    ap.add_argument('--solo-ripresa', action='store_true', help='con --in-linea: tiene i file del sito già pubblicato e non chiede nulla a Horizons')
     ap.add_argument('--cache', default='', metavar='CARTELLA', help='salva qui le risposte di Horizons e le riusa se già presenti')
     ap.add_argument('--minuti', type=float, default=0, help='tempo massimo: oltre, non comincia altre sonde (0 = senza limite)')
     ap.add_argument('--pulisci', action='store_true', help='toglie dai file esistenti i punti che non sono un moto possibile, senza chiedere nulla a Horizons')
@@ -1270,11 +1282,16 @@ def main(argv=None):
     adesso = datetime.datetime.now(datetime.timezone.utc)
     if arg.in_linea and not arg.prova:
         riprendi(arg.in_linea, cartella, [s['id'] for s in sonde])
+    if arg.solo_ripresa:
+        ind = scrivi_indice(cartella, adesso) if cartella.exists() else {}
+        print('Nessuna richiesta a Horizons. Indice: %d sonde, %.0f KB in tutto' % (len(ind), sum(v['kb'] for v in ind.values())))
+        return 0 if ind else 1
     da_fare = []
     for s in sonde:
         d = leggi_file(cartella / (s['id'] + '.json'))
-        if d and not controlla_documento(d) and eta_giorni(d, adesso) < ETA_MASSIMA_GIORNI and not arg.forza and not arg.prova:
-            print('%-8s file di %.1f giorni fa: lo tengo' % (s['id'], eta_giorni(d, adesso)))
+        finita = bool(d and s.get('fine')) and str(d.get('generato', ''))[:10] > s['fine']       # file fatto a missione finita: i dati non cambiano più
+        if d and not controlla_documento(d) and (finita or eta_giorni(d, adesso) < ETA_MASSIMA_GIORNI) and not arg.forza and not arg.prova:
+            print('%-8s %s: lo tengo' % (s['id'], 'file completo, missione finita' if finita else 'file di %.1f giorni fa' % eta_giorni(d, adesso)))
         else:
             da_fare.append(s)
     # prima le sonde appena scoperte, poi quelle senza file, poi le altre dalla più vecchia:
@@ -1284,6 +1301,12 @@ def main(argv=None):
     if arg.minuti:
         hz.scadenza = inizio + arg.minuti * 60             # anche una sonda lunga si ferma qui: il passo del flusso non scade più
     riuscite, fallite, validi = 0, 0, len(sonde) - len(da_fare)
+    if arg.minuti:
+        # solo per sapere che date copre, ogni sonda costa tre richieste: si comincia da quelle che ci stanno, al più due al minuto
+        quante = max(1, int(arg.minuti * 2))
+        if len(da_fare) > quante:
+            print('Al prossimo giro: ' + ' '.join(s['id'] for s in da_fare[quante:]))
+            da_fare = da_fare[:quante]
     if da_fare:
         cop = {}
         for s in da_fare:
@@ -1292,20 +1315,22 @@ def main(argv=None):
                 if s.get('fine'):
                     y_f, m_f, d_f = (int(x) for x in s['fine'].split('-'))
                     cb_c = min(cb_c, S.jd_di(y_f, m_f, d_f) + 1.0)
+                if s['tipo'] != 'L' and s.get('c') == 'earth' and s['id'] not in CATTURA and cb_c - ca_c > GIORNI_L:
+                    # TESS: il percorso disegnato sarebbe un groviglio di centinaia di orbite quasi uguali; la pagina usa gli elementi di probes.json
+                    print('%s\n  nessun file: gira attorno alla Terra per più di un anno' % s['id'])
+                    continue
                 cop[s['id']] = (nm_c, ca_c, cb_c)
             except Exception as e:
                 fallite += 1
                 print('%s\n  NON aggiornata (copertura Horizons fallita: %s)' % (s['id'], e))
-        if not cop:
-            print('Nessuna copertura ottenuta da Horizons: i file esistenti restano come sono.')
-            return 1 if not validi else 0
+        tabelle = None
         try:
-            tabelle = tabelle_pianeti(hz, min(c[1] for c in cop.values()) - 5, max(c[2] for c in cop.values()) + 5)
+            if cop:
+                tabelle = tabelle_pianeti(hz, min(c[1] for c in cop.values()) - 5, max(c[2] for c in cop.values()) + 5)
         except Exception as e:
             print('Horizons non ha dato le tabelle dei pianeti (%s): i file esistenti restano come sono.' % e)
-            return 1 if not validi else 0
         for s in da_fare:
-            if s['id'] not in cop:
+            if s['id'] not in cop or not tabelle:
                 continue
             if arg.minuti and time.monotonic() - inizio > arg.minuti * 60:
                 print('%s\n  rimandata al prossimo giro: superati i %.0f minuti' % (s['id'], arg.minuti), flush=True)
