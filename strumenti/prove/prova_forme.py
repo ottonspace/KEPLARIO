@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prova delle forme reali: avvicina la camera a più veicoli e controlla che il modello 3D venga caricato e disegnato, e che nel
-riquadro dell'assetto ci sia ancora quando la camera si è allontanata e si distingua anche quando il satellite è nell'ombra della Terra.
+riquadro dell'assetto ci sia ancora quando la camera si è allontanata e si distingua da ogni lato, anche nell'ombra della Terra.
 Uso: python3 strumenti/prove/prova_forme.py . /tmp/schermate      (serve Playwright)"""
 import base64, json, sys, time, pathlib
 from playwright.sync_api import sync_playwright
@@ -23,6 +23,16 @@ def riquadro_pieno(pg, soglia=24):
     b = pg.locator('#inset').bounding_box()
     foto = pg.screenshot(clip={'x': b['x'] + 2, 'y': b['y'] + 22, 'width': b['width'] - 4, 'height': b['height'] - 24})
     return round(pg.evaluate(PIENO, [base64.b64encode(foto).decode(), soglia]), 2)
+
+
+# il punto più chiaro (rosso + verde + blu) sull'orlo interno del riquadro: sopra, a destra, sotto, a sinistra
+ORLO = '''async b=>{ const i=new Image(); i.src='data:image/png;base64,'+b; await i.decode(); const k=document.createElement('canvas'), W=k.width=i.width, H=k.height=i.height;
+  const g=k.getContext('2d'); g.drawImage(i,0,0); const d=g.getImageData(0,0,W,H).data, u=(x,y)=>{ const q=4*(y*W+x); return d[q]+d[q+1]+d[q+2]; };
+  const r=n=>[...Array(n).keys()]; return [r(W).map(x=>u(x,0)),r(H).map(y=>u(W-1,y)),r(W).map(x=>u(x,H-1)),r(H).map(y=>u(0,y))].map(a=>Math.max(...a)); }'''
+
+# i nomi della vista grande (corpi, sonde, oggetto scelto, assi) che si vedono sopra il riquadro
+SOPRA = '''()=>{ const b=document.getElementById('inset').getBoundingClientRect(), visto=e=>{ const s=getComputedStyle(e); return !e.hidden&&s.visibility!=='hidden'&&+s.opacity>0.05; };
+  return [...document.querySelectorAll('#labels>*,.tag')].filter(visto).filter(e=>{ const r=e.getBoundingClientRect(); return r.width&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top; }).map(e=>e.textContent); }'''
 
 
 try:
@@ -52,7 +62,8 @@ try:
             ev(sel); time.sleep(0.5); pg.click('#btnNear'); pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); time.sleep(0.6)
             pg.click('#btnBody'); pg.wait_for_function('!atlante.near.on && !document.getElementById("inset").classList.contains("off")', timeout=TEMPO_MAX_MS); time.sleep(1)
             pieno = R[nome]['riquadro dopo essersi allontanati, % piena'] = riquadro_pieno(pg)
-            assert pieno >= 1, 'riquadro dell\'assetto senza veicolo dopo essersi allontanati da %s (%s%%)' % (nome, pieno)
+            # senza veicolo ne resta lo 0,01%; un satellite piatto visto di taglio può scendere intorno all'1%
+            assert pieno >= 0.3, 'riquadro dell\'assetto senza veicolo dopo essersi allontanati da %s (%s%%)' % (nome, pieno)
         # con la rotella ci si allontana e ci si riavvicina restando sul veicolo
         ev('atlante.select(25544)'); time.sleep(1); pg.click('#btnNear'); time.sleep(2.5); pg.mouse.move(640, 400)
         for _ in range(12): pg.mouse.wheel(0, 300); time.sleep(0.05)
@@ -60,15 +71,37 @@ try:
         for _ in range(40): pg.mouse.wheel(0, -300); time.sleep(0.03)
         pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); R['dopo la rotella avanti'] = ev('atlante.near.on')
         pg.click('#btnBody'); pg.wait_for_function('!atlante.near.on', timeout=TEMPO_MAX_MS); R['tornando alla vista del pianeta'] = ev('atlante.near.on')
-        # nell'ombra della Terra il Sole non illumina il veicolo, ma il riquadro serve a leggerne l'assetto: si deve distinguere dal fondo nero.
-        # Hubble ci passa a ogni giro (95 minuti); con la luce di prima quasi tutti i suoi punti restavano sotto 60 su 765 e il riquadro sembrava vuoto
-        ev('atlante.select(20580)'); time.sleep(1)
-        for _ in range(30):
-            if ev('atlante.env.ecl'): break
-            ev('atlante.setTime(atlante.sup.simMs + 4 * 60e3)'); time.sleep(0.4)
-        assert ev('atlante.env.ecl'), 'Hubble non entra mai nell\'ombra della Terra'
-        time.sleep(1); R['riquadro nell\'ombra della Terra, % ben visibile'] = pieno = riquadro_pieno(pg, 90)
+        # il riquadro serve a leggere l'assetto, quindi il veicolo si deve distinguere dal fondo nero anche quando il Sole gli sta dietro e quando è
+        # nell'ombra della Terra. Hubble è scuro e nell'ombra ci passa a ogni giro (95 minuti); con la luce di una volta quasi tutti i suoi punti
+        # restavano sotto 60 su 765 e il riquadro sembrava vuoto
+        def hubble(ombra):
+            for _ in range(30):
+                if ev('atlante.env.ecl') == ombra: return
+                ev('atlante.setTime(atlante.sup.simMs + 4 * 60e3)'); time.sleep(0.4)
+            raise AssertionError('Hubble non è mai %s dell\'ombra della Terra' % ('dentro' if ombra else 'fuori'))
+        ev('atlante.select(20580)'); time.sleep(1); hubble(False); giro = []
+        for _ in range(6):      # un giro completo intorno al veicolo, trascinando la vista
+            time.sleep(0.8); giro.append(riquadro_pieno(pg, 60))
+            pg.mouse.move(400, 520); pg.mouse.down(); pg.mouse.move(480, 520, steps=3); pg.mouse.move(560, 520, steps=3); pg.mouse.up()
+        R['riquadro al Sole girando intorno a Hubble, % ben visibile'] = giro
+        assert min(giro) >= 2, 'da un lato il veicolo non si distingue nel riquadro dell\'assetto (%s%%)' % giro
+        hubble(True); time.sleep(1); R['riquadro nell\'ombra della Terra, % ben visibile'] = pieno = riquadro_pieno(pg, 90)
         assert pieno >= 2, 'nell\'ombra della Terra il veicolo non si distingue nel riquadro dell\'assetto (%s%%)' % pieno
+        # sul telefono: il disegno riempie il riquadro fino alla cornice. Con la Terra dietro, su nessun lato se ne deve vedere una riga
+        tel = osserva(contesto(br, URL, esterni, viewport={'width': 402, 'height': 700}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT').new_page(), URL, err)
+        apri(tel, URL); tel.evaluate('atlante.select(41866)'); tel.wait_for_selector('#btnBody'); time.sleep(1); tel.tap('#btnBody'); tel.mouse.move(120, 200)
+        for _ in range(40): tel.mouse.wheel(0, -300); time.sleep(0.03)
+        time.sleep(2); tel.screenshot(path=str(OUT / 'riquadro sul telefono.png')); b = tel.locator('#inset').bounding_box()
+        R['orlo del riquadro sul telefono, punto più chiaro per lato'] = orlo = tel.evaluate(ORLO, base64.b64encode(tel.screenshot(
+            clip={'x': b['x'] + 1, 'y': b['y'] + 1, 'width': b['width'] - 2, 'height': b['height'] - 2})).decode())
+        assert max(orlo) <= 12, 'lungo la cornice del riquadro dell\'assetto si vede la scena dietro (%s)' % orlo
+        # nessun nome della vista grande finisce sopra il riquadro, da qualunque lato si guardi
+        tel.evaluate('atlante.select(25544)'); time.sleep(1.5); sopra = []
+        for k in range(8):
+            tel.mouse.move(120, 200); tel.mouse.down(); tel.mouse.move(160, 206 if k % 2 else 194, steps=2); tel.mouse.up(); time.sleep(0.25)
+            sopra += tel.evaluate(SOPRA)
+        R['nomi sopra il riquadro in otto viste'] = sopra
+        assert not sopra, 'nomi della vista grande sopra il riquadro dell\'assetto: %s' % sopra
         R['modelli caricati'] = ev('atlante.near.loaded'); R['richieste esterne'] = sorted(set(esterni))
         br.close()
 finally:

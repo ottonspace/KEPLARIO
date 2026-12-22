@@ -5126,6 +5126,7 @@ function updateHover(){
   const t=$('tip'); if(!sameSel(o,hoverO)){ hoverO=o; t.innerHTML=o.t==='sat'?esc(sats[o.i].name)+'<small>'+REG[sats[o.i].regime].k+'</small>':esc(o.p.name)+'<small>sonda</small>'; t.hidden=false; canvas.style.cursor='pointer'; }
   t.style.transform='translate('+Math.min(hoverXY[0]+14,view.clientWidth-t.offsetWidth-8)+'px,'+Math.max(4,hoverXY[1]-28)+'px)';
 }
+let insetBox=null;   // where the attitude box is in this frame, frame included: left, top, right, bottom. A name over it would look like part of the drawing
 function place(el,v,dx,dy,occ){
   tmpV.copy(v); if(occ&&behindCentre(tmpV)){ el.style.visibility='hidden'; return null; } tmpV.project(camera);
   if(!(tmpV.z<1&&Math.abs(tmpV.x)<1.02&&Math.abs(tmpV.y)<1.02)){ el.style.visibility='hidden'; return null; }
@@ -5133,8 +5134,9 @@ function place(el,v,dx,dy,occ){
   const padL=(!mqPhone.matches&&!app.classList.contains('intro'))?(parseFloat(getComputedStyle(app).getPropertyValue('--lw'))||292):0;
   const padR=(!mqPhone.matches&&!app.classList.contains('intro')&&app.classList.contains('has-sel'))?(parseFloat(getComputedStyle(app).getPropertyValue('--rw'))||352):0;
   if(el._wt!==el.textContent||!el._w){ const w=el.offsetWidth; if(w){ el._wt=el.textContent; el._w=w; } }   // width measured again only when the text changes
-  let lx=x+dx; if(dx>=0&&el._w&&lx+el._w>W-padR-6&&x-dx-el._w>=padL+6) lx=x-dx-el._w;   // past the right edge: on the other side of the point
-  if(lx<padL+6||lx>W-padR-38||ly<topMin||ly>view.clientHeight-18){ el.style.visibility='hidden'; return null; }
+  const q=insetBox&&ly+22>insetBox[1]&&ly<insetBox[3]?insetBox:null, edge=q&&x<q[0]?q[0]:W-padR;   // next to the attitude box, the box is the edge
+  let lx=x+dx; if(dx>=0&&el._w&&lx+el._w>edge-6&&x-dx-el._w>=padL+6) lx=x-dx-el._w;   // past the right edge: on the other side of the point
+  if(lx<padL+6||lx>W-padR-38||ly<topMin||ly>view.clientHeight-18||(q&&lx<q[2]&&lx+(el._w||40)>q[0])){ el.style.visibility='hidden'; return null; }
   el.style.visibility=''; el.style.transform='translate('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px)'; return [x,y,lx,ly];   // [x,y] = projected point for parent distance; [lx,ly] = actual label corner for clash boxes
 }
 const bodyLabs={};
@@ -5171,8 +5173,8 @@ function updateScale(){
 
 
 /* ================= attitude inset, LVLH triad, relative line ================= */
-const insetScene=new THREE.Scene(), insetCam=new THREE.PerspectiveCamera(32,1,0.01,5000), scG=new THREE.Group(), insetSun=new THREE.DirectionalLight(0xffffff,1.1), insetAmb=new THREE.AmbientLight(0x8a94a3,0.55);
-insetScene.add(insetAmb); insetScene.add(insetSun); insetScene.add(scG);
+const insetScene=new THREE.Scene(), insetCam=new THREE.PerspectiveCamera(32,1,0.01,5000), scG=new THREE.Group(), insetSun=new THREE.DirectionalLight(0xffffff,1.1), insetLume=new THREE.HemisphereLight(0x8a94a3,0x33383f,0.65);
+insetScene.add(insetLume); insetScene.add(insetSun); insetScene.add(scG);
 function txtSprite(t,col){ const cv=document.createElement('canvas'); cv.width=96; cv.height=48; const x=cv.getContext('2d'); x.font='bold 30px "B612 Mono", monospace'; x.fillStyle=col; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,48,24);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false})); s.renderOrder=5; return s; }
 const arr=(col)=>{ const a=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,col,0.16,0.07); insetScene.add(a); return a; };
@@ -5333,17 +5335,21 @@ function updateInset(){
   [bX,bY,bZ].forEach((b,i)=>{ aB[i].setDirection(b); aB[i].setLength(0.62*s,0.09*s,0.045*s); });
   for(let i=0;i<3;i++){ toS(L[3*i],L[3*i+1],L[3*i+2],vS); aL[i].setDirection(vS); aL[i].setLength(0.86*s,0.07*s,0.035*s); lblL[i].position.copy(vS).multiplyScalar(0.98*s); lblL[i].scale.set(0.26*s,0.13*s,1); }
   toS(env.sun[0],env.sun[1],env.sun[2],vS); aSun.setDirection(vS); aSun.setLength(1.0*s,0.09*s,0.045*s); aSun.visible=!env.ecl; insetSun.position.copy(vS);
-  if(env.ecl){ insetSun.intensity=0.12; insetAmb.intensity=1.2; } else { insetSun.intensity=1.1; insetAmb.intensity=0.55; }   // in the shadow the Sun arrow goes and the light turns even, but the attitude stays readable
   aMag.visible=env.hasB; if(env.hasB){ const b=Math.hypot(env.B[0],env.B[1],env.B[2]); toS(env.B[0]/b,env.B[1]/b,env.B[2]/b,vS); aMag.setDirection(vS); aMag.setLength(0.74*s,0.08*s,0.04*s); }
-  insetCam.quaternion.copy(camera.quaternion); insetCam.position.set(0,0,1).applyQuaternion(camera.quaternion).multiplyScalar(4.25*s); insetCam.near=0.05*s; insetCam.far=40*s; insetCam.updateProjectionMatrix();
+  insetCam.quaternion.copy(camera.quaternion); insetCam.position.set(0,0,1).applyQuaternion(camera.quaternion);
+  // the box is there to read the attitude, so the vehicle must never sink into the black: a soft light comes from whoever looks and grows, like the
+  // exposure of a camera, the more the Sun is behind the vehicle (behind=1) or behind the Earth
+  const behind=env.ecl?1:Math.max(0,-insetSun.position.dot(insetCam.position)); insetSun.intensity=env.ecl?0.12:1.1; insetLume.intensity=0.65+1.05*behind; insetLume.position.copy(insetCam.position);
+  insetCam.position.multiplyScalar(4.25*s); insetCam.near=0.05*s; insetCam.far=40*s; insetCam.updateProjectionMatrix();
 }
 function renderInset(){
   const box=$('inset'), hide=!sel||!att.ready||selPre()||!$('chkInset').checked||nearOn||app.classList.contains('intro');
   box.hidden=false; box.classList.toggle('off',hide);
-  if(hide) return;
+  insetBox=null; if(hide) return;
+  const s=box.clientWidth, x=box.offsetLeft+box.clientLeft, y=view.clientHeight-box.offsetTop-box.clientTop-s;   // exactly inside the frame, also while it slides
+  if(!s) return;
+  insetBox=[x-2,view.clientHeight-y-s-2,x+s+2,view.clientHeight-y+2];
   updateInset(); fadeModel(1);
-  const s=box.clientWidth, padR=(!mqPhone.matches&&app.classList.contains('has-sel'))?(parseFloat(getComputedStyle(app).getPropertyValue('--rw'))||352):0;
-  const x=view.clientWidth-padR-s-10, y=10;
   renderer.autoClear=false; renderer.setScissorTest(true); renderer.setViewport(x,y,s,s); renderer.setScissor(x,y,s,s); renderer.clear(true,true,true); renderer.render(insetScene,insetCam);
   renderer.setScissorTest(false); renderer.setViewport(0,0,view.clientWidth,view.clientHeight); renderer.autoClear=true;
 }
