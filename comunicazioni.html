@@ -13,7 +13,8 @@
 /* Keplario · laboratorio: stile comune delle pagine di calcolo.
    Stesso stile dell'app (cruscotto scuro, B612, angoli vivi), senza maiuscole forzate, sfumature o bagliori.
    Cinque grandezze di testo, come nel Cielo: 12 note e unità, 13 dati e comandi, 15 titoli e testi da leggere, 19 numeri principali e
-   sottotitoli, 26 titolo della pagina. Scelto o acceso = testo bianco con una riga ciano sotto; pieno di ciano solo il pulsante principale.
+   sottotitoli, 26 titolo della pagina. Scelto o acceso = testo bianco con una riga ciano sotto; pieno di ciano solo il pulsante principale;
+   --giu è il fondo di un tasto mentre lo premi, lo stesso del Cielo.
    Regola dei colori: ciano = cose che si toccano e la prima serie dei grafici; verde = valori calcolati;
    ambra = avvisi. Niente rosso o magenta. */
 @font-face{font-family:'B612';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/b612-latin-400-normal.woff2) format('woff2')}
@@ -23,7 +24,7 @@
 :root{
   --bk:#000;--pn:#080a0d;--pn2:#10141a;--pn3:#171c24;--ln:#252b33;--ln2:#414b57;
   --tx:#e6eaee;--tx2:#9aa5b1;--tx3:#85919d;
-  --cy:#35d4f2;--cy2:#1aa9c7;--gr:#58e07f;--vi:#a995ff;--ic:#cfe3f5;--am:#ffb224;
+  --cy:#35d4f2;--cy2:#1aa9c7;--giu:#205e6e;--gr:#58e07f;--vi:#a995ff;--ic:#cfe3f5;--am:#ffb224;
   --ui:"B612","DejaVu Sans",Verdana,sans-serif;--mono:"B612 Mono","DejaVu Sans Mono",Consolas,monospace;
   --num:"B612","DejaVu Sans",Verdana,sans-serif;  /* numeri: B612 ha cifre di larghezza uguale e una virgola stretta (in B612 Mono la virgola sembra uno spazio) */
   --r:0;color-scheme:dark}
@@ -40,15 +41,20 @@ a{color:var(--cy)}
 .kb{position:sticky;top:0;z-index:20;background:var(--pn);border-bottom:1px solid var(--ln2)}
 .kb-in{display:flex;align-items:center;min-height:44px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .kb-home{display:flex;align-items:center;align-self:stretch;font-weight:700;color:var(--tx);text-decoration:none;font-size:15px;white-space:nowrap;margin-right:8px;padding-right:18px;border-right:1px solid var(--ln)}
-.kb-home:hover{color:var(--cy)}
 .kb-nav{display:flex;align-self:stretch;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .kb-nav::-webkit-scrollbar{display:none}
 .kb-nav a{display:flex;align-items:center;color:var(--tx2);text-decoration:none;font-size:13px;padding:2px 10px 0;white-space:nowrap;border-bottom:2px solid transparent}
-.kb-nav a:hover{color:var(--tx)}
 .kb-nav a[aria-current=page]{color:var(--tx);border-bottom-color:var(--cy)}
 .kb-cmd{display:flex;align-items:center;flex:none;margin:0 -10px 0 auto;padding-left:8px}
 .kb-cmd a,.kb-cmd button{display:flex;align-items:center;min-height:30px;padding:0 10px;background:none;border:0;color:var(--cy);font:inherit;font-size:13px;text-decoration:none;white-space:nowrap;cursor:pointer}
-.kb-cmd a:hover,.kb-cmd button:hover{background:var(--pn2);color:var(--tx)}
+.kb-cmd{position:relative}
+.kb-link svg{display:block;margin:auto}
+.kb-msg{position:absolute;right:0;top:100%;z-index:1;margin:1px 10px 0 0;padding:7px 12px;background:var(--pn2);border:1px solid var(--ln2);color:var(--tx);font-size:13px;line-height:1.2;white-space:nowrap}
+@media (hover:hover){
+  .kb-home:hover{color:var(--cy)}
+  .kb-nav a:not([aria-current]):hover{color:var(--tx)}
+  .kb-cmd a:hover,.kb-cmd button:hover{background:var(--pn2);color:var(--tx)}
+}
 /* su due righe: sul telefono, e quando le materie non stanno in una riga sola (kit.js aggiunge .kb-two) */
 .kb-two .kb-in{flex-wrap:wrap}
 .kb-two .kb-home{min-height:42px;border-right:0}
@@ -67,23 +73,35 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .ph .lead{color:var(--tx2);margin:0;max-width:70ch}
 
 /* bottoni */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:var(--r);border:1px solid var(--ln2);background:var(--bk);color:var(--cy);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,color .15s}
-.btn:hover:not(:disabled){border-color:var(--cy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:var(--r);border:1px solid var(--ln2);background:var(--bk);color:var(--cy);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;text-decoration:none}
 .btn[aria-pressed=true]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
-.btn:active:not(:disabled){background:var(--pn2)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.pri{background:var(--cy);border-color:var(--cy);color:#00141a;font-weight:700}
-.btn.pri:hover:not(:disabled){background:#62e0f7;border-color:#62e0f7}
+@media (hover:hover){
+  .btn:hover:not(:disabled){border-color:var(--cy)}
+  .btn.pri:hover:not(:disabled){background:#62e0f7;border-color:#62e0f7}
+}
 .btn.sm{min-height:30px;padding:5px 10px}
 .btn.icon{width:32px;padding:0}
 .links{display:flex;gap:8px;flex-wrap:wrap}
 
 /* schede di modo (orbita, manovre, ...) */
-.seg{display:flex;gap:0;border-bottom:1px solid var(--ln);margin:0 0 18px;overflow-x:auto;scrollbar-width:none}
+.seg{display:flex;gap:0;border:0 solid transparent;border-width:0 2px 1px;border-bottom-color:var(--ln);margin:0 -2px 18px;overflow-x:auto;scrollbar-width:none}   /* il posto per il filo laterale (.sc-l, .sc-r) c'è già: quando compare le schede non si spostano */
 .seg::-webkit-scrollbar{display:none}
-.seg button{background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;padding:9px 12px 10px;cursor:pointer;white-space:nowrap}
-.seg button:hover{color:var(--tx)}
-.seg button[aria-selected=true]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
+.seg button{position:relative;background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;padding:9px 12px 10px;cursor:pointer;white-space:nowrap}
+.seg button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--cy);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}   /* il segno della scelta scorre dalla vecchia scheda alla nuova (kit.js, tabs) */
+.seg button[aria-selected=true]{color:var(--tx)}
+.seg button[aria-selected=true]::after{transform:none}
+@media (hover:hover){.seg button:hover{color:var(--tx)}}
+
+/* si vede quando premi, come nel Cielo: con il dito giù il tasto si accende subito e si stringe un poco; quando lo lasci la luce si spegne piano.
+   La classe «giu» la mette kit.js, così funziona allo stesso modo con il dito, con il mouse e su iPhone */
+.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .35s ease-out,border-color .16s ease,color .16s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.btn.giu,.seg button.giu,.kb-nav a.giu,.kb-cmd a.giu,.kb-cmd button.giu,.kb-home.giu,.kb-dock button.giu,.sat li.giu{background-color:var(--giu)!important;color:#fff!important;transition-duration:0s,0s,0s,.07s}
+.btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:scale(.95)}
+.kb-dock button.giu *,.sat li.giu *{color:inherit!important}
+.btn.pri.giu{background-color:#1f9db6!important;border-color:#1f9db6;color:#00141a!important}
+@media (prefers-reduced-motion:reduce){.btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:none}}
 
 /* griglia: dati a sinistra, vista e risultati a destra */
 .lab{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px;align-items:start}
@@ -123,7 +141,8 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .sat ul{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--pn2);border:1px solid var(--ln2);border-radius:var(--r);max-height:280px;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .sat li{padding:7px 9px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;gap:10px}
 .sat li small{color:var(--tx3);font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px}
-.sat li[aria-selected=true],.sat li:hover{background:var(--pn3);color:var(--cy)}
+.sat li[aria-selected=true]{background:var(--pn3);color:var(--cy)}
+@media (hover:hover){.sat li:hover{background:var(--pn3);color:var(--cy)}}
 .satnote{font-size:13px;color:var(--tx3);margin:6px 0 0}
 .satnote a{color:var(--cy)}
 
@@ -620,11 +639,20 @@ const K = (() => {
       '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
     document.body.prepend(h);
     const bl = h.querySelector('.kb-link');
+    // la conferma non allarga il tasto: un segno di spunta al posto della parola e il messaggio sotto la barra, così «Cielo» non si sposta
+    let tl = 0;
     bl.onclick = () => {
       save();
-      const done = s => { bl.textContent = s; setTimeout(() => { bl.textContent = 'Link'; }, 1400); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => done(t('Copiato', 'Copied')), () => done(t('Nell\'URL', 'In URL')));
-      else done(t('Nell\'URL', 'In URL'));
+      const done = s => {
+        clearTimeout(tl); const old = h.querySelector('.kb-msg'); if (old) old.remove();
+        bl.style.width = getComputedStyle(bl).width;   // non getBoundingClientRect: mentre si preme il tasto è un poco più stretto
+        bl.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5"/></svg>'; bl.setAttribute('aria-label', 'Link');
+        const m = document.createElement('span'); m.className = 'kb-msg'; m.setAttribute('role', 'status'); m.textContent = s; bl.parentElement.append(m);
+        tl = setTimeout(() => { m.remove(); bl.textContent = 'Link'; bl.style.width = ''; bl.removeAttribute('aria-label'); }, 2200);
+      };
+      const no = () => done(t('Link nell\'indirizzo', 'Link in the address bar'));
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => done(t('Link copiato', 'Link copied')), no);
+      else no();
     };
     h.querySelector('.kb-lang').onclick = () => {
       const next = en ? 'it' : 'en';
@@ -737,8 +765,22 @@ const K = (() => {
     if (!(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) return;
     const m = document.querySelector('meta[name=viewport]'); if (m && !/maximum-scale/.test(m.content)) m.content += ',maximum-scale=1';
   }
+  // si vede quando premi (stile: .giu in kit.css). Se il dito esce dal tasto o comincia a far scorrere la pagina la luce si spegne e il tasto non scatta
+  function press() {
+    const KEYS = '.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li';
+    let giu = null, r = null;
+    const su = () => { if (giu) { giu.classList.remove('giu'); giu = null; } };
+    const key = e => { const b = e.target && e.target.closest ? e.target.closest(KEYS) : null; return b && !b.disabled ? b : null; };
+    document.addEventListener('pointerdown', e => { su(); const b = e.button ? null : key(e); if (b) { giu = b; r = b.getBoundingClientRect(); b.classList.add('giu'); } }, true);
+    document.addEventListener('pointermove', e => { if (giu && (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12)) su(); }, { capture: true, passive: true });
+    document.addEventListener('pointerup', su, true); document.addEventListener('pointercancel', su, true); addEventListener('blur', su); addEventListener('pagehide', su);
+    document.addEventListener('click', e => {
+      const b = key(e); if (!b || !b.isConnected || !b.animate || b.classList.contains('pri')) return;
+      b.animate([{ backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--giu').trim() }, {}], { duration: 450, easing: 'ease-out' });
+    });
+  }
   function init(cur) {
-    applyLang(); bar(cur);
+    applyLang(); bar(cur); press();
     document.querySelectorAll('.seg').forEach(watchScroll);
     noAutoZoom(); liveView();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { setTimeout(() => { navigator.serviceWorker.register('sw.js').catch(() => {}); }, 3500); });
@@ -1105,7 +1147,13 @@ const K = (() => {
   /* ---------- schede di modo ---------- */
   function tabs(host, onChange) {     // <div class="seg" role="tablist"><button role="tab" data-m="..." aria-controls="...">
     host = $(host); const bs = [...host.querySelectorAll('[role=tab]')];
-    const set = m => { bs.forEach(b => { const on = b.dataset.m === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; }); onChange && onChange(m); };
+    const set = m => {
+      const old = bs.find(b => b.getAttribute('aria-selected') === 'true'), now = bs.find(b => b.dataset.m === m);
+      bs.forEach(b => { const on = b === now; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; });
+      // la riga ciano scorre dalla scheda di prima a questa
+      if (old && now && old !== now && now.animate && now.offsetWidth && !matchMedia('(prefers-reduced-motion:reduce)').matches) now.animate([{ transform: 'translateX(' + (old.offsetLeft - now.offsetLeft) + 'px) scaleX(' + old.offsetWidth / now.offsetWidth + ')' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::after' });
+      onChange && onChange(m);
+    };
     host.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) set(b.dataset.m); });
     host.addEventListener('keydown', e => { const k = bs.indexOf(document.activeElement); if (k < 0) return; let j = k; if (e.key === 'ArrowRight') j = (k + 1) % bs.length; else if (e.key === 'ArrowLeft') j = (k - 1 + bs.length) % bs.length; else return; bs[j].focus(); set(bs[j].dataset.m); e.preventDefault(); });
     return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };
