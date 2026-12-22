@@ -72,8 +72,10 @@
   "file": "fermi",
   "max": 15.0,
   "tri": 40000,
-  "err": 0.01,
-  "piatto": true
+  "piatto": true,
+  "intere": [
+   "Mesh_1.001"
+  ]
  },
  "swift": {
   "file": "swift",

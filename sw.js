@@ -14,7 +14,7 @@
    Cambia VERSIONE solo per buttare via le copie vecchie (per esempio dopo aver tolto dei file). */
 'use strict';
 
-const VERSIONE = 'atlante-v10';
+const VERSIONE = 'atlante-v11';
 const BASE = new URL('./', self.location).href;          // cartella in cui vive il sito
 const INDICE = new URL('index.html', BASE).href, INDICE_EN = new URL('en/index.html', BASE).href;
 

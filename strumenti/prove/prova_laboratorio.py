@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Prova del Laboratorio in un browser reale: ogni scheda delle sei pagine, sul computer (1440 × 900) e sul telefono (390 × 844).
 Esce con errore se c'è un errore JavaScript, se una pagina scorre di lato, se sul telefono la vista non resta in cima mentre si
-scorrono i dati, se la riga in fondo non mostra il risultato principale o se un comando è più basso di 44 px.
-Controlla anche che Cielo e Laboratorio abbiano lo stesso stile: angoli vivi, le stesse grandezze di testo e la stessa barra in alto."""
+scorrono i dati, se la riga in fondo non mostra il risultato principale o se un comando è più basso di 44 px. Sui telefoni (390, 360 e 320 px
+di larghezza, in italiano e in inglese) controlla che nessun numero, nome o voce di menu sia tagliato.
+Controlla anche che Cielo e Laboratorio abbiano lo stesso stile: angoli vivi, le stesse grandezze di testo e la stessa barra in alto.
+Uso: python3 prova_laboratorio.py <cartella del sito> <cartella delle schermate> [schede | testi-it | testi-en: solo quella parte]"""
 import pathlib, sys
 from playwright.sync_api import sync_playwright
 from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, osserva
 
 SITO = pathlib.Path(sys.argv[1]).resolve()
 OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True)
+PARTE = sys.argv[3] if len(sys.argv) > 3 else ''
 PORT, srv = avvia_server(SITO, 8785)
 URL = f'http://localhost:{PORT}/'
 PAGINE = ('orbite', 'assetto', 'propulsione', 'strutture', 'comunicazioni', 'sistemi')
@@ -25,6 +28,16 @@ STILE = '''G=>{const o={testo:{},angoli:[]};for(const e of document.querySelecto
     const f=parseFloat(s.fontSize); if(!G.some(g=>Math.abs(g-f)<0.05)) (o.testo[f]=o.testo[f]||[]).push(chi); }
   if(parseFloat(s.borderTopLeftRadius)>0&&!e.matches('.dot,input')) o.angoli.push(chi+' '+s.borderTopLeftRadius); }
   for(const k in o.testo) o.testo[k]=[...new Set(o.testo[k])].slice(0,6); o.angoli=[...new Set(o.angoli)].slice(0,6); return o; }'''
+# testi che non entrano nel loro spazio: campi (valore o esempio), voci scelte nei menu, nomi che finiscono con i puntini, tabelle più larghe del riquadro
+TAGLIATI = '''()=>{const v=e=>e.getClientRects().length>0,q=document.createElement('canvas').getContext('2d'),L=(e,t)=>{const s=getComputedStyle(e);q.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;
+    return q.measureText(t).width-(e.offsetWidth-['borderLeftWidth','borderRightWidth','paddingLeft','paddingRight'].reduce((n,k)=>n+parseFloat(s[k]),0))}, chi=(e,t)=>(e.id||e.name||e.className||e.tagName)+' «'+t.trim().slice(0,30)+'»', o=[];
+  for(const e of document.querySelectorAll('main input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=date]):not([type=file])')){const t=e.value||e.placeholder;if(v(e)&&L(e,t)>1)o.push(chi(e,t))}
+  for(const e of document.querySelectorAll('main textarea'))if(v(e)&&e.scrollHeight>e.clientHeight+1)o.push(chi(e,e.value));
+  for(const e of document.querySelectorAll('main select')){const t=(e.selectedOptions[0]||{}).text||'';if(v(e)&&L(e,t)>-16)o.push(chi(e,t))}
+  for(const e of document.querySelectorAll('main *,.kb-dock *,.kb *'))if(v(e)&&!e.closest('svg,.cap,.kb-nav,.seg,.vh')&&!e.matches('input,select,textarea,canvas')&&e.clientWidth>0&&/hidden|clip/.test(getComputedStyle(e).overflowX)
+    &&(e.scrollWidth>e.clientWidth+1||e.closest('.kb-dock')&&e.scrollHeight>e.clientHeight+3))o.push(chi(e,e.textContent));
+  for(const e of document.querySelectorAll('main table'))if(v(e)&&e.getBoundingClientRect().right>e.parentElement.getBoundingClientRect().right+1&&!/auto|scroll/.test(getComputedStyle(e.parentElement).overflowX))o.push(chi(e,e.textContent));
+  return o.slice(0,6)}'''
 DI_LATO = 'document.documentElement.scrollWidth-innerWidth'
 BASSI = '''[...document.querySelectorAll('.kb a,.kb button,.kb-dock button,main button,main select:not([multiple]),main summary,main input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file])')]
   .filter(e=>e.offsetWidth>0&&!e.closest('[hidden],td')).map(e=>[(e.id||e.textContent).trim().slice(0,30),e.getBoundingClientRect().height]).filter(x=>x[1]<43.5)'''
@@ -52,7 +65,7 @@ try:
         pc = contesto(br, URL, esterni, viewport={'width': 1440, 'height': 900}, locale='it-IT', service_workers='block')
         tel = contesto(br, URL, esterni, viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, locale='it-IT', service_workers='block')
         barre = {}
-        for nome in PAGINE:
+        for nome in PAGINE if PARTE in ('', 'schede') else ():
             page = osserva(pc.new_page(), URL, problemi)
             page.goto(URL + nome + '.html', wait_until='load', timeout=TEMPO_MAX_MS)
             barre[nome] = page.evaluate('(b=>{const s=getComputedStyle(b);return [s.backgroundColor,s.borderBottomColor,Math.round(b.getBoundingClientRect().height)]})(document.querySelector(".kb"))')
@@ -80,14 +93,31 @@ try:
                 page.screenshot(path=str(OUT / f'telefono-{nome}-{m}.png'))
                 page.evaluate('scrollTo({top:0,behavior:"instant"})')
             page.close()
-        # il Cielo con una scheda aperta: stessa scala di testi, stessi angoli, stessa barra
-        page = osserva(pc.new_page(), URL, problemi); apri(page, URL)
-        page.evaluate('atlante.select(25544)'); page.wait_for_selector('#btnNear')
-        s = page.evaluate(STILE, GRANDEZZE); esito['cielo'] = s
-        if s['testo'] or s['angoli']: errori.append(f'Cielo: stile diverso da quello comune {s}')
-        barre['cielo'] = page.evaluate('(b=>{const s=getComputedStyle(b);return [s.backgroundColor,s.borderBottomColor,Math.round(b.getBoundingClientRect().height)]})(document.querySelector(".top"))')
-        esito['barre'] = barre
-        if len({str(b) for b in barre.values()}) > 1: errori.append(f'la barra in alto non è uguale nelle due parti del sito: {barre}')
+        # testi tagliati: gli stessi controlli su telefoni sempre più stretti, nelle due lingue; la pagina si apre una volta e si restringe
+        for lingua in [k for k in ('it', 'en') if PARTE in ('', 'testi-' + k)]:
+            ctx = contesto(br, URL, esterni, viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, locale='en-GB' if lingua == 'en' else 'it-IT', service_workers='block')
+            for nome in PAGINE:
+                page = osserva(ctx.new_page(), URL, problemi)
+                page.goto(URL + nome + '.html' + ('?lang=en' if lingua == 'en' else ''), wait_until='load', timeout=TEMPO_MAX_MS)
+                page.evaluate('document.fonts.ready.then(()=>1)')
+                for larghezza, altezza in ((390, 844), (360, 640), (320, 568)):
+                    page.set_viewport_size({'width': larghezza, 'height': altezza})
+                    for m in schede(page):
+                        apri_scheda(page, m)
+                        t = page.evaluate(TAGLIATI)
+                        if t: errori.append(f'{nome}/{m} a {larghezza} px, {lingua}: testi tagliati {t}')
+                        if page.evaluate(DI_LATO) > 0: errori.append(f'{nome}/{m} a {larghezza} px, {lingua}: la pagina scorre di lato')
+                page.close()
+            ctx.close()
+        if PARTE in ('', 'schede'):
+            # il Cielo con una scheda aperta: stessa scala di testi, stessi angoli, stessa barra
+            page = osserva(pc.new_page(), URL, problemi); apri(page, URL)
+            page.evaluate('atlante.select(25544)'); page.wait_for_selector('#btnNear')
+            s = page.evaluate(STILE, GRANDEZZE); esito['cielo'] = s
+            if s['testo'] or s['angoli']: errori.append(f'Cielo: stile diverso da quello comune {s}')
+            barre['cielo'] = page.evaluate('(b=>{const s=getComputedStyle(b);return [s.backgroundColor,s.borderBottomColor,Math.round(b.getBoundingClientRect().height)]})(document.querySelector(".top"))')
+            esito['barre'] = barre
+            if len({str(b) for b in barre.values()}) > 1: errori.append(f'la barra in alto non è uguale nelle due parti del sito: {barre}')
         br.close()
 finally:
     ferma_server(srv)

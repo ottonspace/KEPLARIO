@@ -30,8 +30,9 @@ jobs:
       - name: Prove automatiche del motore (Node)
         run: node strumenti/prove/prova_motore.js
 
-      - name: Prove degli strumenti dei dati (sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi, pianeti; senza rete)
+      - name: Prove degli strumenti dei dati (catalogo dei satelliti, sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi, pianeti; senza rete)
         run: |
+          python3 strumenti/prove/prova_catalogo.py
           python3 strumenti/prove/prova_sonde.py
           python3 strumenti/prove/prova_missioni.py
           python3 strumenti/prove/prova_traiettorie.py
@@ -110,6 +111,10 @@ jobs:
       - name: Laboratorio su computer e telefono (vista ferma in cima, comandi da 44 px) e stile comune con il Cielo
         if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
         run: /tmp/venvb/bin/python strumenti/prove/prova_laboratorio.py . $SCHERMATE/laboratorio
+
+      - name: Tasti della scheda e del Laboratorio, premuti con il dito e con il mouse (luce, bersaglio, niente che si sposta)
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_tasti.py .
 
       - name: Conserva le schermate se qualcosa non va
         if: failure()

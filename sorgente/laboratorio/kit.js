@@ -56,11 +56,20 @@ const K = (() => {
       '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
     document.body.prepend(h);
     const bl = h.querySelector('.kb-link');
+    // la conferma non allarga il tasto: un segno di spunta al posto della parola e il messaggio sotto la barra, così «Cielo» non si sposta
+    let tl = 0;
     bl.onclick = () => {
       save();
-      const done = s => { bl.textContent = s; setTimeout(() => { bl.textContent = 'Link'; }, 1400); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => done(t('Copiato', 'Copied')), () => done(t('Nell\'URL', 'In URL')));
-      else done(t('Nell\'URL', 'In URL'));
+      const done = s => {
+        clearTimeout(tl); const old = h.querySelector('.kb-msg'); if (old) old.remove();
+        bl.style.width = getComputedStyle(bl).width;   // non getBoundingClientRect: mentre si preme il tasto è un poco più stretto
+        bl.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5"/></svg>'; bl.setAttribute('aria-label', 'Link');
+        const m = document.createElement('span'); m.className = 'kb-msg'; m.setAttribute('role', 'status'); m.textContent = s; bl.parentElement.append(m);
+        tl = setTimeout(() => { m.remove(); bl.textContent = 'Link'; bl.style.width = ''; bl.removeAttribute('aria-label'); }, 2200);
+      };
+      const no = () => done(t('Link nell\'indirizzo', 'Link in the address bar'));
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => done(t('Link copiato', 'Link copied')), no);
+      else no();
     };
     h.querySelector('.kb-lang').onclick = () => {
       const next = en ? 'it' : 'en';
@@ -173,8 +182,22 @@ const K = (() => {
     if (!(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) return;
     const m = document.querySelector('meta[name=viewport]'); if (m && !/maximum-scale/.test(m.content)) m.content += ',maximum-scale=1';
   }
+  // si vede quando premi (stile: .giu in kit.css). Se il dito esce dal tasto o comincia a far scorrere la pagina la luce si spegne e il tasto non scatta
+  function press() {
+    const KEYS = '.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li';
+    let giu = null, r = null;
+    const su = () => { if (giu) { const b = giu; giu = null; b.classList.remove('giu'); b._tocco = setTimeout(() => b.classList.remove('tocco'), 260); } };
+    const key = e => { const b = e.target && e.target.closest ? e.target.closest(KEYS) : null; return b && !b.disabled ? b : null; };
+    document.addEventListener('pointerdown', e => { su(); const b = e.button ? null : key(e); if (b) { giu = b; r = b.getBoundingClientRect(); clearTimeout(b._tocco); b.classList.add('giu', 'tocco'); } }, true);
+    document.addEventListener('pointermove', e => { if (giu && (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12)) su(); }, { capture: true, passive: true });
+    document.addEventListener('pointerup', su, true); document.addEventListener('pointercancel', su, true); addEventListener('blur', su); addEventListener('pagehide', su);
+    document.addEventListener('click', e => {
+      const b = key(e); if (!b || !b.isConnected || !b.animate || b.classList.contains('pri')) return;
+      b.animate([{ backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--giu').trim() }, {}], { duration: 450, easing: 'ease-out' });
+    });
+  }
   function init(cur) {
-    applyLang(); bar(cur);
+    applyLang(); bar(cur); press();
     document.querySelectorAll('.seg').forEach(watchScroll);
     noAutoZoom(); liveView();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { setTimeout(() => { navigator.serviceWorker.register('sw.js').catch(() => {}); }, 3500); });
@@ -541,7 +564,13 @@ const K = (() => {
   /* ---------- schede di modo ---------- */
   function tabs(host, onChange) {     // <div class="seg" role="tablist"><button role="tab" data-m="..." aria-controls="...">
     host = $(host); const bs = [...host.querySelectorAll('[role=tab]')];
-    const set = m => { bs.forEach(b => { const on = b.dataset.m === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; }); onChange && onChange(m); };
+    const set = m => {
+      const old = bs.find(b => b.getAttribute('aria-selected') === 'true'), now = bs.find(b => b.dataset.m === m);
+      bs.forEach(b => { const on = b === now; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; });
+      // la riga ciano scorre dalla scheda di prima a questa
+      if (old && now && old !== now && now.animate && now.offsetWidth && !matchMedia('(prefers-reduced-motion:reduce)').matches) now.animate([{ transform: 'translateX(' + (old.offsetLeft - now.offsetLeft) + 'px) scaleX(' + old.offsetWidth / now.offsetWidth + ')' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::after' });
+      onChange && onChange(m);
+    };
     host.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) set(b.dataset.m); });
     host.addEventListener('keydown', e => { const k = bs.indexOf(document.activeElement); if (k < 0) return; let j = k; if (e.key === 'ArrowRight') j = (k + 1) % bs.length; else if (e.key === 'ArrowLeft') j = (k - 1 + bs.length) % bs.length; else return; bs[j].focus(); set(bs[j].dataset.m); e.preventDefault(); });
     return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };

@@ -4,6 +4,8 @@
 Scarica gli elementi TLE dei satelliti attivi da CelesTrak; se CelesTrak non risponde
 ripiega su una copia pubblica ospitata su GitHub. Il file nuovo sostituisce quello
 vecchio solo se supera i controlli (formato, cifre di controllo, numero di oggetti).
+Le fonti di riserva sono in formato TLE classico, dove i numeri di catalogo da 100 000 in su non entrano: in quel caso
+quei satelliti si tengono dal catalogo precedente, e di ogni satellite restano gli elementi con l'epoca più recente.
 
 Uso:   python3 strumenti/aggiorna_tle.py            (dalla cartella del sito)
        python3 strumenti/aggiorna_tle.py --in-linea https://utente.github.io/atlante
@@ -15,7 +17,7 @@ Esce con 0 se i dati sono aggiornati o già uguali, con 1 se nessuna fonte ha da
 data/lanci.json riporta data e sito reali di ogni lancio (catalogo SATCAT di CelesTrak) per i satelliti
 presenti in active.txt; se il SATCAT non si scarica, il file resta com'è.
 """
-import argparse, csv, datetime, io, json, pathlib, re, sys, time, urllib.request
+import argparse, csv, datetime, io, json, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 AGENTE = 'keplario/1.0 (aggiornamento giornaliero del catalogo)'
@@ -27,6 +29,8 @@ FONTI = [
     ('CelesTrak (copia caelo-works/tle-mirror)', 'https://raw.githubusercontent.com/caelo-works/tle-mirror/main/tle/active.tle'),
 ]
 MINIMO = 8000            # sotto questo numero di satelliti il file è di sicuro incompleto
+ETA_MASSIMA = 30         # giorni: con elementi più vecchi un satellite non si riporta dal catalogo precedente (nel catalogo di CelesTrak i più vecchi hanno circa 25 giorni)
+MUTI = set()             # siti che non hanno risposto in questo giro: per gli altri file si fa un solo tentativo breve
 FONTI_SATCAT = [
     ('CelesTrak', 'https://celestrak.org/pub/satcat.csv'),
     ('CelesTrak (copia caelo-works/tle-mirror)', 'https://raw.githubusercontent.com/caelo-works/tle-mirror/main/tle/satcat.csv'),
@@ -34,15 +38,22 @@ FONTI_SATCAT = [
 
 
 def scarica(url, tentativi=3):
-    ultimo = None
+    ultimo, sito, attesa = None, urllib.parse.urlsplit(url).netloc, 90
+    if sito in MUTI:
+        tentativi, attesa = 1, 20
     for n in range(tentativi):
         try:
             rich = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': 'text/plain,*/*'})
-            with urllib.request.urlopen(rich, timeout=90) as r:
-                return r.read().decode('utf-8', 'replace')
+            with urllib.request.urlopen(rich, timeout=attesa) as r:
+                testo = r.read().decode('utf-8', 'replace')
+            MUTI.discard(sito)
+            return testo
         except Exception as e:                      # rete, 403, 5xx: si riprova con calma
             ultimo = e
-            time.sleep(5 * (n + 1))
+            if n < tentativi - 1:
+                time.sleep(5 * (n + 1))
+    if not isinstance(ultimo, urllib.error.HTTPError):
+        MUTI.add(sito)
     raise ultimo
 
 
@@ -115,6 +126,30 @@ def controlla(testo):
         else:
             i += 1
     return '\n'.join(fuori) + '\n', n, scartati
+
+
+def epoca(riga1):
+    """Epoca degli elementi (riga 1 di un TLE), in UTC."""
+    anno = int(riga1[18:20])
+    return datetime.datetime((2000 if anno < 57 else 1900) + anno, 1, 1) + datetime.timedelta(days=float(riga1[20:32]) - 1)
+
+
+def unisci(nuovo, vecchio, adesso):
+    """Completa un catalogo arrivato in formato TLE classico con quello precedente (testi già passati da controlla).
+    Un satellite presente in tutti e due tiene gli elementi più recenti; dal vecchio si aggiungono solo i numeri che il
+    formato non può contenere (Alpha-5, da 100 000 in su), se gli elementi non hanno più di ETA_MASSIMA giorni.
+    Gli altri satelliti spariti sono rientrati o non più attivi. Restituisce (testo, numero di satelliti, quanti aggiunti)."""
+    def terne(testo):
+        righe = testo.split('\n')
+        return {righe[i + 1][2:7]: righe[i:i + 3] for i in range(0, len(righe) - 2, 3)}
+    a, b = terne(nuovo), terne(vecchio)
+    for k in a:
+        if k in b and epoca(b[k][1]) > epoca(a[k][1]):
+            a[k] = b[k]
+    limite = adesso - datetime.timedelta(days=ETA_MASSIMA)
+    tenuti = {k: t for k, t in b.items() if k not in a and k[0].isalpha() and epoca(t[1]) >= limite}
+    a.update(tenuti)
+    return '\n'.join(r for t in a.values() for r in t) + '\n', len(a), len(tenuti)
 
 
 def leggi_meta(f_meta):
@@ -222,11 +257,16 @@ def catalogo():
         if scartati > 0.02 * n:
             print(f'{nome}: {scartati} terne con cifre di controllo sbagliate, scarto il file')
             continue
-        vecchio = f_tle.read_text(encoding='utf-8') if f_tle.exists() else ''
+        vecchio, ora = f_tle.read_text(encoding='utf-8') if f_tle.exists() else '', datetime.datetime.now(datetime.timezone.utc)
+        if 'FORMAT=json' not in url:
+            testo, n, tenuti = unisci(testo, controlla(vecchio)[0], ora.replace(tzinfo=None))
+            if tenuti:
+                print(f'{nome}: {tenuti} satelliti con numero da 100 000 in su ripresi dal catalogo precedente')
+                nome += f', più {tenuti} satelliti dal catalogo precedente'
         if testo == vecchio:
             print(f'{nome}: {n} satelliti, nessuna novità rispetto al file già presente')
             return 0
-        adesso = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        adesso = ora.strftime('%Y-%m-%dT%H:%M:%SZ')
         dati.mkdir(parents=True, exist_ok=True)
         f_tle.write_text(testo, encoding='utf-8')
         f_meta.write_text(json.dumps({'updated': adesso, 'count': n, 'source': nome}, ensure_ascii=False) + '\n', encoding='utf-8')

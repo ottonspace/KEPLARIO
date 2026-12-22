@@ -71,6 +71,8 @@ Per ogni modello 3D lo script `strumenti/modelli/superfici.mjs` rasterizza la fo
 
 Nella pagina la somma con le correzioni coincide con quella dello script entro 5·10⁻¹⁵ (150 casi fuori griglia). Per l'evoluzione orbitale le aree si mediano lungo il giro e sulla distribuzione di β (nodo e longitudine del Sole uniformi): per la ISS a 51,6° l'area lungo la traccia sale da 544 m² (ali ferme di taglio) a 1 534 m², la forza di radiazione efficace da 1 821 a 3 602 m².
 
+**Ali di Fermi (22 dic 2026).** Nel modello del sito i due fogli sottili di ogni ala avevano larghi vuoti: li apriva la riduzione dei triangoli, che nel file NASA sono lunghi e stretti. `strumenti/modelli/ripara_ali_fermi.mjs` li ricostruisce sulle loro misure con una griglia regolare e tiene solo i quattro fori quadrati che ogni pannello ha davvero. Di fronte alle ali la superficie esposta passa da 20,8 a 23,8 m², in media su tutte le direzioni da 12,6 a 14,2 m². Le sagome degli altri 32 modelli, confrontate con i file NASA lungo i tre assi, coincidono almeno al 99 % (GPM visto di taglio al 97,6 %, per lo spessore dei pannelli).
+
 Limite noto: radiatori e antenne della ISS, e i pannelli degli altri veicoli, restano nella posizione del file NASA; per questi l'evoluzione orbitale propone come area di resistenza la media su tutte le direzioni.
 
 ## 4. Evoluzione orbitale mediata contro integrazione diretta
@@ -250,7 +252,7 @@ Prova: `strumenti/validazione/importazione_ccsds.py` (file scritti da Python con
 
 Lo scarto Hermite sull'OEM da SGP4 viene dai dati: la velocità di SGP4 non è esattamente la derivata della sua posizione (circa 1 cm/s), mentre l'interpolazione di Hermite le usa entrambe. Con dati coerenti (caso a due corpi) l'errore è di decimi di millimetro. TEME e ITRF: 2 m fra le conversioni della pagina (Astronomy Engine) e quelle di ERFA (IAU 2000B); per ITRF non sono applicati UT1 − UTC e moto del polo.
 
-OMM con numero di catalogo oltre 99 999: righe in forma Alpha-5 (fino a 339 999), lette anche da python-sgp4. L'aggiornamento giornaliero (`strumenti/aggiorna_tle.py`) ora scarica prima gli OMM in JSON da CelesTrak e li converte allo stesso modo (righe identiche a quelle della pagina); se non risponde, ripiega sui TLE come prima. Non provato contro CelesTrak vero (non raggiungibile da qui).
+OMM con numero di catalogo oltre 99 999: righe in forma Alpha-5 (fino a 339 999), lette anche da python-sgp4. L'aggiornamento giornaliero (`strumenti/aggiorna_tle.py`) ora scarica prima gli OMM in JSON da CelesTrak e li converte allo stesso modo (righe identiche a quelle della pagina); se non risponde, ripiega sui TLE, tiene dal catalogo precedente i numeri da 100 000 in su (con elementi di non più di 30 giorni) e, di ogni satellite, gli elementi con l'epoca più recente. Il 22 dicembre 2026 CelesTrak non ha risposto e il ripiego ha pubblicato per una ventina di minuti 1204 satelliti in meno: il caso è ora in `strumenti/prove/prova_catalogo.py`.
 
 
 ## 20. Laboratorio: manovre, traccia a terra, tempo, sorvoli, stabilità (30 nov 2026)
@@ -374,6 +376,13 @@ Dal 22 dicembre 2026 c'è anche `prova_laboratorio`: apre ogni scheda delle sei 
 fallisce se la vista non resta in cima mentre si scorrono i dati, se un comando è più basso di 44 px o se Cielo e Laboratorio non hanno
 lo stesso stile. `prova_sito` controlla che il satellite dell'ingresso sia alla luce del Sole, con SGP4 di Python e un'ombra cilindrica
 ricalcolati a parte, ogni 10 minuti per 24 ore.
+
+Dal 22 dicembre 2026 `prova_tasti` preme uno per uno i tasti della scheda di un satellite e quelli del Laboratorio, con il dito e con il
+mouse, su quattro telefoni e sul computer. Fallisce se mentre premi non è acceso quel tasto e solo quello, se il tocco arriva a un altro,
+se dopo il tocco qualcosa si sposta di più di 1 px, se è accesa una vista diversa da quella in cui è la camera, o se un tasto diverso da
+«Laboratorio» porta fuori dal Cielo. Ha trovato due difetti, corretti lo stesso giorno: la conferma di «Link» mandava a capo la riga e
+spostava la scheda di 44 px per due secondi, e nel Laboratorio il filo che segnala altre schede le spostava di 2 px. Preme i tasti
+anche a 1,5 px da ogni bordo: mentre premi il tasto si stringe del 5 %, ma la zona che risponde deve restare quella intera.
 
 Errore trovato al primo giro: dopo la prima visita, senza rete mancavano il catalogo storico (`data/gcat.json`) e l'elenco
 dei modelli 3D (`modelli/indice.json`). Il service worker li copiava solo quando la pagina li chiedeva di nuovo, cioè alla
