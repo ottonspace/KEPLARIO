@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prova delle forme reali: avvicina la camera a più veicoli e controlla che il modello 3D venga caricato e disegnato, e che nel
-riquadro dell'assetto ci sia ancora quando la camera si è allontanata.
+riquadro dell'assetto ci sia ancora quando la camera si è allontanata e si distingua anche quando il satellite è nell'ombra della Terra.
 Uso: python3 strumenti/prove/prova_forme.py . /tmp/schermate      (serve Playwright)"""
 import base64, json, sys, time, pathlib
 from playwright.sync_api import sync_playwright
@@ -11,10 +11,20 @@ PORT, srv = avvia_server(SITO, 8785)
 URL = f'http://localhost:{PORT}/'
 R = {}
 # quanta parte di un'immagine è occupata da una figura piena, in percento: le righe sottili come gli assi non contano, perché un punto vale
-# solo se è acceso anche due punti più in là in tutte le direzioni. La legge la pagina stessa, così la prova non ha bisogno di altre librerie
-PIENO = '''async b=>{ const i=new Image(); i.src='data:image/png;base64,'+b; await i.decode(); const k=document.createElement('canvas'), W=k.width=i.width, H=k.height=i.height;
-  const g=k.getContext('2d'); g.drawImage(i,0,0); const d=g.getImageData(0,0,W,H).data, acceso=(x,y)=>{ const q=4*(y*W+x); return d[q]+d[q+1]+d[q+2]>24; }; let n=0;
+# solo se è acceso (rosso + verde + blu sopra la soglia) anche due punti più in là in tutte le direzioni. La legge la pagina stessa, così la
+# prova non ha bisogno di altre librerie
+PIENO = '''async ([b,soglia])=>{ const i=new Image(); i.src='data:image/png;base64,'+b; await i.decode(); const k=document.createElement('canvas'), W=k.width=i.width, H=k.height=i.height;
+  const g=k.getContext('2d'); g.drawImage(i,0,0); const d=g.getImageData(0,0,W,H).data, acceso=(x,y)=>{ const q=4*(y*W+x); return d[q]+d[q+1]+d[q+2]>soglia; }; let n=0;
   for(let y=2;y<H-2;y++) for(let x=2;x<W-2;x++) if([-2,0,2].every(a=>[-2,0,2].every(b=>acceso(x+a,y+b)))) n++; return 100*n/(W*H); }'''
+
+
+def riquadro_pieno(pg, soglia=24):
+    """Quanta parte del riquadro dell'assetto occupa il veicolo, in percento, senza il titolo."""
+    b = pg.locator('#inset').bounding_box()
+    foto = pg.screenshot(clip={'x': b['x'] + 2, 'y': b['y'] + 22, 'width': b['width'] - 4, 'height': b['height'] - 24})
+    return round(pg.evaluate(PIENO, [base64.b64encode(foto).decode(), soglia]), 2)
+
+
 try:
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
@@ -41,8 +51,7 @@ try:
         for nome, sel, _ in (casi[2], casi[4], casi[-1]):
             ev(sel); time.sleep(0.5); pg.click('#btnNear'); pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); time.sleep(0.6)
             pg.click('#btnBody'); pg.wait_for_function('!atlante.near.on && !document.getElementById("inset").classList.contains("off")', timeout=TEMPO_MAX_MS); time.sleep(1)
-            b = pg.locator('#inset').bounding_box()
-            pieno = R[nome]['riquadro dopo essersi allontanati, % piena'] = round(ev(PIENO, base64.b64encode(pg.screenshot(clip={'x': b['x'] + 2, 'y': b['y'] + 22, 'width': b['width'] - 4, 'height': b['height'] - 24})).decode()), 2)
+            pieno = R[nome]['riquadro dopo essersi allontanati, % piena'] = riquadro_pieno(pg)
             assert pieno >= 1, 'riquadro dell\'assetto senza veicolo dopo essersi allontanati da %s (%s%%)' % (nome, pieno)
         # con la rotella ci si allontana e ci si riavvicina restando sul veicolo
         ev('atlante.select(25544)'); time.sleep(1); pg.click('#btnNear'); time.sleep(2.5); pg.mouse.move(640, 400)
@@ -51,6 +60,15 @@ try:
         for _ in range(40): pg.mouse.wheel(0, -300); time.sleep(0.03)
         pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); R['dopo la rotella avanti'] = ev('atlante.near.on')
         pg.click('#btnBody'); pg.wait_for_function('!atlante.near.on', timeout=TEMPO_MAX_MS); R['tornando alla vista del pianeta'] = ev('atlante.near.on')
+        # nell'ombra della Terra il Sole non illumina il veicolo, ma il riquadro serve a leggerne l'assetto: si deve distinguere dal fondo nero.
+        # Hubble ci passa a ogni giro (95 minuti); con la luce di prima quasi tutti i suoi punti restavano sotto 60 su 765 e il riquadro sembrava vuoto
+        ev('atlante.select(20580)'); time.sleep(1)
+        for _ in range(30):
+            if ev('atlante.env.ecl'): break
+            ev('atlante.setTime(atlante.sup.simMs + 4 * 60e3)'); time.sleep(0.4)
+        assert ev('atlante.env.ecl'), 'Hubble non entra mai nell\'ombra della Terra'
+        time.sleep(1); R['riquadro nell\'ombra della Terra, % ben visibile'] = pieno = riquadro_pieno(pg, 90)
+        assert pieno >= 2, 'nell\'ombra della Terra il veicolo non si distingue nel riquadro dell\'assetto (%s%%)' % pieno
         R['modelli caricati'] = ev('atlante.near.loaded'); R['richieste esterne'] = sorted(set(esterni))
         br.close()
 finally:

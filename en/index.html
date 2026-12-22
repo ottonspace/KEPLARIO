@@ -5171,8 +5171,8 @@ function updateScale(){
 
 
 /* ================= attitude inset, LVLH triad, relative line ================= */
-const insetScene=new THREE.Scene(), insetCam=new THREE.PerspectiveCamera(32,1,0.01,5000), scG=new THREE.Group(), insetSun=new THREE.DirectionalLight(0xffffff,1.1);
-insetScene.add(new THREE.AmbientLight(0x8a94a3,0.55)); insetScene.add(insetSun); insetScene.add(scG);
+const insetScene=new THREE.Scene(), insetCam=new THREE.PerspectiveCamera(32,1,0.01,5000), scG=new THREE.Group(), insetSun=new THREE.DirectionalLight(0xffffff,1.1), insetAmb=new THREE.AmbientLight(0x8a94a3,0.55);
+insetScene.add(insetAmb); insetScene.add(insetSun); insetScene.add(scG);
 function txtSprite(t,col){ const cv=document.createElement('canvas'); cv.width=96; cv.height=48; const x=cv.getContext('2d'); x.font='bold 30px "B612 Mono", monospace'; x.fillStyle=col; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,48,24);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false})); s.renderOrder=5; return s; }
 const arr=(col)=>{ const a=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,col,0.16,0.07); insetScene.add(a); return a; };
@@ -5332,7 +5332,8 @@ function updateInset(){
   const sc=scModel(sel); syncScMesh(sc); const A=att.A, L=att.L, s=scSize; scAttitude();
   [bX,bY,bZ].forEach((b,i)=>{ aB[i].setDirection(b); aB[i].setLength(0.62*s,0.09*s,0.045*s); });
   for(let i=0;i<3;i++){ toS(L[3*i],L[3*i+1],L[3*i+2],vS); aL[i].setDirection(vS); aL[i].setLength(0.86*s,0.07*s,0.035*s); lblL[i].position.copy(vS).multiplyScalar(0.98*s); lblL[i].scale.set(0.26*s,0.13*s,1); }
-  toS(env.sun[0],env.sun[1],env.sun[2],vS); aSun.setDirection(vS); aSun.setLength(1.0*s,0.09*s,0.045*s); aSun.visible=!env.ecl; insetSun.position.copy(vS); insetSun.intensity=env.ecl?0.12:1.1;
+  toS(env.sun[0],env.sun[1],env.sun[2],vS); aSun.setDirection(vS); aSun.setLength(1.0*s,0.09*s,0.045*s); aSun.visible=!env.ecl; insetSun.position.copy(vS);
+  if(env.ecl){ insetSun.intensity=0.12; insetAmb.intensity=1.2; } else { insetSun.intensity=1.1; insetAmb.intensity=0.55; }   // in the shadow the Sun arrow goes and the light turns even, but the attitude stays readable
   aMag.visible=env.hasB; if(env.hasB){ const b=Math.hypot(env.B[0],env.B[1],env.B[2]); toS(env.B[0]/b,env.B[1]/b,env.B[2]/b,vS); aMag.setDirection(vS); aMag.setLength(0.74*s,0.08*s,0.04*s); }
   insetCam.quaternion.copy(camera.quaternion); insetCam.position.set(0,0,1).applyQuaternion(camera.quaternion).multiplyScalar(4.25*s); insetCam.near=0.05*s; insetCam.far=40*s; insetCam.updateProjectionMatrix();
 }
