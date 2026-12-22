@@ -11,6 +11,8 @@ Fasi del file:
   sonde interplanetarie  attorno al Sole, dal primo istante noto alla cattura (orbiter) o all'ultima data (le altre);
   orbiter lunari         attorno alla Terra, dal primo istante alla cattura da parte della Luna;
   punti di Lagrange      attorno alla Terra, dal primo istante a un anno dopo.
+Quando un altro corpo tiene in orbita la sonda, la fase è attorno a lui, una di seguito all'altra: Clementine e Ouna (nei dati sono già in
+orbita lunare) attorno alla Luna, CAPSTONE prima alla Terra e poi alla Luna, Mangalyaan e le due STEREO prima alla Terra e poi al Sole.
 Dopo il campo "oggi" (giorno giuliano della generazione) i punti sono previsioni di Horizons, non misure.
 Dopo la fase principale, il file ha una fase breve attorno a ogni corpo di ogni sorvolo e di ogni cattura: posizioni e velocità rispetto
 al centro del corpo (Horizons CENTER='500@399' e simili), stessa terna ICRF e stessi tempi TDB. Dura finché la distanza sta sotto il 30 %
@@ -27,7 +29,8 @@ Metodo, in breve:
  4. si tengono solo i punti necessari: la cubica deve restare dentro la tolleranza su tutti i campioni scaricati.
     La tolleranza è un millesimo della distanza dal pianeta vicino (così un'iperbole di sorvolo si vede bene anche da vicino)
     e un centomillesimo della distanza dal centro della fase altrove (TOLL_PIANETA, TOLL_CENTRO); se il file supera i 200 KB
-    la tolleranza si allarga (2, 4, 8 volte) finché non ci sta.
+    la tolleranza si allarga (2, 4, 8 volte) finché non ci sta. Mentre la sonda gira attorno alla Luna o alla Terra (fase_in_orbita)
+    è un decimillesimo della distanza, mai meno di 1 km, e il file pesa quel che pesa: sono missioni finite, si scarica solo se serve.
 
 Uso:   python3 strumenti/aggiorna_traiettorie.py              (dalla cartella del sito)
        python3 strumenti/aggiorna_traiettorie.py --solo BEPI,VGR1 --prova
@@ -94,6 +97,15 @@ INIZIO_DATI = {'LPF': (2015, 12, 14, 15.0)}
 # Lo stesso in fondo: SLIM gira attorno alla Luna dal 25 dicembre 2023, ma dalle 00:00 del 26 dicembre alle 00:00 del 9 gennaio 2024 Horizons la
 # dà vicino alla Terra, a 390 000 km dalla Luna. La fase si ferma prima, dopo due orbite attorno alla Luna.
 FINE_DATI = {'SLIM': (2023, 12, 25, 23.5)}
+# CAPSTONE sta attorno alla Luna su un'orbita quasi rettilinea (NRHO) che arriva a 71 300 km, oltre la sfera d'influenza di Laplace: legata lo è
+# lo stesso (l'energia rispetto alla Luna resta negativa per anni). Raggio (km) entro cui conta come legata. Un'orbita così non si descrive
+# con tratti kepleriani, come fa la pagina per gli altri orbiter: dopo la cattura il file continua attorno alla Luna fino all'ultimo dato.
+RAGGIO_CATTURA = {'CAPSTONE': 8.5e4}
+# Sonde interplanetarie che prima di partire girano per settimane attorno alla Terra: la prima fase è attorno alla Terra. Mangalyaan (MOM):
+# lancio il 5 novembre 2013, sei accensioni per alzare l'apogeo, partenza per Marte il 30 novembre. STEREO-A e B: lancio il 26 ottobre 2006,
+# orbite che arrivano alla Luna, poi un suo sorvolo le spinge via: la prima il 15 dicembre, la seconda il 21 gennaio 2007.
+ORBITE_TERRESTRI = {'MOM', 'STA', 'STB'}
+GIORNI_ORBITE_TERRESTRI = 120.0 # entro quanti giorni dal primo dato si cerca la partenza di quelle sonde
 # Velocità oltre la quale un punto di una fase attorno a un pianeta o alla Luna non è un moto possibile: quella di fuga più
 # un eccesso iperbolico di 50 km/s (le sonde reali restano sotto i 20 km/s). Le fasi attorno al Sole non hanno questo controllo:
 # vicino a un pianeta la velocità eliocentrica supera di molto quella di fuga dal Sole a quella distanza (Giove, Juno).
@@ -116,6 +128,15 @@ TOLL_FASE_MIN_KM = 0.5          # ...e mai meno di 0,5 km, così i pericentri re
 RIGHE_BASE_FASE = 2000          # righe della griglia uniforme di una fase; attorno al pericentro c'è una finestra più fitta
 TOLL_PERICENTRO_KM = 3.0        # scarto ammesso fra la distanza minima di una fase e quella dell'evento (o un decimillesimo, se più grande)
 KB_SONDA_MAX = 250             # dimensione obiettivo del file intero di una sonda con le sue fasi, in KB
+
+# Fasi intere attorno al corpo che tiene in orbita la sonda (fase_in_orbita)
+K_PASSO_ORBITA = 3              # la griglia è la scala di tempo al pericentro più basso divisa per questo numero (errore della cubica: 3e-5 della distanza)
+RIGHE_MAX_ORBITA = 200000       # righe al massimo: sono missioni finite, il file si fa una volta sola
+TOLL_ORBITA = 1e-4              # tolleranza: un decimillesimo della distanza dal corpo, mai meno di TOLL_MIN_KM
+
+# Sonde senza file. Chandrayaan-1 ha smesso di trasmettere nel 2009 e i dati di Horizons cominciano nel 2016, quando il radar l'ha ritrovata:
+# 126 000 punti (9 MB) che la pagina non mostra mai, perché una sonda si vede fino alla fine della missione.
+SENZA_FILE = {'CH1'}
 
 
 # ---------------------------------------------------------------- tempo
@@ -435,10 +456,10 @@ def sorvolo(rel, corpo):
     return dict(jd=t, rp=rp, vp=vp, E=E, quota=rp - RAGGIO[corpo], vinf=math.sqrt(2 * E) if E > 0 else None)
 
 
-def legata_da(rel, corpo):
-    """Indice del primo campione da cui la sonda resta legata al corpo (energia negativa dentro la sfera d'influenza) fino all'ultimo,
-    oppure None."""
-    mu, soglia = GM[corpo], SFERA[corpo]
+def legata_da(rel, corpo, soglia=None):
+    """Indice del primo campione da cui la sonda resta legata al corpo (energia negativa dentro la sfera d'influenza, o entro la soglia
+    data) fino all'ultimo, oppure None."""
+    mu, soglia = GM[corpo], soglia or SFERA[corpo]
     k = len(rel)
     for j in reversed(range(len(rel))):
         r = rel[j]
@@ -484,6 +505,7 @@ class Elaborazione:
     t_cattura = None
     corpo_cattura = None
     d_terra = None
+    gia_in_orbita = False                                   # vero se cattura() trova la sonda legata al corpo già dal primo campione
     salti = 0
 
     def __init__(self, hz, cmd, centro, t_a, t_b, tabelle, log=print):
@@ -659,18 +681,19 @@ class Elaborazione:
         return peggio
 
     # -- cattura
-    def cattura(self, corpo):
-        """Cattura da parte del corpo: istante dopo il quale l'energia a due corpi resta negativa dentro la sfera d'influenza fino all'ultimo
-        campione. Si individua su campioni giornalieri e si precisa a passo di un minuto. Accorcia la fase alla cattura.
-        Restituisce dict(jd, rp, vp) o None."""
+    def cattura(self, corpo, soglia=None):
+        """Cattura da parte del corpo: istante dopo il quale l'energia a due corpi resta negativa dentro la sfera d'influenza (o entro la
+        soglia data) fino all'ultimo campione. Si individua su campioni giornalieri e si precisa a passo di un minuto. Accorcia la fase alla
+        cattura. Restituisce dict(jd, rp, vp) o None."""
         _, rel = self.hz.serie(self.cmd, corpo, self.t_a, self.t_b, 1440)
-        k = legata_da(rel, corpo)
+        k = legata_da(rel, corpo, soglia)
+        self.gia_in_orbita = k == 0
         if k is None or k == 0:
             return None
         a, b = rel[k - 1][0], rel[k][0]
         passo = max(1, -(-(minuto(b) - minuto(a)) // 1440))
         _, fine = self.hz.serie(self.cmd, corpo, a, b, passo)
-        mu, soglia = GM[corpo], SFERA[corpo]
+        mu, soglia = GM[corpo], soglia or SFERA[corpo]
         j = len(fine) - 1
         while j > 0 and energia(fine[j - 1][1:7], mu) < 0 and norma(fine[j - 1][1:4]) < soglia:
             j -= 1
@@ -781,7 +804,7 @@ def pulisci_documento(doc):
             fasi.append(dict(f, da=righe[0][0], a=righe[-1][0], n=len(righe), dati=impacchetta(righe)))
     if tolti:
         doc['fasi'] = fasi
-        da, a = fasi[0]['da'], fasi[0]['a']
+        da, a = fasi[0]['da'], max(f['a'] for f in fasi)
         doc['eventi'] = [dict(e, jd=round(da, 6)) if e['tipo'] == 'inizio' else e for e in doc['eventi']
                          if 'jd' not in e or e['tipo'] == 'inizio' or da - 1e-6 <= e['jd'] <= a + 1e-6]
         if doc.get('partenza') and abs(doc['partenza']['jd'] - da) > 1e-6:
@@ -793,13 +816,15 @@ def jd_adesso(adesso):
     return S.jd_di(adesso.year, adesso.month, adesso.day, adesso.hour + adesso.minute / 60 + adesso.second / 3600)
 
 
-def costruisci_documento(sigla, nome, cmd, centro, righe, eventi, partenza, adesso, fasi_corpo=(), fasi_extra=()):
+def costruisci_documento(sigla, nome, cmd, centro, righe, eventi, partenza, adesso, fasi_corpo=(), fasi_extra=(), attorno=()):
     """Il dizionario da scrivere (contratto: versione 1). La prima fase è quella principale (attorno al Sole, o alla Terra per gli orbiter
     lunari e i punti di Lagrange); possono seguire eventuali fasi non sovrapposte sullo stesso centro (sonde L1/L2 longeve) e poi le fasi
-    attorno ai corpi dei sorvoli e delle catture, in ordine di tempo: fasi_corpo è una lista di dict(corpo, punti)."""
+    attorno ai corpi dei sorvoli e delle catture, in ordine di tempo: fasi_corpo è una lista di dict(corpo, punti). Le fasi intere
+    attorno a un altro corpo (attorno, stesso formato) stanno con la principale, in ordine di tempo: una comincia dove finisce l'altra."""
     nome = re.sub(r'\s*\(-?\d+\)\s*$', '', nome).strip()          # Horizons aggiunge il numero fra parentesi
     ev = sorted(eventi, key=lambda e: (e.get('jd', e.get('da', 0)), e['tipo']))
-    fasi = [{'centro': centro, 'da': righe[0][0], 'a': righe[-1][0], 'n': len(righe), 'dati': impacchetta(righe)}]
+    fasi = [{'centro': c, 'da': rr[0][0], 'a': rr[-1][0], 'n': len(rr), 'dati': impacchetta(rr)}
+            for c, rr in sorted([(centro, righe)] + [(f['corpo'], f['punti']) for f in attorno], key=lambda x: x[1][0][0])]
     for rr in fasi_extra:
         if len(rr) >= 2:
             fasi.append({'centro': centro, 'da': rr[0][0], 'a': rr[-1][0], 'n': len(rr), 'dati': impacchetta(rr)})
@@ -809,7 +834,7 @@ def costruisci_documento(sigla, nome, cmd, centro, righe, eventi, partenza, ades
             'terna': 'ICRF', 'tempi': 'TDB',
             'fasi': fasi,
             'eventi': ev,
-            'partenza': None if partenza is None else {'jd': righe[0][0], 'vinf_kms': round(partenza['vinf'], 4), 'c3_km2s2': round(partenza['c3'], 3),
+            'partenza': None if partenza is None else {'jd': partenza.get('jd', righe[0][0]), 'vinf_kms': round(partenza['vinf'], 4), 'c3_km2s2': round(partenza['c3'], 3),
                                                       'incertezza_kms': round(partenza['incertezza'], 4)},
             'oggi': round(jd_adesso(adesso), 6)}
 
@@ -829,8 +854,7 @@ def controlla_documento(doc):
         if not fasi:
             p.append('nessuna fase')
         punti_fasi = []
-        c0 = fasi[0]['centro'] if fasi else None
-        fine_c0 = fasi[0]['a'] if fasi else 0.0
+        percorso = []                                       # (centro, da, a) delle fasi che fanno il percorso, in ordine di tempo
         for n_fase, f in enumerate(fasi):
             if f['centro'] not in RAGGIO:
                 p.append('centro sconosciuto')
@@ -845,18 +869,23 @@ def controlla_documento(doc):
                 p.append('tempi non crescenti')
             if abs(righe[0][0] - f['da']) > 1e-9 or abs(righe[-1][0] - f['a']) > 1e-9:
                 p.append('da/a non coincidono con i punti')
-            if n_fase:
-                if f['centro'] == c0:
-                    if c0 != 'sun' and f['da'] > fine_c0 + 1e-6:
-                        # estensione operativa non sovrapposta sul centro primario (sonde L1/L2 longeve)
-                        fine_c0 = f['a']
-                    else:
-                        p.append('fase sul centro principale sovrapposta o non valida (%s)' % f['centro'])
-                elif f['centro'] == 'sun' or f['da'] < fasi[0]['da'] - 1e-6 or f['a'] > fine_c0 + 1e-6:
-                    p.append('fase attorno a %s fuori dalla copertura principale' % f['centro'])
+            c_ult, _, fine = percorso[-1] if percorso else (None, 0.0, 0.0)
+            if not n_fase:
+                percorso.append((f['centro'], f['da'], f['a']))
+            elif f['centro'] != c_ult and abs(f['da'] - fine) < 1e-6:
+                percorso.append((f['centro'], f['da'], f['a']))        # un altro corpo tiene la sonda: il percorso continua attorno a lui
+            elif f['centro'] == c_ult and c_ult != 'sun' and f['da'] > fine + 1e-6:
+                percorso.append((f['centro'], f['da'], f['a']))        # estensione operativa non sovrapposta (sonde L1/L2 longeve)
+            elif f['centro'] == 'sun' or not any(c != f['centro'] and da - 1e-6 <= f['da'] and f['a'] <= a + 1e-6 for c, da, a in percorso):
+                p.append('fase attorno a %s sovrapposta o fuori dal percorso' % f['centro'])
+        # Un file che per queste sonde comincia attorno al Sole, o si ferma alla cattura, è di una versione vecchia dello strumento: non vale, così non
+        # prende il posto di quello giusto quando si riprendono i file del sito in linea, e si rifà al primo giro.
+        centri = [c for c, _, _ in percorso]
+        if (doc.get('id') in ORBITE_TERRESTRI and centri[:2] != ['earth', 'sun']) or (doc.get('id') in RAGGIO_CATTURA and len(centri) < 2):
+            p.append('percorso di una versione vecchia dello strumento, da rifare')
         for ev in doc['eventi']:
-            if 'jd' in ev and not (fasi[0]['da'] - 1e-6 <= ev['jd'] <= fasi[0]['a'] + 1e-6):
-                p.append('evento %s fuori dalla fase' % ev['tipo'])
+            if 'jd' in ev and not any(da - 1e-6 <= ev['jd'] <= a + 1e-6 for _, da, a in percorso):
+                p.append('evento %s fuori dal percorso' % ev['tipo'])
         for ev in doc['eventi']:
             if ev['tipo'] == 'sorvolo':
                 if ev['corpo'] not in RAGGIO or not (ev['quota_km'] > -0.1 * RAGGIO[ev['corpo']]) or not (0 < ev['vinf_kms'] < 100):
@@ -1053,6 +1082,60 @@ def decima_fasi(fasi, fattore):
     return out
 
 
+def fase_in_orbita(hz, cmd, corpo, t_a, t_b, log=print):
+    """Una fase intera attorno al corpo che tiene in orbita la sonda, da t_a a t_b. La griglia è uniforme e segue il pericentro più basso
+    (K_PASSO_ORBITA); poi si tengono solo i punti che servono. Restituisce dict(corpo, punti, kb, passo, righe, scarto_km, griglia)."""
+    _, sv = hz.serie(cmd, corpo, t_a, t_b, max(1, math.ceil((t_b - t_a) * 1440 / 2000)))
+    basso = min(norma(r[1:4]) for r in sv)
+    for r in sv:
+        el = S.elementi(r[1:4], r[4:7], GM[corpo])
+        if el['e'] < 1:                                     # fra due campioni radi la sonda può passare più in basso: vale il pericentro dell'orbita
+            basso = min(basso, el['a'] * (1 - el['e']))
+    basso = max(basso, RAGGIO[corpo])
+    grezzo = math.sqrt(basso ** 3 / GM[corpo]) / K_PASSO_ORBITA / 60.0
+    passo = max([p for p in SCALA_PASSI if p <= grezzo] or [1])
+    while (t_b - t_a) * 1440 / passo > RIGHE_MAX_ORBITA:
+        passo = next((p for p in SCALA_PASSI if p > passo), passo * 2)
+    _, righe = hz.serie(cmd, corpo, t_a, t_b, passo)
+    if minuto(righe[-1][0]) < minuto(t_b):                  # la fase finisce proprio a t_b: lì comincia la successiva
+        righe.append(hz.serie(cmd, corpo, t_b - 1 / 1440, t_b, 1)[1][-1])
+    # Tre quarti della tolleranza sui campioni: fra due punti tenuti la cubica sbaglia di più a metà strada, e dove lì non cade un campione lo
+    # scarto vero supera quello misurato fino a un quarto (l'errore va come t²(1−t)²: con due campioni in mezzo, 16/81 invece di 1/4 al quadrato).
+    toll = [0.75 * max(TOLL_MIN_KM, TOLL_ORBITA * norma(r[1:4])) for r in righe]
+    griglia = max([e / toll[k] for k, e in stima_griglia(righe).items()] or [0.0])
+    tenuti = decima(righe, toll)
+    _, peggio_km = scarto_massimo(righe, tenuti, toll)
+    punti, n_via = togli_impossibili([righe[i] for i in tenuti], corpo)
+    if n_via:
+        log('    tolti %d punti che non sono un moto possibile' % n_via)
+    kb = len(impacchetta(punti)) / 1024
+    log('    in orbita attorno a %s %s -> %s  passo %d min, %d righe, %d punti, %.0f KB, scarto massimo %.1f km' % (
+        corpo, S.testo_data(punti[0][0]), S.testo_data(punti[-1][0]), passo, len(righe), len(punti), kb, peggio_km))
+    return dict(corpo=corpo, punti=punti, kb=kb, passo=passo, righe=len(righe), scarto_km=peggio_km, griglia=griglia)
+
+
+def partenza_dopo_orbite(hz, cmd, t_a, t_b):
+    """Per le sonde di ORBITE_TERRESTRI: (istante da cui l'energia rispetto alla Terra resta positiva, istante in cui finisce la fase attorno
+    alla Terra). La fase finisce fuori da FRAZIONE_SOI della sfera d'influenza, con l'energia positiva (Mangalyaan, un giorno dopo la
+    partenza): la pagina disegna la Terra con uno scarto fino a mille km rispetto al Sole, che più vicino si vedrebbe. Le STEREO le ha spinte
+    via la Luna e l'energia diventa positiva solo a due milioni di km: la fase finisce all'uscita dalla sfera e il primo istante è None."""
+    _, ore = hz.serie(cmd, 'earth', t_a, min(t_b, t_a + GIORNI_ORBITE_TERRESTRI), 60)
+    mu, sfera = GM['earth'], SFERA['earth']
+    k_l = max(k for k in range(len(ore)) if energia(ore[k][1:7], mu) <= 0)
+    k_f = next(k for k in range(len(ore)) if norma(ore[k][1:4]) > (sfera if k <= k_l else FRAZIONE_SOI * sfera))
+    if k_l >= k_f:
+        return None, ore[k_f][0]
+    _, minuti = hz.serie(cmd, 'earth', ore[k_l][0], ore[k_l + 1][0], 1)
+    j = max(k for k in range(len(minuti)) if energia(minuti[k][1:7], mu) <= 0)
+    return minuti[min(j + 1, len(minuti) - 1)][0], ore[k_f][0]
+
+
+def tabella_luna(hz, t_a, t_b):
+    """La Luna rispetto alla Terra, per capire quando una sonda in fase attorno alla Terra le si avvicina."""
+    _, luna = hz.serie('301', 'earth', t_a, t_b, 360 if t_b - t_a > 3 else 30)
+    return {'moon': (luna, [r[0] for r in luna])}
+
+
 def elabora(hz, s, adesso, tabelle, log=print):
     """Traiettoria di una sonda di aggiorna_sonde.SONDE. Restituisce (documento, riepilogo) oppure solleva un errore."""
     sigla = s['id']
@@ -1096,15 +1179,27 @@ def elabora(hz, s, adesso, tabelle, log=print):
         if k is not None:
             t_a = max(t_a, jd_da_minuto(minuto(rl[k][0] - 5)))
             log('    la fase comincia al primo avvicinamento alla Luna: %s' % S.testo_data(t_a))
+    attorno, t_fuga, voli = [], None, []                    # fasi intere attorno ad altri corpi, prima o dopo quella principale
+    if sigla in ORBITE_TERRESTRI:
+        t_fuga, t_esce = partenza_dopo_orbite(hz, cmd, t_a, t_b)
+        log('    orbite attorno alla Terra fino al %s' % S.testo_data(t_fuga or t_esce))
+        attorno.append(fase_in_orbita(hz, cmd, 'earth', t_a, t_esce, log))
+        el = Elaborazione(hz, cmd, 'earth', t_a, t_esce, tabella_luna(hz, t_a, t_esce), log)
+        el.cerca_sorvoli(attorno[0]['punti'])
+        t_a, voli = t_esce, el.eventi                       # i sorvoli della Luna durante quelle orbite (STEREO)
     el = Elaborazione(hz, cmd, centro, t_a, t_b, tabelle, log)
-    cat = el.cattura(corpo_c) if corpo_c else None
+    cat = el.cattura(corpo_c, RAGGIO_CATTURA.get(sigla)) if corpo_c else None
+    if el.gia_in_orbita:                                    # nessun viaggio nei dati: una sola fase, attorno al corpo che la tiene
+        x = fase_in_orbita(hz, cmd, corpo_c, t_a, t_b, log)
+        ev = [dict(tipo='inizio', jd=round(x['punti'][0][0], 6))]
+        doc = costruisci_documento(sigla, nome, cmd, corpo_c, x['punti'], ev, None, adesso)
+        return doc, dict(passo=x['passo'], righe=x['righe'], punti=len(x['punti']), kb=x['kb'], fattore=1, scarto_km=x['scarto_km'],
+                         griglia=x['griglia'], partenza=None, eventi=ev, fasi=[], fattore_fasi=1)
     if corpo_c and cat is None:
         log('    nessuna cattura da parte di %s nei dati: la fase arriva all\'ultima data' % corpo_c)
     span = el.t_b - el.t_a
-    if centro == 'earth':                                    # tabella della Luna rispetto alla Terra, per capire quando la sonda le si avvicina
-        passo_luna = 360 if span > 3 else 30
-        _, luna = hz.serie('301', 'earth', el.t_a, el.t_b, passo_luna)
-        el.tabelle = {'moon': (luna, [r[0] for r in luna])}
+    if centro == 'earth':
+        el.tabelle = tabella_luna(hz, el.t_a, el.t_b)
     # passo base dalla scala di tempo dell'orbita
     p_sv = max(1, math.ceil(span * 1440 / 400))
     _, sv = hz.serie(cmd, centro, el.t_a, el.t_b, p_sv)
@@ -1133,7 +1228,8 @@ def elabora(hz, s, adesso, tabelle, log=print):
     punti, n_via = togli_impossibili(punti, centro)
     if n_via:
         log('    tolti %d punti che non sono un moto possibile (sotto la superficie, troppo veloci o isolati fra due salti)' % n_via)
-    el.eventi.append(dict(tipo='inizio', jd=round(punti[0][0], 6)))
+    inizio = attorno[0]['punti'][0][0] if attorno else punti[0][0]
+    el.eventi += voli + [dict(tipo='inizio', jd=round(inizio, 6))]
     # fasi attorno ai corpi, una per ogni sorvolo e cattura
     bersagli = []
     for e in el.eventi:
@@ -1141,7 +1237,7 @@ def elabora(hz, s, adesso, tabelle, log=print):
             bersagli.append((e['corpo'], e['jd'], e['dist_km'], math.sqrt(e['vinf_kms'] ** 2 + 2 * GM[e['corpo']] / e['dist_km']), 'sorvolo'))
         elif e['tipo'] == 'cattura' and cat:
             bersagli.append((e['corpo'], e['jd'], cat['rp'], cat['vp'], 'cattura'))
-    fasi_c = costruisci_fasi_corpo(hz, cmd, bersagli, punti[0][0], punti[-1][0], log)
+    fasi_c = costruisci_fasi_corpo(hz, cmd, bersagli, inizio, punti[-1][0], log)
     fattore_c = 1
     for fattore_c in FATTORI_TOLL:
         fasi_d = decima_fasi(fasi_c, fattore_c)
@@ -1174,7 +1270,11 @@ def elabora(hz, s, adesso, tabelle, log=print):
                 break
         fasi_extra.append(togli_impossibili(punti2, centro)[0])
         log('    fase recente L %s -> %s  %d punti' % (S.testo_data(punti2[0][0]), S.testo_data(punti2[-1][0]), len(punti2)))
-    doc = costruisci_documento(sigla, nome, cmd, centro, punti, el.eventi, el.partenza, adesso, fasi_d, fasi_extra)
+    if cat and sigla in RAGGIO_CATTURA:                     # comincia dove finisce quella attorno alla Terra
+        attorno.append(fase_in_orbita(hz, cmd, corpo_c, punti[-1][0], t_b, log))
+    if t_fuga and el.partenza:
+        el.partenza['jd'] = t_fuga
+    doc = costruisci_documento(sigla, nome, cmd, centro, punti, el.eventi, el.partenza, adesso, fasi_d, fasi_extra, attorno)
     riep = dict(passo=passo, righe=len(righe), punti=len(punti), kb=kb, fattore=f, scarto_km=peggio_km, griglia=rapporto,
                 partenza=el.partenza, eventi=el.eventi, fasi=fasi_d, fattore_fasi=fattore_c)
     return doc, riep
@@ -1213,8 +1313,7 @@ def scrivi_indice(cartella, adesso):
             continue
         d = leggi_file(f)
         if d and not controlla_documento(d):
-            c0 = d['fasi'][0]['centro']
-            sonde[d['id']] = {'da': d['fasi'][0]['da'], 'a': max(x['a'] for x in d['fasi'] if x['centro'] == c0), 'kb': round(f.stat().st_size / 1024, 1)}
+            sonde[d['id']] = {'da': d['fasi'][0]['da'], 'a': max(x['a'] for x in d['fasi']), 'kb': round(f.stat().st_size / 1024, 1)}
     (cartella / 'indice.json').write_text(json.dumps({'versione': 1, 'generato': iso_utc(adesso), 'sonde': sonde}, separators=(',', ':')) + '\n', encoding='utf-8')
     return sonde
 
@@ -1278,7 +1377,7 @@ def main(argv=None):
     inizio = time.monotonic()
     cartella = pathlib.Path(arg.cartella)
     solo = {x.strip().upper() for x in arg.solo.split(',') if x.strip()}
-    sonde = [s for s in S.SONDE if not solo or s['id'] in solo]
+    sonde = [s for s in S.SONDE if (not solo or s['id'] in solo) and s['id'] not in SENZA_FILE]
     adesso = datetime.datetime.now(datetime.timezone.utc)
     if arg.in_linea and not arg.prova:
         riprendi(arg.in_linea, cartella, [s['id'] for s in sonde])

@@ -2943,7 +2943,7 @@ let trT=null;
   " 0,10; radiatori in vernice Z-93P α 0,16 e ε 0,91 con riflessione diffusa (Dever et al., NASA TM-1998-208500). Per l'infrarosso del pianeta α = ε. Le altre superfici hanno la ρ":" 0.10; radiators in Z-93P white paint α 0.16 and ε 0.91 with diffuse reflection (Dever et al., NASA TM-1998-208500). For the infrared of the planet α = ε. The other surfaces have the ρ",
   " della scheda Veicolo e ρ":" of the Vehicle sheet and ρ"});
 /* termica: rivestimenti e celle */ Object.assign(I18N_EN,{"MLI in Kapton alluminato": "aluminised Kapton MLI", "vernice bianca Z-93": "Z-93 white paint", "vernice nera Z306": "Z306 black paint", "Teflon argentato": "silvered Teflon", "alluminio lucidato": "buffed aluminium", "tripla giunzione": "triple junction", "silicio": "silicon", "Celle delle ali": "Cells of the wings", "Retro delle ali": "Back of the wings", "α (assorbimento della luce del Sole) ed ε (emissività) sono valori misurati di inizio vita da Henninger, NASA RP-1121 (1984): strato esterno dell'MLI in Kapton alluminato da 1 mil, vernici Z-93 e Chemglaze Z306, radiatore in Teflon argentato da 5 mil, alluminio lucidato, celle al silicio (mediana di 21 pannelli). Celle a tripla giunzione dal foglio dati Spectrolab XTJ Prime (2016). La parte della luce diretta che le celle trasformano in elettricità lascia l'ala e non la scalda: efficienza × fattore di riempimento × perdite inerenti della pagina Potenza, ora ": "α (absorptance of sunlight) and ε (emittance) are values measured at beginning of life, from Henninger, NASA RP-1121 (1984): outer layer of the MLI in 1 mil aluminised Kapton, Z-93 and Chemglaze Z306 paints, 5 mil silvered Teflon radiator, buffed aluminium, silicon cells (median of 21 arrays). Triple-junction cells from the Spectrolab XTJ Prime data sheet (2016). The part of the direct sunlight that the cells turn into electricity leaves the wing and does not heat it: efficiency × packing factor × inherent losses of the Power page, now ", "W) è il calore che resta ancora nelle masse. Le celle mandano ai carichi ": "W) is the heat still stored in the masses. The cells send ", " W medi di elettricità, già tolti da quello che entra nelle ali. Nella tabella le ali hanno α ed ε del lato delle celle; il retro ha α ": " W of electricity on average to the loads, already taken out of what enters the wings. In the table the wings have the α and ε of the cell side; the back has α ", " ed ε ": " and ε "});
-/* percorsi reali */ Object.assign(I18N_EN,{"Percorso reale dell'oggetto scelto":"Real path of the selected object","Traiettoria da JPL Horizons fino all'istante simulato, con sorvoli e arrivi":"JPL Horizons trajectory up to the simulated instant, with flybys and arrivals"});
+/* percorsi reali */ Object.assign(I18N_EN,{"arriva con ":"arrives at ","all'apside opposto: porta l'altro apside a ":"at the opposite apsis: raises the other apsis to ","Percorso reale dell'oggetto scelto":"Real path of the selected object","Traiettoria da JPL Horizons fino all'istante simulato, con sorvoli e arrivi":"JPL Horizons trajectory up to the simulated instant, with flybys and arrivals"});
 const trDone=new WeakMap();
 function trBuild(){ trT=new Map(); for(const k in I18N_EN){ let n=trT; for(let q=0;q<k.length;q++){ let m=n.get(k[q]); if(!m){ m=new Map(); n.set(k[q],m); } n=m; } n.set('',I18N_EN[k]); } }
 const trL=c=>c>='A'&&c<='Z'||c>='a'&&c<='z'||c>='À'&&c<='ÿ';
@@ -3814,7 +3814,7 @@ function buildProbes(data){
 /* Before its launch a probe is not drawn (point, name, marker, orbit) and its panel says when it launches. Launch instant, TDB Julian date: the departure in its trajectory file, else the date written in PINFO. */
 const MESI={gen:0,feb:1,mar:2,apr:3,mag:4,giu:5,lug:6,ago:7,set:8,ott:9,nov:10,dic:11, jan:0,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,dec:11};   // Italian and English abbreviations: PINFO is translated in place when the page is in English
 function launchJt(p){ if(!p||p.type==='des'||p.type==='eph'||!PINFO[p.id]) return null; const e=TRJ.by[p.id], k=e&&e.st===1&&e.dep?1:0; if(p._ljk===k) return p._lj;
-  let v=null; if(k) v=e.dep.jd; else { const m=/(\d+)\s+([a-zà-ù]+)\s+(\d{4})/i.exec(PINFO[p.id][2]), mo=m?MESI[m[2].slice(0,3).toLowerCase()]:undefined; if(mo!==undefined) v=jtOf(jdOf(Date.UTC(+m[3],mo,+m[1]))); }
+  let v=null; if(k) v=Math.min(e.dep.jd,e.ph[0].da); /* Mangalyaan left for Mars 25 days after its launch */ else { const m=/(\d+)\s+([a-zà-ù]+)\s+(\d{4})/i.exec(PINFO[p.id][2]), mo=m?MESI[m[2].slice(0,3).toLowerCase()]:undefined; if(mo!==undefined) v=jtOf(jdOf(Date.UTC(+m[3],mo,+m[1]))); }
   p._ljk=k; p._lj=v; return v; }
 const PEND={CASSINI:'2017-09-15',GALILEO:'2003-09-21',MESSENGER:'2015-04-30',ROSETTA:'2016-09-30',DAWN:'2018-11-01',VEX:'2015-01-01',ULYSSES:'2009-06-30',PIO10:'2003-01-23',PIO11:'1995-09-30',
   MARINER2:'1963-01-03',PIO6:'2000-12-08',PIO8:'1996-08-22',APOLLO10:'1969-05-28',ICE:'2014-09-16',CLEM:'1994-05-03',NEAR:'2001-02-28',MPF:'1997-07-04',LP:'1999-07-31',NOZOMI:'2003-12-14',
@@ -3880,11 +3880,12 @@ function probeState(p,jd){
 
 /* ================= real trajectories: JPL Horizons files, data/traiettorie/<ID>.json =================
    Each file holds phases {centro, da, a, n, dati}: dati is the base64 of n × 7 little-endian float64 [JD (TDB), x, y, z, vx, vy, vz], in km and km/s,
-   ICRF axes, relative to the phase centre ('sun' or 'earth'). The files were thinned so that the cubic Hermite curve through the points stays within
-   1 km of the full ephemeris: between two points the position is that curve. Where a file covers the simulated instant, the probe takes its position,
+   ICRF axes, relative to the phase centre: the Sun, the Earth, or the Moon where the Moon holds the probe (Clementine, Ouna, CAPSTONE after its arrival).
+   The files were thinned so that the cubic Hermite curve through the points stays within 1 km of the full ephemeris, or within 1/10,000 of the distance
+   from the centre where that is more: between two points the position is that curve. Where a file covers the simulated instant, the probe takes its position,
    velocity and osculating conic from it; elsewhere the earlier models (JPL elements, fits, Lagrange geometry) stay in charge. */
-const TRJ={by:{},ids:null,off:false};   // off: tests only, back to the earlier models
-const TRJ_KB=500;   // a file above this size is not loaded at start (Chandrayaan-1 9 MB, Kaguya/Ouna 2 MB: more than all the others together); same limit in sw.js
+const TRJ={by:{},ids:null,big:null,off:false};   // off: tests only, back to the earlier models
+const TRJ_KB=300;   // a file above this size (missions around the Moon, now over: Kaguya/Ouna 5 MB, more than all the others together; CAPSTONE; Clementine) is not loaded at start; same limit in sw.js
 const BEN={sun:'Sun',mercury:'Mercury',venus:'Venus',earth:'Earth',moon:'Moon',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune',io:'Io',europa:'Europa',ganymede:'Ganymede',callisto:'Callisto'};
 const bnm=k=>LANG==='en'?(BEN[k]||k):(BODY[k]?BODY[k].name:k);
 function realAt(p,jt){ if(TRJ.off||p.type==='des'||p.type==='eph') return null; const e=TRJ.by[p.id]; if(!e||e.st!==1) return null; for(const f of e.ph) if(jt>=f.da&&jt<=f.a) return f; return null; }
@@ -3931,12 +3932,17 @@ function trjLoad(id){ let e=TRJ.by[id]; if(e) return e; e=TRJ.by[id]={id,st:0,ph
   return e; }
 function trjChanged(e){ e.paths=null; e.evs=null; rpKey=''; lastOrb=0; trAt=0; navSig='';
   if(probes.length) updateProbes(jdOf(simMs));
-  if(sel&&sel.t==='probe'&&sel.p.id===e.id){ const nav=probeNav(sel.p); if(nav!==centre) setCentre(nav,true); renderDetail(); } }
+  if(sel&&sel.t==='probe'&&sel.p.id===e.id){ const nav=probeNav(sel.p), moved=nav!==centre, wasFollow=follow, wasNear=nearOn, r0=selPos.clone().sub(selBody);
+    if(moved) setCentre(nav,true); renderDetail(); computeSel();
+    // the true position can be far from the approximate one shown until now: a view still flying towards the old one is aimed again
+    if(moved||(tween&&!tween.toSel&&r0.angleTo(selPos.clone().sub(selBody))>0.1)) frameSelection(moved,wasFollow,wasNear); } }
 // index first, then the files, a few at a time so that they do not compete with the catalogue
 function trjStart(){
   fetch('data/traiettorie/indice.json').then(r=>{ if(!r.ok) throw new Error('indice'); return r.json(); }).then(j=>{ if(!j||!j.sonde) throw new Error('indice');
     TRJ.ids=new Set(Object.keys(j.sonde).filter(id=>/^[A-Za-z0-9]+$/.test(id)&&probeById[id])); let k=0;
-    const ids=[...TRJ.ids].filter(id=>!(j.sonde[id].kb>TRJ_KB));   // the heavy ones (thousands of orbits about the Moon) wait until their probe is chosen: trjWant
+    // the heavy ones (thousands of orbits about the Moon) wait until their probe is chosen (trjWant) or you go to the body it orbits (buildCentreUi)
+    TRJ.big=new Set([...TRJ.ids].filter(id=>j.sonde[id].kb>TRJ_KB)); navSig='';
+    const ids=[...TRJ.ids].filter(id=>!TRJ.big.has(id));
     const next=()=>{ while(k<ids.length){ const e=trjLoad(ids[k++]); if(e.p) return e.p.then(next,next); } };
     for(let i=0;i<3;i++) next(); }).catch(()=>{});
   storieLoad(); }
@@ -3947,12 +3953,12 @@ function trjWant(p){ if(p&&p.type!=='des'&&p.type!=='eph'&&TRJ.ids&&TRJ.ids.has(
 // Flybys, captures and the departure, each with its position relative to the phase centre (ICRF, km)
 function trjEvents(e){ if(e.evs) return e.evs; const out=[], last=e.ph[e.ph.length-1].a;
   const add=(kind,body,jd,x)=>{ const f=e.ph.find(g=>jd>=g.da-1e-5&&jd<=g.a+1e-5); if(!f||!BODY[body]) return; /* 1e-5 d = 0.9 s: the dates in the files are rounded to 1e-6 d */ const r=[0,0,0]; const jc=Math.min(Math.max(jd,f.da),f.a); trjEval(f,jc,r); if(e.aux.length&&trjCorr(e,jc,cbD)){ r[0]+=cbD[0]; r[1]+=cbD[1]; r[2]+=cbD[2]; } out.push(Object.assign({kind,body,jd,c:f.c,rel:r,pred:jd>e.today},x)); };
-  for(const v of e.ev){ if(v.tipo==='sorvolo') add('sorvolo',v.corpo,v.jd,{quota:v.quota_km,vinf:v.vinf_kms,dist:v.dist_km}); else if(v.tipo==='cattura') add('cattura',v.corpo,v.jd,{vinf:v.vinf_kms}); }
+  for(const v of e.ev){ if(v.tipo==='sorvolo') add('sorvolo',v.corpo,v.jd,{quota:v.quota_km,vinf:v.vinf_kms,dist:v.dist_km}); else if(v.tipo==='cattura') add('cattura',v.corpo,v.jd,{vinf:v.vinf_kms==null?NaN:v.vinf_kms}); }   // null: it arrived with no excess speed (weak capture), and isFinite(null) is true
   if(e.dep) add('partenza','earth',e.dep.jd,{vinf:e.dep.vinf_kms,c3:e.dep.c3_km2s2});
   // L1/L2: the orbit insertion (LARR), where the green path ends; marked only when its day is known
   if(rpIsL(e.id)&&LARR[e.id]&&LARR[e.id].length>7){ const a=lArrJt(e.id); if(a<Infinity) add('arrivo','earth',a,{pt:probeById[e.id].point,day:LARR[e.id].length===10}); }
   out.sort((a,b)=>a.jd-b.jd); return e.evs=out; }
-const evShort=ev=>ev.kind==='partenza'?L2('Partenza','Departure'):ev.kind==='arrivo'?L2('Inserimento in orbita attorno a L','Orbit insertion around L')+ev.pt:(ev.kind==='cattura'?L2('Catturata da ','Bound to ')+bnm(ev.body)+L2(' (dalle effemeridi)',' (from the ephemerides)'):L2('Sorvolo · ','Flyby · ')+bnm(ev.body));
+const evShort=ev=>ev.kind==='partenza'?L2('Partenza','Departure'):ev.kind==='arrivo'?L2('Inserimento in orbita attorno a L','Orbit insertion around L')+ev.pt:(ev.kind==='cattura'?L2('Catturata '+ap('da',BODY[ev.body]),'Bound to '+bnm(ev.body))+L2(' (dalle effemeridi)',' (from the ephemerides)'):L2('Sorvolo · ','Flyby · ')+bnm(ev.body));
 const CATNOTE=()=>L2('Istante in cui l\'energia rispetto al corpo diventa negativa; l\'accensione di inserimento può cadere qualche giorno dopo.','The moment the energy relative to the body turns negative; the insertion burn can come a few days later.');
 const evWhen=ev=>ev.day?fmtDate.format(new Date(utcMsOfJt(ev.jd)+6e4)):fmtDT.format(new Date(utcMsOfJt(ev.jd)))+' UTC';   // a date without a time: the day only
 function evDetail(ev){ const o=[];
@@ -3994,8 +4000,12 @@ function rpParts(e){ if(e.paths) return e.paths; const P=[], q=[0,0,0], cD=[0,0,
     for(let k=0;k<m;k++){ t[k]=tt[ord[k]]; rel[3*k]=rr[3*ord[k]]; rel[3*k+1]=rr[3*ord[k]+1]; rel[3*k+2]=rr[3*ord[k]+2]; }
     // brk[k]: the stretch from sample k to sample k+1 crosses a jump in the data and is not drawn
     let brk=null; for(let g=0;g<gaps.length;g+=2) for(let k=0;k<m-1;k++) if(t[k]<=gaps[g]+1e-9&&t[k+1]>=gaps[g+1]-1e-9){ if(!brk) brk=new Uint8Array(m); brk[k]=1; break; }
-    P.push({f,c:f.c,m,t,rel,brk,sx:new Float64Array(3*m),rotAt:NaN,past:null,key:'',seen:0}); }
+    P.push({f,c:f.c,m,t,rel,brk,giro:f.c==='moon',sx:new Float64Array(3*m),rotAt:NaN,past:null,key:'',seen:0}); }
   return e.paths=P; }
+// Around the Moon a probe makes hundreds of turns, one on top of the other: only the last one is drawn, the turn that ends at the probe.
+// Index of the sample one full turn before sample idx (angles between the positions, added up going back; at most RP_GIRO samples)
+const RP_GIRO=1000;
+function rpGiro(q,idx){ const r=q.rel; let a=0, i=idx; while(i>0&&a<2*Math.PI&&idx-i<RP_GIRO){ const j=3*i, k=j-3, c=(r[j]*r[k]+r[j+1]*r[k+1]+r[j+2]*r[k+2])/(Math.hypot(r[j],r[j+1],r[j+2])*Math.hypot(r[k],r[k+1],r[k+2])); a+=Math.acos(Math.max(-1,Math.min(1,c))); i--; } return i; }
 function rpRot(q){ for(let i=0;i<q.m;i++){ toEqd(q.rel[3*i],q.rel[3*i+1],q.rel[3*i+2],tA); q.sx[3*i]=tA[0]*KM; q.sx[3*i+1]=tA[2]*KM; q.sx[3*i+2]=-tA[1]*KM; } q.rotAt=rotMs; }
 const rpT=[0,0,0];
 // probes at a Sun-Earth Lagrange point: the path is drawn in the frame that turns with the Sun and the Earth (axes: Sun-Earth line,
@@ -4021,7 +4031,7 @@ function rpRotSyn(q,B0,jd){ const v=[0,0,0], w=[0,0,0];
 function rpDraw(e,jt,syn){ const P=rpParts(e), jdN=jdOfJt(jt), B0=syn?rpBasisNow(jdN):null, ref=syn?Math.min(jt,rpCut(e.id)):undefined;
   for(const q of P){ const t=q.t, m=q.m;
     if(!(jt>=t[0])) continue;   // this phase has not begun at the simulated instant: nothing flown yet
-    if(!q.past){ q.past=fatLine(RP_W,true,RPG,RP_C,m+2); q.past.tint(RP_C[0],RP_C[1],RP_C[2],RP_W,RP_OP); }
+    if(!q.past){ q.past=fatLine(RP_W,true,RPG,RP_C,(q.giro?Math.min(m,RP_GIRO+1):m)+2); q.past.tint(RP_C[0],RP_C[1],RP_C[2],RP_W,RP_OP); }
     if(syn&&q.c==='earth'){ if(q.synAt!==rpB0jd){ rpRotSyn(q,B0,rpB0jd); q.key=''; } }   // the frame turns about 1° a day: placed again when it has moved (only phases about the Earth: an older file about the Sun stays as it is)
     else if(!(Math.abs(rotMs-q.rotAt)<2.6e9)||q.synAt!==undefined){ rpRot(q); q.synAt=undefined; q.key=''; }   // first time, or the equator of date has moved on (30 days)
     let idx=m-1; if(jt<t[m-1]){ let lo=0, hi2=m-1; while(hi2-lo>1){ const mid=(lo+hi2)>>1; if(t[mid]<=jt) lo=mid; else hi2=mid; } idx=lo; }
@@ -4032,8 +4042,8 @@ function rpDraw(e,jt,syn){ const P=rpParts(e), jdN=jdOfJt(jt), B0=syn?rpBasisNow
       if(inside){ trjEval(q.f,jt,rpT); if(e.aux.length&&trjCorr(e,jt,cbD)){ rpT[0]+=cbD[0]; rpT[1]+=cbD[1]; rpT[2]+=cbD[2]; } toEqd(rpT[0],rpT[1],rpT[2],tA); ox=tA[0]*KM; oy=tA[2]*KM; oz=-tA[1]*KM; }
       else { ox=sx[3*idx]; oy=sx[3*idx+1]; oz=sx[3*idx+2]; }
       const A1=q.past; A1.begin(ox,oy,oz);
-      let np=0; for(let i=0;i<=idx;i++) A1.set(np++,sx[3*i],sx[3*i+1],sx[3*i+2],rpAge(q,jt,t[i],ref)); if(inside) A1.set(np++,ox,oy,oz,rpAge(q,jt,jt,ref));
-      if(q.brk){ for(let i=0;i<idx;i++) if(q.brk[i]) A1.gap(i); if(inside&&q.brk[idx]) A1.gap(idx); }   // jumps in the data: no line across them
+      const i0=q.giro?rpGiro(q,idx):0; let np=0; for(let i=i0;i<=idx;i++) A1.set(np++,sx[3*i],sx[3*i+1],sx[3*i+2],rpAge(q,jt,t[i],ref)); if(inside) A1.set(np++,ox,oy,oz,rpAge(q,jt,jt,ref));
+      if(q.brk){ for(let i=i0;i<idx;i++) if(q.brk[i]) A1.gap(i-i0); if(inside&&q.brk[idx]) A1.gap(idx-i0); }   // jumps in the data: no line across them
       A1.commit(np); A1.line.visible=np>=2; } } }
 function rpSelProbe(){ return sel&&sel.t==='probe'&&sel.p.type!=='des'&&sel.p.type!=='eph'?sel.p:null; }
 // every 250 ms: the path of the selected probe when «Percorso reale» is on, and its geometry
@@ -4077,7 +4087,7 @@ function htmlReale(p){ const e=TRJ.by[p.id]; if(!e||e.st!==1) return ''; const S
   if(e.dep){ s+='<dt>'+L2('Velocità di eccesso alla partenza','Excess speed at departure')+'<i>v∞</i></dt><dd>'+fmt(e.dep.vinf_kms,3)+'<u>km/s</u></dd><dt>'+L2('Energia di lancio','Launch energy')+'<i>C3</i></dt><dd>'+fmt(e.dep.c3_km2s2,2)+'<u>km²/s²</u></dd>'; }
   s+='</dl>';
   const evs=trjEvents(e); if(evs.length){ s+='<div class="sheet evl">'+evs.map(ev=>'<div class="row"><span>'+jd2(ev.jd)+'</span><span><button class="evgo" data-jd="'+ev.jd+'" title="'+esc(L2('Porta l\'orologio a questo istante','Move the clock to this moment')+(ev.kind==='cattura'?'. '+CATNOTE():''))+'">'+esc(evShort(ev))+'</button>'+(evDetail(ev).length?' <i>'+esc(evDetail(ev).join(' · '))+'</i>':'')+'</span></div>').join('')+'</div>'+(evs.some(x=>x.kind==='cattura')?'<p class="note">'+esc(CATNOTE())+'</p>':''); }
-  s+='<p class="note">'+L2('Posizioni dalle effemeridi JPL Horizons, con la curva di Hermite fra i punti del file (scarto sotto 1 km). ','Positions from the JPL Horizons ephemerides, with the Hermite curve between the points of the file (error under 1 km). ')+(isFinite(e.today)&&end>e.today?L2('Dopo il '+jd2(e.today)+' sono previsioni: cambiano con le prossime manovre. ','After '+jd2(e.today)+' the positions are predictions: they change with the next manoeuvres. '):'')+L2('Nella vista 3D il percorso è disegnato fino all\'istante simulato; i sorvoli e gli arrivi che devono ancora avvenire sono nell\'elenco qui sopra.','In the 3D view the path is drawn up to the simulated instant; the flybys and arrivals still to come are in the list above.')+'</p>';
+  s+='<p class="note">'+L2('Posizioni dalle effemeridi JPL Horizons, con la curva di Hermite fra i punti del file (scarto sotto 1 km o un decimillesimo della distanza). ','Positions from the JPL Horizons ephemerides, with the Hermite curve between the points of the file (error under 1 km or one ten-thousandth of the distance). ')+(isFinite(e.today)&&end>e.today?L2('Dopo il '+jd2(e.today)+' sono previsioni: cambiano con le prossime manovre. ','After '+jd2(e.today)+' the positions are predictions: they change with the next manoeuvres. '):'')+L2('Nella vista 3D il percorso è disegnato fino all\'istante simulato; i sorvoli e gli arrivi che devono ancora avvenire sono nell\'elenco qui sopra.','In the 3D view the path is drawn up to the simulated instant; the flybys and arrivals still to come are in the list above.')+(e.ph.some(g=>g.c==='moon')?L2(' Attorno alla Luna si vede solo l\'ultimo giro.',' Around the Moon only the last turn is shown.'):'')+'</p>';
   const T=realTarget(p,e);
   if(T){ const I=idealTarget(T.k), row=(l,r,i,u,dd)=>(isFinite(r)||isFinite(i)?'<span class="l">'+l+'</span><span class="v">'+(isFinite(r)?fmt(r,dd)+'<u>'+u+'</u>':'—')+'</span><span class="v">'+(isFinite(i)?fmt(i,dd)+'<u>'+u+'</u>':'—')+'</span>':''), moon=T.k==='moon';
     s+='<p class="hd">'+L2('Reale e ideale','Real and ideal')+'</p><div class="cmp"><span></span><span class="h">'+L2('Reale','Real')+'</span><span class="h">'+L2('Ideale','Ideal')+'</span>'+
@@ -4096,8 +4106,9 @@ function wireReale(box){ box.querySelectorAll('[data-jd]').forEach(b=>{ b.onclic
 // Animated top view of the real path, with the ideal transfer next to it
 let realKey=''; const IDEAL_COL='#9aa5b1';   // grey: amber is only for warnings
 function realTraj(box,p){ const e=TRJ.by[p.id]; if(!box||!e||e.st!==1) return; const key=p.id+'|'+LANG+'|'+e.ph.length+'|'+e.today+'|'+(STO.by?1:0); if(box._rk===key&&box.firstChild) return; box._rk=key;
-  const f0=e.ph[0], helioc=f0.c==='sun', ce=Math.cos(EPS0), se=Math.sin(EPS0), evs=trjEvents(e), T=realTarget(p,e), last=e.ph[e.ph.length-1].a;
-  const t0=T?T.t0:f0.da; let t1=last;
+  const f0=e.ph.find(g=>g.c==='sun')||e.ph[0], helioc=f0.c==='sun', ce=Math.cos(EPS0), se=Math.sin(EPS0), evs=trjEvents(e), T=realTarget(p,e), last=Math.max(...e.ph.filter(g=>g.c===f0.c).map(g=>g.a));
+  if(f0.c==='moon'){ box.hidden=true; return; }   // already around the Moon in the first data: there is no journey to show
+  const t0=T?Math.max(T.t0,f0.da):f0.da; let t1=last;
   if(!T){ const le=evs.length?evs[evs.length-1].jd:t0; t1=Math.min(last,Math.max(t0+45*365.25,le+365)); }
   else t1=Math.min(last,T.ar.jd+Math.max(30,0.04*(T.ar.jd-t0)));
   if(!(t1>t0)){ box.hidden=true; return; }
@@ -5435,6 +5446,8 @@ function htmlDisturbi(){
 }
 function shapeSheet(){ const sc=scModel(sel), r=realShape(sel), e=sc.shape&&supTab(sc.shape);
   if(!r) return '<b>Forma</b> Corpo a parallelepipedo con due ali piane (scheda Veicolo): ogni faccia conta per intero se è rivolta verso il flusso, senza ombre fra le parti.';
+  if(!e&&SUPF[sc.shape]&&SUPF[sc.shape].no) return '<b>'+L2('Forma','Shape')+'</b> '+L2('La scala del modello 3D di '+r[2]+' non è verificata: per resistenza e radiazione vale un parallelepipedo con due ali piane (scheda Veicolo), senza ombre fra le parti.',
+    'The scale of the 3D model of '+r[2]+' is not verified: drag and radiation use a box with two flat wings (Vehicle sheet), with no shadows between the parts.');
   if(!e) return '<b>Forma</b> Carico la tabella delle superfici del modello di '+r[2]+'; nel frattempo vale il parallelepipedo con due ali.';
   return '<b>Forma vera, con autoschermatura</b> Resistenza e radiazione sono calcolate sul modello 3D di '+r[2]+' (NASA 3D Resources, '+fmt(e.dim[2],1)+' × '+fmt(e.dim[1],1)+' × '+fmt(e.dim[0],1)+' m, '+fmt(e.area,0)+' m² di superficie). Per 25 × 48 direzioni di arrivo ŝ il modello è stato rasterizzato lungo ŝ con un buffer di profondità: conta solo la prima superficie colpita, quindi le parti nascoste da altre parti non ricevono né aria né luce. Per ogni direzione sono salvati A = ΣdA, R₀ = ΣdA r, N₁ = ΣdA n̂, N₂ = ΣdA (n̂·ŝ) n̂, Q₁ = ΣdA r × n̂, Q₂ = ΣdA (n̂·ŝ) r × n̂ (dA area proiettata), interpolati fra le direzioni vicine. Allora F<sub>rad</sub> = −P [(1 − ρ<sub>s</sub>) A ŝ + 2ρ<sub>s</sub> N₂ + ⅔ρ<sub>d</sub> N₁] e F<sub>drag</sub> = −q C<sub>D</sub> A v̂, con i momenti rispetto al baricentro c: M = −P [(1 − ρ<sub>s</sub>)(R₀ − A c) × ŝ + 2ρ<sub>s</sub> (Q₂ − c × N₂) + ⅔ρ<sub>d</sub> (Q₁ − c × N₁)]. '+(e.oc?'Le somme sono fatte materiale per materiale: celle solari α = ε = 0,81 con riflessione speculare (mediana delle celle al silicio in Henninger, NASA RP-1121); retro delle ali in Kapton α 0,90, ρ<sub>s</sub> 0,10; radiatori in vernice Z-93P α 0,16 e ε 0,91 con riflessione diffusa (Dever et al., NASA TM-1998-208500). Per l\'infrarosso del pianeta α = ε. Le altre superfici hanno la ρ<sub>s</sub> della scheda Veicolo e ρ<sub>d</sub>':'ρ<sub>s</sub> è la riflettività speculare del corpo nella scheda Veicolo, ρ<sub>d</sub>')+' = 0,1; c è il centroide delle superfici ('+e.cm.map(x=>fmt(x,2)).join('; ')+' m) più lo scostamento del baricentro indicato. '+(e.pm?'Le ali dei pannelli solari seguono il Sole come nel modo «autotrack» della stazione: i due giunti SARJ girano il traliccio esterno attorno al suo asse (z) di α = atan2(ŝ<sub>y</sub>, ŝ<sub>x</sub>) e gli otto giunti BGA inclinano ogni ala di −asin ŝ<sub>z</sub>, così il lato delle celle guarda il Sole, anche nell\'ombra della Terra, dove i giunti continuano a girare. Le tabelle sono fatte per la parte fissa e per ogni parte che si muove, nei suoi assi; nella posa dei giunti vengono ruotate (R₀ → R R₀ + A t, N → R N, Q → R Q + t × R N) e sommate. L\'ombra di una parte sull\'altra, che la somma perde, è aggiunta con correzioni esatte (modello intero nella posa meno la somma) attorno alla direzione del Sole, del flusso d\'aria e del nadir: rispetto al calcolo diretto sul modello nella posa la forza resta entro il 3 % fino a β = 74°. Radiatori e antenne restano nella posizione del modello.':'Pannelli e antenne restano nella posizione del modello (quelli veri si orientano): forze entro l\'1 % e coppie entro pochi centimetri di braccio rispetto al calcolo a raggi diretto.'); }
 // The models in use around body c, for the «Formule usate» sheet.
@@ -6391,7 +6404,7 @@ function htmlLancio(R){
   const sat=sel.t==='sat', ls=R&&R.code&&LSITE[R.code], sto=!sat&&hasStory(sel.p), line=(k,v)=>v?'<div class="row"><span>'+k+'</span><span>'+v+'</span></div>':'';
   if(!R) return sat?'<p class="hd" style="padding-top:0">Lancio reale</p><p class="note">Per questo satellite non ho dati di lancio'+(isFinite(sats[sel.i].year)?': dalla sigla internazionale risulta lanciato nel '+sats[sel.i].year:'')+'.</p>':'';
   if(sat&&R.id!==matesId){ matesId=R.id; matesN=0; for(const s of sats) if(s.cospar&&s.cospar.slice(0,8)===R.id) matesN++; }
-  return '<p class="hd" style="padding-top:0">Lancio reale</p><div class="sheet">'+line('Data',R.date?fmtDate.format(new Date(R.date+'T00:00:00Z')):esc(R.dateTxt||''))+line('Sito',ls?esc(ls[0]):R.code?'sigla '+esc(R.code):'')+line('Lanciatore',esc(R.veh))+line('Sigla',esc(R.id))+line('Stessa sigla',sat&&matesN>1?fmt(matesN-1)+(matesN===2?' altro satellite oggi attivo':' altri satelliti oggi attivi'):'')+
+  return '<p class="hd" style="padding-top:0">Lancio reale</p><div class="sheet">'+line('Data',R.date?fmtDate.format(new Date(R.date+'T00:00:00Z')):esc(R.dateTxt||''))+line('Sito',ls?esc(ls[0]):R.code?L2('sigla ','code ')+esc(R.code):'')+line('Lanciatore',esc(R.veh))+line('Sigla',esc(R.id))+line('Stessa sigla',sat&&matesN>1?fmt(matesN-1)+(matesN===2?' altro satellite oggi attivo':' altri satelliti oggi attivi'):'')+
     (sto?'':R.text?'<p>'+(R.fam?'Percorso tipico di questa famiglia. ':'Percorso reale. ')+'<span'+''+'>'+esc(R.text)+'</span></p>':'<p>'+(R.geo?'Di norma un satellite geostazionario viene lasciato dal lanciatore su un\'orbita di trasferimento e circolarizza con il proprio motore: chimico in pochi giorni, elettrico in alcuni mesi. ':'')+'Di questo lancio il catalogo pubblico riporta data e sito, non la quota di parcheggio né le accensioni: il percorso qui sotto è ricostruito a partire dal sito reale.</p>')+
     '<p class="note">'+(R.cat?'Data e sito dal catalogo SATCAT di CelesTrak. ':'')+(R.veh?'Lanciatore e percorso scritti a mano dalle pagine pubbliche degli operatori.':'')+'</p></div>';
 }
@@ -6483,6 +6496,7 @@ function buildCentreUi(){
   const b=BODY[centre], isE=centre==='earth'; set('cName',b.name);
   $('cFacts').innerHTML='<div><dt>Raggio equatoriale</dt><dd>'+fmt(b.R,1)+' km</dd></div><div><dt>μ = GM</dt><dd>'+(b.gm<1e7?fmt(b.gm,1):sci(b.gm))+' km³/s²</dd></div><div><dt>Distanza dal Sole</dt><dd id="cDS">—</dd></div><div><dt>Distanza dalla Terra</dt><dd id="cDE">—</dd></div>';
   const list=probes.filter(p=>p.type!=='des'&&!p.pre&&!p.ended&&probeNav(p)===centre);
+  if(TRJ.big) for(const p of list) if(TRJ.big.has(p.id)) trjLoad(p.id);   // you are looking at the body they orbit: their true positions are needed now
   $('probesHd').textContent=isE?(list.every(p=>p.type==='L')?'Punti di Lagrange Sole-Terra':'Punti di Lagrange Sole-Terra e orbite alte'):centre==='sun'?'Sonde in orbita eliocentrica':'Sonde attorno '+ap('a',b);
   $('probeRows').innerHTML=list.length?list.map(p=>'<button data-id="'+p.id+'"><span class="dot" style="--c:var(--tx)"></span><span class="nm">'+esc(p.name)+'</span><span class="id">'+(p.type==='L'?'L'+p.point:esc(PINFO[p.id][1].split(/[ ,]/)[0]))+'</span></button>').join(''):'<div class="none">Nessuna sonda con effemeridi pubbliche attorno a '+esc(b.name)+'.</div>';
   $('probeRows').querySelectorAll('button').forEach(x=>x.onclick=()=>select({t:'probe',p:probeById[x.dataset.id]}));
@@ -6899,7 +6913,8 @@ async function boot(){
   getJson('data/stars.json').then(buildStars).catch(()=>{});
   getJson('modelli/indice.json').then(d=>{ /* models added automatically from NASA 3D Resources (strumenti/modelli/controlla_nasa3d.py) */
     for(const s of (d&&d.sat)||[]){ try{ if(!REAL_SAT.some(r=>r[1]===s[1])) REAL_SAT.push([new RegExp(s[0],'i'),s[1],s[2]]); }catch(e){} }
-    for(const k in (d&&d.sonde)||{}) if(!REAL_PROBE[k]) REAL_PROBE[k]=d.sonde[k]; }).catch(()=>{});
+    for(const k in (d&&d.sonde)||{}) if(!REAL_PROBE[k]) REAL_PROBE[k]=d.sonde[k];
+    for(const o of Object.values((d&&d.origine)||{})) if(/non verificata/.test(o.scala||'')) SUPF[o.chiave]={st:-1,no:true}; }).catch(()=>{});   // true size unknown: there is no surface table to ask for
   getJson('data/lanci.json').then(d=>{ if(d&&d.l){ LANCI=d.l; trAt=0; } }).catch(()=>{});
   getJson('data/eop.json').then(d=>{ Motore.eopSet(d); }).catch(()=>{});   // UT1 − UTC and polar motion (IERS): until then UT1 = UTC
   getJson('data/missioni.json').then(setMissions,()=>setMissions(null));   // optional: without it the mission type comes from the family

@@ -134,7 +134,8 @@ Il riepilogo del flusso su GitHub elenca anche gli oggetti attivi che Horizons n
 
 Per aggiungere a mano una sonda (per esempio una storica): una riga nella tabella `SONDE_FISSE` di `strumenti/aggiorna_sonde.py`
 (sigla, numero Horizons, tipo) e la sua scheda nella tabella `PINFO` della pagina.
-Se finisce in orbita attorno a un corpo, anche una riga in `CATTURA` di `strumenti/aggiorna_traiettorie.py`.
+Se finisce in orbita attorno a un corpo, anche una riga in `CATTURA` di `strumenti/aggiorna_traiettorie.py`; se prima di partire
+gira per settimane attorno alla Terra, la sigla in `ORBITE_TERRESTRI`.
 
 ### Asteroidi del laboratorio
 
@@ -169,28 +170,34 @@ Ogni file `data/traiettorie/<SIGLA>.json` contiene la traiettoria vera di una so
 Horizons conosce fino all'ultimo (previsioni comprese: i punti dopo il campo `oggi` non sono misure).
 Terna ICRF, tempi TDB, unità km e km/s. Le fasi sono attorno al Sole per le sonde interplanetarie, attorno alla Terra
 per gli orbiter lunari (fino alla cattura da parte della Luna) e per i punti di Lagrange (un anno).
+Se un altro corpo tiene in orbita la sonda, la fase è attorno a lui, una di seguito all'altra: Clementine e Ouna (nei dati sono già in orbita
+lunare) attorno alla Luna, CAPSTONE prima alla Terra e poi alla Luna, Mangalyaan e le due STEREO prima alla Terra e poi al Sole. La prova 12
+di `prova_traiettorie.py` lo controlla su tutti i file: nessuna sonda può fare più di un giro attorno a un corpo che non è il centro della fase.
+Chandrayaan-1 non ha un file (`SENZA_FILE`): i dati di Horizons cominciano sette anni dopo la fine della missione.
 I punti sono un Float64Array little-endian in base64, sette numeri per punto: `jd, x, y, z, vx, vy, vz`.
 Fra due punti si ricostruisce la curva con una cubica di Hermite (posizioni e velocità).
 Gli eventi (sorvolo con data, quota e velocità all'infinito, cattura, partenza dalla Terra con C3) escono dai campioni
 di Horizons, non sono scritti a mano; il sorvolo porta anche `dist_km`, la partenza `incertezza_kms`.
 Quota = distanza dal centro meno il raggio medio del corpo. La tolleranza di ricostruzione è un millesimo della
-distanza dal pianeta vicino (un centomillesimo di quella dal centro della fase altrove), così i sorvoli restano precisi.
+distanza dal pianeta vicino (un centomillesimo di quella dal centro della fase altrove), così i sorvoli restano precisi; mentre la sonda gira
+attorno alla Luna o alla Terra è un decimillesimo della distanza. Mai meno di 1 km.
 Un file è sostituito solo se ha formato valido e la ricostruzione resta nella tolleranza su ogni campione scaricato.
 A volte Horizons ha un salto di posizione dove unisce due segmenti del suo file (migliaia di km per DSCOVR,
 decine di migliaia per Parker Solar Probe, nel 2025): i file lo riportano com'è e lo script lo scrive nel registro.
 
-**Fasi attorno ai corpi.** Dopo la fase principale (indice 0, invariata), il file ha una fase breve per ogni sorvolo e ogni cattura,
+**Fasi attorno ai corpi.** Dopo le fasi del percorso, il file ha una fase breve per ogni sorvolo e ogni cattura,
 con lo stesso formato: `{centro, da, a, n, dati}`, dove `centro` è `earth`, `moon`, `venus`, `mercury`, `mars`, `jupiter`, `saturn`,
 `uranus` o `neptune`. Posizioni e velocità sono rispetto al centro del corpo (Horizons `CENTER='500@399'` e simili), nella stessa terna ICRF
-e con gli stessi tempi TDB. La fase sta sempre dentro la copertura della principale, e si ordinano per `da`. La pagina può usarla con la
-priorità sulla principale e raccordarsi ai bordi.
+e con gli stessi tempi TDB. La fase sta sempre dentro una fase del percorso, e si ordinano per `da`. La pagina può usarla con la
+priorità su quella e raccordarsi ai bordi.
 - Durata: finché la distanza dal corpo resta sotto il 30 % della sua sfera d'influenza (almeno il doppio del pericentro, fino alla sfera
   intera, perché anche i sorvoli lontani abbiano un tratto), al più 10 giorni prima e 10 dopo l'evento. Sorvoli dello stesso corpo
   che si sovrappongono stanno in una sola fase. Per la cattura la fase finisce all'istante della cattura, dove finisce il file, e può
   sforare di poco la soglia se la cattura avviene al bordo della sfera (THEMIS attorno alla Luna).
 - Tolleranza: un centomillesimo della distanza dal corpo, mai meno di 0,5 km. La distanza minima ricostruita dai punti coincide con
   `dist_km` dell'evento entro 0,5 km nei sorvoli vicini (al massimo 20 km, su 2,3 milioni di km, per New Horizons a Giove).
-- Peso: da 0,1 a 13 KB per sonda (Solar Orbiter, BepiColombo e Voyager 2 i più pesanti). Il file di una sonda resta sotto i 250 KB (Parker Solar Probe, 186 KB).
+- Peso: da 0,1 a 13 KB per sonda (Solar Orbiter, BepiColombo e Voyager 2 i più pesanti). Il file di una sonda resta attorno ai 250 KB o sotto (Wind, 259 KB;
+  Parker Solar Probe, 186 KB), tranne quelli delle sonde che girano attorno alla Luna per mesi o anni: Clementine 383 KB, CAPSTONE 550, Ouna 5 MB.
 - Controlli: un file senza la fase di un suo sorvolo o di una sua cattura, o con una distanza minima diversa da quella dell'evento
   (più di 3 km o un decimillesimo), non è valido e viene rifatto.
 
@@ -248,6 +255,9 @@ Per le sonde con un file in `data/traiettorie/` (vedi «Traiettorie reali») il 
   torna il modello semplificato di `data/probes.json`.
 - Nel 3D il percorso è continuo fino all'istante simulato e tratteggiato dopo. Partenza, sorvoli e «Catturata da…» sono etichette
   che portano l'orologio a quel momento. Nel riquadro Vista si sceglie il percorso della sonda scelta o di tutte.
+- Attorno alla Luna si disegna solo l'ultimo giro: una sonda ne fa centinaia o migliaia, uno sopra l'altro.
+- All'apertura si caricano i file fino a 300 KB (`TRJ_KB`, circa 2,5 MB in tutto). Gli altri si caricano quando si sceglie la loro sonda o si va
+  alla Luna in una data in cui la sonda era lì; se la posizione vera è diversa da quella approssimata, la vista si riaggiusta in volo.
 - «Catturata da…» è l'istante in cui l'energia rispetto al corpo diventa negativa: l'accensione di inserimento può cadere
   qualche giorno dopo (BepiColombo: 19 novembre 2026 dalle effemeridi, 21 novembre per l'ESA).
 - Scheda Traiettoria → Percorso: i numeri veri, il confronto con il trasferimento ideale di Hohmann (linea grigia tratteggiata),
@@ -259,7 +269,7 @@ Per le sonde con un file in `data/traiettorie/` (vedi «Traiettorie reali») il 
   relativo di Horizons»: la quota ai sorvoli coincide con quella del file entro 0,3 km (Juno, Lucy, BepiColombo, Solar Orbiter,
   Hayabusa2, Voyager 1). La correzione sfuma nel primo e nell'ultimo 10 % della fase, senza salti. Senza fasi la pagina funziona lo stesso.
 - Il service worker tratta `data/traiettorie/*.json`, `indice.json` e `sonde_storie.json` come dati variabili (prima la rete,
-  copia locale se manca) e li copia all'installazione (circa 1 MB).
+  copia locale se manca) e li copia all'installazione (circa 2,5 MB; i file oltre 300 KB la prima volta che servono).
 
 Il pulsante «Missioni» nella barra in alto apre il pannello con le tue missioni e le finestre di lancio.
 
