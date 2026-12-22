@@ -101,12 +101,14 @@ jobs:
       - name: Scarica il repository
         uses: actions/checkout@v7
 
+      # Senza --with-deps: le librerie di sistema di Chromium ci sono già nelle macchine di GitHub. Quell'opzione scaricava soltanto caratteri
+      # cinesi, giapponesi e thailandesi, e il 22 dicembre 2026 il server di Ubuntu, lentissimo, ha fermato due prove su nove.
       - name: Installa Chromium e le librerie delle prove (Playwright, python-sgp4, NumPy, ppigrf)
-        timeout-minutes: 5            # di solito mezzo minuto; se la rete della macchina si blocca, meglio saperlo subito
+        timeout-minutes: 5            # di solito venti secondi; se la rete della macchina si blocca, meglio saperlo subito
         run: |
           python3 -m venv /tmp/venvb
           /tmp/venvb/bin/pip install --quiet playwright==1.63.0 sgp4 numpy ppigrf
-          /tmp/venvb/bin/python -m playwright install --with-deps chromium
+          /tmp/venvb/bin/python -m playwright install chromium
 
       - name: Prova
         run: /tmp/venvb/bin/python strumenti/prove/${{ matrix.prova }}.py ${{ matrix.argomenti }}
