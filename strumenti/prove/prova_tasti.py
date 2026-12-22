@@ -156,6 +156,11 @@ def scheda(br, nome, w, h, sopra, sotto, lingua, dito):
     if dito and page.evaluate("[...document.querySelectorAll('.d-actions .sk,.gt')].some(e=>e.getBoundingClientRect().right>innerWidth-8)"):
         ko.append('un tasto esce dallo schermo')
     ko += [f'regola :hover che resta accesa dopo il tocco: {q}' for q in page.evaluate(HOVER, '.sk,.gt,.chip,.rows button,.results button')]
+    if sotto:   # la barra dei pianeti arriva al bordo dello schermo: sotto di lei lo stesso colore, non una striscia nera
+        y = page.evaluate("document.querySelector('.bottom').getBoundingClientRect().bottom")
+        barra, bordo = (page.screenshot(clip={'x': 2, 'y': v - 9, 'width': 8, 'height': 8}) for v in (y, h))   # in basso, dove non arriva l'ombra della scheda
+        if barra != bordo:
+            ko.append('sotto la barra dei pianeti resta una striscia di un altro colore')
 
     for sel in TASTI:
         prima = page.evaluate(POSTI, gruppo)

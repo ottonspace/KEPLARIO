@@ -291,6 +291,7 @@ a.chip:focus-visible{outline:2px solid var(--mg);outline-offset:1px}
   .hv-card{padding:14px 14px 12px;gap:11px}
   .hv-labs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media (max-width:860px){.app[data-lato=""] .hv-dock{background:#000}}   /* telefono: la vista continua un poco dietro al riquadro (aboutFit); ai suoi lati finisce dove comincia lui, non più in basso */
 @media (max-width:720px) and (max-height:760px){.hv-labs span{display:none}.hv-labs a{min-height:44px;justify-content:center}}   /* schermi bassi (telefono piccolo, o Safari con le sue barre): solo i nomi, così il satellite si vede */
 @media (max-height:480px){.hv-lead,.hv-labs span{display:none}.hv-labs a{min-height:44px;justify-content:center}.hv-card{padding:12px 14px;gap:10px}}   /* telefono di traverso: il riquadro sta tutto a sinistra e il satellite a destra */
 .fold>.hd[data-fold]{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
@@ -461,7 +462,8 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 .lit.dark::before{background:transparent;box-shadow:inset 0 0 0 1px var(--tx3)}
 
 /* bottom strip */
-.bottom{grid-column:1/-1;grid-row:3;border-top:1px solid var(--ln2);background:var(--pn);display:flex;align-items:center;gap:10px;min-width:0;
+/* su iPhone la barra continua fino al bordo dello schermo, dietro alla linea per tornare alla Home: senza, sotto resta una striscia nera */
+.bottom{grid-column:1/-1;grid-row:3;border-top:1px solid var(--ln2);background:var(--pn);box-shadow:0 env(safe-area-inset-bottom,0px) 0 var(--pn);display:flex;align-items:center;gap:10px;min-width:0;
   padding:6px max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px))}
 .bottom .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);white-space:nowrap}
 .nav{display:flex;gap:4px;overflow-x:auto;min-width:0;padding-bottom:1px;scrollbar-width:none}

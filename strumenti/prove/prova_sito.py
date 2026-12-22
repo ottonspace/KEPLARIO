@@ -2,8 +2,8 @@
 """Prova del sito autonomo in un browser reale: caricamento senza CDN, service worker, apertura senza rete, installabilità.
 Esce con errore se la pagina chiede file esterni (oltre a CelesTrak, che è facoltativo), se un file del sito manca, se c'è un
 errore JavaScript, se senza rete manca qualcosa che serviva o se la pagina scorre di lato sul computer o sul telefono.
-Controlla anche che all'ingresso la vista 3D arrivi in fondo alla finestra e mostri un satellite alla luce del Sole, che nell'elenco i
-satelliti in evidenza stiano prima dei punti di Lagrange e che sul telefono i comandi siano alti almeno 44 px."""
+Controlla anche che all'ingresso la vista 3D arrivi in fondo alla finestra (sul telefono fino al riquadro) e mostri un satellite alla luce
+del Sole, che nell'elenco i satelliti in evidenza stiano prima dei punti di Lagrange e che sul telefono i comandi siano alti almeno 44 px."""
 import json, math, sys, time, pathlib
 from playwright.sync_api import sync_playwright
 from comune import ARGOMENTI_CHROMIUM, PRONTO, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, osserva
@@ -110,6 +110,12 @@ try:
         esito['ingresso_scelte'] = {n: sum(1 for x in scelti if x[3] == n) for n in sorted({x[3] for x in scelti})}
         esito['ingresso_al_sole'] = sum(alla_luce(x[1], x[0], adesso) for x in scelti) / len(scelti)
         esito['evidenza_prima'] = p3.evaluate('!!(document.getElementById("secFeat").compareDocumentPosition(document.getElementById("secProbes"))&Node.DOCUMENT_POSITION_FOLLOWING)')
+        # la stessa pagina su un telefono: ai lati del riquadro la vista finisce dove lui comincia. Il cielo, che è nero, qui diventa
+        # bianco: così si vede fin dove arriva la vista, e sotto quel punto tutto deve restare nero come nell'angolo in basso
+        p3.set_viewport_size({'width': 390, 'height': 844}); p3.evaluate("document.getElementById('gl').style.filter='invert(1)'"); time.sleep(2)
+        alto = p3.evaluate('document.querySelector(".hv-card").getBoundingClientRect().top')
+        lati = [p3.screenshot(clip={'x': 2, 'y': y, 'width': 8, 'height': 8}) for y in (alto - 12, alto + 4, 834)]
+        esito['ingresso_telefono'] = {'vista sopra al riquadro': lati[0] != lati[2], 'nero ai suoi lati': lati[1] == lati[2]}
         esito['richieste_esterne'] = sorted(set(esterni))
         br.close()
     assert not esito['richieste_esterne'], ('la pagina chiede file a siti esterni', esito['richieste_esterne'])
@@ -117,6 +123,7 @@ try:
     assert esito['scorrimento'][0] <= esito['scorrimento'][1] and esito['telefono_scorrimento'][0] <= esito['telefono_scorrimento'][1], \
         ('la pagina scorre di lato', esito['scorrimento'], esito['telefono_scorrimento'])
     assert esito['ingresso_vista'][0] and abs(esito['ingresso_vista'][1] - esito['ingresso_vista'][2]) < 1, ('all\'ingresso la vista non arriva in fondo', esito['ingresso_vista'])
+    assert all(esito['ingresso_telefono'].values()), ('all\'ingresso sul telefono la vista finisce nel punto sbagliato', esito['ingresso_telefono'])
     assert esito['ingresso_al_sole'] > 0.95, ('all\'ingresso il satellite è spesso in ombra', esito['ingresso_al_sole'], esito['ingresso_scelte'])
     assert esito['evidenza_prima'], 'nell\'elenco i satelliti in evidenza non stanno prima dei punti di Lagrange'
     assert not esito['telefono_comandi_bassi'], ('comandi troppo piccoli sul telefono', esito['telefono_comandi_bassi'])
