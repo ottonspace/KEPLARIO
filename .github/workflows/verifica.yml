@@ -107,6 +107,10 @@ jobs:
         if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
         run: /tmp/venvb/bin/python strumenti/prove/prova_pianeti.py . $SCHERMATE/pianeti
 
+      - name: Laboratorio su computer e telefono (vista ferma in cima, comandi da 44 px) e stile comune con il Cielo
+        if: ${{ !cancelled() && steps.installa.outcome == 'success' }}
+        run: /tmp/venvb/bin/python strumenti/prove/prova_laboratorio.py . $SCHERMATE/laboratorio
+
       - name: Conserva le schermate se qualcosa non va
         if: failure()
         uses: actions/upload-artifact@v7

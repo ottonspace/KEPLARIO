@@ -5,6 +5,7 @@
    K.fmt, K.sig     numeri all'italiana o all'inglese (spazio per le migliaia)
    K.der(id, x)     mostra in verde, dentro un campo lasciato vuoto, il valore che la pagina ha ricavato
    K.rows(el, ...)  righe di risultati; K.msg(el, testo) avvisi
+   K.room(vista)    spazio di bottoni e legenda quando la vista è ferma in cima al telefono (null se non lo è)
    K.live(el, fn)   ricalcola a ogni modifica; K.keep(ids) ricorda i dati nell'indirizzo (#a=…&e=…)
    K.sat(el, fn)    «parti da un satellite reale»: cerca nel catalogo data/active.txt e dà gli elementi medi del TLE
    K.earth(THREE)   Terra realistica (giorno, notte, riflesso del mare, nuvole, atmosfera)
@@ -48,11 +49,11 @@ const K = (() => {
     const q = qp.toString() ? '?' + qp.toString() : '';
     const h = document.createElement('header'); h.className = 'kb';
     h.innerHTML = '<div class="kb-in"><a class="kb-home" href="' + sky() + '">Keplario</a>' +
-      '<a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a><span class="kb-sep" aria-hidden="true"></span>' +
       '<nav class="kb-nav" aria-label="' + t('Laboratorio', 'Lab') + '">' +
       SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') +
-      '</nav><button class="btn sm kb-link" type="button" title="' + t('Copia il link con i parametri attuali', 'Copy link with current parameters') + '">Link</button>' +
-      '<button class="btn sm kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div>';
+      '</nav><div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
+      '<button class="kb-link" type="button" title="' + t('Copia il link con i parametri attuali', 'Copy link with current parameters') + '">Link</button>' +
+      '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
     document.body.prepend(h);
     const bl = h.querySelector('.kb-link');
     bl.onclick = () => {
@@ -74,7 +75,7 @@ const K = (() => {
     };
     // le materie non stanno in una riga (inglese, finestre medie): la barra va su due righe come sul telefono
     const nav = h.querySelector('.kb-nav');
-    const fit = () => { h.classList.remove('kb-two'); if (innerWidth > 760 && nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
+    const fit = () => { h.classList.remove('kb-two'); if (innerWidth <= 760 || nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
     fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     watchScroll(nav);
     const cn = h.querySelector('[aria-current=page]'); if (cn && cn.scrollIntoView) setTimeout(() => cn.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
@@ -96,51 +97,86 @@ const K = (() => {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
     upd();
   }
-  function mobJump() {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'kb-jmp'; btn.hidden = true;
-    document.body.append(btn);
-    const activeLab = () => {
-      const labs = [...document.querySelectorAll('.lab')].filter(s => !s.hidden && s.offsetParent !== null);
-      if (!labs.length) return null;
-      const lab = labs[0], res = lab.querySelector('.view, .chart, .out');
-      return res ? { lab, res } : null;
+  // una colonna sola (telefono, tablet in verticale): la vista resta in cima mentre cambi i dati e in fondo una riga dà il risultato principale.
+  // La vista è la prima visibile con data-live, altrimenti la prima .view, .wf o .chart a destra dei dati; data-live="no" la lascia dov'è.
+  function liveView() {
+    const small = () => innerWidth <= 900, shown = e => !!e && e.getClientRects().length > 0;
+    const dock = document.createElement('div'); dock.className = 'kb-dock'; dock.hidden = true;
+    dock.innerHTML = '<button type="button"><span class="k"></span><span class="go"></span></button>';
+    document.body.append(dock);
+    const btn = dock.firstChild, key = btn.firstChild, go = btn.lastChild;
+    const labs = () => [...document.querySelectorAll('.lab')].filter(l => shown(l) || shown(l.firstElementChild));
+    const redraw = e => { if (e._draw) e._draw(); };
+    const pick = lab => {
+      const form = lab.firstElementChild, ok = e => !form.contains(e) && e.dataset.live !== 'no' && shown(e);
+      const l = [...lab.querySelectorAll('[data-live]')].find(ok) || [...lab.querySelectorAll('.view,.wf,.chart')].find(ok);
+      // una figura con altezza propria resta ferma solo se lascia spazio ai dati
+      return l && (l.matches('.view,[data-live]') || l._draw || l.offsetHeight <= innerHeight * 0.4) ? l : null;
     };
-    let toRes = true;
-    // il pulsante sta sopra la pagina: mentre scrivi in un campo sparisce, e si mette dal lato dove non copre campi o pulsanti
+    const place = () => {
+      const want = new Map();                                  // elemento → classe
+      if (small()) labs().forEach(lab => {
+        const l = pick(lab); if (!l) return;
+        want.set(l, 'kb-live');
+        const b = l.nextElementSibling; if (b && b.matches('.bar')) want.set(b, 'kb-tm');
+        for (let p = l.parentElement; p && p !== lab; p = p.parentElement) want.set(p, 'kb-ct');
+      });
+      document.querySelectorAll('.kb-live,.kb-tm,.kb-ct').forEach(e => { const c = want.get(e); ['kb-live', 'kb-tm', 'kb-ct'].forEach(k => { if (k !== c && e.classList.contains(k)) { e.classList.remove(k); if (k === 'kb-live') redraw(e); } }); });
+      want.forEach((c, e) => { if (!e.classList.contains(c)) { e.classList.add(c); if (c === 'kb-live') redraw(e); } });
+    };
+    // mentre scrivi la riga in fondo sparisce: con la tastiera aperta lo spazio serve ai campi
     const typing = () => { const e = document.activeElement; return !!(e && /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|button|range)$/.test(e.type || '')); };
-    const covers = b => [...document.querySelectorAll('main input, main select, main textarea, main button, main a[href]')].some(e => {
-      const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom;
-    });
+    let cur = null, res = null, back = false;
+    const results = lab => [...lab.querySelectorAll('.out,.row')].find(e => !lab.firstElementChild.contains(e) && shown(e) && e.textContent.trim());
     const sync = () => {
-      if (innerWidth > 900 || typing()) { btn.hidden = true; return; }
-      const a = activeLab();
-      if (!a) { btn.hidden = true; return; }
-      const r = a.res.getBoundingClientRect();
-      toRes = r.top > innerHeight * 0.55;
-      btn.textContent = toRes ? t('Vai al grafico ↓', 'Go to plot ↓') : t('↑ Torna ai dati', '↑ Back to inputs');
-      btn.hidden = false;
-      btn.style.left = ''; btn.style.right = '';
-      if (covers(btn.getBoundingClientRect())) {
-        btn.style.right = 'auto'; btn.style.left = '14px';
-        if (covers(btn.getBoundingClientRect())) btn.hidden = true;
-      }
+      const L = small() ? labs() : [], live = L.map(l => l.querySelector('.kb-live')).find(Boolean);
+      document.documentElement.style.scrollPaddingTop = live && getComputedStyle(live).position === 'sticky' ? live.offsetHeight + 12 + 'px' : '';
+      document.documentElement.style.scrollPaddingBottom = L.length ? '60px' : '';
+      cur = L.find(l => l.getBoundingClientRect().bottom > innerHeight * 0.6) || L[L.length - 1] || null;
+      const warn = cur && [...cur.querySelectorAll('.msg:not(.info)')].find(e => shown(e) && e.textContent.trim());
+      res = cur && (results(cur) || warn);
+      if (!cur || !res || typing()) { dock.hidden = true; return; }
+      const mine = e => shown(e) && !cur.firstElementChild.contains(e), row = [...cur.querySelectorAll('.row.key')].find(mine) || [...cur.querySelectorAll('.row')].find(mine);
+      const v = row && row.querySelector('.v');
+      key.classList.toggle('am', !!(v ? row.classList.contains('warn') : warn));
+      const h = v ? '<span>' + row.firstElementChild.innerHTML + '</span><b>' + v.innerHTML + '</b>' : warn ? '<span>' + esc(warn.textContent) + '</span>' : '';
+      if (key._h !== h) { key._h = h; key.innerHTML = h; }
+      back = res.getBoundingClientRect().top < innerHeight * 0.7;
+      const g = back ? t('↑ Dati', '↑ Inputs') : res === warn ? t('Leggi ↓', 'Read ↓') : t('Risultati ↓', 'Results ↓'); if (go.textContent !== g) go.textContent = g;
+      dock.hidden = false;
     };
-    btn.onclick = () => {
-      const a = activeLab(); if (!a) return;
-      (toRes ? a.res : a.lab).scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    addEventListener('scroll', sync, { passive: true });
-    addEventListener('resize', sync);
-    document.addEventListener('click', () => setTimeout(sync, 60));
-    document.addEventListener('focusin', sync);
-    document.addEventListener('focusout', () => setTimeout(sync, 150));
-    sync();
+    // la legenda della vista ferma scorre di lato: il dito sulla legenda non deve girare anche la vista 3D
+    document.querySelectorAll('.view .cap').forEach(c => c.addEventListener('pointerdown', e => e.stopPropagation()));
+    let raf = 0; const all = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(); sync(); }); };
+    btn.onclick = () => { if (cur) (back ? cur.firstElementChild : res).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+    addEventListener('scroll', () => { if (small()) sync(); }, { passive: true });
+    addEventListener('resize', all);
+    document.addEventListener('focusin', () => { if (small()) sync(); });
+    document.addEventListener('focusout', () => setTimeout(all, 150));
+    // schede, menu e risultati cambiano la vista da tenere ferma e il numero in fondo
+    const main = document.querySelector('main');
+    if (main) {
+      new MutationObserver(all).observe(main, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      const mo = new MutationObserver(all); main.querySelectorAll('.out').forEach(o => mo.observe(o, { subtree: true, childList: true, characterData: true }));
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    place(); sync(); addEventListener('load', all);
+  }
+  // vista ferma in cima (telefono): quanto spazio prendono i bottoni in alto e la legenda in basso, così il disegno sta tutto nel mezzo; null se la vista non è ferma
+  function room(host) {
+    host = $(host); if (!host.classList.contains('kb-live')) return null;
+    const h = host.getBoundingClientRect(), vis = q => [...host.querySelectorAll(q)].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect());
+    return { top: Math.max(0, ...vis('.tl').map(r => r.bottom - h.top)), bottom: Math.max(0, ...vis('.cap').map(r => h.bottom - r.top)) };
+  }
+  // su iPhone e iPad Safari ingrandisce la pagina da solo quando tocchi un campo con testo sotto i 16 px; con maximum-scale=1 non lo fa, e le due dita ingrandiscono ancora
+  function noAutoZoom() {
+    if (!(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) return;
+    const m = document.querySelector('meta[name=viewport]'); if (m && !/maximum-scale/.test(m.content)) m.content += ',maximum-scale=1';
   }
   function init(cur) {
     applyLang(); bar(cur);
     document.querySelectorAll('.seg').forEach(watchScroll);
-    mobJump();
+    noAutoZoom(); liveView();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { setTimeout(() => { navigator.serviceWorker.register('sw.js').catch(() => {}); }, 3500); });
   }
 
@@ -440,7 +476,7 @@ const K = (() => {
     host = $(host); host.classList.add('chart');
     const ser = o.series || [];
     const draw = () => {
-      const W = Math.max(280, host.clientWidth - 16), H = o.h || 230, L = 56, Rm = 14, T = 10, B = 34;
+      const W = Math.max(280, host.clientWidth - 16), H = host.classList.contains('kb-live') ? Math.max(130, Math.min(o.h || 230, Math.round(innerHeight * 0.36) - 66)) : o.h || 230, L = 56, Rm = 14, T = 10, B = 34;
       const xs = o.x && o.x.length ? o.x : [0, 1];
       let yMinD = Infinity, yMaxD = -Infinity;
       ser.forEach(s => (s.y || []).forEach(v => { if (Number.isFinite(v)) { if (v < yMinD) yMinD = v; if (v > yMaxD) yMaxD = v; } }));
@@ -512,5 +548,5 @@ const K = (() => {
   }
 
   return { $, lang, en, t, init, applyLang, SUBJ, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
-    MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs };
+    MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
 })();

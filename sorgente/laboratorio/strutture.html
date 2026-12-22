@@ -13,13 +13,12 @@
 <style>
 /* solo questa pagina */
 details.mp{margin:12px 0 0;border-top:1px solid var(--ln);padding-top:4px}
-details.mp>summary{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;list-style:none;font-size:14px;color:var(--tx2)}
+details.mp>summary{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer;list-style:none;font-size:13px;color:var(--tx2)}
 details.mp>summary::-webkit-details-marker{display:none}
 details.mp>summary::before{content:"";flex:none;width:6px;height:6px;margin-left:2px;border-right:1.5px solid var(--tx3);border-bottom:1.5px solid var(--tx3);transform:rotate(-45deg);transition:transform .15s}
 details.mp[open]>summary::before{transform:rotate(45deg)}
 details.mp>summary:hover{color:var(--tx)}
-.btn[aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
-.view .vt{position:absolute;left:12px;right:12px;top:10px;font-size:12.5px;line-height:1.4;color:var(--tx2);pointer-events:none;text-shadow:0 1px 3px #000}
+.view .vt{position:absolute;left:12px;right:12px;top:10px;font-size:12px;line-height:1.4;color:var(--tx2);pointer-events:none;text-shadow:0 1px 3px #000}
 .view .vt b{color:var(--tx);font-weight:400}
 .view svg text{font-family:var(--ui)}
 .tw{overflow-x:auto;margin-top:14px}
@@ -29,21 +28,21 @@ details.mp>summary:hover{color:var(--tx)}
 .tbl tr.gov td{background:var(--pn2)}
 .tbl tr.gov td:first-child,#tbl tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--cy)}
 .tbl td:first-child,.tbl th:first-child{padding-left:8px}
-.tbl th small{display:block;font-size:11.5px}
+.tbl th small{display:block;font-size:12px}
 #tbl{min-width:660px}
 #tbl tbody tr{cursor:pointer}
 #tbl tbody tr:hover td{background:var(--pn)}
 #tbl tbody tr.sel td{background:var(--pn2)}
 #tbl .lk{background:none;border:0;padding:0;font:inherit;color:var(--tx);cursor:pointer;text-align:left;white-space:nowrap}
 #bars .ttl .tg{margin-left:auto;display:flex;gap:6px}
-#bars svg text{font-size:12.5px;fill:var(--tx2);font-family:var(--ui)}
+#bars svg text{font-size:12px;fill:var(--tx2);font-family:var(--ui)}
 #bars svg text.v{font-family:var(--num);fill:var(--tx3)}
 #bars svg .on text{fill:var(--tx);font-weight:700}
 #bars svg .on text.v{fill:var(--gr);font-weight:400}
 #bars svg g.b{cursor:pointer;outline:none}
 #bars svg g.b:focus-visible rect.hit{stroke:var(--cy);stroke-width:1.5}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
-.info p,.info li{font-size:14px;color:var(--tx2);margin:6px 0;line-height:1.55}
+.info p,.info li{font-size:15px;color:var(--tx2);margin:6px 0;line-height:1.55}
 .info .fx{font-family:var(--num);color:var(--tx);margin:8px 0;overflow-x:auto}
 .info ul{margin:6px 0;padding-left:18px}
 </style>
@@ -144,7 +143,7 @@ details.mp>summary:hover{color:var(--tx)}
       <div id="m-fre" role="tabpanel" aria-labelledby="tb-fre" hidden><div class="out" id="o-fre"></div><div id="ch-fre"></div></div>
       <div id="m-ins" role="tabpanel" aria-labelledby="tb-ins" hidden><div class="out" id="o-ins"></div><div id="ch-ins"></div></div>
       <div id="m-mat" role="tabpanel" aria-labelledby="tb-mat" hidden>
-        <div class="chart" id="bars"></div>
+        <div class="chart" id="bars" data-live></div>
         <div class="out" id="o-mat"></div>
         <div class="tw"><table class="tbl" id="tbl"></table></div>
         <p class="note" data-en="Typical room-temperature values (MMPDS, ASM Handbook, Materion and Special Metals data sheets), not design allowables. CFRP: an indicative quasi-isotropic laminate with standard carbon fibre; it does not yield, so σy = σu. Be S-200F: guaranteed minimums. Tap a row to use that material.">Valori tipici a temperatura ambiente (MMPDS, ASM Handbook, schede Materion e Special Metals), non ammissibili di progetto. CFRP: laminato quasi isotropo in fibra di carbonio standard, indicativo; non si snerva, quindi σy = σu. Be S-200F: minimi garantiti. Tocca una riga per usare quel materiale.</p>
@@ -628,15 +627,15 @@ function drawBars() {
   const W = Math.max(280, host.clientWidth - 16), nar = W < 480, sel = $('mat').value, er = BAR === 'er';
   const val = m => er ? m.E * 1e3 / m.rho : m.sy * 1e3 / m.rho;
   const items = MAT.slice().sort((a, b) => val(b) - val(a)), vmax = val(items[0]);
-  const rh = 26, lw = nar ? 152 : 180, bw = W - lw - 52, H = items.length * rh + 4;
+  const live = host.classList.contains('kb-live'), rh = live ? Math.max(19, Math.min(24, Math.floor((innerHeight * 0.36 - 64) / items.length))) : 26, lw = nar ? 152 : 180, bw = W - lw - 52, H = items.length * rh + 4;
   const ttl = er ? t('Rigidezza specifica E/ρ', 'Specific stiffness E/ρ') : t('Resistenza specifica σy/ρ', 'Specific strength σy/ρ');
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="group" aria-label="' + esc(ttl) + '">';
   items.forEach((m, j) => {
     const y = 2 + j * rh, on = m.k === sel, v = val(m), w = Math.max(2, bw * v / vmax), name = mname(m), vs = fmt(v, er ? 1 : 0);
     s += '<g class="b' + (on ? ' on' : '') + '" data-k="' + m.k + '" tabindex="0" role="button" aria-pressed="' + on + '" aria-label="' + esc(name + ': ' + vs) + '">' +
-      '<rect class="hit" x="0.5" y="' + (y + 0.5) + '" width="' + (W - 1) + '" height="' + (rh - 1) + '" rx="4" fill="transparent"/>' +
+      '<rect class="hit" x="0.5" y="' + (y + 0.5) + '" width="' + (W - 1) + '" height="' + (rh - 1) + '" fill="transparent"/>' +
       '<text x="' + (lw - 10) + '" y="' + (y + rh / 2 + 4.5) + '" text-anchor="end">' + esc(name) + '</text>' +
-      '<rect x="' + lw + '" y="' + (y + 6) + '" width="' + w.toFixed(1) + '" height="' + (rh - 12) + '" rx="2" fill="#35d4f2" opacity="' + (on ? 1 : 0.5) + '"/>' +
+      '<rect x="' + lw + '" y="' + (y + (live ? 4 : 6)) + '" width="' + w.toFixed(1) + '" height="' + (rh - (live ? 8 : 12)) + '" fill="#35d4f2" opacity="' + (on ? 1 : 0.5) + '"/>' +
       '<text class="v" x="' + (lw + w + 6).toFixed(1) + '" y="' + (y + rh / 2 + 4.5) + '">' + vs + '</text></g>';
   });
   host.innerHTML = '<div class="ttl"><b>' + ttl + '</b><span>' + (er ? 'MN·m/kg' : 'kN·m/kg') + '</span><span class="tg">' +
@@ -918,6 +917,7 @@ function example() {
 }
 $('ex').onclick = example;
 $('clr').onclick = () => { K.wipe('f'); run(); };
+$('bars')._draw = drawBars;   // sul telefono, ferma in cima, ha righe più basse
 if (window.ResizeObserver) {
   const seen = new Map(), ro = new ResizeObserver(es => es.forEach(en => {
     const el = en.target, w = el.clientWidth + 'x' + el.clientHeight; if (!el.clientWidth || seen.get(el) === w) return; seen.set(el, w);

@@ -12,10 +12,10 @@
 <!--KIT:CSS-->
 <style>
 /* solo per questa pagina */
-.pnl .sub{font-size:13.5px;font-weight:700;color:var(--tx2);margin:14px 0 2px}
+.pnl .sub{font-size:13px;font-weight:700;color:var(--tx2);margin:14px 0 2px}
 .pnl .links{margin-top:8px}
 .mx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 2px}
-.mx input{width:100%;min-width:0;min-height:36px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 8px;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:14px;text-align:right}
+.mx input{width:100%;min-width:0;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 8px;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
 .mx input:hover{border-color:var(--tx3)}
 .mx input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
 .mx input::placeholder{color:var(--tx3);opacity:1}
@@ -29,7 +29,7 @@
 /* sul telefono altezza fissa: aspect-ratio 16/11 con min-height 260 px darebbe una larghezza minima di 378 px e la pagina scorrerebbe di lato */
 @media (max-width:600px){#v-free{aspect-ratio:auto;height:300px}#v-dist,#v-ctl{aspect-ratio:auto;height:350px}}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
-.info p,.info li{font-size:14px;color:var(--tx2);margin:8px 0}
+.info p,.info li{font-size:15px;color:var(--tx2);margin:8px 0}
 .info .eq{color:var(--tx);font-family:var(--num);overflow-x:auto}
 .info ul{padding-left:18px;margin:6px 0}
 .info .tbl{font-size:13px}
@@ -42,17 +42,18 @@
 .stv figcaption{font-size:13px;color:var(--tx2);margin:0 2px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .stv figcaption b{color:var(--tx);font-weight:700}
 .stv svg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
-.stv svg text{font-family:var(--ui);font-size:12.5px;fill:var(--tx3)}
+.stv svg text{font-family:var(--ui);font-size:12px;fill:var(--tx3)}
+/* sul telefono il piano K_R–K_Y resta in cima mentre cambi i dati: più basso, con le scritte che tornano della grandezza giusta */
+@media (max-width:900px){.stv figure.kb-live{display:flex;flex-direction:column;height:clamp(230px,40vh,350px);padding:8px 18px 4px}.stv figure.kb-live svg{flex:1;min-height:0}.stv figure.kb-live svg text{font-size:15px}.stv figure:not(.kb-live){margin-bottom:12px}}
 .stv svg .lbl{fill:var(--tx2)}
 .stv svg .num{font-family:var(--num);font-variant-numeric:tabular-nums}
-.stleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--tx2);margin:10px 2px 0}
+.stleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--tx2);margin:10px 2px 0}
 .stleg span{display:inline-flex;align-items:center;gap:6px}
 .stleg svg{width:22px;height:12px;flex:none}
 .stlib{margin-top:14px;background:#000;border:1px solid var(--ln);border-radius:var(--r);position:relative}
 .stlib svg{display:block;width:100%;height:auto}
-.stlib svg text{font-family:var(--ui);font-size:12.5px;fill:var(--tx2)}
+.stlib svg text{font-family:var(--ui);font-size:12px;fill:var(--tx2)}
 #v-yoyo,#v-damp{aspect-ratio:auto;height:clamp(300px,46vw,440px)}
-.view .tl .btn[aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
 .f.nou.cmw{grid-template-columns:minmax(0,1fr) minmax(0,212px)}
 p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale per i messaggi K.msg(…, 'info') */
 </style>
@@ -70,8 +71,8 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
 #v-thr .cap i[style*=dashed]{width:14px}
 /* ---------- configurazioni di ruote e CMG ---------- */
 .mx.mx4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.arl{display:block;font-size:14px;color:var(--tx2);line-height:1.3;margin:10px 0 6px}
-#rwW{display:block;width:100%;min-height:86px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:7px 9px;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:14px;line-height:1.5;resize:vertical}
+.arl{display:block;font-size:13px;color:var(--tx2);line-height:1.3;margin:10px 0 6px}
+#rwW{display:block;width:100%;min-height:86px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:7px 9px;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.5;resize:vertical}
 #rwW:hover{border-color:var(--tx3)}
 #rwW:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
 #rwW.bad{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
@@ -81,7 +82,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
 @media (max-width:600px){#v-arr{height:430px}}
 #arSt{max-width:calc(100% - 180px)}   /* lascia posto al bottone delle superfici interne */
 .armx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:4px 22px;margin-top:6px}
-.armx h3{font-size:13.5px;font-weight:700;color:var(--tx2);margin:16px 0 0}
+.armx h3{font-size:13px;font-weight:700;color:var(--tx2);margin:16px 0 0}
 .armx .tbl{margin-top:4px}
 .armx .tbl td.off{color:var(--tx3)}
 </style>
@@ -92,7 +93,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
 #ccSt3{max-width:calc(100% - 70px)}
 .ccpr{height:6px;background:var(--ln);border-radius:var(--r);overflow:hidden;margin-top:12px}
 .ccpr i{display:block;height:100%;width:0;background:var(--cy)}
-#cc-gain h3,#cc-mc h3{font-size:13.5px;font-weight:700;color:var(--tx2);margin:16px 0 0}
+#cc-gain h3,#cc-mc h3{font-size:13px;font-weight:700;color:var(--tx2);margin:16px 0 0}
 </style>
 </head>
 <body>
@@ -233,7 +234,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
       <div id="msg-stab"></div>
       <div id="inf-stab"></div>
       <div class="stv" id="v-stab">
-        <figure>
+        <figure data-live>
           <figcaption><b data-en="K<sub>R</sub>–K<sub>Y</sub> plane">Piano K<sub>R</sub>–K<sub>Y</sub></b><span id="stk-cap"></span></figcaption>
           <svg id="sv-k" viewBox="0 0 360 352" role="img" aria-label="Piano dei rapporti d'inerzia K_R e K_Y con le regioni stabili a gradiente di gravità" data-en-aria-label="Plane of the inertia ratios K_R and K_Y with the gravity-gradient stable regions"></svg>
         </figure>
@@ -1311,13 +1312,22 @@ function arrow3(color, r) {               // freccia con asta e punta vere (le l
   };
   return g;
 }
+function legible(s, k) {                  // nelle viste basse la scritta non scende sotto i 12 px; k = altezza del carattere rispetto all'etichetta
+  let w0 = 0, h0 = 0; const p = new THREE.Vector3(), size = new THREE.Vector2();
+  s.onBeforeRender = (r, sc, cam) => {
+    if (!h0) { w0 = s.scale.x; h0 = s.scale.y; }
+    const px = h0 * k * r.getSize(size).y / (2 * p.setFromMatrixPosition(s.matrixWorld).distanceTo(cam.position) * Math.tan(cam.fov * D2R / 2)), f = Math.max(1, 12 / px);
+    if (Math.abs(s.scale.y - h0 * f) > 1e-4) { s.scale.set(w0 * f, h0 * f, 1); s.updateMatrixWorld(); }
+  };
+  return s;
+}
 function tag3(text, color) {              // etichetta che guarda sempre la camera
   const c = document.createElement('canvas'); c.width = 96; c.height = 64;
   const tx = new THREE.CanvasTexture(c);
   const draw = () => { const x = c.getContext('2d'); x.clearRect(0, 0, 96, 64); x.font = '700 40px B612, "DejaVu Sans", sans-serif'; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 48, 34); tx.needsUpdate = true; };
   draw(); if (document.fonts && document.fonts.load) document.fonts.load('700 40px B612').then(draw).catch(() => {});
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false }));
-  s.scale.set(0.3, 0.2, 1); return s;
+  s.scale.set(0.3, 0.2, 1); return legible(s, 40 / 64);
 }
 function box3() {                         // parallelepipedo opaco con spigoli sottili, lato 1 (si scala)
   const g = new THREE.Group(), geo = new THREE.BoxGeometry(1, 1, 1);
@@ -2147,7 +2157,7 @@ function stabLayers(map) {                // le tre famiglie di regioni, con map
     G.ry.map(p => '<polygon points="' + map(p, 12) + '" fill="url(#sp-r)"/>').join('');
 }
 const tag = (x, y, txt, anc, cls, extra) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + (cls ? ' class="' + cls + '"' : '') + (extra || '') + '>' + txt + '</text>';
-const bgTag = (x, y, txt, anc, w) => { const wd = w || txt.replace(/<[^>]+>/g, '').length * 7.2 + 8, x0 = anc === 'end' ? x - wd + 4 : anc === 'middle' ? x - wd / 2 : x - 4; return '<rect x="' + x0.toFixed(1) + '" y="' + (y - 13).toFixed(1) + '" width="' + wd.toFixed(1) + '" height="18" rx="3" fill="#000" fill-opacity=".78"/>' + tag(x, y, txt, anc, 'lbl'); };
+const bgTag = (x, y, txt, anc, w) => { const wd = w || txt.replace(/<[^>]+>/g, '').length * 7.2 + 8, x0 = anc === 'end' ? x - wd + 4 : anc === 'middle' ? x - wd / 2 : x - 4; return '<rect x="' + x0.toFixed(1) + '" y="' + (y - 13).toFixed(1) + '" width="' + wd.toFixed(1) + '" height="18" fill="#000" fill-opacity=".78"/>' + tag(x, y, txt, anc, 'lbl'); };
 function stabDraw() {
   const G = stabGeom(), s = SB.s;
   // piano K_R–K_Y
@@ -2184,7 +2194,7 @@ function stabDraw() {
   $('stt-cap').textContent = s ? t('frazioni R · P · Y: ', 'fractions R · P · Y: ') + [s.IR, s.IP, s.IY].map(x => fmt(x / (s.IR + s.IP + s.IY), 3)).join(' · ') : '';
 }
 function stabLegend() {
-  const sw = (fill, extra) => '<svg viewBox="0 0 22 12" aria-hidden="true">' + stabDefs() + '<rect x=".5" y=".5" width="21" height="11" rx="2" fill="' + fill + '"' + (extra || '') + ' stroke="' + COL.ln2 + '"/></svg>';
+  const sw = (fill, extra) => '<svg viewBox="0 0 22 12" aria-hidden="true">' + stabDefs() + '<rect x=".5" y=".5" width="21" height="11" fill="' + fill + '"' + (extra || '') + ' stroke="' + COL.ln2 + '"/></svg>';
   $('leg-stab').innerHTML = '<span>' + sw(COL.gr, ' fill-opacity=".22"') + t('stabile a gradiente di gravità', 'stable under gravity gradient') + '</span>' +
     '<span>' + sw('url(#sp-p)') + t('beccheggio instabile', 'pitch unstable') + '</span>' +
     '<span>' + sw('url(#sp-r)') + t('rollio e imbardata instabili', 'roll and yaw unstable') + '</span>' +
@@ -3140,7 +3150,7 @@ function tagW(text, color) {              // etichetta di testo che guarda la ca
   const draw = () => { const g = c.getContext('2d'); g.clearRect(0, 0, w, 48); g.font = fnt; g.fillStyle = color; g.textBaseline = 'middle'; g.fillText(text, 8, 26); tx.needsUpdate = true; };
   draw(); if (document.fonts && document.fonts.load) document.fonts.load(fnt).then(draw).catch(() => {});
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false }));
-  s.scale.set(0.16 * w / 48, 0.16, 1); s.center.set(0, 0.5); return s;
+  s.scale.set(0.16 * w / 48, 0.16, 1); s.center.set(0, 0.5); return legible(s, 34 / 48);
 }
 function det3D() {
   if (DT.v3) return DT.v3;
@@ -3545,7 +3555,7 @@ function thrDraw(dt) {
   else { const f = 1 - Math.exp(-dt / 0.45), mix = (p, q) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; TH.box = { th: mix(TH.box.th, tb.th), w: mix(TH.box.w, tb.w) }; }   // bordi interpolati: ciò che sta in tutte e due le scatole resta in vista
   const now = thrAt(s.sim, TH.tn), inc = (r, v) => { const m = (r[1] - r[0]) * 0.04; return [Math.min(r[0], v - m), Math.max(r[1], v + m)]; };
   TH.box = { th: inc(TH.box.th, now[0]), w: inc(TH.box.w, now[1]) };
-  const B = TH.box, L = 58 * dpr, Rm = 14 * dpr, T0 = 40 * dpr, Bm = (W / dpr < 600 ? 96 : 58) * dpr;   // sul telefono la legenda va su tre righe
+  const B = TH.box, L = 58 * dpr, Rm = 14 * dpr, rm = K.room('v-thr'), T0 = (rm ? rm.top + 8 : 40) * dpr, Bm = (rm ? rm.bottom + 36 : W / dpr < 600 ? 96 : 58) * dpr;   // sul telefono la legenda va su tre righe
   const X = th => L + (th - B.th[0]) / (B.th[1] - B.th[0]) * (W - L - Rm), Y = w => T0 + (1 - (w - B.w[0]) / (B.w[1] - B.w[0])) * (H - T0 - Bm);
   g.clearRect(0, 0, W, H); g.save();
   g.font = (12 * dpr) + 'px B612, "DejaVu Sans", sans-serif'; g.lineWidth = dpr;
