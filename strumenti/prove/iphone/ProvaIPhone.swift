@@ -31,8 +31,8 @@ final class ProvaIPhone: XCTestCase {
   }
 
   /// Centro di un comando sullo schermo, secondo la pagina.
-  func dove(_ testo: String) -> CGPoint? {
-    for _ in 0..<12 { let p = chiedi("_dove?x=" + codifica(testo)).split(separator: ",").compactMap { Double($0) }
+  func dove(_ testo: String, prove: Int = 12) -> CGPoint? {
+    for _ in 0..<prove { let p = chiedi("_dove?x=" + codifica(testo)).split(separator: ",").compactMap { Double($0) }
       if p.count == 4 { return CGPoint(x: p[0], y: p[1]) }; aspetta(0.7) }
     dico("NON TROVATO «\(testo)»"); return nil
   }
@@ -112,6 +112,7 @@ final class ProvaIPhone: XCTestCase {
     let icona = casa.icons[nome]; aspetta(1)
     for _ in 0..<3 where !icona.isHittable { casa.swipeLeft(); aspetta(1) }
     dico("APRO dalla schermata Home"); icona.tap(); aspetta(10)
+    _ = dove("Explore the 3D Sky", prove: 90)      // la prima apertura, sull'iPhone appena acceso, può durare un minuto
   }
 
   // MARK: il giro
