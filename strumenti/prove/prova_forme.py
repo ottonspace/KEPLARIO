@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Prova delle forme reali: avvicina la camera a più veicoli e controlla che il modello 3D venga caricato e disegnato.
+"""Prova delle forme reali: avvicina la camera a più veicoli e controlla che il modello 3D venga caricato e disegnato, e che nel
+riquadro dell'assetto ci sia ancora quando la camera si è allontanata.
 Uso: python3 strumenti/prove/prova_forme.py . /tmp/schermate      (serve Playwright)"""
-import json, sys, time, pathlib
+import base64, json, sys, time, pathlib
 from playwright.sync_api import sync_playwright
 from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, osserva
 
@@ -9,6 +10,11 @@ SITO = pathlib.Path(sys.argv[1]).resolve(); OUT = pathlib.Path(sys.argv[2]).reso
 PORT, srv = avvia_server(SITO, 8785)
 URL = f'http://localhost:{PORT}/'
 R = {}
+# quanta parte di un'immagine è occupata da una figura piena, in percento: le righe sottili come gli assi non contano, perché un punto vale
+# solo se è acceso anche due punti più in là in tutte le direzioni. La legge la pagina stessa, così la prova non ha bisogno di altre librerie
+PIENO = '''async b=>{ const i=new Image(); i.src='data:image/png;base64,'+b; await i.decode(); const k=document.createElement('canvas'), W=k.width=i.width, H=k.height=i.height;
+  const g=k.getContext('2d'); g.drawImage(i,0,0); const d=g.getImageData(0,0,W,H).data, acceso=(x,y)=>{ const q=4*(y*W+x); return d[q]+d[q+1]+d[q+2]>24; }; let n=0;
+  for(let y=2;y<H-2;y++) for(let x=2;x<W-2;x++) if([-2,0,2].every(a=>[-2,0,2].every(b=>acceso(x+a,y+b)))) n++; return 100*n/(W*H); }'''
 try:
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
@@ -30,6 +36,14 @@ try:
             # il veicolo deve stare davvero nella scena ravvicinata, non solo nel riquadro dell'assetto
             R[nome]['disegnato'] = ev('atlante.near.drawn'); assert R[nome]['disegnato'] > 0, nome
             pg.screenshot(path=str(OUT / ('%s.png' % nome)))
+        # il riquadro dell'assetto disegna lo stesso modello della vista ravvicinata, che lo fa sfumare con la distanza: quando la camera si è
+        # allontanata il veicolo ci deve essere ancora, non solo gli assi (satellite e sonda con la forma vera, Starlink con quella generica)
+        for nome, sel, _ in (casi[2], casi[4], casi[-1]):
+            ev(sel); time.sleep(0.5); pg.click('#btnNear'); pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); time.sleep(0.6)
+            pg.click('#btnBody'); pg.wait_for_function('!atlante.near.on && !document.getElementById("inset").classList.contains("off")', timeout=TEMPO_MAX_MS); time.sleep(1)
+            b = pg.locator('#inset').bounding_box()
+            pieno = R[nome]['riquadro dopo essersi allontanati, % piena'] = round(ev(PIENO, base64.b64encode(pg.screenshot(clip={'x': b['x'] + 2, 'y': b['y'] + 22, 'width': b['width'] - 4, 'height': b['height'] - 24})).decode()), 2)
+            assert pieno >= 1, 'riquadro dell\'assetto senza veicolo dopo essersi allontanati da %s (%s%%)' % (nome, pieno)
         # con la rotella ci si allontana e ci si riavvicina restando sul veicolo
         ev('atlante.select(25544)'); time.sleep(1); pg.click('#btnNear'); time.sleep(2.5); pg.mouse.move(640, 400)
         for _ in range(12): pg.mouse.wheel(0, 300); time.sleep(0.05)
