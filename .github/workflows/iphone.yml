@@ -1,5 +1,5 @@
 # Prova di Keplario su un iPhone simulato: installato sulla schermata Home e toccato come da una persona.
-# Si avvia a mano dalla scheda Actions; dura circa venti minuti.
+# Si avvia a mano dalla scheda Actions, e da solo sulle richieste che cambiano questa prova; dura circa venti minuti.
 name: Prova su iPhone
 
 on:
@@ -13,19 +13,21 @@ on:
       prima:
         description: Commit da provare come confronto (facoltativo)
         default: ''
+  pull_request:
+    paths: ['.github/workflows/iphone.yml', 'strumenti/prove/iphone/**']
 
 permissions:
   contents: read
 
 jobs:
   iphone:
-    name: iOS ${{ inputs.ios }}
+    name: iOS ${{ inputs.ios || '26.5' }}
     runs-on: ${{ inputs.ios == '27.2' && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/${{ inputs.ios == '27.2' && 'Xcode_27.2' || 'Xcode_26.6' }}.app/Contents/Developer
       HOMEBREW_NO_AUTO_UPDATE: "1"
-      PRIMA: ${{ inputs.prima }}
+      PRIMA: ${{ inputs.prima || github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@v7
       - name: Prepara le versioni da provare
@@ -43,7 +45,7 @@ jobs:
       - name: Accende l'iPhone
         run: |
           xcodebuild -version; xcrun simctl list runtimes
-          ID=$(xcrun simctl create Prova "iPhone 17" "com.apple.CoreSimulator.SimRuntime.iOS-$(echo ${{ inputs.ios }} | tr . -)")
+          ID=$(xcrun simctl create Prova "iPhone 17" "com.apple.CoreSimulator.SimRuntime.iOS-$(echo ${{ inputs.ios || '26.5' }} | tr . -)")
           echo "ID=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -2
       - name: Costruisce la prova

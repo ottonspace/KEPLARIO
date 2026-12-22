@@ -186,9 +186,9 @@ const K = (() => {
   function press() {
     const KEYS = '.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li';
     let giu = null, r = null;
-    const su = () => { if (giu) { giu.classList.remove('giu'); giu = null; } };
+    const su = () => { if (giu) { const b = giu; giu = null; b.classList.remove('giu'); b._tocco = setTimeout(() => b.classList.remove('tocco'), 260); } };
     const key = e => { const b = e.target && e.target.closest ? e.target.closest(KEYS) : null; return b && !b.disabled ? b : null; };
-    document.addEventListener('pointerdown', e => { su(); const b = e.button ? null : key(e); if (b) { giu = b; r = b.getBoundingClientRect(); b.classList.add('giu'); } }, true);
+    document.addEventListener('pointerdown', e => { su(); const b = e.button ? null : key(e); if (b) { giu = b; r = b.getBoundingClientRect(); clearTimeout(b._tocco); b.classList.add('giu', 'tocco'); } }, true);
     document.addEventListener('pointermove', e => { if (giu && (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12)) su(); }, { capture: true, passive: true });
     document.addEventListener('pointerup', su, true); document.addEventListener('pointercancel', su, true); addEventListener('blur', su); addEventListener('pagehide', su);
     document.addEventListener('click', e => {

@@ -381,7 +381,8 @@ Dal 22 dicembre 2026 `prova_tasti` preme uno per uno i tasti della scheda di un 
 mouse, su quattro telefoni e sul computer. Fallisce se mentre premi non è acceso quel tasto e solo quello, se il tocco arriva a un altro,
 se dopo il tocco qualcosa si sposta di più di 1 px, se è accesa una vista diversa da quella in cui è la camera, o se un tasto diverso da
 «Laboratorio» porta fuori dal Cielo. Ha trovato due difetti, corretti lo stesso giorno: la conferma di «Link» mandava a capo la riga e
-spostava la scheda di 44 px per due secondi, e nel Laboratorio il filo che segnala altre schede le spostava di 2 px.
+spostava la scheda di 44 px per due secondi, e nel Laboratorio il filo che segnala altre schede le spostava di 2 px. Preme i tasti
+anche a 1,5 px da ogni bordo: mentre premi il tasto si stringe del 5 %, ma la zona che risponde deve restare quella intera.
 
 Errore trovato al primo giro: dopo la prima visita, senza rete mancavano il catalogo storico (`data/gcat.json`) e l'elenco
 dei modelli 3D (`modelli/indice.json`). Il service worker li copiava solo quando la pagina li chiedeva di nuovo, cioè alla

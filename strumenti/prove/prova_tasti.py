@@ -5,7 +5,7 @@ Uso: python3 strumenti/prove/prova_tasti.py [cartella del sito] [numero della pr
 
 Per ogni tasto controlla che:
 - mentre premi sia acceso lui e nessun altro, e che si spenga quando lo lasci;
-- il tocco arrivi proprio a lui;
+- il tocco arrivi proprio a lui, anche premuto sul bordo (mentre premi il tasto si stringe e potrebbe sfuggire da sotto il dito);
 - dopo il tocco gli altri tasti siano rimasti dov'erano: niente deve spostarsi sotto il dito.
 Nella scheda controlla poi che sia accesa una vista per volta (Vicino, Segui, Vista Terra) e quella giusta, che la conferma di «Link»
 compaia e sparisca, che un dito che scivola via non faccia scattare il tasto e che solo «Laboratorio» porti a un'altra pagina.
@@ -31,13 +31,13 @@ TASTI = ['#btnNear', '#btnFollow', '#btnBody', '#btnLink', '.gt[data-g=tra]', '.
 VISTA = {'#btnNear': 'vicino', '#btnFollow': 'segui', '#btnBody': 'corpo'}
 
 # quale tasto ha ricevuto il clic, letto prima che la pagina faccia qualcosa
-ASCOLTA = '''()=>{window.__clic=[];window.__nome=e=>e.id||e.dataset.g||e.dataset.t||e.dataset.m||e.dataset.k||e.className||e.textContent.trim();
+ASCOLTA = '''()=>{window.__clic=[];window.__nome=e=>e.id||e.dataset.g||e.dataset.t||e.dataset.m||e.dataset.k||e.className.replace(/\\s*\\b(giu|tocco)\\b/g,'')||e.textContent.trim();
   addEventListener('click',e=>{const b=e.target.closest('button,a');window.__clic.push(b?__nome(b):'fuori')},true)}'''
-ACCESI = '''()=>[...document.querySelectorAll('.giu')].map(e=>[__nome(e).replace(/\\s*giu/,''),getComputedStyle(e).backgroundColor])'''
+ACCESI = '''()=>[...document.querySelectorAll('.giu')].map(e=>[__nome(e),getComputedStyle(e).backgroundColor])'''
 VISTE = '''()=>[...document.querySelectorAll('.vis [aria-pressed=true]')].map(e=>e.dataset.v)'''
 LUCE = '''()=>{const e=document.createElement('i');e.style.background='var(--giu)';document.body.append(e);const c=getComputedStyle(e).backgroundColor;e.remove();return c}'''
 # posizione e larghezza di ogni tasto, senza la stretta che ha mentre lo premi
-POSTI = '''s=>Object.fromEntries([...document.querySelectorAll(s)].filter(e=>e.offsetWidth).map(e=>{let x=0,y=0;for(let p=e;p;p=p.offsetParent){x+=p.offsetLeft;y+=p.offsetTop}return [__nome(e).replace(/\\s*giu/,''),[x,y,e.offsetWidth,e.offsetHeight]]}))'''
+POSTI = '''s=>Object.fromEntries([...document.querySelectorAll(s)].filter(e=>e.offsetWidth).map(e=>{let x=0,y=0;for(let p=e;p;p=p.offsetParent){x+=p.offsetLeft;y+=p.offsetTop}return [__nome(e),[x,y,e.offsetWidth,e.offsetHeight]]}))'''
 # il colore del passaggio del mouse sul telefono resta acceso dopo il tocco: le regole :hover dei tasti devono stare dentro @media (hover:hover)
 HOVER = '''s=>{const fuori=[],giro=(rr,ok)=>{for(const r of rr){if(r.cssRules&&r.media)giro(r.cssRules,ok||/hover:\\s*hover/.test(r.media.mediaText));else if(!ok&&r.selectorText&&r.selectorText.includes(':hover'))
   for(const q of r.selectorText.split(','))if(q.includes(':hover')){let e=null;try{e=[...document.querySelectorAll(q.replace(/:hover/g,''))].find(x=>x.closest(s))}catch(_){}if(e)fuori.push(q.trim())}}};
@@ -52,10 +52,15 @@ class Dito:
     def _manda(self, tipo, punti):
         self.c.send('Input.dispatchTouchEvent', {'type': tipo, 'touchPoints': [{'x': x, 'y': y} for x, y in punti]})
 
-    def giu(self, posto):
+    def giu(self, posto, lato=None):
+        """Appoggia il dito in mezzo al tasto, oppure a 1,5 px da uno dei suoi bordi."""
         posto.scroll_into_view_if_needed()
         r = posto.bounding_box()
         self.x, self.y = r['x'] + r['width'] / 2, r['y'] + r['height'] / 2
+        if lato in ('sinistra', 'destra'):
+            self.x = r['x'] + (1.5 if lato == 'sinistra' else r['width'] - 1.5)
+        elif lato:
+            self.y = r['y'] + (1.5 if lato == 'alto' else r['height'] - 1.5)
         if self.dito:
             self._manda('touchStart', [(self.x, self.y)])
         else:
@@ -107,6 +112,19 @@ def premi(page, d, posto, ko, luce, gruppo, fermi=True):
     if fermi and mossi:
         ko.append(f'{chi}: si sono spostati {mossi}')
     return chi
+
+
+def bordi(page, d, posti, ko):
+    """Premuto vicino a ogni bordo il tasto scatta come in mezzo. Qui il clic si ferma appena arriva, così la pagina non cambia."""
+    page.evaluate("()=>{window.__ferma=true;addEventListener('click',e=>{if(window.__ferma){e.preventDefault();e.stopImmediatePropagation()}},true)}")
+    for posto in posti:
+        chi = posto.evaluate('e=>__nome(e)')
+        for lato in ('sinistra', 'destra', 'alto', 'basso'):
+            page.evaluate('window.__clic=[]')
+            d.giu(posto, lato); page.wait_for_timeout(100); d.su(); page.wait_for_timeout(330)
+            if page.evaluate('window.__clic') != [chi]:
+                ko.append(f"{chi}: premuto sul bordo ({lato}) il tocco è arrivato a {page.evaluate('window.__clic')}")
+    page.evaluate('window.__ferma=false')
 
 
 def conferma(page, messaggio, tasto, gruppo, prima, ko):
@@ -162,6 +180,9 @@ def scheda(br, nome, w, h, sopra, sotto, lingua, dito):
     if page.evaluate(VISTE) != ['vicino'] or page.evaluate("window.__clic.includes('btnBody')"):
         ko.append('il tasto è scattato anche se il dito è scivolato via')
 
+    if nome in ('iPhone 16', 'computer'):
+        bordi(page, d, [t(q) for q in ('#btnNear', '#btnBody', '#btnLink', '#btnLab', '.gt[data-g=tra]')], ko)
+
     # solo Laboratorio porta via dal Cielo, e ci va con i dati del satellite
     link = page.evaluate("[...document.querySelectorAll('.d-actions a')].map(a=>a.getAttribute('href').split('/').pop())")
     if link != ['orbite.html?sat=20580' + ('&lang=en' if lingua == 'en' else '')]:
@@ -191,6 +212,8 @@ def laboratorio(br, nome, w, h, sopra, sotto, lingua, dito):
     tasti = page.locator('main .btn:visible')
     for i in range(min(tasti.count(), 4)):
         premi(page, d, tasti.nth(i), ko, luce, barra, fermi=False)
+    page.evaluate('scrollTo(0,0)')
+    bordi(page, d, [page.locator('.kb-link'), page.locator('.kb-lang'), schede.nth(1), tasti.first], ko)
     ctx.close()
     return ko
 

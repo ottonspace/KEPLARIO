@@ -99,9 +99,12 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .35s ease-out,border-color .16s ease,color .16s ease,transform .22s cubic-bezier(.22,1,.36,1)}
 .btn.giu,.seg button.giu,.kb-nav a.giu,.kb-cmd a.giu,.kb-cmd button.giu,.kb-home.giu,.kb-dock button.giu,.sat li.giu{background-color:var(--giu)!important;color:#fff!important;transition-duration:0s,0s,0s,.07s}
 .btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:scale(.95)}
+/* mentre è stretto il tasto risponde ancora fin dove arrivava, così premuto sul bordo non sfugge da sotto il dito: «tocco» resta finché è tornato largo */
+.btn.tocco,.seg button.tocco,.kb-cmd a.tocco,.kb-cmd button.tocco{will-change:transform}
+.btn.tocco::before,.seg button.tocco::before,.kb-cmd a.tocco::before,.kb-cmd button.tocco::before{content:"";position:absolute;inset:calc(-2.7% - 1px)}
 .kb-dock button.giu *,.sat li.giu *{color:inherit!important}
 .btn.pri.giu{background-color:#1f9db6!important;border-color:#1f9db6;color:#00141a!important}
-@media (prefers-reduced-motion:reduce){.btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:none}}
+@media (prefers-reduced-motion:reduce){.btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:none}.tocco::before{content:none!important}}
 
 /* griglia: dati a sinistra, vista e risultati a destra */
 .lab{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px;align-items:start}
@@ -1591,9 +1594,9 @@ const K = (() => {
   function press() {
     const KEYS = '.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li';
     let giu = null, r = null;
-    const su = () => { if (giu) { giu.classList.remove('giu'); giu = null; } };
+    const su = () => { if (giu) { const b = giu; giu = null; b.classList.remove('giu'); b._tocco = setTimeout(() => b.classList.remove('tocco'), 260); } };
     const key = e => { const b = e.target && e.target.closest ? e.target.closest(KEYS) : null; return b && !b.disabled ? b : null; };
-    document.addEventListener('pointerdown', e => { su(); const b = e.button ? null : key(e); if (b) { giu = b; r = b.getBoundingClientRect(); b.classList.add('giu'); } }, true);
+    document.addEventListener('pointerdown', e => { su(); const b = e.button ? null : key(e); if (b) { giu = b; r = b.getBoundingClientRect(); clearTimeout(b._tocco); b.classList.add('giu', 'tocco'); } }, true);
     document.addEventListener('pointermove', e => { if (giu && (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12)) su(); }, { capture: true, passive: true });
     document.addEventListener('pointerup', su, true); document.addEventListener('pointercancel', su, true); addEventListener('blur', su); addEventListener('pagehide', su);
     document.addEventListener('click', e => {

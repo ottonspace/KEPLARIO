@@ -558,8 +558,11 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 .sk,.gt,.chip,.rows button,.results button,.labpop a,.hv-labs a{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .35s ease-out,border-color .16s ease,color .16s ease,transform .22s cubic-bezier(.22,1,.36,1)}
 .brand-btn,.clock{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sk.giu,.gt.giu,.chip.giu,.rows button.giu,.results button.giu,.labpop a.giu,.hv-labs a.giu,.brand-btn.giu,.clock.giu{background-color:var(--giu)!important;color:#fff!important;transform:scale(.95);transition-duration:0s,0s,0s,.07s}
+/* mentre è stretto il tasto risponde ancora fin dove arrivava, così se lo premi sul bordo non ti sfugge da sotto il dito: «tocco» resta finché è tornato largo, perché il clic arriva dopo che hai alzato il dito */
+.tocco{will-change:transform}
+.tocco::before{content:"";position:absolute;inset:calc(-2.7% - 1px)}
 .sk.hv-pri.giu{background-color:#1f9db6!important;border-color:#1f9db6;color:#00141a!important}
-@media (prefers-reduced-motion:reduce){.sk.giu,.gt.giu,.chip.giu,.rows button.giu,.results button.giu,.labpop a.giu,.hv-labs a.giu,.brand-btn.giu,.clock.giu{transform:none}}
+@media (prefers-reduced-motion:reduce){.sk.giu,.gt.giu,.chip.giu,.rows button.giu,.results button.giu,.labpop a.giu,.hv-labs a.giu,.brand-btn.giu,.clock.giu{transform:none}.tocco::before{content:none}}
 :root{--vi:#a995ff}
 </style>
 </head>
@@ -6731,10 +6734,10 @@ function kbView(e){ if(tween||e.ctrlKey||e.metaKey||e.altKey) return false; cons
 /* si vede quando premi (stile: .giu). Molti tasti ridisegnano la scheda e spariscono appena toccati: allora la luce si spegne sul tasto nuovo
    che ha preso il loro posto. Se il dito esce dal tasto o comincia a far scorrere l'elenco, la luce si spegne e il tasto non scatta. */
 (function(){ const TASTI='.sk,.gt,.chip,.rows button,.results button,.labpop a,.hv-labs a,.brand-btn,.clock'; let giu=null, r=null;
-  const su=()=>{ if(giu){ giu.classList.remove('giu'); giu=null; } };
+  const su=()=>{ if(giu){ const b=giu; giu=null; b.classList.remove('giu'); b._tocco=setTimeout(()=>b.classList.remove('tocco'),260); } };
   const tasto=e=>{ const b=e.target&&e.target.closest?e.target.closest(TASTI):null; return b&&!b.disabled?b:null; };
   const nuovo=b=>{ if(b.isConnected) return b; if(b.id) return $(b.id); for(const k of ['g','t','s']) if(b.dataset[k]) return $('detail').querySelector('.tabs [data-'+k+'="'+CSS.escape(b.dataset[k])+'"]'); return null; };
-  document.addEventListener('pointerdown',e=>{ su(); const b=e.button?null:tasto(e); if(b){ giu=b; r=b.getBoundingClientRect(); b.classList.add('giu'); } },true);
+  document.addEventListener('pointerdown',e=>{ su(); const b=e.button?null:tasto(e); if(b){ giu=b; r=b.getBoundingClientRect(); clearTimeout(b._tocco); b.classList.add('giu','tocco'); } },true);
   document.addEventListener('pointermove',e=>{ if(giu&&(e.clientX<r.left-12||e.clientX>r.right+12||e.clientY<r.top-12||e.clientY>r.bottom+12)) su(); },{capture:true,passive:true});
   document.addEventListener('pointerup',su,true); document.addEventListener('pointercancel',su,true); addEventListener('blur',su); addEventListener('pagehide',su);
   document.addEventListener('click',e=>{ const b=tasto(e), q=b&&nuovo(b); if(q&&q.animate&&!q.classList.contains('hv-pri')) q.animate([{backgroundColor:getComputedStyle(document.documentElement).getPropertyValue('--giu').trim()},{}],{duration:450,easing:'ease-out'}); }); })();
