@@ -18,9 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ios: '26.2', macchina: macos-15, xcode: Xcode_26.3 }
-          - { ios: '26.5', macchina: macos-26, xcode: Xcode_26.6 }
-          - { ios: '27.2', macchina: xcode-27, xcode: Xcode_27.2 }
+          - { ios: '26.5', iphone: iPhone 17, macchina: macos-26, xcode: Xcode_26.6 }
+          - { ios: '27.2', iphone: iPhone 17, macchina: xcode-27, xcode: Xcode_27.2 }
     env:
       DEVELOPER_DIR: /Applications/${{ matrix.xcode }}.app/Contents/Developer
       HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -40,11 +39,8 @@ jobs:
       - name: Accende l'iPhone
         run: |
           xcodebuild -version; xcrun simctl list runtimes
-          R=$(xcrun simctl list runtimes -j | python3 -c "
-          import json,sys
-          r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['version'].startswith('${{ matrix.ios }}')]
-          print(r[-1]['identifier'])")
-          ID=$(xcrun simctl create Prova "iPhone 16" "$R"); echo "ID=$ID" >> "$GITHUB_ENV"
+          ID=$(xcrun simctl create Prova "${{ matrix.iphone }}" "com.apple.CoreSimulator.SimRuntime.iOS-$(echo ${{ matrix.ios }} | tr . -)")
+          echo "ID=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -2
       - name: Costruisce la prova
         run: |

@@ -63,7 +63,8 @@ img{max-width:100%}
 :root{
   --bk:#000; --pn:#080a0d; --pn2:#10141a; --ln:#252b33; --ln2:#414b57;
   --tx:#e6eaee; --tx2:#9aa5b1; --tx3:#85919d;
-  --cy:#35d4f2; --gr:#58e07f; --mg:#a995ff; --am:#ffb224; --ic:#cfe3f5;
+  --cy:#35d4f2; --giu:#205e6e;   /* il tasto mentre lo premi */
+  --gr:#58e07f; --mg:#a995ff; --am:#ffb224; --ic:#cfe3f5;
   --leo:#5ab8ff; --meo:#eef2f6; --geo:#2aa99b; --heo:#7d63d8;   /* regimi: mai il verde dei valori o l'ambra degli avvisi */
   --sole:#ffd98a;   /* il Sole, ovunque: riquadro dell'assetto, mappe, luce sul satellite */
   --ui:"B612","DejaVu Sans",Verdana,sans-serif;
@@ -89,7 +90,7 @@ button{cursor:pointer}
 
 /* shared instrument parts */
 .sk{background:var(--bk);border:1px solid var(--ln2);color:var(--cy);font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;line-height:1.2;white-space:nowrap}
-.sk:hover{border-color:var(--cy)}
+@media (hover:hover){.sk:hover{border-color:var(--cy)}}
 /* scelto o acceso: testo bianco e riga ciano sotto, come le schede. Pieno di ciano è solo il pulsante principale della schermata */
 .sk[aria-pressed="true"],.sk[aria-selected="true"]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
 .sk.icon{width:30px;height:28px;padding:0;display:grid;place-items:center}
@@ -104,14 +105,15 @@ button{cursor:pointer}
 .top>div{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 0;margin-right:14px;border-right:1px solid var(--ln)}
 .top>div:last-child{border-right:0;margin-right:0;padding-right:0;margin-left:auto}
 .brand-btn{background:none;border:0;padding:2px 4px;margin:-2px -4px;color:inherit;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.brand-btn:hover h1{color:var(--cy)}
+@media (hover:hover){.brand-btn:hover h1{color:var(--cy)}}
 .brand h1{margin:0;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;transition:color .18s ease}
 .top .stamp{font-size:12px;color:var(--tx2);font-weight:400} .top .stamp::before{content:'· '}
 .labpop{width:min(320px,calc(100vw - 24px));padding:8px;gap:4px}
 .labpop a{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border:1px solid var(--ln);background:var(--bk);text-decoration:none;color:var(--tx);transition:border-color .16s ease}
-.labpop a:hover,.labpop a:focus-visible{border-color:var(--cy)}
+.labpop a:focus-visible{border-color:var(--cy)}
+@media (hover:hover){.labpop a:hover{border-color:var(--cy)}}
 .labpop b{font-size:13px;font-weight:700;color:var(--tx)}
-.labpop a:hover b{color:var(--cy)}
+@media (hover:hover){.labpop a:hover b{color:var(--cy)}}
 .labpop span{font-size:12px;color:var(--tx2);line-height:1.3}
 .labpop .lp-sub{font-size:12px;color:var(--tx3);padding:2px 2px 4px;margin:0}
 .app.intro .top,.app.intro .left,.app.intro .detail,.app.intro .bottom{opacity:0;pointer-events:none;transform:translateY(-6px)}
@@ -121,7 +123,7 @@ button{cursor:pointer}
 .top,.left,.detail,.bottom{transition:opacity .34s cubic-bezier(.22,1,.36,1),transform .34s cubic-bezier(.22,1,.36,1)}
 .clockwrap{position:relative}
 .clock{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;background:none;border:0;padding:2px 4px;display:flex;align-items:baseline;gap:6px;color:inherit}
-.clock:hover .t{color:var(--cy)}
+@media (hover:hover){.clock:hover .t{color:var(--cy)}}
 .clockpop{left:0;right:auto;width:min(300px,calc(100vw - 32px))}
 .clockpop .crow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .clockpop input{flex:1;min-width:0;background:var(--bk);border:1px solid var(--ln2);color:var(--tx);padding:5px 7px;font-family:var(--mono);font-size:12px}
@@ -150,7 +152,7 @@ button{cursor:pointer}
 .results{display:flex;flex-direction:column;max-height:260px;overflow:auto;border:1px solid var(--ln2);margin-top:-6px;background:var(--bk);flex:none}
 .results button,.rows button{display:flex;align-items:center;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:6px 8px;width:100%}
 .results button:last-child,.rows button:last-child{border-bottom:0}
-.results button:hover,.rows button:hover{background:var(--pn2)}
+@media (hover:hover){.results button:hover,.rows button:hover{background:var(--pn2)}}
 .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .id{font-family:var(--mono);font-size:12px;color:var(--tx3);text-transform:uppercase;white-space:nowrap}
 .none{padding:8px;color:var(--tx2)}
@@ -161,7 +163,7 @@ button{cursor:pointer}
 .facts dd{margin:0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--gr);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .chip{background:var(--bk);border:1px solid var(--ln2);padding:4px 8px;font-size:12px;line-height:1.3;color:var(--tx)}
-.chip:hover{border-color:var(--cy)}
+@media (hover:hover){.chip:hover{border-color:var(--cy)}}
 .chip[aria-pressed="true"]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
 .chip .n{font-family:var(--mono);font-size:12px;color:var(--tx3);margin-left:5px}
 .rows{display:flex;flex-direction:column;margin-top:2px}
@@ -270,13 +272,14 @@ a.chip:focus-visible{outline:2px solid var(--mg);outline-offset:1px}
 .hv-act{display:flex;flex-wrap:wrap;gap:8px}
 .hv-act .sk{padding:8px 14px;font-size:13px}
 .hv-act .hv-pri{background:var(--cy);border-color:var(--cy);color:#00141a;font-weight:700}
-.hv-act .hv-pri:hover{background:#62e0f7;border-color:#62e0f7;color:#00141a}
+@media (hover:hover){.hv-act .hv-pri:hover{background:#62e0f7;border-color:#62e0f7;color:#00141a}}
 .hv-lbl{margin:0 0 6px;font-size:12px;color:var(--tx3);font-weight:600}
 .hv-labs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .hv-labs a{display:flex;flex-direction:column;gap:2px;padding:7px 9px;background:var(--bk);border:1px solid var(--ln);text-decoration:none;color:var(--tx);transition:border-color .16s ease}
-.hv-labs a:hover,.hv-labs a:focus-visible{border-color:var(--cy)}
+.hv-labs a:focus-visible{border-color:var(--cy)}
+@media (hover:hover){.hv-labs a:hover{border-color:var(--cy)}}
 .hv-labs b{font-size:13px;font-weight:700;color:var(--tx)}
-.hv-labs a:hover b{color:var(--cy)}
+@media (hover:hover){.hv-labs a:hover b{color:var(--cy)}}
 .hv-labs span{font-size:12px;line-height:1.3;color:var(--tx3)}
 .hv-foot{border-top:1px solid var(--ln);padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--tx3)}
 .hv-foot a{color:var(--cy);text-decoration:none}
@@ -318,19 +321,26 @@ a.chip:focus-visible{outline:2px solid var(--mg);outline-offset:1px}
 .detail h2{margin:4px 0 2px;font-size:19px;font-weight:700;line-height:1.15;color:var(--mg);overflow-wrap:anywhere;text-wrap:balance}
 .ids{margin:0;font-family:var(--mono);font-size:12px;color:var(--tx2)}
 .tabs{display:flex;gap:5px;flex-wrap:wrap}
-/* azioni della scheda: una sola piena (Vicino), le altre come testo; il margine negativo allinea il testo al bordo della colonna */
-.d-actions{display:flex;flex-wrap:wrap;align-items:center;margin:0 -6px}
+/* prima riga della scheda. A sinistra le tre viste, in un solo comando: ne è accesa una per volta, quella che stai guardando. A destra,
+   staccato, ciò che non cambia la vista: il link da copiare e il passaggio al Laboratorio, con la freccia perché porta a un'altra pagina */
+.d-actions{position:relative;display:flex;flex-wrap:wrap;align-items:center;margin:0 -6px 0 0}
 .d-actions .sk{padding:8px 6px;font-size:13px}
-.d-actions .sk.pri{margin:0 3px 0 6px;padding:8px 12px}
+.vis{display:flex;margin-right:auto;border:1px solid var(--ln2);background:var(--bk);isolation:isolate}
+.vis .sk{border:0;padding:8px 8px;color:var(--tx2)}
+.vis .sk+.sk{border-left:1px solid var(--ln)}
+#btnLab svg{width:9px;height:9px;margin-left:5px;fill:none;stroke:currentColor;stroke-width:1.5}
+#btnLink svg{width:12px;height:10px;fill:none;stroke:currentColor;stroke-width:2}
+.d-msg{position:absolute;right:6px;bottom:100%;padding:1px 0 1px 12px;background:var(--pn);color:var(--tx);font-size:12px;animation:fadeSlideIn .16s ease-out}
 .dhead{position:relative;padding-right:40px}
 .dhead .x{position:absolute;right:0;top:0;width:32px;height:30px}
 .tabs.grp{flex-wrap:nowrap;gap:0;border-bottom:1px solid var(--ln2);margin:2px 0 0}
-.gt{flex:1 1 auto;min-width:0;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 4px 7px;color:var(--tx2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gt:hover{color:var(--tx)}
-.gt[aria-selected="true"]{color:var(--tx);border-bottom-color:var(--cy)}
+.gt{flex:1 1 auto;min-width:0;background:none;border:0;margin-bottom:-1px;padding:8px 4px 9px;color:var(--tx2);font-size:13px;white-space:nowrap}
+.gt span{display:block;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){.gt:hover{color:var(--tx)}}
+.gt[aria-selected="true"]{color:var(--tx)}
 .tabs.sub{gap:0 2px;margin:-4px -7px 0} .tabs.sub .gsep{width:1px;align-self:stretch;background:var(--ln2);margin:2px 3px} a.sk{text-decoration:none;display:inline-block} .labl{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:6px} .labl a{display:block;padding:9px 11px;border:1px solid var(--ln);text-decoration:none;color:var(--tx);background:var(--bk)} .labl a:hover,.labl a:focus-visible{border-color:var(--cy)} .labl b{display:block;font-weight:700;font-size:13px;color:var(--tx)} .labl a:hover b{color:var(--cy)} .labl span{display:block;color:var(--tx2);font-size:12px;margin-top:2px;line-height:1.4} .lablink{margin:6px 0 2px} .lablink a{color:var(--cy)}
 .tabs.sub .sk{background:none;border-color:transparent;color:var(--tx2);font-size:13px;padding:6px 7px}
-.tabs.sub .sk:hover{color:var(--tx)}
+@media (hover:hover){.tabs.sub .sk:hover{color:var(--tx)}}
 .tabs.sub .sk[aria-selected="true"]{background:none;border-color:transparent;color:var(--tx);font-weight:700}
 /* i due numeri che si guardano per primi: quota e velocità */
 .kf{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 2px;padding:0 0 10px;border-bottom:1px solid var(--ln)}
@@ -509,7 +519,8 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
   .grab{display:flex;justify-content:center;position:sticky;top:0;z-index:4;background:var(--pn);margin:0 calc(-1 * max(14px, env(safe-area-inset-right, 0px))) -4px;padding:9px 0 9px;touch-action:none;cursor:grab}
   .grab i{width:46px;height:5px;border-radius:3px;background:var(--ln2)}
   .dhead{touch-action:none}
-  .gt{font-size:13px;padding:9px 4px 8px}
+  .gt{font-size:13px;padding:9px 4px 10px}
+  .vis .sk{padding:8px 10px}
   .tabs.sub{margin-top:-8px}
   .kf{margin-top:-6px}
   input,select,textarea,.search{font-size:16px!important}
@@ -520,7 +531,7 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
   .app.sheet-full .inset{display:none}
   .map2{width:220px;height:110px;bottom:38px}
 }
-@media (max-width:374px){.top>.ctl{gap:0}.speed{min-width:32px}#btnNow{padding:0 6px;margin-right:-6px}.top>.datawrap>.sk{padding:0 5px;font-size:12px}.top>.datawrap>.sk:last-of-type{margin-right:-5px}}
+@media (max-width:374px){.vis .sk{padding:8px 7px}.top>.ctl{gap:0}.speed{min-width:32px}#btnNow{padding:0 6px;margin-right:-6px}.top>.datawrap>.sk{padding:0 5px;font-size:12px}.top>.datawrap>.sk:last-of-type{margin-right:-5px}}
 
 /* allineamento con il laboratorio: niente maiuscole forzate né spaziatura larga, numeri con virgola leggibile */
 .sk,.hd,.brand h1,.clock .d,.mode,.stamp,.id,.tag,.blab,.plab,.elab,.tip small,.loading .lcard,.tour .tn,.drop,.d-kind,.tq .h,.inset,.map2,.bottom .lbl{text-transform:none;letter-spacing:0}
@@ -529,13 +540,25 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 .brand h1{font-family:var(--ui);font-size:15px;letter-spacing:0} .mode,.stamp{font-family:var(--ui);font-size:12px}
 .tag,.blab,.plab,.elab{font-family:var(--ui);font-size:12px} .tle{font-family:var(--fixed)}
 .detail h2{color:var(--tx)} .tag{color:var(--vi)}
-/* barre e scheda: comandi come testo. Pieno di ciano solo il pulsante principale; quello attivo ha la riga ciano sotto, come le schede */
+/* barre e scheda: comandi come testo; quello attivo ha la riga ciano sotto, come le schede */
 .datawrap>.sk,#btnNow,.nav .sk,.d-actions .sk{background:none;border-color:transparent}
 .nav .sk{color:var(--tx2)}
-.datawrap>.sk:hover,#btnNow:hover,.nav .sk:hover,.d-actions .sk:hover{border-color:transparent;background:var(--pn2);color:var(--tx)}
-.datawrap>.sk[aria-pressed="true"],.datawrap>.sk[aria-expanded="true"],.nav .sk[aria-pressed="true"],.d-actions .sk[aria-pressed="true"]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
-.d-actions .sk.pri,.d-actions .sk.pri:hover{background:var(--cy);border-color:var(--cy);color:#00141a;font-weight:700}
-.d-actions .sk.pri:hover{background:#62e0f7;border-color:#62e0f7}
+@media (hover:hover){.datawrap>.sk:hover,#btnNow:hover,.nav .sk:hover,.d-actions .sk:hover{border-color:transparent;background:var(--pn2);color:var(--tx)}.vis .sk+.sk:hover{border-left-color:var(--ln)}}
+.vis .sk+.sk{border-left-color:var(--ln)}
+.datawrap>.sk[aria-pressed="true"],.datawrap>.sk[aria-expanded="true"]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
+/* dove se ne sceglie uno fra tanti (viste, sezioni, pagine, pianeti) il segno della scelta è un pezzo a parte, che scorre dal vecchio al nuovo */
+.gt,.tabs.sub .sk,.nav .sk,.vis .sk{position:relative}
+.gt::after,.tabs.sub .sk::after,.nav .sk::after,.vis .sk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--cy);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.gt[aria-selected="true"]::after,.tabs.sub .sk[aria-selected="true"]::after,.nav .sk[aria-pressed="true"]::after,.vis .sk[aria-pressed="true"]::after{transform:none}
+.tabs.sub .sk[aria-selected="true"],.nav .sk[aria-pressed="true"],.vis .sk[aria-pressed="true"]{color:var(--tx);box-shadow:none}
+.vis .sk::after{top:0;height:auto;z-index:-1;background:#12303a;border-bottom:2px solid var(--cy)}
+/* si vede quando premi: con il dito giù il tasto si accende subito e si stringe un poco; quando lo lasci la luce si spegne piano.
+   La classe «giu» la mette la pagina, così funziona allo stesso modo con il dito, con il mouse e su iPhone */
+.sk,.gt,.chip,.rows button,.results button,.labpop a,.hv-labs a{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .35s ease-out,border-color .16s ease,color .16s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.brand-btn,.clock{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sk.giu,.gt.giu,.chip.giu,.rows button.giu,.results button.giu,.labpop a.giu,.hv-labs a.giu,.brand-btn.giu,.clock.giu{background-color:var(--giu)!important;color:#fff!important;transform:scale(.95);transition-duration:0s,0s,0s,.07s}
+.sk.hv-pri.giu{background-color:#1f9db6!important;border-color:#1f9db6;color:#00141a!important}
+@media (prefers-reduced-motion:reduce){.sk.giu,.gt.giu,.chip.giu,.rows button.giu,.results button.giu,.labpop a.giu,.hv-labs a.giu,.brand-btn.giu,.clock.giu{transform:none}}
 :root{--vi:#a995ff}
 </style>
 </head>
@@ -4687,7 +4710,7 @@ function computeSel(){
 function frameSelection(moved,wasFollow,wasNear){
   if(!sel||app.classList.contains('intro')) return;
   if(wasNear){ closeUp(moved?2.5:2.0); return; }
-  if(wasFollow){ follow=true; const b=$('btnFollow'); if(b) b.setAttribute('aria-pressed','true'); beginFollowTween(null,moved?2.4:1.8); return; }
+  if(wasFollow){ follow=true; beginFollowTween(null,moved?2.4:1.8); return; }
   const rRel=selPos.clone().sub(selBody), d=rRel.length(), Rc=BODY[centre].R*KM;
   const dir=d>1e-5?rRel.clone().normalize():camera.position.clone().sub(controls.target).normalize();
   if(!(dir.lengthSq()>0.1)) dir.set(1,0.38,1).normalize();
@@ -4751,18 +4774,24 @@ function renderDetail(){
   if(pre){ const lj=launchJt(p); body='<p class="prel"><b>'+L2('Non ancora lanciata','Not launched yet')+'</b>: '+L2('parte il ','launches on ')+(lj===null?'—':fmtDate.format(new Date(utcMsOfJt(lj))))+'</p>'+body; }
   const grps=TGRP.map(g=>[g[0],g[1],g[2].map(k=>tabs.find(t=>t[0]===k)).filter(Boolean)]).filter(g=>g[2].length), gNow=grps.find(g=>g[2].some(t=>t[0]===tab))||grps[0];
   if(!gNow[2].some(t=>t[0]===tab)) tab=gNow[2][0][0]; TLAST[gNow[0]]=tab;
-  const nav='<div class="tabs grp" role="tablist" aria-label="Sezioni">'+grps.map(g=>'<button class="gt" role="tab" data-g="'+g[0]+'" aria-selected="'+(g===gNow)+'">'+(g[2].length===1?g[2][0][1]:g[1])+'</button>').join('')+'</div>'+
+  const nav='<div class="tabs grp" role="tablist" aria-label="Sezioni">'+grps.map(g=>'<button class="gt" role="tab" data-g="'+g[0]+'" aria-selected="'+(g===gNow)+'"><span>'+(g[2].length===1?g[2][0][1]:g[1])+'</span></button>').join('')+'</div>'+
     (gNow[2].length>1?'<div class="tabs sub" role="tablist" aria-label="Pagine della sezione">'+gNow[2].map(t=>'<button class="sk" role="tab" data-t="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>':'');
-  $('detail').innerHTML='<div class="grab" aria-hidden="true"><i></i></div><div class="dhead">'+head+'<button class="sk icon x" id="btnClose" aria-label="Chiudi" title="Chiudi"><svg viewBox="0 0 16 16"><path d="M3.4 2 8 6.6 12.6 2 14 3.4 9.4 8 14 12.6 12.6 14 8 9.4 3.4 14 2 12.6 6.6 8 2 3.4z"/></svg></button></div><div class="d-actions"><button class="sk pri" id="btnNear" title="Avvicina la camera al veicolo fino a vederne la forma">Vicino</button><button class="sk" id="btnFollow" aria-pressed="'+follow+'">Segui</button><button class="sk" id="btnBody">Vista '+esc(BODY[centre].name)+'</button>'+((sel.t==='sat'||(sel.p.type!=='L'&&labQuery().includes('orb=')))?'<a class="sk" id="btnLab" href="orbite.html'+labQuery()+'" title="Apri il laboratorio con i parametri di questo oggetto">Laboratorio</a>':'')+'<button class="sk" id="btnLink" title="Mette nell\'indirizzo della pagina l\'oggetto, l\'istante simulato, la scheda e i filtri">Link</button>'+'</div>'+nav+'<div class="blk">'+body+'</div>';
-  $('btnFollow').onclick=()=>setFollow(!follow);
+  const primaG=posto($('detail').querySelector('.gt[aria-selected="true"]')), primaT=$('detail').querySelector('.tabs.sub [data-t][aria-selected="true"]'), kT=primaT&&primaT.dataset.t, rT=posto(primaT);
+  $('detail').innerHTML='<div class="grab" aria-hidden="true"><i></i></div><div class="dhead">'+head+'<button class="sk icon x" id="btnClose" aria-label="Chiudi" title="Chiudi"><svg viewBox="0 0 16 16"><path d="M3.4 2 8 6.6 12.6 2 14 3.4 9.4 8 14 12.6 12.6 14 8 9.4 3.4 14 2 12.6 6.6 8 2 3.4z"/></svg></button></div><div class="d-actions"><div class="vis" role="group" aria-label="Vista"><button class="sk" id="btnNear" data-v="vicino" title="Avvicina la camera al veicolo fino a vederne la forma">Vicino</button><button class="sk" id="btnFollow" data-v="segui" title="La camera segue il veicolo lungo l\'orbita">Segui</button><button class="sk" id="btnBody" data-v="corpo">Vista '+esc(BODY[centre].name)+'</button></div><button class="sk" id="btnLink" title="Copia un link che riapre questo oggetto, a quest\'ora e in questa pagina della scheda">Link</button>'+((sel.t==='sat'||(sel.p.type!=='L'&&labQuery().includes('orb=')))?'<a class="sk" id="btnLab" href="orbite.html'+labQuery()+'" title="Apri il laboratorio con i parametri di questo oggetto">Laboratorio<svg viewBox="0 0 9 9" aria-hidden="true"><path d="M1.5 7.5 7.5 1.5M2.8 1.5h4.7v4.7"/></svg></a>':'')+'</div>'+nav+'<div class="blk">'+body+'</div>';
+  $('btnFollow').onclick=()=>setFollow(vista()!=='segui');   // dalla vista vicina porta al seguito; premuto due volte lascia ferma la camera
   $('btnBody').onclick=()=>{ setFollow(false); bodyView(); };
-  $('btnNear').onclick=closeUp;
-  if($('btnLink')) $('btnLink').onclick=()=>{ const h=sceneHash(), b=$('btnLink'); if(!h) return; setHash(h); const done=m=>{ b.textContent=m; setTimeout(()=>{ if($('btnLink')) $('btnLink').textContent='Link'; },2200); };
+  $('btnNear').onclick=()=>closeUp();
+  $('btnLink').onclick=()=>{ const h=sceneHash(); if(!h) return; setHash(h);
+    const done=m=>{ const b=$('btnLink'), r=b&&b.parentElement; if(!b) return; const v=r.querySelector('.d-msg'); if(v) v.remove(); clearTimeout(linkT);   // la conferma sta sopra la riga: niente si sposta sotto il dito
+      b.style.width=b.offsetWidth+'px'; b.innerHTML='<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.2 5.2 4.4 8.4 10.8 1.6"/></svg>'; b.setAttribute('aria-label','Link');
+      const p=document.createElement('span'); p.className='d-msg'; p.setAttribute('role','status'); p.textContent=m; r.appendChild(p);
+      linkT=setTimeout(()=>{ p.remove(); if(b.isConnected){ b.textContent='Link'; b.style.width=''; b.removeAttribute('aria-label'); } },2200); };
     if(STANDALONE){ try{ navigator.clipboard.writeText(location.href).then(()=>done('Link copiato'),()=>done('Link nell\'indirizzo')); }catch(e){ done('Link nell\'indirizzo'); } }
     else done('Link nell\'indirizzo: Condividi › Copia link'); };
   $('btnClose').onclick=()=>select(null);
   $('detail').querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; renderDetail(); updateSelState(); });
   $('detail').querySelectorAll('.tabs [data-g]').forEach(b=>b.onclick=()=>{ const g=grps.find(x=>x[0]===b.dataset.g); tab=g[2].some(t=>t[0]===TLAST[g[0]])?TLAST[g[0]]:g[2][0][0]; renderDetail(); updateSelState(); sheetAtLeast('half'); });
+  vistaUi(); scorri(primaG,$('detail').querySelector('.gt[aria-selected="true"]')); if(kT&&gNow[2].some(t=>t[0]===kT)) scorri(rT,$('detail').querySelector('.tabs.sub [data-t][aria-selected="true"]'));
   if(mqPhone.matches) sheetLayout();
   wireTab(); wireEvo(); wirePassi(); wireIng(); if($('mName')) wireMissione(p); if($('btnClone')) $('btnClone').onclick=()=>newDesign(sel);
   if($('segOsc')){ $('segOsc').onclick=()=>{ elMode='osc'; renderDetail(); updateSelState(); }; $('segMean').onclick=()=>{ elMode='mean'; renderDetail(); updateSelState(); }; }
@@ -4976,7 +5005,7 @@ function startFlight(o){
   const plan=flyPlan(d0*K,d1*K,u1);
   const dur=Math.max(o.isClose?1.8:1.3,Math.min(3,0.9+0.26*plan.S));
   controls.minDistance=1e-9; controls.enableDamping=false;   // nothing may clamp or drift the camera while it flies
-  tween={t:0,dur,fromT,toT,dir0,d0,dir1,d1,d1p:d1,off:off1,toSel:!!o.toSel,plan,K,isClose:!!o.isClose};
+  tween={t:0,dur,fromT,toT,dir0,d0,dir1,d1,d1p:d1,off:off1,toSel:!!o.toSel,plan,K,isClose:!!o.isClose}; vistaUi();
 }
 // keeps the flying camera outside every body it might cross (a pull-back from a vehicle just above a planet, a pass by a moon)
 const FLY_BODIES=NAV.concat(JMOONS), vFlyB=V3();
@@ -4991,7 +5020,18 @@ function viewDir(dir,k){ const d=dir.clone(); if(!(d.lengthSq()>1e-12)) d.set(1,
   const h=Math.hypot(d.x,d.z)||1e-9, el=Math.atan2(d.y,h), e2=Math.max(12*D2R,Math.min(50*D2R,el));
   if(e2!==el){ const c=Math.cos(e2)/h; d.set(d.x*c,Math.sin(e2),d.z*c); } return d.normalize(); }
 function defaultDist(k){ return k==='sun'?7.5e5:BODY[k].R*KM*5.65; }
-function setFollow(on){ follow=!!(on&&sel); const b=$('btnFollow'); if(b) b.setAttribute('aria-pressed',String(follow)); if(follow) beginFollowTween(); else controls.minDistance=BODY[centre].R*KM*1.1; }
+/* La vista di adesso: «vicino» al veicolo, al suo «segui»to, sul «corpo» centrale; vuota se hai spento Segui e la camera è rimasta ferma dov'era.
+   Si ricava da dove guarda la camera, non da quale tasto è stato premuto: resta giusta anche se ti avvicini con le dita. */
+function vista(){ if(!sel) return ''; if(follow) return (tween&&tween.toSel?tween.isClose:nearOn)?'vicino':'segui';
+  if(tween) return tween.toSel?'':'corpo'; const t=controls.target; return t.lengthSq()<1e-8||t.distanceToSquared(selBody)<1e-8?'corpo':''; }
+function vistaUi(){ const g=$('detail').querySelector('.vis'); if(!g) return; const v=vista(), era=g.querySelector('[aria-pressed="true"]'), ora=v?g.querySelector('[data-v="'+v+'"]'):null; if(era===ora&&g.dataset.v===v) return;
+  const da=posto(era); g.dataset.v=v; g.querySelectorAll('.sk').forEach(b=>b.setAttribute('aria-pressed',String(b===ora))); if(ora&&era&&era!==ora) scorri(da,ora); }
+/* il segno della scelta scorre dal vecchio tasto al nuovo */
+function posto(e){ const r=e&&e.getBoundingClientRect(); return r&&r.width?r:null; }
+function scorri(da,el){ if(reduceMotion||!da||!el||!el.animate) return; const a=el.getBoundingClientRect(), dx=da.left-a.left; if(!a.width||(Math.abs(dx)<1&&Math.abs(da.width-a.width)<1)) return;
+  el.animate([{transform:'translateX('+dx+'px) scaleX('+da.width/a.width+')'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::after'}); }
+let linkT=0;
+function setFollow(on){ follow=!!(on&&sel); if(follow) beginFollowTween(); else controls.minDistance=BODY[centre].R*KM*1.1; vistaUi(); }
 function beginFollowTween(near,durOv){
   computeSel(); if(sel.t==='probe') selVelFromProbe(probeState(sel.p,jdOf(simMs)));
   const r=selPos.clone().sub(selBody), rl=r.length(), helioc=sel.t==='probe'&&sel.p.c==='sun', up=r.clone().normalize(); let v=selVel.clone().normalize(); if(!(v.lengthSq()>0.5)) v.set(up.z,0,-up.x).normalize();
@@ -5014,7 +5054,7 @@ function setCentre(k,keepSel){
   centre=k; controls.target.copy(fromT); camera.position.copy(fromC);
   const d1=defaultDist(k);
   startFlight({fromT,fromC,toT:V3(0,0,0),off1:viewDir(dir,k).multiplyScalar(d1),toSel:false});
-  $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+  const era=posto($('nav').querySelector('[aria-pressed="true"]')); $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k))); scorri(era,$('nav').querySelector('[aria-pressed="true"]'));
   buildCentreUi(); const bb=$('btnBody'); if(bb) bb.textContent='Vista '+BODY[k].name; hideTip();
 }
 const flyUW=[0,0], qF=new THREE.Quaternion(), vA=V3(), vB=V3(), vO=V3(), vCurDir=V3(), vCurT=V3();
@@ -5267,7 +5307,7 @@ function renderNear(dt){
     nearSun.shadow.bias=-1e-4; nearSun.shadow.normalBias=3*R/2048; }   // normal offset 1.5 texels, toward the Sun (shadowmap_vertex above); small depth bias
   renderer.autoClear=false; renderer.clearDepth(); renderer.render(nearScene,nearCam); renderer.autoClear=true; nearOn=px>36;
 }
-function closeUp(durOv){ if(!sel) return; follow=true; const b=$('btnFollow'); if(b) b.setAttribute('aria-pressed','true'); beginFollowTween(Math.max(scSize*3.6e-6,3e-6),durOv||2.3); }
+function closeUp(durOv){ if(!sel) return; follow=true; beginFollowTween(Math.max(scSize*3.6e-6,3e-6),durOv||2.3); }
 function updateInset(){
   const sc=scModel(sel); syncScMesh(sc); const A=att.A, L=att.L, s=scSize; scAttitude();
   [bX,bY,bZ].forEach((b,i)=>{ aB[i].setDirection(b); aB[i].setLength(0.62*s,0.09*s,0.045*s); });
@@ -6683,6 +6723,16 @@ function kbView(e){ if(tween||e.ctrlKey||e.metaKey||e.altKey) return false; cons
     } };
   $('btnAbout').onclick=()=>window.aboutShow(ab.hidden);
   if(go) go.onclick=()=>window.aboutShow(false); })();
+/* si vede quando premi (stile: .giu). Molti tasti ridisegnano la scheda e spariscono appena toccati: allora la luce si spegne sul tasto nuovo
+   che ha preso il loro posto. Se il dito esce dal tasto o comincia a far scorrere l'elenco, la luce si spegne e il tasto non scatta. */
+(function(){ const TASTI='.sk,.gt,.chip,.rows button,.results button,.labpop a,.hv-labs a,.brand-btn,.clock'; let giu=null, r=null;
+  const su=()=>{ if(giu){ giu.classList.remove('giu'); giu=null; } };
+  const tasto=e=>{ const b=e.target&&e.target.closest?e.target.closest(TASTI):null; return b&&!b.disabled?b:null; };
+  const nuovo=b=>{ if(b.isConnected) return b; if(b.id) return $(b.id); for(const k of ['g','t','s']) if(b.dataset[k]) return $('detail').querySelector('.tabs [data-'+k+'="'+CSS.escape(b.dataset[k])+'"]'); return null; };
+  document.addEventListener('pointerdown',e=>{ su(); const b=e.button?null:tasto(e); if(b){ giu=b; r=b.getBoundingClientRect(); b.classList.add('giu'); } },true);
+  document.addEventListener('pointermove',e=>{ if(giu&&(e.clientX<r.left-12||e.clientX>r.right+12||e.clientY<r.top-12||e.clientY>r.bottom+12)) su(); },{capture:true,passive:true});
+  document.addEventListener('pointerup',su,true); document.addEventListener('pointercancel',su,true); addEventListener('blur',su); addEventListener('pagehide',su);
+  document.addEventListener('click',e=>{ const b=tasto(e), q=b&&nuovo(b); if(q&&q.animate&&!q.classList.contains('hv-pri')) q.animate([{backgroundColor:getComputedStyle(document.documentElement).getPropertyValue('--giu').trim()},{}],{duration:450,easing:'ease-out'}); }); })();
 document.addEventListener('keydown',e=>{ const tag=(e.target.tagName||''); if(tag==='INPUT'||tag==='TEXTAREA') return;
   if((e.target===document.body||e.target===canvas)&&kbView(e)){ e.preventDefault(); return; }
   if(e.key==='Escape'&&$('about')&&!$('about').hidden){ window.aboutShow(false); return; }
@@ -6984,7 +7034,7 @@ function frame(now){
     if(showL){ const B=synBasis(jd), sgn=sel.p.point===1?-1:1, dL=B.rm*L_GAMMA[sel.p.point===1?1:2]; toEqd(B.embMinusE[0]+sgn*dL*B.x[0],B.embMinusE[1]+sgn*dL*B.x[1],B.embMinusE[2]+sgn*dL*B.x[2],tA); tmpW.set(tA[0]*KM,tA[2]*KM,-tA[1]*KM).add(earthAnchor.position); lagDot.position.copy(tmpW); lagTag.textContent='L'+sel.p.point; place(lagTag,tmpW,8,-7,false); } }
   updateLabels(); updateHover();
   if(tdepOn&&N&&now-lastDyn>=1000){ lastDyn=now; applyFilter(); }   // Ω, ω and speed change with the simulated time: re-apply at most once a second, only while one of them is in force
-  if(now-lastUi>200){ lastUi=now; updateSelState(); updateScale(); refreshNavCounts();
+  if(now-lastUi>200){ lastUi=now; updateSelState(); vistaUi(); updateScale(); refreshNavCounts();
     const h=helio[centre], e=helio.earth; set('cDS',centre==='sun'?'—':fmtDist(Math.hypot(h[0],h[1],h[2]))); set('cDE',centre==='earth'?'—':fmtDist(Math.hypot(h[0]-e[0],h[1]-e[1],h[2]-e[2])));
     const d=new Date(simMs), c=fmtTime.format(d), k=c+'|'+Math.floor(simMs/864e5); if(k!==lastClock){ lastClock=k; set('clockT',c); set('clockD',fmtDate.format(d)); }   // the day too: two jumps can land on the same hour
     const live=playing&&liveLock, lv=$('live'); lv.classList.toggle('on',live); set('live',live?'tempo reale':(playing?'simulazione':'in pausa'));
