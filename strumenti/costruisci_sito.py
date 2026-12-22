@@ -125,6 +125,9 @@ def converti(pagina):
 /* Regole di base che il visualizzatore integrato aggiunge da solo e su cui la pagina conta. */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{background:#000;scroll-padding-top:env(safe-area-inset-top,0px)}
+/* App installata su iPhone senza tasto Home: iOS chiede 34 px liberi in fondo, ma la linea per tornare alla Home ne occupa 13 e le barre di iOS
+   arrivano a una ventina dal bordo. Con 34 la barra dei pianeti lasciava sotto di sé una fascia vuota. Solo iOS: altrove può esserci una barra vera. */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:root{padding-bottom:min(20px,env(safe-area-inset-bottom,0px))}}}
 /* App installata su iPhone (iOS 26 e 27): con la barra di stato sopra la pagina, iOS dà alla pagina un'altezza più corta dello
    schermo, quanto la barra di stato, e la allunga di colpo al primo trascinamento: resta una fascia nera in fondo e i comandi si
    spostano sotto il dito (WebKit 301108). Se il documento è alto quanto lo schermo, l'altezza è giusta fin dall'inizio e non cambia.
