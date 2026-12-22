@@ -13,18 +13,17 @@
 <style>
 /* solo per questa pagina */
 .sw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.sw .btn[aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
 .pre{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
 .pnl > h3.sub{font-size:13px;color:var(--tx2);font-weight:400;margin:12px 0 2px}
 .wf{position:relative;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:10px 12px 6px}
 .wf .ttl{font-size:13px;color:var(--tx2);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .wf .ttl b{color:var(--tx);margin-right:6px}
-.wf .ttl i{display:inline-block;width:12px;height:8px;margin-right:6px;vertical-align:middle;background:currentColor;border-radius:1px}
+.wf .ttl i{display:inline-block;width:12px;height:8px;margin-right:6px;vertical-align:middle;background:currentColor;}
 .wf svg{display:block;width:100%;height:auto;overflow:visible}
-.wf text{font-family:var(--num);font-size:12.5px;fill:var(--tx2)}
+.wf text{font-family:var(--num);font-size:12px;fill:var(--tx2)}
 .wf .lv{fill:var(--tx)}
-.wf .ax text{fill:var(--tx3);font-size:11px}
-.wf .empty{color:var(--tx3);font-size:13.5px;padding:24px 4px}
+.wf .ax text{fill:var(--tx3);font-size:12px}
+.wf .empty{color:var(--tx3);font-size:13px;padding:24px 4px}
 #tv{aspect-ratio:16/12}
 #tv svg text{font-family:var(--num);font-size:12px;fill:var(--tx2)}
 #tv .h{cursor:grab;touch-action:none;outline:none}
@@ -33,12 +32,12 @@
 @media (max-width:600px){#tv{aspect-ratio:1/1}}
 .gap{margin-top:30px}
 .lab + .lab{margin-top:26px}
-h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
+h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:14px;align-items:start}
-.info .pnl p,.info .pnl li{font-size:14px;color:var(--tx2);margin:6px 0}
+.info .pnl p,.info .pnl li{font-size:15px;color:var(--tx2);margin:6px 0}
 .info .pnl ul{padding-left:18px;margin:6px 0}
 .info .pnl h2{font-size:15px}
-.fm{font-family:var(--num);font-size:13.5px;color:var(--tx)!important;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;overflow-x:auto;line-height:1.7}
+.fm{font-family:var(--num);font-size:13px;color:var(--tx)!important;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;overflow-x:auto;line-height:1.7}
 .fig{display:block;width:100%;height:auto;margin:8px 0 4px}
 .fig text{font-family:var(--num);font-size:12px;fill:var(--tx2)}
 .bar .btn{flex:none}
@@ -183,7 +182,7 @@ h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
       <div id="msgC"></div>
       <div class="view" id="cv3">
         <div class="tl">
-          <button class="btn sm" type="button" id="play" aria-pressed="true" data-en="Pause">Pausa</button>
+          <button class="btn sm" type="button" id="play" data-en="Pause">Pausa</button>
           <button class="btn sm" type="button" id="follow" aria-pressed="true" data-en="Follow">Segui</button>
         </div>
         <div class="cap">
@@ -207,7 +206,7 @@ h2.part{font-size:18px;margin:34px 0 14px;font-weight:700}
         <div class="pnl">
           <h2 data-en="Trilateration">Trilaterazione</h2>
           <p class="why" data-en="Each transmitter sends the time. The delay gives a distance, so a circle around the transmitter. Drag the receiver or the transmitters.">Ogni trasmettitore manda l'ora. Il ritardo dà una distanza, quindi un cerchio attorno al trasmettitore. Trascina il ricevitore o i trasmettitori.</p>
-          <label class="lb" for="dt" style="font-size:14px;color:var(--tx2)" data-en="Receiver clock error">Errore dell'orologio del ricevitore</label>
+          <label class="lb" for="dt" style="color:var(--tx2)" data-en="Receiver clock error">Errore dell'orologio del ricevitore</label>
           <div class="bar" style="margin-top:4px"><input type="range" id="dt" min="-1500" max="1500" step="10" value="0"><span class="t" id="dtv"></span></div>
           <label class="ck" style="margin-top:12px"><input type="checkbox" id="q4"><span data-en="Add the fourth satellite">Aggiungi il quarto satellite</span></label>
           <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" id="rsT" data-en="Put everything back">Rimetti tutto a posto</button></div>
@@ -637,46 +636,37 @@ function drawWF(L) {
   add(t('Velocità dei dati', 'Data rate'), -dB(L.Rbps), 'ref', 'dB', 'E<tspan baseline-shift="sub" font-size="9">b</tspan>/N₀', L.solved === 'Rb');
   const lvls = st.map(s => s.b).concat(st.map(s => s.a), [L.req, 0]);
   let lo = Math.min(...lvls), hi = Math.max(...lvls); const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
-  const LW = narrow ? 0 : Math.min(210, W * 0.27), VW = narrow ? 0 : Math.min(200, W * 0.25), PL = narrow ? 4 : LW + 8, PR = narrow ? W - 4 : W - VW - 10;
+  const LW = narrow ? 126 : Math.min(210, W * 0.27), VW = narrow ? 66 : Math.min(200, W * 0.25), PL = LW + 8, PR = W - VW - 10;
   const X = v => PL + (v - lo) / (hi - lo) * (PR - PL);
-  const RH = narrow ? 40 : 27, top = 6, n = st.length + 2, H = top + n * RH + 26;
+  const RH = narrow ? 21 : 27, top = narrow ? 2 : 6,   // sul telefono righe più strette, e i livelli (EIRP, C, C/N₀) restano solo nella tabella sotto
+    dy = narrow ? 15 : 18, bt = narrow ? 5 : 7, bh = narrow ? 11 : 13, n = st.length + 2, H = top + n * RH + 26;
   const col = k => k === 'gain' || k === 'start' ? '#35d4f2' : k === 'loss' ? '#cfe3f5' : '#a995ff';
   const unitTag = s => (s.tag ? s.tag + ' ' : '') + fmt(s.b, 1) + ' ' + s.unit;
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + K.esc(t('Scala dei dB: margine ', 'dB ladder: margin ') + fmt(L.margin, 1) + ' dB') + '">';
-  const tk = K.ticks(lo, hi, narrow ? 4 : 6);
+  const tk = K.ticks(lo, hi, narrow ? 3 : 6);
   s += '<g class="ax">';
   tk.out.forEach(v => { if (v < lo || v > hi) return; s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + top + '" y2="' + (H - 22) + '" stroke="' + (v === 0 ? '#414b57' : '#252b33') + '" stroke-width="1"/><text x="' + X(v) + '" y="' + (H - 6) + '" text-anchor="middle">' + fmt(v, 0) + '</text>'; });
   s += '<text x="' + PR + '" y="' + (H - 6) + '" text-anchor="end" dy="0" style="display:none">dB</text></g>';
-  const bar = (y, a, b, c, op) => { const x0 = X(Math.min(a, b)), x1 = X(Math.max(a, b)); return '<rect x="' + x0.toFixed(1) + '" y="' + y + '" width="' + Math.max(2, x1 - x0).toFixed(1) + '" height="' + (narrow ? 9 : 13) + '" rx="1.5" fill="' + c + '" fill-opacity="' + (op || 1) + '"/>'; };
+  const bar = (y, a, b, c, op) => { const x0 = X(Math.min(a, b)), x1 = X(Math.max(a, b)); return '<rect x="' + x0.toFixed(1) + '" y="' + y + '" width="' + Math.max(2, x1 - x0).toFixed(1) + '" height="' + bh + '" fill="' + c + '" fill-opacity="' + (op || 1) + '"/>'; };
   st.forEach((r, k) => {
-    const y = top + k * RH, by = narrow ? y + 22 : y + 7, c = col(r.kind), op = r.kind === 'loss' ? 0.55 : 0.9;
+    const y = top + k * RH, by = y + bt, c = col(r.kind), op = r.kind === 'loss' ? 0.55 : 0.9;
     const nameC = r.solved ? '#58e07f' : '#9aa5b1';
-    if (k > 0) s += '<line x1="' + X(r.a) + '" x2="' + X(r.a) + '" y1="' + (by - RH + (narrow ? 9 : 13)) + '" y2="' + by + '" stroke="#414b57" stroke-dasharray="2 2"/>';
+    if (k > 0) s += '<line x1="' + X(r.a) + '" x2="' + X(r.a) + '" y1="' + (by - RH + bh) + '" y2="' + by + '" stroke="#414b57" stroke-dasharray="2 2"/>';
     s += bar(by, r.a, r.b, c, op);
     const dvT = (r.kind === 'start' ? fmt(r.dv, 1) : sg(r.dv, 1)) + (r.kind === 'start' ? ' dBW' : ' dB');
-    if (narrow) {
-      s += '<text x="4" y="' + (y + 14) + '" style="fill:' + nameC + '">' + r.name + '</text>';
-      s += '<text x="' + (W - 4) + '" y="' + (y + 14) + '" text-anchor="end"><tspan style="fill:' + c + '">' + dvT + '</tspan>' + (r.tag ? '<tspan class="lv" dx="8">' + unitTag(r) + '</tspan>' : '') + '</text>';
-    } else {
-      s += '<text x="0" y="' + (y + 18) + '" style="fill:' + nameC + '">' + r.name + '</text>';
-      s += '<text x="' + (W - VW) + '" y="' + (y + 18) + '" style="fill:' + c + '">' + dvT + '</text>';
-      if (r.tag) s += '<text x="' + W + '" y="' + (y + 18) + '" text-anchor="end" class="lv">' + unitTag(r) + '</text>';
-    }
+    s += '<text x="0" y="' + (y + dy) + '" style="fill:' + nameC + '">' + r.name + '</text>';
+    s += '<text x="' + (W - VW) + '" y="' + (y + dy) + '" style="fill:' + c + '">' + dvT + '</text>';
+    if (r.tag && !narrow) s += '<text x="' + W + '" y="' + (y + dy) + '" text-anchor="end" class="lv">' + unitTag(r) + '</text>';
   });
   // richiesto e margine
   const k1 = st.length, y1 = top + k1 * RH, y2 = top + (k1 + 1) * RH, ok = L.margin >= L.Mt - 1e-9, mc = ok ? '#58e07f' : '#ffb224';
-  const by1 = narrow ? y1 + 22 : y1 + 7, by2 = narrow ? y2 + 22 : y2 + 7;
-  s += '<line x1="' + X(L.req) + '" x2="' + X(L.req) + '" y1="' + (by1 - 4) + '" y2="' + (by2 + (narrow ? 13 : 17)) + '" stroke="#cfe3f5" stroke-dasharray="3 3"/>';
-  s += '<line x1="' + X(L.ebn0) + '" x2="' + X(L.ebn0) + '" y1="' + (by1 - RH + (narrow ? 9 : 13)) + '" y2="' + by2 + '" stroke="#414b57" stroke-dasharray="2 2"/>';
+  const by1 = y1 + bt, by2 = y2 + bt;
+  s += '<line x1="' + X(L.req) + '" x2="' + X(L.req) + '" y1="' + (by1 - 4) + '" y2="' + (by2 + bh + 4) + '" stroke="#cfe3f5" stroke-dasharray="3 3"/>';
+  s += '<line x1="' + X(L.ebn0) + '" x2="' + X(L.ebn0) + '" y1="' + (by1 - RH + bh) + '" y2="' + by2 + '" stroke="#414b57" stroke-dasharray="2 2"/>';
   s += bar(by2, L.req, L.ebn0, mc, 1);
   const reqT = t('Richiesto', 'Required'), marT = t('Margine', 'Margin');
-  if (narrow) {
-    s += '<text x="4" y="' + (y1 + 14) + '">' + reqT + '</text><text x="' + (W - 4) + '" y="' + (y1 + 14) + '" text-anchor="end" class="lv">E<tspan baseline-shift="sub" font-size="9">b</tspan>/N₀ ' + fmt(L.req, 1) + ' dB</text>';
-    s += '<text x="4" y="' + (y2 + 14) + '" style="fill:' + mc + ';font-weight:700">' + marT + '</text><text x="' + (W - 4) + '" y="' + (y2 + 14) + '" text-anchor="end" style="fill:' + mc + ';font-weight:700">' + sg(L.margin, 1) + ' dB</text>';
-  } else {
-    s += '<text x="0" y="' + (y1 + 18) + '">' + reqT + '</text><text x="' + W + '" y="' + (y1 + 18) + '" text-anchor="end" class="lv">E<tspan baseline-shift="sub" font-size="9">b</tspan>/N₀ ' + fmt(L.req, 1) + ' dB</text>';
-    s += '<text x="0" y="' + (y2 + 18) + '" style="fill:' + mc + ';font-weight:700">' + marT + '</text><text x="' + (W - VW) + '" y="' + (y2 + 18) + '" style="fill:' + mc + ';font-weight:700">' + sg(L.margin, 1) + ' dB</text>';
-  }
+  s += '<text x="0" y="' + (y1 + dy) + '">' + reqT + '</text>' + (narrow ? '<text x="' + (W - VW) + '" y="' + (y1 + dy) + '" class="lv">' : '<text x="' + W + '" y="' + (y1 + dy) + '" text-anchor="end" class="lv">E<tspan baseline-shift="sub" font-size="9">b</tspan>/N₀ ') + fmt(L.req, 1) + ' dB</text>';
+  s += '<text x="0" y="' + (y2 + dy) + '" style="fill:' + mc + ';font-weight:700">' + marT + '</text><text x="' + (W - VW) + '" y="' + (y2 + dy) + '" style="fill:' + mc + ';font-weight:700">' + sg(L.margin, 1) + ' dB</text>';
   s += '</svg>';
   host.innerHTML = head + s;
 }
@@ -920,9 +910,9 @@ function geomSVG(h, eps, labels) {
   o += T(456, ly + 42, t('orizzonte locale', 'local horizon'), '#85919d', 'end');
   return o;
 }
-$('play').onclick = () => { playing = !playing; $('play').setAttribute('aria-pressed', String(playing)); $('play').textContent = playing ? t('Pausa', 'Pause') : t('Riprendi', 'Play'); };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? t('Pausa', 'Pause') : t('Riprendi', 'Play'); };
 $('follow').onclick = () => setFollow(!follow);
-if (!playing) { $('play').setAttribute('aria-pressed', 'false'); $('play').textContent = t('Riprendi', 'Play'); }
+if (!playing) { $('play').textContent = t('Riprendi', 'Play'); }
 $('figG').innerHTML = geomSVG(2500, 25, true);
 
 /* ---------- navigazione: trilaterazione sul piano ---------- */

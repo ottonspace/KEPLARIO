@@ -2,8 +2,9 @@
 """Prova del sito autonomo in un browser reale: caricamento senza CDN, service worker, apertura senza rete, installabilità.
 Esce con errore se la pagina chiede file esterni (oltre a CelesTrak, che è facoltativo), se un file del sito manca, se c'è un
 errore JavaScript, se senza rete manca qualcosa che serviva o se la pagina scorre di lato sul computer o sul telefono.
-Controlla anche che all'ingresso la vista 3D arrivi in fondo alla finestra e che sul telefono i comandi siano alti almeno 44 px."""
-import json, sys, time, pathlib
+Controlla anche che all'ingresso la vista 3D arrivi in fondo alla finestra e mostri un satellite alla luce del Sole, che nell'elenco i
+satelliti in evidenza stiano prima dei punti di Lagrange e che sul telefono i comandi siano alti almeno 44 px."""
+import json, math, sys, time, pathlib
 from playwright.sync_api import sync_playwright
 from comune import ARGOMENTI_CHROMIUM, PRONTO, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, osserva
 
@@ -15,6 +16,24 @@ esito = {}
 # comandi visibili più bassi di 44 px (mezzo pixel di tolleranza): barre, ricerca e scheda dell'oggetto scelto
 BASSI = '''[...document.querySelectorAll('.top button,.top a,.searchrow input,.searchrow button,.bottom button,#detail button,#detail a.sk')]
   .filter(e=>e.offsetWidth>0&&!e.closest('[hidden],.pop')).map(e=>[(e.id||e.textContent).trim(),e.getBoundingClientRect().height]).filter(x=>x[1]<43.5)'''
+
+
+def alla_luce(norad, ms, ms_sole):
+    """Il satellite è fuori dall'ombra della Terra? Ricalcolato da capo: SGP4 di Python, direzione del Sole con la formula breve
+    dell'Astronomical Almanac (0,01°) all'istante ms_sole, ombra cilindrica."""
+    from sgp4.api import Satrec, jday
+    righe = (SITO / 'data' / 'active.txt').read_text(encoding='utf-8').splitlines()
+    k = next(i for i, r in enumerate(righe) if r.startswith('1 ') and r[2:7].strip() == str(norad))
+    err, r, _ = Satrec.twoline2rv(righe[k], righe[k + 1]).sgp4(2440587.5, ms / 864e5)
+    assert err == 0, ('SGP4', norad, err)
+    n = 2440587.5 + ms_sole / 864e5 - 2451545.0
+    L, g, eps = math.radians(280.460 + 0.9856474 * n), math.radians(357.528 + 0.9856003 * n), math.radians(23.439 - 4e-7 * n)
+    lam = L + math.radians(1.915 * math.sin(g) + 0.020 * math.sin(2 * g))
+    s = (math.cos(lam), math.cos(eps) * math.sin(lam), math.sin(eps) * math.sin(lam))
+    lungo = sum(a * b for a, b in zip(r, s))
+    return lungo > 0 or math.sqrt(sum(a * a for a in r) - lungo * lungo) > 6378.137
+
+
 try:
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
@@ -84,6 +103,13 @@ try:
         ing = contesto(br, URL, esterni, viewport={'width': 1440, 'height': 900}, locale='it-IT')
         p3 = osserva(ing.new_page(), URL, problemi); p3.goto(URL); p3.wait_for_function(PRONTO, timeout=TEMPO_MAX_MS)
         esito['ingresso_vista'] = p3.evaluate('[document.getElementById("app").classList.contains("intro"),document.getElementById("gl").getBoundingClientRect().bottom,innerHeight]')
+        # il satellite dell'ingresso sta alla luce del Sole: si chiede alla pagina quale sceglierebbe ogni 10 minuti nelle prossime 24 ore
+        esito['ingresso_satellite'] = p3.evaluate('document.querySelector("#hvLive b").textContent')
+        adesso = p3.evaluate('atlante.sup.simMs')
+        scelti = p3.evaluate('t=>[...Array(144).keys()].map(k=>[t+k*6e5,...atlante.introPick(t+k*6e5)])', adesso)
+        esito['ingresso_scelte'] = {n: sum(1 for x in scelti if x[3] == n) for n in sorted({x[3] for x in scelti})}
+        esito['ingresso_al_sole'] = sum(alla_luce(x[1], x[0], adesso) for x in scelti) / len(scelti)
+        esito['evidenza_prima'] = p3.evaluate('!!(document.getElementById("secFeat").compareDocumentPosition(document.getElementById("secProbes"))&Node.DOCUMENT_POSITION_FOLLOWING)')
         esito['richieste_esterne'] = sorted(set(esterni))
         br.close()
     assert not esito['richieste_esterne'], ('la pagina chiede file a siti esterni', esito['richieste_esterne'])
@@ -91,6 +117,8 @@ try:
     assert esito['scorrimento'][0] <= esito['scorrimento'][1] and esito['telefono_scorrimento'][0] <= esito['telefono_scorrimento'][1], \
         ('la pagina scorre di lato', esito['scorrimento'], esito['telefono_scorrimento'])
     assert esito['ingresso_vista'][0] and abs(esito['ingresso_vista'][1] - esito['ingresso_vista'][2]) < 1, ('all\'ingresso la vista non arriva in fondo', esito['ingresso_vista'])
+    assert esito['ingresso_al_sole'] > 0.95, ('all\'ingresso il satellite è spesso in ombra', esito['ingresso_al_sole'], esito['ingresso_scelte'])
+    assert esito['evidenza_prima'], 'nell\'elenco i satelliti in evidenza non stanno prima dei punti di Lagrange'
     assert not esito['telefono_comandi_bassi'], ('comandi troppo piccoli sul telefono', esito['telefono_comandi_bassi'])
 finally:
     ferma_server(srv)

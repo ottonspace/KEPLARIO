@@ -370,6 +370,11 @@ e annotavano gli errori della pagina senza fallire. Ora ogni prova fallisce anch
   (osculanti e medi SGP4, ISS, GOES 16 e POLAR: oggi lo scarto più grande è 0,5 unità, cioè l'arrotondamento);
 - in `prova_sito`, una richiesta a un sito esterno, un dato dell'avvio che manca nella copia locale, la pagina che scorre di lato.
 
+Dal 22 dicembre 2026 c'è anche `prova_laboratorio`: apre ogni scheda delle sei pagine del Laboratorio sul computer e sul telefono e
+fallisce se la vista non resta in cima mentre si scorrono i dati, se un comando è più basso di 44 px o se Cielo e Laboratorio non hanno
+lo stesso stile. `prova_sito` controlla che il satellite dell'ingresso sia alla luce del Sole, con SGP4 di Python e un'ombra cilindrica
+ricalcolati a parte, ogni 10 minuti per 24 ore.
+
 Errore trovato al primo giro: dopo la prima visita, senza rete mancavano il catalogo storico (`data/gcat.json`) e l'elenco
 dei modelli 3D (`modelli/indice.json`). Il service worker li copiava solo quando la pagina li chiedeva di nuovo, cioè alla
 seconda apertura con la rete. Ora si copiano all'installazione insieme agli altri dati che cambiano (prima la rete, la copia

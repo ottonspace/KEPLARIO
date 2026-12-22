@@ -27,6 +27,7 @@ Keplario ha due posti:
 1. **Dai quello che sai, il resto lo ricava la pagina.** Niente bottone «Calcola»: si ricalcola a ogni modifica (`K.live`). I campi lasciati vuoti mostrano in verde il valore ricavato (`K.der`). Se l'utente dà dati in più che non tornano, il campo in conflitto si colora d'ambra (`K.bad`) e un messaggio dice quali numeri non tornano e quanto dovrebbero valere.
 2. **Schede di modo** (`.seg`, `K.tabs`) per le parti diverse della materia, più una scheda finale «Come funziona» / «How it works» con formule, ipotesi, limiti e fonti (libri e norme: Curtis, Vallado, Wertz-Larson SMAD, Sutton, ECSS, NASA SP-8007…).
 3. **Una vista che si capisce al volo** per ogni modo: 3D con `K.scene3` + `K.earth` quando c'è la Terra (Terra realistica, mai una sfera blu), oppure un disegno 2D in SVG/canvas fatto bene. Le cose si muovono solo se il movimento spiega qualcosa (un'orbita percorsa, un modo di vibrare, il propellente che finisce). Se WebGL manca (`K.has3D()`), la pagina funziona lo stesso.
+   Sul telefono la vista **resta ferma in cima** mentre cambi i dati, e una riga in fondo mostra il risultato con classe `key`: lo fa `kit.js` da solo (`liveView`), con la prima `.view`, `.wf` o `.chart` della colonna di destra. Per sceglierne un'altra metti `data-live` sull'elemento, per escluderne una `data-live="no"`. La vista ferma è alta circa 300 px: il disegno si adatta a `clientHeight` e, se ha bottoni o legenda, prende i margini da `K.room(vista)`.
 4. **Risultati** con `K.rows`: etichetta, valore, unità, nota facoltativa (da cosa è ricavato). Il risultato principale con classe `key`. Grafici con `K.chart` (assi con unità, legenda se più serie, lettura al passaggio del puntatore).
 5. **Compila un esempio** (dati realistici di un caso vero) e **Svuota**. I dati restano nell'indirizzo (`K.keep` + `K.save`) così il calcolo si può condividere.
 6. **Satellite reale** (`K.sat`) dove l'orbita conta: compila i campi con gli elementi del TLE. Funziona anche con `?sat=25544` nell'indirizzo (arriva dalla scheda di un satellite nel Cielo).
@@ -34,11 +35,14 @@ Keplario ha due posti:
 
 ## Aspetto
 
-- Colori (variabili in `kit.css`): fondo nero, pannelli `--pn`, linee sottili `--ln`. **Ciano** `--cy` = cose che si toccano e prima serie dei grafici. **Verde** `--gr` = valori calcolati. **Viola chiaro** `--vi` e **ghiaccio** `--ic` = seconda e terza serie. **Ambra** `--am` solo per avvisi. **Mai** rosso, magenta, giallo come decorazione, mai sfondi bianchi, mai sfumature, bagliori o ombre colorate.
+- **Cielo e Laboratorio hanno lo stesso stile**: una regola che cambia qui cambia anche in `sorgente/pagina-sorgente.html`, e viceversa.
+- Colori (variabili in `kit.css`): fondo nero, pannelli `--pn`, linee sottili `--ln`. **Ciano** `--cy` = cose che si toccano e prima serie dei grafici. **Verde** `--gr` = valori calcolati, mai una categoria. **Viola chiaro** `--vi` e **ghiaccio** `--ic` = seconda e terza serie. **Ambra** `--am` solo per avvisi. **Mai** rosso, magenta, giallo come decorazione, mai sfondi bianchi, mai sfumature, bagliori o ombre colorate.
 - Carattere: B612 per tutto (anche i numeri). Testo in minuscolo normale: **niente MAIUSCOLE** su etichette o bottoni, niente spaziatura larga tra le lettere, niente etichette sopra i titoli.
-- Angoli piccoli (6 px), niente pillole. Bottoni `.btn`; il bottone pieno `.btn.pri` al massimo uno per pagina.
+- Cinque grandezze di testo: 12 px note e unità, 13 dati, etichette e comandi, 15 titoli dei pannelli e testi da leggere, 19 numeri principali e nomi, 26 titolo della pagina. Fanno eccezione solo le scritte dentro i disegni.
+- Angoli vivi (`--r:0`), niente pillole. Bottoni `.btn` neri con bordo sottile e testo ciano; scelto o acceso (`aria-pressed`, `aria-selected`) = testo bianco con una riga ciano sotto. Il bottone pieno `.btn.pri` al massimo uno per pagina.
+- Barra in alto uguale nei due posti: Keplario a sinistra, comandi come testo a destra, la lingua per ultima.
 - Una cosa memorabile per pagina (la vista), tutto il resto quieto.
-- Deve funzionare bene a 390 px di larghezza (telefono) e a 1440 px.
+- Deve funzionare bene a 390 px di larghezza (telefono) e a 1440 px. Sul telefono tutto quello che si tocca è alto almeno 44 px.
 
 ## Scrittura
 
@@ -61,12 +65,10 @@ Keplario ha due posti:
 
 ## Provare
 
+Dalla cartella del repository:
+
 ```
-cd /home/claude/repo
 python3 strumenti/costruisci_laboratorio.py <nome>
-python3 -m http.server <porta>          # la porta assegnata, in sottofondo
-python3 /home/claude/shot_lab.py "http://localhost:<porta>/<nome>.html" /home/claude/audit/<nome>-d.png 1440 900
-python3 /home/claude/shot_lab.py "http://localhost:<porta>/<nome>.html" /home/claude/audit/<nome>-m.png 390 844
-python3 /home/claude/shot_lab.py "http://localhost:<porta>/<nome>.html?lang=en" /home/claude/audit/<nome>-en.png 1440 900 en-GB
+python3 strumenti/prove/prova_laboratorio.py . <cartella delle immagini>
 ```
-Lo script stampa gli errori JavaScript: devono essere zero. Il sesto argomento facoltativo è codice JS da eseguire prima dello scatto (per esempio cliccare una scheda). Guarda le immagini e correggi quello che non va (testi tagliati, sovrapposizioni, campi troppo stretti, viste vuote).
+La prova apre ogni scheda delle sei pagine sul computer e sul telefono (serve Playwright) e si ferma se c'è un errore JavaScript, se una pagina scorre di lato, se sul telefono la vista non resta in cima o un comando è più basso di 44 px, se compaiono angoli tondi o grandezze di testo diverse da quelle del Cielo. Guarda anche le immagini e correggi quello che non va (testi tagliati, sovrapposizioni, campi troppo stretti, viste vuote). Ogni pagina ha poi le sue prove dei calcoli: aprila con `?test` nell'indirizzo e leggi la console.
