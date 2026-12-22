@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Prova delle migliorie: numeri della pagina Percorso contro valori calcolati a parte, leggi di controllo, margini ADCS."""
+"""Prova delle migliorie: numeri della pagina Percorso contro valori calcolati a parte, leggi di controllo, margini ADCS, corpo attorno a cui girano
+le sonde del passato."""
 import json, math, sys, time, pathlib
 from playwright.sync_api import sync_playwright
 from comune import ARGOMENTI_CHROMIUM, apri, avvia_server, contesto, ferma_server, fine, nuova_missione, osserva
@@ -99,6 +100,15 @@ try:
         print(json.dumps({k: R[k] for k in ('PD', 'B-dot')}, indent=1, ensure_ascii=False)); sys.stdout.flush()
         assert R['B-dot']['omega_dopo'] < 0.85 * R['B-dot']['omega_iniziale']      # quanto scende dipende da quanti secondi simulati entrano nella prova
         for i in range(3): pg.fill('#aW%d' % i, '0'); pg.dispatch_event('#aW%d' % i, 'change')
+        # ---- 10. sonde del passato: la scheda dice attorno a che cosa giravano quel giorno, e la vista è su quel corpo (percorsi veri di JPL)
+        ev('document.getElementById("btnPlay").click()')
+        for sonda, giorno, corpo, atteso in (('CLEM', '1994-03-15', 'moon', 'In orbita attorno alla Luna'), ('CAPSTONE', '2022-09-01', 'earth', 'In orbita attorno alla Terra'),
+                                             ('CAPSTONE', '2024-06-01', 'moon', 'In orbita attorno alla Luna'), ('MOM', '2013-11-15', 'earth', 'In orbita attorno alla Terra'),
+                                             ('MOM', '2014-03-01', 'sun', 'Orbita eliocentrica'), ('STA', '2006-11-10', 'earth', 'In orbita attorno alla Terra')):
+            pg.evaluate('([i,d])=>{ atlante.setTime(Date.parse(d)); atlante.probe(i); }', [sonda, giorno])
+            pg.wait_for_function('i=>(atlante.trj.TRJ.by[i]||{}).st===1', arg=sonda, timeout=60000)       # il file di una sonda pesante si carica quando la si sceglie
+            visto = [pg.inner_text('#detail .d-kind span:last-child'), ev('atlante.state().centre')]
+            R['%s, %s' % (sonda, giorno)] = visto[0]; assert visto == [atteso, corpo], (sonda, giorno, visto)
         # telefono: nessuno scorrimento orizzontale con la pagina Percorso aperta
         ctx.close()      # la pagina del computer, con la simulazione veloce, toglie la CPU a quella del telefono (disegno software)
         tel = contesto(br, URL, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT')

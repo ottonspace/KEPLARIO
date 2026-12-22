@@ -56,12 +56,12 @@ self.addEventListener('install', ev => {
       const url = new URL(rel, BASE).href;
       try { const r = await fetch(url, { cache: 'no-cache' }); if (r.status === 200) await cache.put(chiave(url), r); } catch (e) {}
     }));
-    // Traiettorie reali: i file elencati nell'indice si copiano subito (circa 3 MB), così il Cielo mostra i percorsi veri anche senza rete.
-    // Quelli oltre 500 kB (migliaia di orbite attorno alla Luna) si copiano quando si sceglie la sonda, come nella pagina (TRJ_KB).
+    // Traiettorie reali: i file elencati nell'indice si copiano subito (circa 2,5 MB), così il Cielo mostra i percorsi veri anche senza rete.
+    // Quelli oltre 300 kB (migliaia di orbite attorno alla Luna) si copiano quando servono, come nella pagina (TRJ_KB).
     try {
       const ind = await cache.match(chiave(new URL('data/traiettorie/indice.json', BASE).href));
       const sonde = ind ? (await ind.json()).sonde || {} : {};
-      const ids = Object.keys(sonde).filter(id => /^[A-Za-z0-9_-]+$/.test(id) && !(sonde[id].kb > 500));
+      const ids = Object.keys(sonde).filter(id => /^[A-Za-z0-9_-]+$/.test(id) && !(sonde[id].kb > 300));
       await Promise.all(ids.map(async id => {
         const url = new URL('data/traiettorie/' + id + '.json', BASE).href;
         try { const r = await fetch(url, { cache: 'no-cache' }); if (r.status === 200) await cache.put(chiave(url), r); } catch (e) {}
