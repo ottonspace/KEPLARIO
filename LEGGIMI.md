@@ -77,8 +77,8 @@ Il sito pubblicato (o `localhost`) si installa come un'app, con la sua icona e l
 - **Computer, Chrome o Edge:** pulsante **Installa** nella striscia in alto dell'app, oppure l'icona di installazione nella barra dell'indirizzo.
 - **Android, Chrome:** pulsante **Installa**, oppure menu ⋮ → «Aggiungi a schermata Home».
 - **iPhone e iPad, Safari:** Condividi → «Aggiungi alla schermata Home». L'aspetto della striscia con l'ora e la batteria iOS lo legge
-  solo in questo momento: se l'icona è di prima del 22 dicembre 2026 e la barra in alto si vede sfocata, toglila e aggiungila di nuovo.
-  Le missioni salvate nell'app stanno con quell'icona: prima di toglierla segnatene i dati.
+  solo in questo momento: se l'icona è di prima del 22 dicembre 2026 e la barra in alto si vede sfocata, toglila, apri il sito in una scheda
+  nuova e aggiungila di nuovo. Le missioni salvate nell'app stanno con quell'icona: prima di toglierla segnatene i dati.
 - **Mac, Safari:** File → «Aggiungi al Dock».
 
 Dopo la prima apertura l'app parte anche senza rete, con gli ultimi dati scaricati. Le missioni

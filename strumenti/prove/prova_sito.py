@@ -100,6 +100,15 @@ try:
         esito['telefono_comandi_bassi'] = p2.evaluate(BASSI)
         esito['cima_cielo'] = cima_ferma(p2)
         p2.screenshot(path=str(OUT / '6-telefono-iss.png'))
+        # in fondo iOS chiede 34 px liberi. Nell'app installata (la pagina la riconosce da navigator.standalone) la barra dei pianeti ne lascia 20
+        # sotto di sé, in Safari tutti e 34; in tutti e due i casi il suo colore arriva al bordo dello schermo, senza una fascia nera
+        for dove in ('installata', 'in Safari'):
+            p4 = tel.new_page(); tel.new_cdp_session(p4).send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': 0, 'bottom': 34}})
+            if dove == 'installata': p4.add_init_script("Object.defineProperty(Navigator.prototype,'standalone',{get:()=>true})")
+            p4.goto(URL + '#cielo', wait_until='domcontentloaded'); p4.add_style_tag(content='#loading{display:none!important}')
+            barra = p4.locator('.bottom').bounding_box(); sotto = barra['y'] + barra['height']
+            colore = [p4.screenshot(clip={'x': 2, 'y': y, 'width': 8, 'height': 3}) for y in (barra['y'] + 4, sotto + 1, 841)]
+            esito['fondo ' + dove] = [844 - sotto, 'colore della barra fino al bordo' if colore[0] == colore[1] == colore[2] else 'fascia di un altro colore']; p4.close()
         # pagina d'ingresso da computer: la vista 3D riempie la finestra fino in fondo
         ing = contesto(br, URL, esterni, viewport={'width': 1440, 'height': 900}, locale='it-IT')
         p3 = osserva(ing.new_page(), URL, problemi); p3.goto(URL); p3.wait_for_function(PRONTO, timeout=TEMPO_MAX_MS)
@@ -133,6 +142,8 @@ try:
     assert esito['ingresso_al_sole'] > 0.95, ('all\'ingresso il satellite è spesso in ombra', esito['ingresso_al_sole'], esito['ingresso_scelte'])
     assert esito['evidenza_prima'], 'nell\'elenco i satelliti in evidenza non stanno prima dei punti di Lagrange'
     assert not esito['telefono_comandi_bassi'], ('comandi troppo piccoli sul telefono', esito['telefono_comandi_bassi'])
+    for dove, spazio in (('installata', 20), ('in Safari', 34)):
+        assert esito['fondo ' + dove] == [spazio, 'colore della barra fino al bordo'], ('sotto la barra dei pianeti, app ' + dove, esito['fondo ' + dove])
 finally:
     ferma_server(srv)
 fine(esito, problemi)
