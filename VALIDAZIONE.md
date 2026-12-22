@@ -71,6 +71,8 @@ Per ogni modello 3D lo script `strumenti/modelli/superfici.mjs` rasterizza la fo
 
 Nella pagina la somma con le correzioni coincide con quella dello script entro 5·10⁻¹⁵ (150 casi fuori griglia). Per l'evoluzione orbitale le aree si mediano lungo il giro e sulla distribuzione di β (nodo e longitudine del Sole uniformi): per la ISS a 51,6° l'area lungo la traccia sale da 544 m² (ali ferme di taglio) a 1 534 m², la forza di radiazione efficace da 1 821 a 3 602 m².
 
+**Ali di Fermi (22 dic 2026).** Nel modello del sito i due fogli sottili di ogni ala avevano larghi vuoti: li apriva la riduzione dei triangoli, che nel file NASA sono lunghi e stretti. `strumenti/modelli/ripara_ali_fermi.mjs` li ricostruisce sulle loro misure con una griglia regolare e tiene solo i quattro fori quadrati che ogni pannello ha davvero. Di fronte alle ali la superficie esposta passa da 20,8 a 23,8 m², in media su tutte le direzioni da 12,6 a 14,2 m². Le sagome degli altri 32 modelli, confrontate con i file NASA lungo i tre assi, coincidono almeno al 99 % (GPM visto di taglio al 97,6 %, per lo spessore dei pannelli).
+
 Limite noto: radiatori e antenne della ISS, e i pannelli degli altri veicoli, restano nella posizione del file NASA; per questi l'evoluzione orbitale propone come area di resistenza la media su tutte le direzioni.
 
 ## 4. Evoluzione orbitale mediata contro integrazione diretta

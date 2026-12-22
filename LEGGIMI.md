@@ -76,7 +76,8 @@ Il sito pubblicato (o `localhost`) si installa come un'app, con la sua icona e l
 
 - **Computer, Chrome o Edge:** pulsante **Installa** nella striscia in alto dell'app, oppure l'icona di installazione nella barra dell'indirizzo.
 - **Android, Chrome:** pulsante **Installa**, oppure menu ⋮ → «Aggiungi a schermata Home».
-- **iPhone e iPad, Safari:** Condividi → «Aggiungi alla schermata Home».
+- **iPhone e iPad, Safari:** Condividi → «Aggiungi alla schermata Home». L'aspetto della striscia con l'ora e la batteria iOS lo legge
+  solo in questo momento: se l'icona è di prima del 22 dicembre 2026 e la barra in alto si vede sfocata, toglila e aggiungila di nuovo.
 - **Mac, Safari:** File → «Aggiungi al Dock».
 
 Dopo la prima apertura l'app parte anche senza rete, con gli ultimi dati scaricati. Le missioni
@@ -320,6 +321,10 @@ e in più ricalcola il riferimento indipendente in Python (SHTOOLS, ERFA, effeme
 il motore della pagina. Nello stesso flusso, in parallelo, le prove nel browser qui sopra aprono il sito in Chromium:
 falliscono anche quando la pagina ha un errore JavaScript, quando un file del sito manca o quando senza rete manca qualcosa
 (`osserva` e `fine` in `strumenti/prove/comune.py`); se qualcosa non va, il flusso conserva le schermate per 14 giorni.
+Il flusso **Prova su iPhone** (`.github/workflows/iphone.yml`, da avviare a mano nella scheda Actions, circa venti minuti) installa il
+sito sulla schermata Home di un iPhone simulato, lo tocca come una persona e controlla che riempia lo schermo e che ogni tocco arrivi al
+comando giusto: serve perché l'app installata su iOS si comporta in modo diverso da Safari e da Chromium. Il registro del flusso
+contiene le schermate.
 Anche il flusso di pubblicazione esegue `prova_motore.js`: se una prova non passa, il sito non viene
 ripubblicato e resta in linea l'ultima versione verificata. I risultati dei confronti sono in `VALIDAZIONE.md`.
 

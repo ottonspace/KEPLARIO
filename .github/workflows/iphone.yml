@@ -3,10 +3,13 @@
 name: Prova su iPhone
 
 on:
-  push:
-    branches-ignore: [main]
   workflow_dispatch:
     inputs:
+      ios:
+        description: Versione di iOS
+        type: choice
+        options: ['26.5', '27.2']
+        default: '26.5'
       prima:
         description: Commit da provare come confronto (facoltativo)
         default: ''
@@ -16,19 +19,13 @@ permissions:
 
 jobs:
   iphone:
-    name: iOS ${{ matrix.ios }}
-    runs-on: ${{ matrix.macchina }}
+    name: iOS ${{ inputs.ios }}
+    runs-on: ${{ inputs.ios == '27.2' && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { ios: '26.5', iphone: iPhone 17, macchina: macos-26, xcode: Xcode_26.6 }
-          - { ios: '27.2', iphone: iPhone 17, macchina: xcode-27, xcode: Xcode_27.2 }
     env:
-      DEVELOPER_DIR: /Applications/${{ matrix.xcode }}.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/${{ inputs.ios == '27.2' && 'Xcode_27.2' || 'Xcode_26.6' }}.app/Contents/Developer
       HOMEBREW_NO_AUTO_UPDATE: "1"
-      PRIMA: ${{ inputs.prima || '751f9d1dd54ae0bcd4bb34ce3e7d9936444f6f8f' }}
+      PRIMA: ${{ inputs.prima }}
     steps:
       - uses: actions/checkout@v7
       - name: Prepara le versioni da provare
@@ -46,7 +43,7 @@ jobs:
       - name: Accende l'iPhone
         run: |
           xcodebuild -version; xcrun simctl list runtimes
-          ID=$(xcrun simctl create Prova "${{ matrix.iphone }}" "com.apple.CoreSimulator.SimRuntime.iOS-$(echo ${{ matrix.ios }} | tr . -)")
+          ID=$(xcrun simctl create Prova "iPhone 17" "com.apple.CoreSimulator.SimRuntime.iOS-$(echo ${{ inputs.ios }} | tr . -)")
           echo "ID=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -2
       - name: Costruisce la prova
