@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Server della prova su iPhone: serve una copia del sito e aggiunge a ogni pagina una sonda che racconta che cosa
-riceve i tocchi. Uso: python3 server.py <cartella del sito> <porta> <file del registro>
+riceve i tocchi. Uso: python3 server.py <cartella del sito> <porta> <file del registro> <nome dell'icona> [stile]
 
 La sonda scrive nel registro, una riga per volta: misure dello schermo (altezza, bordi sicuri, viewport), ogni tocco
 con il comando che lo ha ricevuto, ogni cambio di pagina, ogni errore JavaScript.
   /_nota?x=testo   aggiunge una riga al registro (la usa la prova in Swift)
   /_dove?x=testo   centro del comando con quel testo, nelle coordinate della pagina: «x,y,larghezza,altezza»
+  /_installa       pagina leggera con la stessa testata del sito, da cui aggiungere l'app alla schermata Home; con [stile] prende
+                   quel valore di apple-mobile-web-app-status-bar-style, come un'app installata prima di un cambio
 """
-import json, os, sys, threading, time, urllib.parse
+import json, os, re, sys, threading, time, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-SITO, PORTA, REGISTRO = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+SITO, PORTA, REGISTRO, NOME = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+STILE = sys.argv[5] if len(sys.argv) > 5 else ''
 T0 = time.time(); LUCE = threading.Lock(); COMANDI = {}
 
 SONDA = r"""<script>(function(){
@@ -55,6 +58,16 @@ class Mano(SimpleHTTPRequestHandler):
         if u.path == '/_dove':
             c = COMANDI.get(x) or next((v for k, v in COMANDI.items() if k.startswith(x)), None)
             return self._testo(','.join(map(str, c)) if c else '')
+        if u.path == '/manifest.webmanifest':
+            m = json.load(open(os.path.join(SITO, 'manifest.webmanifest'), encoding='utf-8')); m['name'] = m['short_name'] = NOME
+            return self._testo(json.dumps(m), 'application/manifest+json')
+        if u.path == '/_installa':
+            t = open(os.path.join(SITO, 'index.html'), encoding='utf-8').read().split('<style>')[0]
+            righe = [r for r in t.split('\n') if re.match(r'<(meta name="(viewport|theme-color|mobile-web|apple-)|link rel="(manifest|apple-touch-icon)")', r) and 'web-app-title' not in r]
+            t = '\n'.join(righe)
+            if STILE: t = re.sub(r'(status-bar-style" content=")[^"]*', r'\g<1>' + STILE, t)
+            scrivi('INSTALLA ' + ' '.join(re.findall(r'status-bar-style" content="[^"]*"', t)))
+            return self._testo('<!doctype html><html><head><meta charset="utf-8"><title>%s</title>\n%s</head><body><h1>%s</h1></body></html>' % (NOME, t, NOME), 'text/html; charset=utf-8')
         p = self.translate_path(u.path)
         if os.path.isdir(p): p = os.path.join(p, 'index.html')
         if p.endswith('.html') and os.path.isfile(p):

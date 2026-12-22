@@ -33,12 +33,17 @@
 <link rel="apple-touch-icon" href="icone/icona-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Keplario">
 <style>
 /* Regole di base che il visualizzatore integrato aggiunge da solo e su cui la pagina conta. */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{background:#000;scroll-padding-top:env(safe-area-inset-top,0px)}
+/* App installata su iPhone (iOS 26 e 27): con la barra di stato sopra la pagina, iOS dà alla pagina un'altezza più corta dello
+   schermo, quanto la barra di stato, e la allunga di colpo al primo trascinamento: resta una fascia nera in fondo e i comandi si
+   spostano sotto il dito (WebKit 301108). Se il documento è alto quanto lo schermo, l'altezza è giusta fin dall'inizio e non cambia.
+   Dove la barra di stato non copre la pagina, il margine vale zero e la regola non fa niente. */
+@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 body{margin:0;padding:0}
 img{max-width:100%}
 [hidden]:not([hidden=until-found i]){display:none!important}
