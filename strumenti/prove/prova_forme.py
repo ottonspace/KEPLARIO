@@ -25,6 +25,11 @@ def riquadro_pieno(pg, soglia=24):
     return round(pg.evaluate(PIENO, [base64.b64encode(foto).decode(), soglia]), 2)
 
 
+def gira(pg):
+    """Guarda il veicolo da un altro lato, trascinando la vista grande: il riquadro dell'assetto gira con lei."""
+    pg.mouse.move(400, 520); pg.mouse.down(); pg.mouse.move(480, 520, steps=3); pg.mouse.move(560, 520, steps=3); pg.mouse.up()
+
+
 # il punto più chiaro (rosso + verde + blu) sull'orlo interno del riquadro: sopra, a destra, sotto, a sinistra
 ORLO = '''async b=>{ const i=new Image(); i.src='data:image/png;base64,'+b; await i.decode(); const k=document.createElement('canvas'), W=k.width=i.width, H=k.height=i.height;
   const g=k.getContext('2d'); g.drawImage(i,0,0); const d=g.getImageData(0,0,W,H).data, u=(x,y)=>{ const q=4*(y*W+x); return d[q]+d[q+1]+d[q+2]; };
@@ -61,9 +66,12 @@ try:
         for nome, sel, _ in (casi[2], casi[4], casi[-1]):
             ev(sel); time.sleep(0.5); pg.click('#btnNear'); pg.wait_for_function('atlante.near.on', timeout=TEMPO_MAX_MS); time.sleep(0.6)
             pg.click('#btnBody'); pg.wait_for_function('!atlante.near.on && !document.getElementById("inset").classList.contains("off")', timeout=TEMPO_MAX_MS); time.sleep(1)
-            pieno = R[nome]['riquadro dopo essersi allontanati, % piena'] = riquadro_pieno(pg)
-            # senza veicolo ne resta lo 0,01%; un satellite piatto visto di taglio può scendere intorno all'1%
-            assert pieno >= 0.3, 'riquadro dell\'assetto senza veicolo dopo essersi allontanati da %s (%s%%)' % (nome, pieno)
+            # senza veicolo ne resta lo 0,01%, da qualunque lato. Un satellite piatto visto proprio di taglio può scendere anche lui sotto lo 0,3%
+            # (uno Starlink, il 22 dicembre 2026 alle 21:37 UTC: 0,26%), quindi prima di dire che manca lo si guarda da altri due lati
+            pieno = [riquadro_pieno(pg)]
+            while pieno[-1] < 0.3 and len(pieno) < 3: gira(pg); time.sleep(0.8); pieno.append(riquadro_pieno(pg))
+            R[nome]['riquadro dopo essersi allontanati, % piena'] = pieno
+            assert pieno[-1] >= 0.3, 'riquadro dell\'assetto senza veicolo dopo essersi allontanati da %s (%s%%)' % (nome, pieno)
         # con la rotella ci si allontana e ci si riavvicina restando sul veicolo
         ev('atlante.select(25544)'); time.sleep(1); pg.click('#btnNear'); time.sleep(2.5); pg.mouse.move(640, 400)
         for _ in range(12): pg.mouse.wheel(0, 300); time.sleep(0.05)
@@ -81,8 +89,7 @@ try:
             raise AssertionError('Hubble non è mai %s dell\'ombra della Terra' % ('dentro' if ombra else 'fuori'))
         ev('atlante.select(20580)'); time.sleep(1); hubble(False); giro = []
         for _ in range(6):      # un giro completo intorno al veicolo, trascinando la vista
-            time.sleep(0.8); giro.append(riquadro_pieno(pg, 60))
-            pg.mouse.move(400, 520); pg.mouse.down(); pg.mouse.move(480, 520, steps=3); pg.mouse.move(560, 520, steps=3); pg.mouse.up()
+            time.sleep(0.8); giro.append(riquadro_pieno(pg, 60)); gira(pg)
         R['riquadro al Sole girando intorno a Hubble, % ben visibile'] = giro
         assert min(giro) >= 2, 'da un lato il veicolo non si distingue nel riquadro dell\'assetto (%s%%)' % giro
         hubble(True); time.sleep(1); R['riquadro nell\'ombra della Terra, % ben visibile'] = pieno = riquadro_pieno(pg, 90)

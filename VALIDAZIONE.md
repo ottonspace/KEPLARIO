@@ -558,3 +558,48 @@ TDB − UTC = (TAI − UTC) + 32,184 s + (TDB − TT); prima «UT» è UT1 e TDB
 `strumenti/prove/prova_pianeti.py` apre la pagina come una persona (indirizzo con i dati): Mars Express in italiano e in inglese (scarica
 solo `earth_2000` e `mars_2000`), il sorvolo di Rosetta con la data, date fuori dal 1800–2200 (messaggio, campi segnati, nessun file
 scaricato) e un file che non arriva (risposta 404 simulata: messaggio, nessun errore JavaScript).
+
+## 30. Sonde del passato attorno al corpo che le tiene in orbita (22 dic 2026)
+
+Cambiando data, alcune sonde comparivano in orbita attorno al corpo sbagliato: Clementine, Ouna e CAPSTONE attorno alla Terra anche
+quando giravano attorno alla Luna; Mangalyaan e le due STEREO attorno al Sole prima di lasciare la Terra; Cassini, Galileo, Akatsuki, Mangalyaan
+e MAVEN attorno al Sole dopo l'arrivo al loro pianeta. Ora il percorso (`data/traiettorie`) continua attorno al corpo che tiene la sonda, fino alla
+fine della missione. Dove i file non arrivano vale il modello di `data/probes.json`, che ha lo stesso corpo.
+
+**Percorsi contro JPL Horizons**, 9 000 minuti interi a caso per fase, mai usati per scegliere i punti (la pagina dichiara uno scarto sotto
+1 km o un decimillesimo della distanza dal corpo):
+
+| Sonda, corpo, periodo | Giri | Scarto mediano | 99 su 100 sotto | Peggiore, rispetto al limite |
+|---|---|---|---|---|
+| Cassini, Saturno, 1 lug 2004 – 15 set 2017 | 293 | 35 km | 244 km | 0,80 |
+| Galileo, Giove, 8 dic 1995 – 21 set 2003 | 35 | 173 km | 1 599 km | 0,82 |
+| Akatsuki, Venere, 7 dic 2015 – 31 mag 2024 | 282 | 6,3 km | 24,7 km | 0,81 |
+| Mangalyaan, Marte, 24 set 2014 – 2 ott 2022 | 1 065 | 1,2 km | 4,9 km | 0,82 |
+| Mangalyaan, Terra, 5 nov – 1 dic 2013 | 19 | 2,0 km | 12,7 km | 0,83 |
+| CAPSTONE, Luna, 11 nov 2022 – 14 ago 2026 | 201 | 1,0 km | 2,5 km | 0,84 |
+| SLIM, Luna, 23 dic 2023 – 19 gen 2024 | 124 | 0,3 km | 2,1 km | 0,78 |
+| Clementine, Luna, 19 feb – 3 mag 1994 | 348 | 0,3 km | 0,7 km | 0,77 |
+| Ouna, satellite di Kaguya, Luna, 12 ott 2007 – 29 giu 2009 | 5 852 | 0,2 km | 0,8 km | 0,91 |
+| STEREO-A, Terra, 26 ott – 24 dic 2006 | 5 | 11,5 km | 47 km | 0,75 |
+| STEREO-B, Terra, 26 ott 2006 – 4 feb 2007 | 5 | 16,6 km | 63 km | 0,75 |
+
+I campioni seguono l'orbita (un centinaio a giro, chiesti a Horizons uno per uno) e gli intervalli si dimezzano finché la cubica fra k − 1 e k + 2
+azzecca i due campioni in mezzo e lo spostamento fra due campioni torna con le loro velocità. Il secondo controllo serve dove Horizons unisce due
+archi di dati e la posizione salta (Mangalyaan: 16 km in un minuto il 21 settembre 2020): senza, 12 istanti su 45 000 erano fuori dal limite, fino al
+doppio.
+
+**MAVEN**: 25 000 giri attorno a Marte, troppi per un file del percorso. In `data/probes.json` ha elementi medi a pezzi (177 pezzi, uno nuovo quando
+l'orbita cambia; precessione lineare di nodo e pericentro). In 36 000 istanti a caso dal 2014 al 2026: scarto mediano 22 km, sotto 160 km in 99 su 100,
+al massimo 323 km. Solo durante le accensioni di settembre e ottobre 2014 sale, per qualche ora, fino a 12 000 km. La scheda della sonda lo dice.
+
+**SLIM**: i dati di Horizons (−240) hanno due difetti. Dalle 23:50 UTC del 25 dicembre 2023 alle 00:00 del 9 gennaio 2024 la posizione è rispetto alla
+Terra ma dichiarata rispetto alla Luna (lo dicono anche le note di Horizons): tolto lo stato della Luna l'orbita continua quella di mezz'ora prima
+(semiasse 4 042 km contro 4 044, stesso piano entro 0,1°). In sei finestre di pochi minuti la sonda esce dall'orbita e ci rientra, fino a 915 000 km di
+distanza: righe tolte. Le accensioni che si leggono nei dati corretti cadono dove le dà la JAXA: ingresso in orbita lunare il 25 dicembre alle 07:51 UTC
+(16:51 in Giappone, comunicato del 25 dicembre 2023), orbita di 600 km il 14 gennaio alle 08:32 (comunicato del 15 gennaio 2024).
+
+**Fine delle missioni**: Cassini fino all'ultimo segnale (15 settembre 2017, 10:32 UTC), Galileo fino all'ingresso nell'atmosfera di Giove (21 settembre 2003,
+18:57 UTC), SLIM fino all'allunaggio. Dopo quegli istanti le posizioni di Horizons non sono un moto reale.
+
+Prove: sezione 12 di `prova_traiettorie.py` (ogni file del sito ha la fase attorno al corpo giusto; accensioni e salti finti), sezione 5 di
+`prova_sonde.py`, blocco 10 di `prova_migliorie.py` (corpo e distanza mostrati nella scheda contro quelli di Horizons).

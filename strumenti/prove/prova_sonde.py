@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Prove di strumenti/aggiorna_sonde.py senza rete.   Uso: python3 strumenti/prove/prova_sonde.py [SIGLA ...]
 
-1. Le formule Python danno le stesse posizioni del codice JavaScript della pagina.
+1. Le formule Python danno le stesse posizioni del codice JavaScript della pagina, anche per gli elementi medi a pezzi (MAVEN).
 2. Con effemeridi generate dal modello pubblicato (data/probes.json) lo strumento ritrova le stesse orbite.
 3. Con un'orbita integrata numericamente attorno a Marte (con J2) il modello adattato la segue
    e la precessione del nodo coincide con il valore teorico.
 4. Lettura di una risposta di Horizons, compreso il messaggio di fine effemeridi.
+5. Missioni finite: ora esatta della fine, difetti noti dei dati di SLIM, elementi medi a pezzi attraverso due accensioni, corpo che tiene la sonda
+   dopo la cattura, sonde del passato riprese dal repository e non dal sito in linea.
 """
-import json, math, pathlib, subprocess, sys, tempfile
+import bisect, copy, io, json, math, pathlib, re, subprocess, sys, tempfile
 
 SITO = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(SITO / 'strumenti'))
@@ -33,7 +35,7 @@ def blocco(nome):
     if pagina[i:j].count('{') != pagina[i:j].count('}'):
         j = pagina.index('\n}\n', i) + 2
     return pagina[i:j]
-js = '\n'.join(blocco(n) for n in ('keplerE', 'keplerH', 'perifocal', 'rotOrb'))
+js = '\n'.join(blocco(n) for n in ('keplerE', 'keplerH', 'perifocal', 'rotOrb', 'medOsc'))
 js = 'const TAU=2*Math.PI, D2R=Math.PI/180;\n' + js + '''
 const fs=require('fs'), data=JSON.parse(fs.readFileSync(process.argv[2])), GM=JSON.parse(process.argv[3]), POLE=JSON.parse(process.argv[4]), T0=+process.argv[5];
 function basis(c){ const ra=POLE[c][0]*D2R, de=POLE[c][1]*D2R, Z=[Math.cos(de)*Math.cos(ra),Math.cos(de)*Math.sin(ra),Math.sin(de)], l=Math.hypot(Z[0],Z[1]), X=[-Z[1]/l,Z[0]/l,0], Y=[Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]]; return [X,Y,Z]; }
@@ -45,17 +47,24 @@ for(const p of data.probes){ if(p.type==='L') continue; for(const d of [0.3,3.7,
   else { let s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; }
     const k=s.k, a=Math.abs(k[0]/(1-k[1])), n=Math.sqrt(GM[s.c]/(a*a*a)); perifocal(k[0],k[1],n*(jt-k[5])*86400,xy); rotOrb(xy[0],xy[1],k[2]*D2R,k[3]*D2R,k[4]*D2R,o); c=s.c; }
   out.push([p.id,d,c,o]); } }
-console.log(JSON.stringify(out));
+const BODY={}; for(const c of Object.keys(POLE)) BODY[c]={gm:GM[c],basis:basis(c)};
+const medi=[]; for(const p of data.probes) if(p.medi){ const P=p.medi.pezzi; for(let k=0;k<200;k++){ const jt=P[0][0]-1+(p.until-P[0][0]+2)*k/199, K=medOsc(p.medi,jt,{}), o=[0,0,0]; perifocal(K.q,K.e,K.M,xy); rotOrb(xy[0],xy[1],K.i,K.O,K.w,tB);
+  for(let j=0;j<3;j++) o[j]=K.fr[0][j]*tB[0]+K.fr[1][j]*tB[1]+K.fr[2][j]*tB[2]; medi.push([p.id,jt,K.c,o]); } }
+console.log(JSON.stringify([out,medi]));
 '''
 with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f:
     f.write(js)
-res = json.loads(subprocess.run(['node', f.name, str(SITO / 'data' / 'probes.json'), json.dumps(S.GM), json.dumps(S.POLO), repr(T0)], capture_output=True, text=True, check=True).stdout)
+res, medi = json.loads(subprocess.run(['node', f.name, str(SITO / 'data' / 'probes.json'), json.dumps(S.GM), json.dumps(S.POLO), repr(T0)], capture_output=True, text=True, check=True).stdout)
 peggio = 0
 for pid, d, c, o in res:
     c2, p2 = modello(per_id[pid], T0 + d)
     assert c == c2, (pid, c, c2)
     peggio = max(peggio, math.dist(o, p2) / max(1.0, math.sqrt(sum(x * x for x in o))))
 print('1. Python = JavaScript della pagina: %d confronti, scarto relativo massimo %.1e' % (len(res), peggio))
+assert peggio < 1e-9
+assert {m[0] for m in medi} == {p['id'] for p in dati['probes'] if 'medi' in p} == {s['id'] for s in S.SONDE if s.get('medi')} == {'MAVEN'}
+peggio = max(math.dist(o, S.posizione_medi(per_id[pid]['medi'], jt)) / math.hypot(*o) for pid, jt, c, o in medi if c == per_id[pid]['medi']['c'])
+print('1b. Elementi medi a pezzi, Python = JavaScript: %d confronti, scarto relativo massimo %.1e' % (len(medi), peggio))
 assert peggio < 1e-9
 
 # ---- 2. giro completo con effemeridi generate dal modello pubblicato
@@ -155,3 +164,84 @@ except S.FineEffemeridi as e:
     assert e.dopo and abs(e.jd - 2461373.0) < 1e-9, e.jd
 assert S.testo_data(2461356.5) == '2026-11-12 00:00' and S.testo_data(2461373.0 - 10 / 1440) == '2026-11-28 11:50' and abs(S.jd_di(2026, 11, 12) - 2461356.5) < 1e-9
 print('4. Lettura delle risposte di Horizons e conversione delle date: ok')
+
+# ---- 5. missioni finite
+# 5a. il campo «fine»: un giorno vale fino alla mezzanotte che lo chiude, un'ora è UTC e in TDB cade 69 secondi dopo
+assert S.fine_missione(dict(fine='2015-04-30')) == S.jd_di(2015, 5, 1) and abs(S.fine_missione(dict(fine='2017-09-15T10:32')) - S.jd_di(2017, 9, 15, 10.55 + 9 / 3600)) < 1e-8
+# le ore esatte sono le stesse nella pagina (PEND): se si toccano da una parte vanno toccate dall'altra
+fini = pagina[pagina.index('const PEND={'):pagina.index("'};", pagina.index('const PEND={')) + 1]
+ore = {s['id']: s['fine'] for s in S.SONDE if 'T' in s.get('fine', '')}
+assert len(ore) == len(re.findall(r"T\d\d:\d\d'", fini)) == 3 and all("%s:'%s'" % x in fini for x in ore.items()), ore
+
+# 5b. SLIM: tolte le righe impossibili e lo stato della Luna di troppo; le altre righe, e quelle delle altre sonde, restano come sono
+def luna_finta(righe):
+    return [(r[0], 1e5 + r[0] % 7, -2e5, 3e5, 0.5, -0.6, 0.7) for r in righe]
+(a, b), finestre = S.LUNA_DI_TROPPO['-240'], S.RIGHE_SBAGLIATE['-240']
+vere = [(jd,) + (3000.0 + jd % 11, -500.0, 200.0, 0.1, 1.2, -0.3) for jd in (a - 40 + k / 6 for k in range(480)) if not any(da <= jd <= fine for da, fine in finestre)]
+date = [tuple([r[0]] + [x + y for x, y in zip(r[1:], m[1:])]) if a <= r[0] <= b else r for r, m in zip(vere, luna_finta(vere))]
+date += [((da + fine) / 2, 9e5, 0.0, 0.0, 0.0, 99.0, 0.0) for da, fine in finestre]
+tornate = S.correggi_righe('-240', sorted(date), luna_finta)
+assert sum(a <= r[0] <= b for r in vere) > 80 and [r[0] for r in tornate] == [r[0] for r in vere] and max(abs(x - y) for r, q in zip(tornate, vere) for x, y in zip(r, q)) < 1e-6
+assert S.correggi_righe('-85', sorted(date), None) == sorted(date) and S.correggi_righe('-240', date[:100], None) == date[:100]
+try:
+    S.correggi_righe('-240', sorted(date), lambda righe: luna_finta(righe)[:-1])
+    raise SystemExit('doveva accorgersi che manca la Luna a un istante')
+except RuntimeError:
+    pass
+
+# 5c. elementi medi a pezzi: 200 giorni attorno a Marte con due accensioni (la sonda riparte dallo stesso punto con un'altra velocità). Un pezzo solo non
+#     può seguirla; i pezzi la seguono entro la tolleranza, e il giorno di un'accensione ne comincia uno nuovo
+base_m, spinte = S.base_corpo('mars'), ((71.3, 1.012), (128.9, 0.985))
+def stato_medio(o, jd):
+    p, q = S.posizione_fit(o, jd - 1e-5), S.posizione_fit(o, jd + 1e-5)
+    return tuple(S.posizione_fit(o, jd)) + tuple((y - x) / (2e-5 * 86400) for x, y in zip(p, q))
+def orbita_media(jd, r, v):
+    el = S.elementi(S.in_base(base_m, r), S.in_base(base_m, v), S.GM['mars'])
+    gradi = {k: math.degrees(el[k]) for k in ('i', 'O', 'w', 'M')}
+    return dict(c='mars', t0=jd, a=el['a'], e=el['e'], i=gradi['i'], om=[gradi['O'], -0.9], w=[gradi['w'], 0.5],
+                u=[gradi['w'] + gradi['M'], 0.5 + math.degrees(math.sqrt(S.GM['mars'] / el['a'] ** 3)) * 86400, 0.0])
+orbite = [dict(c='mars', t0=T0, a=6550.0, e=0.42, i=75.0, om=[30.0, -0.9], w=[200.0, 0.5], u=[10.0, 0.5 + math.degrees(math.sqrt(S.GM['mars'] / 6550.0 ** 3)) * 86400, 0.0])]
+for giorno, spinta in spinte:
+    s = stato_medio(orbite[-1], T0 + giorno)
+    orbite.append(orbita_media(T0 + giorno, s[:3], [spinta * x for x in s[3:]]))
+righe = [(jd,) + stato_medio(orbite[bisect.bisect_right([T0 + g for g, _ in spinte], jd)], jd) for jd in (T0 + k * 43 / 1440 for k in range(int(200 * 1440 / 43)))]
+m = dict(c='mars', pezzi=S.medi_a_pezzi('mars', righe))
+scarti = [math.dist(S.posizione_medi(m, r[0]), r[1:4]) for r in righe]
+assert S.adatta('mars', righe, T0)[1] > S.TOLL_FIT and 3 <= len(m['pezzi']) <= 12 and max(scarti) < S.TOLL_FIT * 7000, (len(m['pezzi']), max(scarti))
+assert all(any(abs(p[0] - T0 - g) < 0.1 for p in m['pezzi']) for g, _ in spinte), [p[0] - T0 for p in m['pezzi']]
+p = m['pezzi'][0]
+assert S.posizione_medi(m, T0 - 5) == S.posizione_fit(dict(c='mars', t0=p[0], a=p[1], e=p[2], i=p[3], om=p[4:6], w=p[6:8], u=p[8:]), T0 - 5)      # prima di tutti vale il primo
+
+# 5d. sonde del passato: dopo la cattura i tratti sono tutti attorno al corpo che le ha catturate; quelle seguite fino alla fine lo sono fino alla fine
+catturate = []
+for s in S.SONDE:
+    p = per_id.get(s['id'], {})
+    centri = [g['c'] for g in p.get('seg', [])]
+    if s.get('storica') and s.get('cattura') in centri:
+        catturate.append(s['id'])
+        assert set(centri[centri.index(s['cattura']):]) == {s['cattura']}, (s['id'], centri)
+        assert not (s['id'] in S.FINO_ALLA_FINE or s.get('medi')) or p['until'] > S.fine_missione(s) - 2, (s['id'], S.testo_data(p['until']))
+assert set(S.FINO_ALLA_FINE) | {'MAVEN', 'CLEM', 'OUNA'} <= set(catturate) and per_id['MOM']['seg'][0]['c'] == per_id['CAPSTONE']['seg'][0]['c'] == 'earth', catturate
+
+# 5e. la copia in linea più recente vale per le sonde di oggi; quelle del passato restano quelle del repository, e quelle perse tornano
+linea = copy.deepcopy(dati)
+linea['generated'] = '2099-01-01'
+linea['probes'] = [q for q in linea['probes'] if q['id'] != 'APOLLO10']
+for q in linea['probes']:
+    if q['id'] in ('CASSINI', 'LRO'):
+        q['until'] = 1.0
+class Risposta(io.BytesIO):
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+with tempfile.TemporaryDirectory() as tmp:
+    copia, apri, argomenti = pathlib.Path(tmp) / 'probes.json', S.urllib.request.urlopen, sys.argv
+    copia.write_text(json.dumps(dati), encoding='utf-8')
+    try:
+        S.urllib.request.urlopen = lambda rich, timeout=60: Risposta(json.dumps(linea).encode('utf-8'))
+        sys.argv = ['aggiorna_sonde.py', '--file', str(copia), '--in-linea', 'https://example.invalid', '--solo', 'NESSUNA']
+        S.main()
+    finally:
+        S.urllib.request.urlopen, sys.argv = apri, argomenti
+    dopo = {q['id']: q for q in json.loads(copia.read_text(encoding='utf-8'))['probes']}
+assert dopo['CASSINI'] == per_id['CASSINI'] and dopo['LRO']['until'] == 1.0 and dopo['APOLLO10'] == per_id['APOLLO10'] and set(dopo) == set(per_id)
+print('5. Missioni finite: ora della fine, righe di SLIM, %d pezzi di elementi medi (scarto massimo %.0f km), corpo dopo la cattura, dati del repository: ok' % (len(m['pezzi']), max(scarti)))

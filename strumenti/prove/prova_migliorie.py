@@ -102,6 +102,12 @@ try:
         for i in range(3): pg.fill('#aW%d' % i, '0'); pg.dispatch_event('#aW%d' % i, 'change')
         # ---- 10. sonde del passato: la scheda dice attorno a che cosa giravano quel giorno, e la vista è su quel corpo (percorsi veri di JPL)
         ev('document.getElementById("btnPlay").click()')
+        # il file di Mangalyaan è pesante e all'avvio non si carica: nei 25 giorni attorno alla Terra il modello la mette già lì, quindi è nell'elenco della Terra
+        # senza averla scelta, e a quel punto il percorso vero si carica da solo
+        pg.wait_for_function('atlante.trj.TRJ.big', timeout=60000)
+        assert ev('[atlante.trj.TRJ.big.has("MOM"),!!atlante.trj.TRJ.by.MOM,atlante.state().centre]') == [True, False, 'earth']
+        ev('d=>atlante.setTime(Date.parse(d))', '2013-11-15')
+        pg.wait_for_function('document.getElementById("probeRows").textContent.includes("Mangalyaan")&&(atlante.trj.TRJ.by.MOM||{}).st===1', timeout=60000)
         for sonda, giorno, corpo, atteso in (('CLEM', '1994-03-15', 'moon', 'In orbita attorno alla Luna'), ('CAPSTONE', '2022-09-01', 'earth', 'In orbita attorno alla Terra'),
                                              ('CAPSTONE', '2024-06-01', 'moon', 'In orbita attorno alla Luna'), ('MOM', '2013-11-15', 'earth', 'In orbita attorno alla Terra'),
                                              ('MOM', '2014-03-01', 'sun', 'Orbita eliocentrica'), ('STA', '2006-11-10', 'earth', 'In orbita attorno alla Terra')):
@@ -109,6 +115,19 @@ try:
             pg.wait_for_function('i=>(atlante.trj.TRJ.by[i]||{}).st===1', arg=sonda, timeout=60000)       # il file di una sonda pesante si carica quando la si sceglie
             visto = [pg.inner_text('#detail .d-kind span:last-child'), ev('atlante.state().centre')]
             R['%s, %s' % (sonda, giorno)] = visto[0]; assert visto == [atteso, corpo], (sonda, giorno, visto)
+        # dopo l'arrivo, fino alla fine della missione: attorno al suo corpo, alla distanza che dà JPL Horizons in quell'istante (km). Percorso vero, entro un
+        # decimillesimo della distanza; per MAVEN elementi medi, entro lo scarto che la scheda dichiara per 99 istanti su 100
+        for sonda, istante, corpo, atteso, jpl in (
+                ('CASSINI', '2010-05-20T12:00Z', 'saturn', 'In orbita attorno a Saturno', 1361109.3), ('CASSINI', '2017-09-15T09:30Z', 'saturn', 'In orbita attorno a Saturno', 111942.3),
+                ('GALILEO', '1999-03-10T00:00Z', 'jupiter', 'In orbita attorno a Giove', 10754350.5), ('AKATSUKI', '2018-06-01T00:00Z', 'venus', 'In orbita attorno a Venere', 314686.5),
+                ('MOM', '2016-02-10T06:00Z', 'mars', 'In orbita attorno a Marte', 72996.5), ('MAVEN', '2020-07-04T15:00Z', 'mars', 'In orbita attorno a Marte', 6103.6),
+                ('SLIM', '2024-01-02T06:00Z', 'moon', 'In orbita attorno alla Luna', 5187.2)):
+            pg.evaluate('([i,d])=>{ atlante.setTime(Date.parse(d)); atlante.probe(i); atlante.setTab("stato"); }', [sonda, istante])
+            pg.wait_for_function('i=>(atlante.trj.TRJ.by[i]||{}).st===1', arg=sonda, timeout=60000)
+            limite = ev('atlante.probes.find(p=>p.id==="MAVEN").medi.scarto_km[1]') if sonda == 'MAVEN' else max(1.0, 1e-4 * jpl)
+            pg.wait_for_function('([v,l])=>Math.abs(parseFloat(document.getElementById("sR").textContent.replace(/[^\\d,]/g,"").replace(",","."))-v)<=l', arg=[jpl, limite], timeout=20000)
+            visto = [pg.inner_text('#detail .d-kind span:last-child'), ev('atlante.state().centre')]
+            R['%s, %s' % (sonda, istante)] = '%s, %s km dal centro (JPL %.1f)' % (visto[0], pg.inner_text('#sR'), jpl); assert visto == [atteso, corpo], (sonda, istante, visto)
         # una sonda oggi in orbita non tiene il corpo del suo viaggio: si passa da date in cui MRO, THEMIS-B e Juno erano ancora per strada e si torna ad adesso
         for sonda, giorno, corpo in (('MRO', '2005-09-01', 'sun'), ('ARTP1', '2011-01-15', 'earth'), ('JUNO', '2013-06-01', 'sun')):
             ev('d=>atlante.setTime(Date.parse(d))', giorno)

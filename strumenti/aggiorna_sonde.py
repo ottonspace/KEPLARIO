@@ -7,11 +7,14 @@ alla forma che la pagina sa propagare da sola:
   tipo "fit"  orbiter attorno a Luna, Marte, Giove: elementi medi nel piano equatoriale del corpo,
               con deriva lineare di nodo e pericentro e moto medio con termine quadratico;
   tipo "kep"  sonde in orbita attorno al Sole: elementi kepleriani a tratti; un tratto nuovo
-              comincia quando quello prima si scosta troppo dalle effemeridi (sorvoli, spinta continua);
+              comincia quando quello prima si scosta troppo dalle effemeridi (sorvoli, spinta continua).
+              Dopo la cattura i tratti sono attorno al corpo che tiene la sonda; per MAVEN (campo "medi"),
+              da lì in poi, elementi medi come quelli del tipo "fit", a pezzi: uno nuovo quando l'orbita cambia;
   tipo "L"    veicoli ai punti di Lagrange Sole-Terra: nessun dato, la pagina li disegna sul punto.
 
 Una sonda che Horizons non restituisce (o restituisce con un nome inatteso) conserva i dati
 che aveva: il file viene riscritto solo con ciò che è stato verificato.
+Le sonde del passato (campo "storica") non si rifanno ogni giorno: solo con --solo, dal primo dato alla fine della missione.
 
 Uso:   python3 strumenti/aggiorna_sonde.py              (dalla cartella del sito)
        python3 strumenti/aggiorna_sonde.py --solo LRO,MRO --prova
@@ -20,7 +23,7 @@ Con --in-linea i "dati di prima" sono quelli del sito già pubblicato, se più r
 Serve solo Python 3, senza librerie aggiuntive.
 Esce con 0 se almeno una sonda è stata aggiornata, con 1 se Horizons non ha dato nulla.
 """
-import argparse, datetime, json, math, pathlib, re, sys, time, urllib.parse, urllib.request
+import argparse, bisect, datetime, json, math, pathlib, re, sys, time, urllib.parse, urllib.request
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
@@ -66,8 +69,8 @@ SONDE_FISSE = [
     dict(id='VGR2', cmd='-32', tipo='kep', nome=r'Voyager 2'),
     dict(id='NH', cmd='-98', tipo='kep', nome=r'New Horizons'),
     dict(id='BEPI', cmd='-121', tipo='kep', nome=r'Bepi', cattura='mercury'),   # dopo l'inserimento in orbita i tratti sono attorno a Mercurio
-    dict(id='CASSINI', cmd='-82', tipo='kep', nome=r'Cassini', cattura='saturn', storica=True),
-    dict(id='GALILEO', cmd='-77', tipo='kep', nome=r'Galileo', cattura='jupiter', storica=True),
+    dict(id='CASSINI', cmd='-82', tipo='kep', nome=r'Cassini', cattura='saturn', storica=True, fine='2017-09-15T10:32'),   # ultimo segnale, dentro l'atmosfera di Saturno
+    dict(id='GALILEO', cmd='-77', tipo='kep', nome=r'Galileo', cattura='jupiter', storica=True, fine='2003-09-21T18:57'),  # ingresso nell'atmosfera di Giove
     dict(id='MESSENGER', cmd='-236', tipo='fit', c='mercury', nome=r'MESSENGER', storica=True),
     dict(id='VEX', cmd='-248', tipo='fit', c='venus', nome=r'Venus Express|VEX', storica=True),
     dict(id='ROSETTA', cmd='-226', tipo='kep', nome=r'Rosetta', storica=True),
@@ -107,8 +110,8 @@ SONDE_FISSE = [
     dict(id='GRAILB', cmd='-181', tipo='kep', nome=r'GRAIL-B|Flow', cattura='moon', storica=True, fine='2012-12-17'),
     dict(id='MSL', cmd='-76', tipo='kep', nome=r'Mars Science|Curiosity', storica=True, fine='2012-08-06'),
     dict(id='LADEE', cmd='-12', tipo='kep', nome=r'LADEE', cattura='moon', storica=True, fine='2014-04-18'),
-    dict(id='MOM', cmd='-3', tipo='kep', nome=r'Mars Orbiter|Mangalyaan|MOM', cattura='mars', storica=True, fine='2022-10-02'),
-    dict(id='MAVEN', cmd='-202', tipo='kep', nome=r'MAVEN', cattura='mars', storica=True, fine='2026-03-01'),
+    dict(id='MOM', cmd='-3', tipo='kep', nome=r'Mars Orbiter|Mangalyaan|MOM', cattura='mars', storica=True, giri_terra=40, fine='2022-10-02'),   # attorno alla Terra per 25 giorni, prima di partire
+    dict(id='MAVEN', cmd='-202', tipo='kep', nome=r'MAVEN', cattura='mars', storica=True, medi=True, fine='2026-03-01'),   # 25 000 giri: niente file del percorso, elementi medi a pezzi
     dict(id='GAIA', cmd='-139479', tipo='L', punto=2, nome=r'Gaia', storica=True, fine='2025-03-27'),
     dict(id='LPF', cmd='-141043', tipo='L', punto=1, nome=r'LISA Pathfinder', storica=True, fine='2017-07-18'),
     dict(id='STARMAN', cmd='-143205', tipo='kep', nome=r'Roadster|Starman', storica=True, fine='2035-01-01'),
@@ -120,13 +123,21 @@ SONDE_FISSE = [
     dict(id='CAPSTONE', cmd='-1176', tipo='kep', nome=r'CAPSTONE', cattura='moon', storica=True, fine='2026-08-14'),
     dict(id='ARTEMIS1', cmd='-1023', tipo='kep', nome=r'Artemis 1|Orion', cattura='moon', storica=True, fine='2022-12-11'),
     dict(id='CH3', cmd='-158', tipo='kep', nome=r'Chandrayaan-3', cattura='moon', storica=True, fine='2023-08-23'),
-    dict(id='SLIM', cmd='-240', tipo='kep', nome=r'SLIM', cattura='moon', storica=True, fine='2024-01-20'),
+    dict(id='SLIM', cmd='-240', tipo='kep', nome=r'SLIM', cattura='moon', storica=True, fine='2024-01-19T15:20'),   # allunaggio
     dict(id='ESCAPADEB', cmd='-9', tipo='kep', nome=r'ESCAPADE-Blue'),
     dict(id='ESCAPADEG', cmd='-10', tipo='kep', nome=r'ESCAPADE-Gold'),
     dict(id='WIND', cmd='-8', tipo='L', punto=1),     # per i punti L il numero Horizons serve alle traiettorie e a non scoprirle due volte
     dict(id='SOHO', cmd='-21', tipo='L', punto=1), dict(id='ACE', cmd='-92', tipo='L', punto=1), dict(id='DSCOVR', cmd='-78', tipo='L', punto=1),
     dict(id='ADITYA', cmd='-156', tipo='L', punto=1), dict(id='JWST', cmd='-170', tipo='L', punto=2), dict(id='EUCLID', cmd='-680', tipo='L', punto=2),
 ]
+
+
+# Sonde il cui percorso (data/traiettorie, strumenti/aggiorna_traiettorie.py) non finisce alla cattura: continua attorno al corpo che le tiene fino
+# all'ultimo dato della missione. Un modello a elementi non le segue: accensioni e sorvoli delle lune cambiano l'orbita di continuo (Cassini attorno a
+# Saturno, Galileo attorno a Giove), il Sole la deforma (Akatsuki, Mangalyaan). Il valore è il raggio (km) entro cui la sonda conta come legata, None =
+# la sfera d'influenza. CAPSTONE sta attorno alla Luna su un'orbita quasi rettilinea (NRHO) che arriva a 71 300 km, oltre la sfera d'influenza di
+# Laplace: legata lo è lo stesso, l'energia rispetto alla Luna resta negativa per anni.
+FINO_ALLA_FINE = {'CAPSTONE': 8.5e4, 'SLIM': None, 'CASSINI': None, 'GALILEO': None, 'AKATSUKI': None, 'MOM': None}
 
 
 def carica_scoperte(percorso=RADICE / 'data' / 'sonde_scoperte.json'):
@@ -159,6 +170,10 @@ TOLL_FIT = 0.05                               # scarto ammesso per un orbiter, i
 SCARTO_MAX = 0.2                              # oltre questo scarto il risultato si butta e restano i dati di prima
 TOLL_SOLE, TOLL_PIANETA = 2e-4, 0.02          # scarto ammesso per un tratto kepleriano, in frazioni della distanza
 TRATTI_MAX = 60                               # per ciascuna fase (attorno al Sole, attorno al pianeta)
+TRATTI_RISERVA = 12                           # attorno al pianeta, se c'è il percorso vero (FINO_ALLA_FINE): valgono solo finché la pagina non l'ha caricato
+GIORNI_MEDI_MAX = 120                         # elementi medi a pezzi (medi_a_pezzi): durata massima di un pezzo...
+CAMPIONI_MEDI, CAMPIONI_GIRO = 12, 5          # ...campioni che gli servono almeno, e campioni a ogni giro
+RIGHE_MEDI = 20000                            # righe per richiesta
 
 
 # ---------------------------------------------------------------- Horizons
@@ -177,6 +192,15 @@ def jd_di(anno, mese, giorno, ore=0.0):
     a = (14 - mese) // 12
     y, m = anno + 4800 - a, mese + 12 * a - 3
     return giorno + (153 * m + 2) // 5 + 365 * y + y // 4 - y // 100 + y // 400 - 32045 - 0.5 + ore / 24
+
+
+def fine_missione(sonda):
+    """Istante (JD TDB) in cui finisce la missione di una sonda che ha il campo «fine»: l'ora UTC, se c'è («2017-09-15T10:32»), o la fine di quel giorno."""
+    giorno, _, ora = sonda['fine'].partition('T')
+    a, m, g = (int(x) for x in giorno.split('-'))
+    if not ora:
+        return jd_di(a, m, g) + 1.0
+    return jd_di(a, m, g, int(ora[:2]) + int(ora[3:]) / 60) + 69 / 86400     # TDB − UTC è 69 secondi dal 2017, 64 nel 2003: qui si ragiona a minuti
 
 
 def data_di(jd):
@@ -245,6 +269,35 @@ def interroga(cmd, centro, jd_inizio, jd_fine, passo_min):
     raise RuntimeError('Horizons non raggiungibile: %s' % ultimo)
 
 
+# Difetti dei dati di SLIM (-240), missione finita: Horizons non li correggerà. Tempi TDB, 69 secondi avanti rispetto a UTC.
+# 1. Dalle 23:50 UTC del 25 dicembre 2023 alle 00:00 del 9 gennaio 2024 (lo segnalano le note di Horizons) la sonda risulta a 780 000 km dalla Terra,
+#    mentre era già in orbita attorno alla Luna. Il file della JAXA dà la posizione rispetto alla Terra e Horizons la legge come se fosse rispetto alla
+#    Luna: tolto lo stato della Luna rispetto alla Terra resta l'orbita vera, la stessa di mezz'ora prima (semiasse maggiore 4 042 km contro 4 044,
+#    eccentricità 0,402, stesso piano entro un decimo di grado). Sono previsioni della JAXA del 26 dicembre: il 9 gennaio, con i dati nuovi, la sonda è
+#    18 minuti più avanti lungo la stessa orbita (1 790 km).
+# 2. In sei finestre di pochi minuti posizione e velocità non sono un moto possibile (fino a 915 000 km dalla Luna il 13 gennaio): dopo, la sonda è di
+#    nuovo sull'orbita di prima. Righe da saltare.
+LUNA_DI_TROPPO = {'-240': (jd_di(2023, 12, 25, 23 + 51.15 / 60), jd_di(2024, 1, 9, 1.15 / 60))}
+RIGHE_SBAGLIATE = {'-240': [(jd_di(*giorno, da), jd_di(*giorno, a)) for giorno, da, a in (
+    ((2023, 12, 25), 1 + 13.5 / 60, 1 + 24.5 / 60), ((2023, 12, 26), 15 + 48.5 / 60, 15 + 57.5 / 60), ((2023, 12, 28), 3 + 54.5 / 60, 4 + 4.5 / 60),
+    ((2023, 12, 28), 10 + 56.5 / 60, 11 + 4.5 / 60), ((2024, 1, 13), 15 + 53.5 / 60, 16 + 4.5 / 60), ((2024, 1, 16), 18 + 56.5 / 60, 19 + 5.5 / 60))]}
+
+
+def correggi_righe(cmd, righe, luna):
+    """Corregge le righe di Horizons che hanno i difetti noti qui sopra, qualunque sia il centro; le altre restano come sono. luna(righe) dà lo stato della
+    Luna rispetto alla Terra, (jd, x, y, z, vx, vy, vz), agli istanti delle righe che le si passano."""
+    righe = [r for r in righe if not any(a <= r[0] <= b for a, b in RIGHE_SBAGLIATE.get(cmd, ()))]
+    a, b = LUNA_DI_TROPPO.get(cmd, (0, 0))
+    dentro = [k for k, r in enumerate(righe) if a <= r[0] <= b]
+    if not dentro:
+        return righe
+    p, u = dentro[0], dentro[-1] + 1
+    toglie = {round(m[0] * 1440): m for m in luna(righe[p:u])}
+    if any(round(r[0] * 1440) not in toglie for r in righe[p:u]):
+        raise RuntimeError('la Luna non è data agli stessi istanti della sonda')
+    return righe[:p] + [(r[0],) + tuple(x - y for x, y in zip(r[1:], toglie[round(r[0] * 1440)][1:])) for r in righe[p:u]] + righe[u:]
+
+
 def campioni(sonda, centro, t0, fine, passo_min):
     """Come interroga, ma si ferma dove finiscono le effemeridi e controlla che il bersaglio sia quello atteso."""
     try:
@@ -256,7 +309,7 @@ def campioni(sonda, centro, t0, fine, passo_min):
         nome, righe = interroga(sonda['cmd'], centro, t0, fine, passo_min)
     if not re.search(sonda['nome'], nome, re.I):
         raise RuntimeError('Horizons ha restituito «%s», non la sonda attesa' % nome)
-    return righe
+    return correggi_righe(sonda['cmd'], righe, lambda dentro: interroga('301', 'earth', dentro[0][0], max(dentro[-1][0], dentro[0][0] + passo_min / 1440), passo_min)[1])
 
 
 # ---------------------------------------------------------------- meccanica orbitale (stesse formule della pagina)
@@ -345,6 +398,11 @@ def elementi(r, v, mu):
         H = 2 * math.atanh(max(-0.999999999999, min(0.999999999999, math.sqrt((e - 1) / (e + 1)) * math.tan(nu / 2))))
         M = e * math.sinh(H) - H
     return dict(a=a, e=e, i=i, O=O, w=w, nu=nu, M=M, rm=rm)
+
+
+def energia(riga, mu):
+    """Energia per unità di massa rispetto al corpo (km²/s²) dalla riga (jd, x, y, z, vx, vy, vz)."""
+    return sum(x * x for x in riga[4:7]) / 2 - mu / math.sqrt(sum(x * x for x in riga[1:4]))
 
 
 def avvolgi(x):
@@ -504,53 +562,140 @@ def spezza(righe, corpo, toll, minimo_km):
     return tratti
 
 
-def spezza_entro(righe, corpo, toll, minimo_km):
+def spezza_entro(righe, corpo, toll, minimo_km, massimo=TRATTI_MAX):
     for _ in range(4):                                   # troppi tratti: si allarga la tolleranza
         tratti = spezza(righe, corpo, toll, minimo_km)
-        if len(tratti) <= TRATTI_MAX:
+        if len(tratti) <= massimo:
             return tratti
         toll, minimo_km = toll * 3, minimo_km * 3
     # ancora troppi (orbita che cambia di continuo): tratti di uguale durata, ciascuno con gli elementi del suo istante centrale
     N = len(righe)
-    lungo = -(-(N - 1) // TRATTI_MAX)
+    lungo = -(-(N - 1) // massimo)
     return [dict(frm=righe[s][0], c=corpo, k=kepleriani(righe[min(N - 1, s + lungo // 2)], corpo)) for s in range(0, N - 1, lungo)]
 
 
-def crociera(sonda, t0):
+def medi_a_pezzi(corpo, righe):
+    """Elementi medi come quelli del tipo "fit", a pezzi, per un orbiter seguito per anni: le accensioni cambiano l'orbita e un pezzo solo non basta.
+    Ogni pezzo è lungo quanto il modello segue le effemeridi entro TOLL_FIT (al più GIORNI_MEDI_MAX). Restituisce i pezzi, ciascuno come lista
+    [inizio, a, e, i, Ω, Ω', ω, ω', u, u', u"/2] (km, gradi, giorni, equatore del corpo)."""
+    tempi, pezzi, k, giorni = [r[0] for r in righe], [], 0, 30.0
+
+    def prova(g):
+        fine = max(bisect.bisect_right(tempi, tempi[k] + g), k + CAMPIONI_MEDI)
+        try:
+            return (fine,) + adatta(corpo, righe[k:fine], tempi[k])
+        except RuntimeError:                             # durante una serie di accensioni l'orbita può aprirsi: il pezzo si accorcia
+            return fine, None, 9.0
+
+    while k < len(righe) - CAMPIONI_MEDI:
+        fine, voce, scarto = prova(giorni)
+        while scarto <= TOLL_FIT and giorni < GIORNI_MEDI_MAX and fine < len(righe):
+            lungo = prova(1.5 * giorni)
+            if lungo[2] > TOLL_FIT:
+                break
+            giorni, (fine, voce, scarto) = 1.5 * giorni, lungo
+        while scarto > TOLL_FIT and fine > k + CAMPIONI_MEDI:
+            giorni /= 1.5
+            fine, voce, scarto = prova(giorni)
+        if voce is None:
+            raise RuntimeError('orbita aperta rispetto a %s il JD %.1f' % (corpo, tempi[k]))
+        pezzi.append([round(voce['t0'], 5), round(voce['a'], 2), round(voce['e'], 6), round(voce['i'], 4), round(voce['om'][0], 4), round(voce['om'][1], 6),
+                      round(voce['w'][0], 4), round(voce['w'][1], 6), round(voce['u'][0], 4), round(voce['u'][1], 6), round(voce['u'][2], 8)])
+        k, giorni = min(fine, len(righe)) - 1, max(giorni, 1.0)
+    return pezzi
+
+
+def posizione_medi(medi, jt):
+    """Posizione ICRF rispetto al corpo dagli elementi medi a pezzi, come la calcola la pagina: vale l'ultimo pezzo cominciato (prima di tutti, il primo)."""
+    p = next((p for p in reversed(medi['pezzi']) if p[0] <= jt), medi['pezzi'][0])
+    return posizione_fit(dict(c=medi['c'], t0=p[0], a=p[1], e=p[2], i=p[3], om=p[4:6], w=p[6:8], u=p[8:11]), jt)
+
+
+def primo_istante(sonda):
+    """Primo istante (JD TDB) che Horizons conosce per una sonda, dal messaggio «No ephemeris ... prior to»."""
+    try:
+        interroga(sonda['cmd'], 'sun', jd_di(1900, 1, 1), jd_di(1900, 1, 2), 1440)
+    except FineEffemeridi as e:
+        if not e.dopo:
+            return math.ceil(e.jd * 1440) / 1440 + 1 / 1440
+    raise RuntimeError('copertura inattesa')
+
+
+def passo_per(da, a, minimo):
+    """Passo in minuti per campionare un periodo: il minimo dato, o quello che sta in CAMPIONI_MAX righe."""
+    return int(max(minimo, math.ceil((a - da) * 1440 / CAMPIONI_MAX)))
+
+
+def quando_legata(sonda, corpo, da, a):
+    """(campioni da quando la sonda resta legata al corpo, ultimo istante in cui non lo è ancora): energia negativa entro la sfera d'influenza, o entro il
+    raggio di FINO_ALLA_FINE. Nessun campione se non succede; None come istante se è già legata al primo."""
+    mu, raggio, libero, passo = GM[corpo], FINO_ALLA_FINE.get(sonda['id']) or SFERA[corpo], None, passo_per(da, a, 30)
+    fine = a
+    while True:
+        righe = campioni(sonda, corpo, da, a, passo)
+        k = len(righe)
+        while k and math.dist(righe[k - 1][1:4], (0, 0, 0)) < raggio and energia(righe[k - 1], mu) < 0:
+            k -= 1
+        if 0 < k < len(righe):
+            libero = righe[k - 1][0]
+        if passo <= 30 or not 0 < k < len(righe):
+            break
+        da, a, passo = libero, min(fine, righe[k][0] + 0.1), 30          # missioni lunghe: il passo era di ore, l'istante si cerca di nuovo più fitto
+    righe = righe[k:]
+    if righe and righe[-1][0] < fine - 1:
+        righe = campioni(sonda, corpo, righe[0][0], fine, passo_per(righe[0][0], fine, 30))
+    return righe, libero
+
+
+def crociera(sonda, t0, fine=None):
+    """Tratti kepleriani da t0 a fine (senza, GIORNI_CROCIERA): attorno al Sole (o alla Terra, per chi va alla Luna o le gira attorno prima di partire) e,
+    dopo la cattura, attorno al corpo che tiene la sonda."""
+    fine = fine or t0 + GIORNI_CROCIERA
     if sonda.get('c') == 'earth':                        # orbita terrestre alta senza TLE pubblici (per esempio TESS): tratti attorno alla Terra
-        righe = campioni(sonda, 'earth', t0, t0 + GIORNI_CROCIERA, 120)
+        righe = campioni(sonda, 'earth', t0, fine, 120)
         tratti = spezza_entro(righe, 'earth', TOLL_PIANETA, 50.0)
         tratti[0]['frm'] = 0
         return dict(id=sonda['id'], type='kep', until=righe[-1][0], seg=tratti), '%d tratti attorno alla Terra fino al JD %.1f' % (len(tratti), righe[-1][0])
-    righe = campioni(sonda, 'sun', t0, t0 + GIORNI_CROCIERA, 360)
-    fine = righe[-1][0]
-    tratti, nota = [], ''
     pianeta = sonda.get('cattura')
-    vicino = []
-    if pianeta:
-        passo = int(max(30, math.ceil((fine - t0) * 1440 / CAMPIONI_MAX)))
-        vicino = campioni(sonda, pianeta, t0, fine, passo)
-        mu, legato = GM[pianeta], len(vicino)
-        for k in reversed(range(len(vicino))):           # da quale campione in poi resta legata al pianeta
-            r, v = vicino[k][1:4], vicino[k][4:7]
-            rm = math.sqrt(sum(x * x for x in r))
-            if sum(x * x for x in v) / 2 - mu / rm < 0 and rm < SFERA[pianeta]:
-                legato = k
-            else:
-                break
-        vicino = vicino[legato:]
+    massimo = TRATTI_RISERVA if sonda['id'] in FINO_ALLA_FINE else TRATTI_MAX
+    righe = campioni(sonda, 'sun', t0, fine, passo_per(t0, fine, 360))
+    fine = righe[-1][0]
+    vicino, libero = quando_legata(sonda, pianeta, t0, fine) if pianeta else ([], None)
+    arrivo = vicino[0][0] if len(vicino) >= 2 else fine
+    tratti, nota, extra, via = [], '', {}, t0
+    if pianeta == 'moon' or sonda.get('giri_terra'):     # attorno alla Terra: chi va alla Luna fino all'arrivo, Mangalyaan finché le resta legata
+        a = arrivo if pianeta == 'moon' else t0 + sonda['giri_terra']
+        terra = campioni(sonda, 'earth', t0, a, passo_per(t0, a, 30))
+        if pianeta != 'moon':
+            terra = terra[:2 + max(k for k, r in enumerate(terra) if energia(r, GM['earth']) < 0)]
+        tratti, via = spezza_entro(terra, 'earth', TOLL_PIANETA, 50.0, massimo), arrivo if pianeta == 'moon' else terra[-1][0]
+    prima = [r for r in righe if via <= r[0] < arrivo or (r[0] == arrivo == fine)]
+    if len(prima) >= 2:
+        tratti += spezza_entro(prima, 'sun', TOLL_SOLE, 2000.0)
     if len(vicino) >= 2:
-        t_catt = vicino[0][0]
-        prima = [r for r in righe if r[0] < t_catt]
-        if len(prima) >= 2:
-            tratti = spezza_entro(prima, 'sun', TOLL_SOLE, 2000.0)
-        tratti += spezza_entro(vicino, pianeta, TOLL_PIANETA, 50.0)
-        fine = vicino[-1][0]
-        nota = ', in orbita attorno a %s dal JD %.2f' % (pianeta, t_catt)
-    else:
-        tratti = spezza_entro(righe, 'sun', TOLL_SOLE, 2000.0)
+        attorno = spezza_entro(vicino, pianeta, TOLL_PIANETA, 50.0, massimo)
+        if libero is not None:                           # fino all'istante preciso della cattura vale il percorso di data/traiettorie: poi, subito, il pianeta
+            attorno[0]['frm'] = libero
+        if sonda.get('medi'):
+            mu = GM[pianeta]
+            a = sorted(elementi(r[1:4], r[4:7], mu)['a'] for r in vicino)[len(vicino) // 2]
+            h = int(TAU * math.sqrt(a ** 3 / mu) / 60 / CAMPIONI_GIRO)
+            fitti = []
+            while not fitti or fitti[-1][0] < fine - 2 * h / 1440:
+                inizio = fitti[-1][0] if fitti else vicino[0][0]
+                fitti += campioni(sonda, pianeta, inizio, min(fine, inizio + RIGHE_MEDI * h / 1440), h)[1 if fitti else 0:]
+            medi = dict(c=pianeta, pezzi=medi_a_pezzi(pianeta, fitti))
+            scarti = sorted(math.dist(posizione_medi(medi, r[0]), r[1:4]) for r in fitti)
+            # metà degli istanti e 99 su 100, come li scrive la pagina; il secondo arrotondato in su alla decina, perché fra un campione e l'altro è un po' più grande
+            medi['scarto_km'] = [round(scarti[len(scarti) // 2]), 10 * math.ceil(scarti[int(0.99 * len(scarti))] / 10)]
+            attorno = attorno[:1]                        # basta un tratto: serve solo a chi non legge gli elementi medi
+            extra = dict(medi=medi)
+            nota = ', %d pezzi di elementi medi, scarto mediano %d km, 99%% sotto %d km, massimo %.0f km' % ((len(medi['pezzi']),) + tuple(medi['scarto_km']) + (scarti[-1],))
+        tratti += attorno
+        fine = fitti[-1][0] if extra else vicino[-1][0]
+        nota = ', in orbita attorno a %s dal JD %.2f' % (pianeta, arrivo) + nota
     tratti[0]['frm'] = 0
-    voce = dict(id=sonda['id'], type='kep', until=fine, seg=tratti)
+    voce = dict(id=sonda['id'], type='kep', until=fine, seg=tratti, **extra)
     return voce, '%d tratt%s fino al JD %.1f%s' % (len(tratti), 'o' if len(tratti) == 1 else 'i', fine, nota)
 
 
@@ -583,10 +728,12 @@ def main():
             rich = urllib.request.Request(arg.in_linea.rstrip('/') + '/data/probes.json', headers={'User-Agent': AGENTE})
             with urllib.request.urlopen(rich, timeout=60) as r:
                 linea = json.loads(r.read().decode('utf-8'))
-            # Le sonde storiche non si ricalcolano ogni giorno: se la copia in linea ne ha perse, si riprendono da quella del
-            # repository (il 10 dicembre 2026 il sito era rimasto con 40 sonde su 89 e Cassini, Apollo 10 e le altre non si trovavano).
+            # Le sonde storiche non si ricalcolano ogni giorno, cambiano solo con una modifica al repository: valgono sempre quelle del repository, anche se
+            # la copia in linea ne ha perse (il 10 dicembre 2026 il sito era rimasto con 40 sonde su 89 e Cassini, Apollo 10 e le altre non si trovavano).
             if isinstance(linea.get('probes'), list) and str(linea.get('generated', '')) > str(doc.get('generated', '')):
                 doc = linea
+                storiche = {s['id'] for s in SONDE if s.get('storica')}
+                doc['probes'] = [locali[q['id']] if isinstance(q, dict) and q.get('id') in storiche and q['id'] in locali else q for q in doc['probes']]
                 presenti = {q.get('id') for q in doc['probes'] if isinstance(q, dict)}
                 doc['probes'] += [q for i, q in locali.items() if i not in presenti]
                 if not arg.prova:
@@ -612,7 +759,12 @@ def main():
                 nuove.append(vecchie[s['id']])
             continue
         try:
-            voce, nota = (orbiter if s['tipo'] == 'fit' else crociera)(s, t0)
+            if s.get('storica') and s['tipo'] == 'kep':      # una missione finita, chiesta con --solo: si rifà tutta, dal primo istante alla fine
+                if not s.get('fine'):
+                    raise RuntimeError('missione finita senza il campo «fine»: non si sa fin dove arrivare')
+                voce, nota = crociera(s, primo_istante(s), fine_missione(s))
+            else:
+                voce, nota = (orbiter if s['tipo'] == 'fit' else crociera)(s, t0)
             nuove.append(con_scheda(voce, s))
             riuscite += 1
             print('%-8s aggiornata: %s' % (s['id'], nota))

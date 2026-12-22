@@ -13,7 +13,8 @@
 11. Dati impossibili: salti fra archi di dati, punti sotto la superficie o troppo veloci (togli_impossibili), su casi sintetici e sui
     file del sito; la regola del salto è la stessa nella pagina (rpSeams).
 12. Fasi attorno al corpo che tiene in orbita la sonda: già in orbita lunare dal primo dato (Clementine), orbita lunare che esce dalla sfera
-    d'influenza (CAPSTONE), orbite attorno alla Terra prima di partire (Mangalyaan, STEREO); poi la stessa regola su tutti i file del sito.
+    d'influenza (CAPSTONE), orbite attorno alla Terra prima di partire (Mangalyaan, STEREO), accensioni e salti dei dati durante l'orbita (Cassini,
+    Mangalyaan); poi la stessa regola su tutti i file del sito, e il modello di data/probes.json attorno allo stesso corpo del percorso.
 """
 import json, math, pathlib, sys
 
@@ -145,6 +146,9 @@ class Finto:
                 r = tuple(r[i] + P[i] for i in range(6))
             righe.append((t,) + tuple(r))
         return 'Sonda finta', righe
+
+    def lista(self, cmd, centro, minuti):
+        return [self.serie(cmd, centro, T.jd_da_minuto(m), T.jd_da_minuto(m), 1)[1][0] for m in minuti]
 
     def copertura(self, cmd):
         return 'Sonda finta', self.jd_p - 20, self.jd_p + 20
@@ -550,7 +554,7 @@ if True:
 print('11. Dati impossibili: salti lasciati aperti, punti isolati, sotto la superficie o troppo veloci tolti; %d file del sito puliti (%d salti fra archi di dati, non uniti nella pagina): ok' % (n_file, n_salti))
 
 # 12. Ogni fase attorno al corpo che tiene in orbita la sonda.
-import random
+import bisect, random
 import aggiorna_pianeti as P
 ADESSO = datetime.datetime(2026, 12, 4, 5, 0, 0)
 MU_L = S.GM['moon']
@@ -570,19 +574,21 @@ class FintoLuna:
         return L if cmd == '301' else tuple(a + b for a, b in zip(self.rel(t), L))
 
     def serie(self, cmd, centro, a, b, passo):
-        tempi = [T.jd_da_minuto(m) for m in range(T.minuto(a), T.minuto(b) + 1, int(passo))]
-        return 'Sonda finta', [(t,) + self.stato(cmd, centro, t) for t in tempi]
+        return 'Sonda finta', self.lista(cmd, centro, range(T.minuto(a), T.minuto(b) + 1, int(passo)))
+
+    def lista(self, cmd, centro, minuti):
+        return [(T.jd_da_minuto(m),) + self.stato(cmd, centro, T.jd_da_minuto(m)) for m in minuti]
 
     def copertura(self, cmd):
         return 'Sonda finta (-99)', self.t_ini, self.t_fin
 
 
-def scarto_peggiore(finto, fase, n=300):
-    """Scarto fra la cubica della fase e il moto esatto in istanti a caso, in unità della tolleranza (1 km o un decimillesimo della distanza)."""
+def scarto_peggiore(finto, fase, istanti=300):
+    """Scarto fra la cubica della fase e il moto esatto, in unità della tolleranza (1 km o un decimillesimo della distanza), agli istanti dati o a caso."""
     caso, righe, peggio = random.Random(12), T.scompatta(fase['dati']), 0.0
-    for _ in range(n):
-        t = caso.uniform(fase['da'], fase['a'])
-        i = max(0, min(len(righe) - 2, sum(1 for r in righe if r[0] <= t) - 1))
+    tempi = [r[0] for r in righe]
+    for t in [caso.uniform(fase['da'], fase['a']) for _ in range(istanti)] if isinstance(istanti, int) else istanti:
+        i = max(0, min(len(righe) - 2, bisect.bisect_right(tempi, t) - 1))
         vero = finto.stato('-99', fase['centro'], t)
         peggio = max(peggio, math.dist(T.hermite(righe[i], righe[i + 1], t)[:3], vero[:3]) / max(1.0, 1e-4 * T.norma(vero[:3])))
     return peggio
@@ -598,13 +604,13 @@ q_l = scarto_peggiore(finta, doc_l['fasi'][0])
 assert q_l < 1.0, q_l
 
 # 12b. orbita lunare molto allungata (3 500 × 71 300 km, come CAPSTONE): a ogni giro esce dalla sfera d'influenza, ma resta legata. Con il raggio di
-#      RAGGIO_CATTURA il file continua attorno alla Luna dalla cattura all'ultimo dato, senza buchi; senza, la cattura sarebbe all'ultimo rientro
+#      FINO_ALLA_FINE la cattura è al primo arrivo; senza, sarebbe all'ultimo rientro. Il file continua attorno alla Luna fino alla fine della missione
 q_n, e_n = 3500.0, (71300.0 - 3500.0) / (71300.0 + 3500.0)
 q_i, e_i = iperbole(q_n, 0.2, MU_L)
-t_c = T.jd_da_minuto(T.minuto(2460120.0))
+t_c = T.jd_da_minuto(T.minuto(T.FINE['CAPSTONE'] - 30))
 finta = FintoLuna(t_c - 12, t_c + 30, lambda t: stato_kepler(q_i, e_i, MU_L, (t - t_c) * 86400) if t < t_c else stato_kepler(q_n, e_n, MU_L, (t - t_c) * 86400))
 _, rel = finta.serie('-99', 'moon', t_c - 12, t_c + 30, 1440)
-assert abs(rel[T.legata_da(rel, 'moon', T.RAGGIO_CATTURA['CAPSTONE'])][0] - t_c) <= 1 < rel[T.legata_da(rel, 'moon')][0] - t_c
+assert abs(rel[T.legata_da(rel, 'moon', T.FINO_ALLA_FINE['CAPSTONE'])][0] - t_c) <= 1 < rel[T.legata_da(rel, 'moon')][0] - t_c
 doc_n, _ = T.elabora(finta, dict(id='CAPSTONE', cmd='-99', nome='Sonda finta', tipo='kep'), ADESSO, {}, log=lambda *a: None)
 assert T.controlla_documento(doc_n) == [], T.controlla_documento(doc_n)
 terra_n, luna_n, vicino_n = doc_n['fasi']
@@ -619,8 +625,54 @@ for resto in (righe_n[2:], [(r[0] - 0.5,) + tuple(r[1:]) for r in righe_n]):
     d['fasi'] = [terra_n, dict(luna_n, da=resto[0][0], a=resto[-1][0], n=len(resto), dati=T.impacchetta(resto)), vicino_n]
     assert any('sovrapposta o fuori dal percorso' in x for x in T.controlla_documento(d)), T.controlla_documento(d)
 
+# 12b-bis. in orbita per anni: un'accensione (50 m/s) fra due minuti interi e, due giorni dopo, un salto di 12 km dove finisce un arco di dati e ne comincia
+#          un altro. La cubica deve stare nella tolleranza a ogni minuto, anche lì accanto, senza riempire il file di punti
+t_acc, t_salto = t0 + 2.3 + 0.5 / 1440, t0 + 4.3 + 0.5 / 1440
+s_acc = stato_kepler(2137.0, 0.55, MU_L, (t_acc - t0) * 86400)
+el_acc = S.elementi(s_acc[:3], [x * (1 + 0.05 / T.norma(s_acc[3:])) for x in s_acc[3:]], MU_L)
+giro_acc = el_acc['M'] / math.sqrt(MU_L / el_acc['a'] ** 3)
 
-# 12c. orbite attorno alla Terra e poi la partenza (Mangalyaan): prima fase attorno alla Terra, seconda attorno al Sole, partenza al momento giusto
+
+def con_accensione(t):
+    if t < t_acc:
+        return stato_kepler(2137.0, 0.55, MU_L, (t - t0) * 86400)
+    s = (t - t_acc) * 86400 + giro_acc
+    r = stato_kepler(el_acc['a'] * (1 - el_acc['e']), el_acc['e'], MU_L, s, el_acc['i'], el_acc['O'], el_acc['w'])
+    return r if t < t_salto else stato_kepler(el_acc['a'] * (1 - el_acc['e']), el_acc['e'], MU_L, s + 12 / T.norma(r[3:]), el_acc['i'], el_acc['O'], el_acc['w'])
+
+
+finta = FintoLuna(t0, t0 + 6, con_accensione)
+fase_a = T.fase_in_orbita(finta, '-99', 'moon', t0, t0 + 6, log=lambda *a: None)
+fase_a = dict(centro='moon', da=fase_a['punti'][0][0], a=fase_a['punti'][-1][0], dati=T.impacchetta(fase_a['punti']), n=len(fase_a['punti']))
+q_a = scarto_peggiore(finta, fase_a, [T.jd_da_minuto(m) for m in range(T.minuto(t0), T.minuto(t0 + 6) + 1)])
+assert q_a < 1.0 and fase_a['n'] < 1.3 * doc_l['fasi'][0]['n'], (q_a, fase_a['n'], doc_l['fasi'][0]['n'])
+# l'elenco di istanti: fitto al pericentro, rado all'apocentro, dal primo all'ultimo minuto
+_, radi = finta.serie('-99', 'moon', t0, t0 + 2, 60)
+istanti = T.istanti_in_orbita(radi, 'moon')
+passi = [(b - a, T.norma(finta.rel(T.jd_da_minuto(a))[:3])) for a, b in zip(istanti, istanti[1:-1])]
+assert istanti[0] == T.minuto(t0) and istanti[-1] == T.minuto(t0 + 2) and istanti == sorted(set(istanti))
+assert max(p for p, r in passi if r < 2300) <= 3 < 10 <= min(p for p, r in passi if r > 7000), passi[:40]
+# la richiesta di un elenco: un file di testo con gli istanti uno per uno; se Horizons ne dà altri, errore
+class Ascolta(T.Orizzonte):
+    def scarica(self, chiave, rich):
+        self.corpo = rich.data.decode('utf-8')
+        chiesti = [float(x.strip("'")) for x in self.corpo.split('TLIST=')[1].split('!$$EOF')[0].split()]
+        righe = ['%.9f, A.D. 2026-Jan-01 00:00:00.0000, 1.0, 2.0, 3.0, 0.1, 0.2, 0.3,' % (jd + self.sposta) for jd in chiesti]
+        return 'API VERSION: 1.2\nAPI SOURCE: NASA/JPL Horizons API\nTarget body name: Sonda finta (-99)  {source: prova}\n$$SOE\n%s\n$$EOE\n' % '\n'.join(righe)
+ascolta = Ascolta()
+ascolta.sposta = 0.0
+minuti = [T.minuto(t0), T.minuto(t0) + 7, T.minuto(t0) + 1500]
+assert [T.minuto(r[0]) for r in ascolta.lista('-99', 'moon', minuti)] == minuti
+assert "COMMAND='-99'" in ascolta.corpo and "CENTER='500@301'" in ascolta.corpo and 'name="format"' in ascolta.corpo and "TLIST_TYPE='JD'" in ascolta.corpo
+ascolta.sposta = 1 / 1440
+try:
+    ascolta.lista('-99', 'moon', minuti)
+    raise SystemExit('doveva accorgersi che gli istanti non sono quelli chiesti')
+except RuntimeError:
+    pass
+
+
+# 12c. orbite attorno alla Terra e poi la partenza (STEREO, Mangalyaan): prima fase attorno alla Terra, seconda attorno al Sole, partenza al momento giusto
 class FintoPartenza(FintoSonda):
     def __init__(self, dopo):
         self.t_via = T.jd_da_minuto(T.minuto(2460320.0))
@@ -639,7 +691,7 @@ class FintoPartenza(FintoSonda):
 
 finta = FintoPartenza(iperbole(6700.0, 3.0, MU_T))
 finta.richieste = 0
-doc_m, _ = T.elabora(finta, dict(id='MOM', cmd='-99', nome='Sonda finta', tipo='kep'), ADESSO, tabelle, log=lambda *a: None)
+doc_m, _ = T.elabora(finta, dict(id='STA', cmd='-99', nome='Sonda finta', tipo='kep'), ADESSO, tabelle, log=lambda *a: None)
 assert T.controlla_documento(doc_m) == [], T.controlla_documento(doc_m)
 terra_m, sole_m = doc_m['fasi']
 assert (terra_m['centro'], sole_m['centro']) == ('earth', 'sun') and terra_m['a'] == sole_m['da'] and 0.5 < sole_m['da'] - finta.t_via < 1.5
@@ -650,7 +702,25 @@ finta = FintoPartenza((6700.0, 0.992))
 finta.richieste = 0
 t_fuga, t_esce = T.partenza_dopo_orbite(finta, '-99', finta.t_via - 20, finta.t_via + 90)
 assert t_fuga is None and T.norma(finta.sonda_terra(t_esce)[:3]) > T.SFERA['earth'] > T.norma(finta.sonda_terra(t_esce - 1 / 24)[:3]), (t_fuga, t_esce)
-print('12a-c. Fasi attorno alla Luna (scarto %.2f e %.2f della tolleranza) e attorno alla Terra prima della partenza, una di seguito all\'altra: ok' % (q_l, q_n))
+# arrivo a un pianeta (Cassini, Galileo, Akatsuki, Mangalyaan): dopo il viaggio attorno al Sole il percorso continua attorno a lui fino alla fine
+finta = FintoSonda()
+T.FINO_ALLA_FINE['PROVA'], T.CATTURA['PROVA'], T.FINE['PROVA'] = None, 'mars', finta.copertura('')[2]
+try:
+    doc_p, _ = T.elabora(finta, dict(id='PROVA', cmd='-99', nome='Sonda finta', tipo='kep'), ADESSO, tabelle, log=lambda *a: None)
+    assert T.controlla_documento(doc_p) == [], T.controlla_documento(doc_p)
+    a_marte = [f for f in doc_p['fasi'] if f['centro'] == 'mars']
+    assert [f['centro'] for f in doc_p['fasi'][:2]] == ['sun', 'mars'] and doc_p['fasi'][0]['a'] == doc_p['fasi'][1]['da'] and doc_p['fasi'][1]['a'] == T.jd_da_minuto(T.minuto(T.FINE['PROVA']))
+    finta.stato = lambda cmd, centro, t: finta.serie(cmd, centro, t, t, 1)[1][0][1:]
+    q_p = scarto_peggiore(finta, doc_p['fasi'][1], [T.jd_da_minuto(m) for m in range(T.minuto(a_marte[0]['da']), T.minuto(a_marte[0]['a']), 11)])
+    assert q_p < 1.0, q_p
+    # lo stesso file, fermato alla cattura o a metà dell'orbita, non vale più
+    for meno in (dict(doc_p, fasi=[doc_p['fasi'][0]] + doc_p['fasi'][2:]), dict(doc_p, fasi=[doc_p['fasi'][0], (lambda f, r: dict(f, a=r[-1][0], n=len(r), dati=T.impacchetta(r)))(
+            doc_p['fasi'][1], T.scompatta(doc_p['fasi'][1]['dati'])[:len(T.scompatta(doc_p['fasi'][1]['dati'])) // 2])] + doc_p['fasi'][2:])):
+        assert T.controlla_documento(meno) == ['percorso di una versione vecchia dello strumento, da rifare'], T.controlla_documento(meno)
+finally:
+    for tabella in (T.FINO_ALLA_FINE, T.CATTURA, T.FINE):
+        del tabella['PROVA']
+print('12a-c. Fasi attorno alla Luna (scarto %.2f e %.2f della tolleranza, %.2f con un\'accensione e un salto) e attorno alla Terra prima della partenza, una di seguito all\'altra: ok' % (q_l, q_n, q_a))
 
 # 12d. I file del sito. Una sonda che fa più di un giro attorno a un pianeta o alla Luna restandogli legata (energia negativa vicino a lui) è in orbita
 #      attorno a lui, e la fase deve avere quel centro. Pianeti da data/pianeti (DE440), Luna dalle formule brevi dell'Astronomical Almanac.
@@ -760,4 +830,23 @@ with tempfile.TemporaryDirectory() as tmp:
         urllib.request.urlopen = orig_open
     assert all(json.loads((pathlib.Path(tmp) / (sigla + '.json')).read_text(encoding='utf-8'))['generato'] < '2099' for sigla in vecchi)
 print('12e. I file di una versione vecchia dello strumento non prendono il posto di quelli giusti: ok')
+
+# 12f. I file pesanti (oltre TRJ_KB) la pagina li carica solo quando la sonda viene scelta, o quando si va al corpo che la tiene: fino ad allora vale il modello
+#      di data/probes.json. Il corpo deve essere lo stesso del percorso, a meno di un giorno dai passaggi dall'uno all'altro, se no la sonda manca
+#      dall'elenco del corpo giusto
+import re
+limite_kb = int(re.search(r'const TRJ_KB=(\d+);', pagina).group(1))
+modelli = {p['id']: p for p in json.loads((SITO / 'data' / 'probes.json').read_text(encoding='utf-8'))['probes']}
+pesanti = [k for k, x in json.loads((cartella / 'indice.json').read_text(encoding='utf-8'))['sonde'].items() if x['kb'] > limite_kb]
+for sigla in pesanti:
+    fine = 0.0
+    for f in json.loads((cartella / (sigla + '.json')).read_text(encoding='utf-8'))['fasi']:
+        if fine and abs(f['da'] - fine) > 1e-6:
+            break                                            # finite le fasi del percorso: restano quelle dei sorvoli e delle catture
+        fine = f['a']
+        tempi = [f['da'] + (f['a'] - f['da']) * (k + 0.5) / 400 for k in range(400)]
+        diversi = [S.testo_data(jd) for jd in tempi if f['da'] + 1 < jd < f['a'] - 1 and S.tratto_per(modelli[sigla]['seg'], jd)['c'] != f['centro']]
+        assert not diversi, '%s: attorno a %s nel percorso, a un altro corpo nel modello di probes.json, %d istanti dal %s' % (sigla, f['centro'], len(diversi), diversi[0])
+assert {'CLEM', 'OUNA', 'CAPSTONE', 'CASSINI', 'AKATSUKI', 'MOM'} <= set(pesanti), pesanti
+print('12f. %d file pesanti: il modello usato finché non sono caricati sta attorno allo stesso corpo: ok' % len(pesanti))
 print('Tutte le prove passate.')
