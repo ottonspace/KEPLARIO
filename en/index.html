@@ -3808,8 +3808,8 @@ function probeOsc(p,jt,segFix,K){ K=K||KO;
   if(p.type==='des'){ const b=BODY[p.c], dt=(jt-p.t0)*86400, a=p.a, e=p.e, n=Math.sqrt(b.gm/(a*a*a)), pp=a*(1-e*e), k=1.5*J2[p.c]*(b.R/pp)*(b.R/pp)*n, si=Math.sin(p.i), ci=Math.cos(p.i);
     K.c=p.c; K.q=a*(1-e); K.e=e; K.i=p.i; K.O=p.Om-k*ci*dt; K.w=p.w+k*(2-2.5*si*si)*dt; K.M=p.M0+(n+k*Math.sqrt(1-e*e)*(1-1.5*si*si))*dt; K.mu=b.gm;
     K.fr=p.c==='earth'?'eqj':p.c==='sun'?ECL_BASIS:b.basis; return K; }
-  if(p.type==='fit'){ const tau=jt-p.t0, w=(p.w[0]+p.w[1]*tau)*D2R, u=(p.u[0]+p.u[1]*tau+p.u[2]*tau*tau)*D2R;
-    K.c=p.c; K.q=p.a*(1-p.e); K.e=p.e; K.i=p.i*D2R; K.O=(p.om[0]+p.om[1]*tau)*D2R; K.w=w; K.M=u-w; K.mu=BODY[p.c].gm; K.fr=BODY[p.c].basis; return K; }
+  if(p.type==='fit'){ const c=p.fc, tau=jt-p.t0, w=(p.w[0]+p.w[1]*tau)*D2R, u=(p.u[0]+p.u[1]*tau+p.u[2]*tau*tau)*D2R;
+    K.c=c; K.q=p.a*(1-p.e); K.e=p.e; K.i=p.i*D2R; K.O=(p.om[0]+p.om[1]*tau)*D2R; K.w=w; K.M=u-w; K.mu=BODY[c].gm; K.fr=BODY[c].basis; return K; }
   let s=segFix; if(!s){ s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; } }
   const k=s.k, a=Math.abs(k[0]/(1-k[1])), mu=BODY[s.c].gm;
   K.c=s.c; K.q=k[0]; K.e=k[1]; K.i=k[2]*D2R; K.O=k[3]*D2R; K.w=k[4]*D2R; K.M=Math.sqrt(mu/(a*a*a))*(jt-k[5])*86400; K.mu=mu; K.fr=null; return K;
@@ -3860,11 +3860,11 @@ function lagrangeHalo(p,jd,out,v){
   return out;
 }
 function currentSeg(p,jd){ if(p.type!=='kep') return null; const jt=jtOf(jd); let s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; } return s; }
-function probeNav(p){ if(p.type!=='des'&&p.type!=='eph'){ if(!probeAlive(p,jtOf(jdOf(simMs)))) return 'sun'; const f=realAt(p,jtOf(jdOf(simMs))); if(f) return f.c; } if(p.type==='L') return 'earth'; if(p.type==='fit'||p.type==='des'||p.type==='eph') return p.c; return currentSeg(p,jdOf(simMs)).c; }
+function probeNav(p){ if(p.type!=='des'&&p.type!=='eph'){ if(!probeAlive(p,jtOf(jdOf(simMs)))) return 'sun'; const f=realAt(p,jtOf(jdOf(simMs))); if(f) return f.c; } if(p.type==='L') return 'earth'; if(p.type==='fit') return p.fc; if(p.type==='des'||p.type==='eph') return p.c; return currentSeg(p,jdOf(simMs)).c; }
 function buildProbes(data){
   /* Probes found automatically (strumenti/scopri_sonde.py) carry their own sheet: [name, operator, launch, line] and, in English, [operator, launch, line]. */
   for(const p of data.probes) if(!PINFO[p.id]&&Array.isArray(p.info)&&p.info.length===4){ const e=LANG==='en'&&Array.isArray(p.info_en)&&p.info_en.length===3?p.info_en:null; PINFO[p.id]=e?[p.info[0],e[0],e[1],e[2]]:p.info.slice(); }
-  probesGen=data.generated; { const g=Date.parse(probesGen+'T00:00:00Z'); if(isFinite(g)) probesFrom=jdOf(g); } baseProbes=data.probes.filter(p=>PINFO[p.id]).map(p=>Object.assign({name:PINFO[p.id][0],upper:PINFO[p.id][0].toUpperCase(),rel:[0,0,0],world:[0,0,0]},p,{c:p.c||'sun'}));
+  probesGen=data.generated; { const g=Date.parse(probesGen+'T00:00:00Z'); if(isFinite(g)) probesFrom=jdOf(g); } baseProbes=data.probes.filter(p=>PINFO[p.id]).map(p=>Object.assign({name:PINFO[p.id][0],upper:PINFO[p.id][0].toUpperCase(),rel:[0,0,0],world:[0,0,0]},p,{c:p.c||'sun',fc:p.c}));   // c: the body it is around at the simulated instant (updateProbes writes it at every step); fc: the body of its orbital model, which never changes
   $('popProbes').innerHTML='<b>Sonde oltre l\'orbita terrestre:</b> '+baseProbes.length+' veicoli, elementi JPL Horizons del '+esc(fmtDate.format(new Date(probesGen+'T00:00:00Z')))+'. Pianeti e lune: effemeridi analitiche (VSOP87).';
   setProbes();
 }

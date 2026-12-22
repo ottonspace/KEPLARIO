@@ -109,6 +109,15 @@ try:
             pg.wait_for_function('i=>(atlante.trj.TRJ.by[i]||{}).st===1', arg=sonda, timeout=60000)       # il file di una sonda pesante si carica quando la si sceglie
             visto = [pg.inner_text('#detail .d-kind span:last-child'), ev('atlante.state().centre')]
             R['%s, %s' % (sonda, giorno)] = visto[0]; assert visto == [atteso, corpo], (sonda, giorno, visto)
+        # una sonda oggi in orbita non tiene il corpo del suo viaggio: si passa da date in cui MRO, THEMIS-B e Juno erano ancora per strada e si torna ad adesso
+        for sonda, giorno, corpo in (('MRO', '2005-09-01', 'sun'), ('ARTP1', '2011-01-15', 'earth'), ('JUNO', '2013-06-01', 'sun')):
+            ev('d=>atlante.setTime(Date.parse(d))', giorno)
+            pg.wait_for_function('([i,c])=>atlante.probes.find(p=>p.id===i).c===c', arg=[sonda, corpo], timeout=60000)
+        ev('atlante.setTime(Date.now())')
+        for sonda, corpo, atteso in (('MRO', 'mars', 'In orbita attorno a Marte'), ('ARTP1', 'moon', 'In orbita attorno alla Luna'), ('JUNO', 'jupiter', 'In orbita attorno a Giove')):
+            ev('i=>atlante.probe(i)', sonda)
+            visto = [pg.inner_text('#detail .d-kind span:last-child'), ev('atlante.state().centre')]
+            R['%s, adesso dopo un giro nel passato' % sonda] = visto[0]; assert visto == [atteso, corpo], (sonda, visto)
         # telefono: nessuno scorrimento orizzontale con la pagina Percorso aperta
         ctx.close()      # la pagina del computer, con la simulazione veloce, toglie la CPU a quella del telefono (disegno software)
         tel = contesto(br, URL, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='it-IT')
