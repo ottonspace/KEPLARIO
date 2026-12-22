@@ -6902,6 +6902,10 @@ function frame(now){
     if(!mqPhone.matches&&!app.classList.contains('intro')){
       const lw=parseFloat(getComputedStyle(app).getPropertyValue('--lw'))||292, rw=app.classList.contains('has-sel')?(parseFloat(getComputedStyle(app).getPropertyValue('--rw'))||352):0;
       tgtOff=(rw-lw)*0.5;
+    } else if(!mqPhone.matches){   // entry page: on narrower windows the satellite moves right just enough to stay clear of the card
+      const c=document.querySelector('.hv-card').getBoundingClientRect(), x=Math.min(c.right-view.getBoundingClientRect().left+0.32*H,W-0.32*H);
+      if(c.width>0) tgtOff=Math.min(0,W/2-x);
+      if(!curOffX) curOffX=tgtOff;   // first frame: already in place
     }
     curOffX+=(tgtOff-curOffX)*(reduceMotion?1:(1-Math.exp(-dt*8.5)));
     if(W>0&&H>0){ if(Math.abs(curOffX)>0.2) camera.setViewOffset(W,H,curOffX,0,W,H); else camera.clearViewOffset(); } }
