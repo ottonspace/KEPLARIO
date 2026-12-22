@@ -43,15 +43,14 @@ button{cursor:pointer}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* top strip */
-.top{grid-column:1/-1;position:relative;z-index:30;display:flex;align-items:stretch;flex-wrap:wrap;border-bottom:1px solid var(--ln2);background:var(--pn);
+.top{grid-column:1/-1;grid-row:1;position:relative;z-index:30;display:flex;align-items:stretch;flex-wrap:wrap;border-bottom:1px solid var(--ln2);background:var(--pn);
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 .top>div{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 0;margin-right:14px;border-right:1px solid var(--ln)}
 .top>div:last-child{border-right:0;margin-right:0;padding-right:0;margin-left:auto}
 .brand-btn{background:none;border:0;padding:2px 4px;margin:-2px -4px;color:inherit;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .brand-btn:hover h1{color:var(--cy)}
 .brand h1{margin:0;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;transition:color .18s ease}
-.top .stamp{font-size:11px;color:var(--tx2);font-weight:400}
-#btnData[aria-expanded="true"] .stamp{color:#000}
+.top .stamp{font-size:11px;color:var(--tx2);font-weight:400} .top .stamp::before{content:'· '}
 .labpop{width:min(320px,calc(100vw - 24px));padding:8px;gap:4px}
 .labpop a{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border:1px solid var(--ln);background:var(--bk);text-decoration:none;color:var(--tx);transition:border-color .16s ease}
 .labpop a:hover,.labpop a:focus-visible{border-color:var(--cy)}
@@ -97,7 +96,7 @@ button{cursor:pointer}
 .results button:last-child,.rows button:last-child{border-bottom:0}
 .results button:hover,.rows button:hover{background:var(--pn2)}
 .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.id{font-family:var(--mono);font-size:10.5px;color:var(--tx3);text-transform:uppercase;white-space:nowrap}
+.id{font-family:var(--mono);font-size:12px;color:var(--tx3);text-transform:uppercase;white-space:nowrap}
 .none{padding:8px;color:var(--tx2)}
 .dot{width:7px;height:7px;flex:none;background:var(--c,var(--tx3))}
 .facts{display:flex;flex-direction:column;gap:2px;margin:7px 0 0}
@@ -262,15 +261,27 @@ a.chip:focus-visible{outline:2px solid var(--mg);outline-offset:1px}
 .badge{color:#000;background:var(--c);padding:1px 6px;font-weight:700}
 .detail h2{margin:4px 0 2px;font-size:19px;font-weight:700;line-height:1.15;color:var(--mg);overflow-wrap:anywhere;text-wrap:balance}
 .ids{margin:0;font-family:var(--mono);font-size:11.5px;color:var(--tx2)}
-.d-actions,.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+/* azioni della scheda: una sola piena (Vicino), le altre come testo; il margine negativo allinea il testo al bordo della colonna */
+.d-actions{display:flex;flex-wrap:wrap;align-items:center;margin:0 -6px}
+.d-actions .sk{padding:8px 6px;font-size:13px}
+.d-actions .sk.pri{margin:0 3px 0 6px;padding:8px 12px}
 .dhead{position:relative;padding-right:40px}
 .dhead .x{position:absolute;right:0;top:0;width:32px;height:30px}
 .tabs.grp{flex-wrap:nowrap;gap:0;border-bottom:1px solid var(--ln2);margin:2px 0 0}
 .gt{flex:1 1 auto;min-width:0;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 4px 7px;color:var(--tx2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gt:hover{color:var(--tx)}
-.gt[aria-selected="true"]{color:var(--cy);border-bottom-color:var(--cy)}
-.tabs.sub{gap:5px;margin-top:-2px} .tabs.sub .gsep{width:1px;align-self:stretch;background:var(--ln2);margin:2px 3px} a.sk{text-decoration:none;display:inline-block} .labl{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:6px} .labl a{display:block;padding:9px 11px;border:1px solid var(--ln);text-decoration:none;color:var(--tx);background:var(--bk)} .labl a:hover,.labl a:focus-visible{border-color:var(--cy)} .labl b{display:block;font-weight:700;font-size:13.5px;color:var(--tx)} .labl a:hover b{color:var(--cy)} .labl span{display:block;color:var(--tx2);font-size:12px;margin-top:2px;line-height:1.4} .lablink{margin:6px 0 2px} .lablink a{color:var(--cy)}
-.tabs.sub .sk{font-family:var(--ui);letter-spacing:0;text-transform:none;font-size:12px;padding:5px 10px}
+.gt[aria-selected="true"]{color:var(--tx);border-bottom-color:var(--cy)}
+.tabs.sub{gap:0 2px;margin:-4px -7px 0} .tabs.sub .gsep{width:1px;align-self:stretch;background:var(--ln2);margin:2px 3px} a.sk{text-decoration:none;display:inline-block} .labl{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:6px} .labl a{display:block;padding:9px 11px;border:1px solid var(--ln);text-decoration:none;color:var(--tx);background:var(--bk)} .labl a:hover,.labl a:focus-visible{border-color:var(--cy)} .labl b{display:block;font-weight:700;font-size:13.5px;color:var(--tx)} .labl a:hover b{color:var(--cy)} .labl span{display:block;color:var(--tx2);font-size:12px;margin-top:2px;line-height:1.4} .lablink{margin:6px 0 2px} .lablink a{color:var(--cy)}
+.tabs.sub .sk{background:none;border-color:transparent;color:var(--tx2);font-size:13px;padding:6px 7px}
+.tabs.sub .sk:hover{color:var(--tx)}
+.tabs.sub .sk[aria-selected="true"]{background:none;border-color:transparent;color:var(--tx);font-weight:700}
+/* i due numeri che si guardano per primi: quota e velocità */
+.kf{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 2px;padding:0 0 10px;border-bottom:1px solid var(--ln)}
+.kf>div{flex:1 1 auto;min-width:0}
+.kf dt{color:var(--tx2);font-size:12px}
+.kf dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:26px;line-height:1.2;color:var(--gr);white-space:nowrap}
+.kf dd u{text-decoration:none;font-size:13px;color:var(--tx3);margin-left:5px}
 .grab{display:none}
 .cks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
 .ck{display:inline-flex;align-items:center;gap:5px;color:var(--tx2);font-size:12.5px;cursor:pointer}
@@ -332,13 +343,13 @@ table.tb th:first-child,table.tb td:first-child{text-align:left}
 .ctip i{width:12px;height:2px;flex:none}
 .ctip span{font-family:var(--mono);color:var(--tx);min-width:66px;text-align:right}
 .ctip em{font-style:normal;color:var(--tx2)}
-.inset{position:absolute;right:calc(var(--padR,0px) + 10px);bottom:10px;width:240px;height:240px;border:1px solid var(--ln2);pointer-events:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);transition:right .38s cubic-bezier(.22,1,.36,1),opacity .36s cubic-bezier(.22,1,.36,1),transform .36s cubic-bezier(.22,1,.36,1)}
+.inset{position:absolute;right:calc(var(--padR,0px) + 10px);bottom:10px;width:240px;height:240px;border:1px solid var(--ln2);pointer-events:none;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);transition:right .38s cubic-bezier(.22,1,.36,1),opacity .36s cubic-bezier(.22,1,.36,1),transform .36s cubic-bezier(.22,1,.36,1)}
 .inset.off{opacity:0;transform:translateY(-6px);pointer-events:none}
 .inset span{position:absolute;left:6px;right:6px;text-shadow:0 0 3px #000}
 .inset .it{top:3px;left:4px;right:auto;padding:1px 5px;background:rgba(8,10,13,.72)}
 .inset .il{bottom:4px;display:flex;gap:8px;flex-wrap:wrap}
 .inset b{font-weight:400}
-.map2{position:absolute;left:calc(var(--padL,0px) + 10px);bottom:44px;width:360px;height:180px;border:1px solid var(--ln2);background:#000;pointer-events:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);transition:left .38s cubic-bezier(.22,1,.36,1),opacity .34s ease}
+.map2{position:absolute;left:calc(var(--padL,0px) + 10px);bottom:44px;width:360px;height:180px;border:1px solid var(--ln2);background:#000;pointer-events:none;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);transition:left .38s cubic-bezier(.22,1,.36,1),opacity .34s ease}
 .map2 canvas{position:absolute;inset:0;width:100%;height:100%}
 .map2 span{position:absolute;left:6px;right:6px;text-shadow:0 0 3px #000,0 0 2px #000}
 .map2 .it{top:4px}
@@ -382,7 +393,7 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 .lit.dark::before{background:transparent;box-shadow:inset 0 0 0 1px var(--tx3)}
 
 /* bottom strip */
-.bottom{grid-column:1/-1;border-top:1px solid var(--ln2);background:var(--pn);display:flex;align-items:center;gap:10px;min-width:0;
+.bottom{grid-column:1/-1;grid-row:3;border-top:1px solid var(--ln2);background:var(--pn);display:flex;align-items:center;gap:10px;min-width:0;
   padding:6px max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px))}
 .bottom .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);white-space:nowrap}
 .nav{display:flex;gap:4px;overflow-x:auto;min-width:0;padding-bottom:1px;scrollbar-width:none}
@@ -392,18 +403,31 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 @media (max-width:860px){
   .app,.app.has-sel{--padL:0px;--padR:0px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
   .top{padding-left:max(10px, env(safe-area-inset-left, 0px));padding-right:max(10px, env(safe-area-inset-right, 0px))}
-  .top>div{padding:4px 6px 4px 0;margin-right:6px}
+  .top>div{padding:0;margin:0;border-right:0;min-height:44px}
   .clock .d,.clock .z,.top>.modewrap{display:none}
-  .top>.brand{order:0;padding-right:6px;margin-right:6px}
-  .top .brand h1{font-size:13px}
-  .top>.clockwrap{order:0;border-right:0;padding-right:4px;margin-right:4px}
-  .clock .t{font-size:13.5px}
-  .top>.datawrap{order:1;margin-left:auto;padding-right:0;margin-right:0;border-right:0;flex-wrap:nowrap;justify-content:flex-end;gap:4px}
-  .top>.datawrap>.sk{padding:5px 6px;font-size:11.5px;white-space:nowrap}
-  .top>.ctl{order:2;flex-basis:100%;margin:0;padding:4px 0 5px;border-right:0;border-top:1px solid var(--ln);justify-content:space-between}
+  /* prima riga: nome e menu; seconda riga: ora e comandi del tempo */
+  .top>.brand{order:0}
+  .top>.datawrap{order:1;flex:1 0 calc(100% - 110px);flex-wrap:nowrap;justify-content:flex-end;gap:0}
+  .top>.datawrap>.sk{padding:0 7px;font-size:13px;white-space:nowrap}
+  .top>.datawrap>.sk:last-of-type{margin-right:-7px}
+  .top>.clockwrap{order:2;border-top:1px solid var(--ln)}
+  .top>.ctl{order:3;flex:1 1 0;border-top:1px solid var(--ln);justify-content:flex-end;gap:2px}
+  .clock{margin-left:-4px}
+  .clock .t{font-size:15px}
+  .top .sk.icon{background:none;border-color:transparent}
   .speed{min-width:44px}
+  #btnNow{margin-right:-8px}
+  /* tutto quello che si tocca è alto almeno 44 px */
+  .sk,.chip,.gt,.search,.brand-btn,.clock,.rows button,.results button,.pop input:not([type=file]),.rg-i,.detail .ck,.detail select,.detail input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]){min-height:44px}
+  .rg-i{align-items:center}
+  a.sk,a.chip{display:inline-flex;align-items:center}
+  .brand-btn,.clock{align-items:center}
   .sk{padding:6px 8px}
-  .sk.icon{width:34px;height:30px}
+  .sk.icon,.dhead .x{width:44px;height:44px}
+  .checks{gap:0;margin-top:2px}
+  .checks label{min-height:44px}
+  .checks input{width:18px;height:18px}
+  .fold>.hd[data-fold]{min-height:44px}
   /* search floats on the 3D view; the list opens over it */
   .left{position:absolute;z-index:26;left:0;right:0;top:var(--toph,48px);grid-row:auto;border:0;background:none;overflow:visible;max-height:none;pointer-events:none;
     padding:8px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px))}
@@ -419,7 +443,9 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
   #btnFilters{display:block}
   .left.open #btnSee{display:block}
   .view{grid-column:1;grid-row:2;margin-bottom:var(--cover,0px)}
-  .bottom{grid-row:3;padding-top:5px;padding-bottom:5px}
+  .app.intro .view{margin-bottom:calc(var(--cover,0px) + var(--both,0px))}   /* all'ingresso il satellite resta in mezzo allo spazio sopra il riquadro di benvenuto */
+  .hv-top{padding-top:4px;padding-bottom:4px;min-height:52px}
+  .bottom{padding-top:0;padding-bottom:0}
   /* the object's pane and the tools are a sheet over the view, at three heights */
   .detail{position:absolute;z-index:24;left:0;right:0;bottom:var(--both,46px);height:var(--sh,170px);grid-row:auto;grid-column:1;border-left:0;border-top:1px solid var(--ln2);
     padding:0 max(14px, env(safe-area-inset-right, 0px)) 16px max(14px, env(safe-area-inset-left, 0px));overscroll-behavior:contain;box-shadow:0 -10px 28px rgba(0,0,0,.65);transition:height .22s ease}
@@ -430,16 +456,17 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
   .dhead{touch-action:none}
   .detail h2{font-size:17px}
   .gt{font-size:13px;padding:9px 4px 8px}
-  .tabs.sub .sk{font-size:13px;padding:6px 11px}
+  .tabs.sub{margin-top:-8px}
+  .kf{margin-top:-6px}
   input,select,textarea,.search{font-size:16px!important}
   .form{grid-template-columns:minmax(0,1fr) 110px}
   .rsz,.bottom .lbl,.hint,.stamp,.inset .il{display:none}
   .inset{width:104px;height:104px;right:8px;bottom:8px}
-  .inset .it{max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;padding:1px 4px}
+  .inset .it{max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;padding:1px 4px}
   .app.sheet-full .inset{display:none}
   .map2{width:220px;height:110px;bottom:38px}
 }
-@media (max-width:440px){.top>.brand{padding-right:5px;margin-right:4px}.top .brand h1{font-size:12.5px}.top>.clockwrap{padding-right:2px;margin-right:2px}.clock .t{font-size:11.5px}.top>.datawrap{gap:3px}.top>.datawrap>.sk{padding:4px 5px;font-size:11px}}
+@media (max-width:374px){.top>.ctl{gap:0}.speed{min-width:32px}#btnNow{padding:0 6px;margin-right:-6px}.top>.datawrap>.sk{padding:0 5px;font-size:12px}.top>.datawrap>.sk:last-of-type{margin-right:-5px}}
 
 /* allineamento con il laboratorio: niente maiuscole forzate né spaziatura larga, numeri con virgola leggibile */
 .sk,.hd,.brand h1,.clock .d,.mode,.stamp,.id,.tag,.blab,.plab,.elab,.tip small,.loading .lcard,.tour .tn,.drop,.d-kind,.tq .h,.inset,.map2,.bottom .lbl{text-transform:none;letter-spacing:0}
@@ -448,6 +475,13 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 .brand h1{font-family:var(--ui);font-size:15px;letter-spacing:0} .mode,.stamp{font-family:var(--ui);font-size:12px}
 .tag,.blab,.plab,.elab{font-family:var(--ui);font-size:11.5px} .tle{font-family:var(--fixed)}
 .detail h2{color:var(--tx)} .tag{color:var(--vi)}
+/* barre e scheda: comandi come testo. Pieno di ciano solo il pulsante principale; quello attivo ha la riga ciano sotto, come le schede */
+.datawrap>.sk,#btnNow,.nav .sk,.d-actions .sk{background:none;border-color:transparent}
+.nav .sk{color:var(--tx2)}
+.datawrap>.sk:hover,#btnNow:hover,.nav .sk:hover,.d-actions .sk:hover{border-color:transparent;background:var(--pn2);color:var(--tx)}
+.datawrap>.sk[aria-pressed="true"],.datawrap>.sk[aria-expanded="true"],.nav .sk[aria-pressed="true"],.d-actions .sk[aria-pressed="true"]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
+.d-actions .sk.pri,.d-actions .sk.pri:hover{background:var(--cy);border-color:var(--cy);color:#00141a;font-weight:700}
+.d-actions .sk.pri:hover{background:#62e0f7;border-color:#62e0f7}
 :root{--vi:#a995ff}
 </style>
 
@@ -484,7 +518,7 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
       <button class="sk" id="btnInstall" title="Installa Keplario come applicazione su questo dispositivo" hidden>Installa</button>
       <button class="sk" id="btnTools" aria-expanded="false" aria-controls="labPop" title="Apri i sei laboratori di calcolo">Laboratorio</button>
       <button class="sk" id="btnMis" aria-controls="tools" aria-pressed="false" title="Progetta e gestisci le tue missioni nel 3D">Missioni</button>
-      <button class="sk" id="btnData" aria-expanded="false" aria-controls="pop" title="Dati, sorgenti e caricamento TLE o CCSDS">Dati · <span class="stamp" id="stamp" title="Data degli elementi orbitali (TLE) in uso">TLE —</span></button>
+      <button class="sk" id="btnData" aria-expanded="false" aria-controls="pop" title="Dati, sorgenti e caricamento TLE o CCSDS">Dati <span class="stamp" id="stamp" title="Data degli elementi orbitali (TLE) in uso">TLE —</span></button>
       <button class="sk" id="btnLang" title="English / italiano">EN</button>
       <div class="pop labpop" id="labPop" hidden></div>
       <div class="pop" id="pop" hidden>
@@ -4630,7 +4664,7 @@ function renderDetail(){
   if(pre){ const ok=['percorso','scheda','dati']; tabs.splice(0,tabs.length,...tabs.filter(t=>ok.includes(t[0]))); if(!ok.includes(tab)) tab='scheda'; }
   let body='';
   if(tab==='stato'){
-    body='<dl class="kv">'+(isSat?row('Quota','','sAlt','km')+row('Latitudine','','sLat','')+row('Longitudine','','sLon',''):row('Quota <span id="sCn"></span>','','sAlt','km'))+row('Velocità','|v|','sV','km/s')+row('Raggio','|r|','sR','km')+row('Angolo di volo','γ','sFpa','°')+
+    body='<dl class="kf"><div>'+row(isSat?'Quota':'Quota <span id="sCn"></span>','','sAlt','km')+'</div><div>'+row('Velocità','','sV','km/s')+'</div></dl><dl class="kv">'+(isSat?row('Latitudine','','sLat','')+row('Longitudine','','sLon',''):'')+row('Raggio','|r|','sR','km')+row('Angolo di volo','γ','sFpa','°')+
       (isSat?'<dt>Illuminazione</dt><dd><span class="lit" id="sSun">—</span></dd>':'')+row('Distanza dalla Terra','','sDE','')+row('Distanza dal Sole','','sDS','')+'</dl>'+
       '<div class="vec"><span class="rl" id="sFrame">Terna</span><span class="h">x</span><span class="h">y</span><span class="h">z</span><span class="rl">r, km</span><span id="rx"></span><span id="ry"></span><span id="rz"></span><span class="rl">v, km/s</span><span id="vx"></span><span id="vy"></span><span id="vz"></span></div>'+
       '<p class="note" id="sNote"></p>';
@@ -4664,7 +4698,7 @@ function renderDetail(){
   if(!gNow[2].some(t=>t[0]===tab)) tab=gNow[2][0][0]; TLAST[gNow[0]]=tab;
   const nav='<div class="tabs grp" role="tablist" aria-label="Sezioni">'+grps.map(g=>'<button class="gt" role="tab" data-g="'+g[0]+'" aria-selected="'+(g===gNow)+'">'+(g[2].length===1?g[2][0][1]:g[1])+'</button>').join('')+'</div>'+
     (gNow[2].length>1?'<div class="tabs sub" role="tablist" aria-label="Pagine della sezione">'+gNow[2].map(t=>'<button class="sk" role="tab" data-t="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>':'');
-  $('detail').innerHTML='<div class="grab" aria-hidden="true"><i></i></div><div class="dhead">'+head+'<button class="sk icon x" id="btnClose" aria-label="Chiudi" title="Chiudi"><svg viewBox="0 0 16 16"><path d="M3.4 2 8 6.6 12.6 2 14 3.4 9.4 8 14 12.6 12.6 14 8 9.4 3.4 14 2 12.6 6.6 8 2 3.4z"/></svg></button></div><div class="d-actions"><button class="sk" id="btnFollow" aria-pressed="'+follow+'">Segui</button><button class="sk" id="btnBody">Vista '+esc(BODY[centre].name)+'</button><button class="sk" id="btnNear" title="Avvicina la camera al veicolo fino a vederne la forma">Vicino</button>'+((sel.t==='sat'||(sel.p.type!=='L'&&labQuery().includes('orb=')))?'<a class="sk" id="btnLab" href="orbite.html'+labQuery()+'" title="Apri il laboratorio con i parametri di questo oggetto">Laboratorio</a>':'')+'<button class="sk" id="btnLink" title="Mette nell\'indirizzo della pagina l\'oggetto, l\'istante simulato, la scheda e i filtri">Link</button>'+'</div>'+nav+'<div class="blk">'+body+'</div>';
+  $('detail').innerHTML='<div class="grab" aria-hidden="true"><i></i></div><div class="dhead">'+head+'<button class="sk icon x" id="btnClose" aria-label="Chiudi" title="Chiudi"><svg viewBox="0 0 16 16"><path d="M3.4 2 8 6.6 12.6 2 14 3.4 9.4 8 14 12.6 12.6 14 8 9.4 3.4 14 2 12.6 6.6 8 2 3.4z"/></svg></button></div><div class="d-actions"><button class="sk pri" id="btnNear" title="Avvicina la camera al veicolo fino a vederne la forma">Vicino</button><button class="sk" id="btnFollow" aria-pressed="'+follow+'">Segui</button><button class="sk" id="btnBody">Vista '+esc(BODY[centre].name)+'</button>'+((sel.t==='sat'||(sel.p.type!=='L'&&labQuery().includes('orb=')))?'<a class="sk" id="btnLab" href="orbite.html'+labQuery()+'" title="Apri il laboratorio con i parametri di questo oggetto">Laboratorio</a>':'')+'<button class="sk" id="btnLink" title="Mette nell\'indirizzo della pagina l\'oggetto, l\'istante simulato, la scheda e i filtri">Link</button>'+'</div>'+nav+'<div class="blk">'+body+'</div>';
   $('btnFollow').onclick=()=>setFollow(!follow);
   $('btnBody').onclick=()=>{ setFollow(false); bodyView(); };
   $('btnNear').onclick=closeUp;
@@ -5152,7 +5186,7 @@ function buildScMesh(sc){
     }
   }
   nearG.traverse(n=>{ if(n.isMesh){ n.castShadow=true; n.receiveShadow=true; } });
-  scMeshKey=meshKey(); const cap=$('inset').querySelector('.it'), t='Assetto del veicolo'+(scReal?' · modello NASA':e&&e.st===0?' · carico il modello':''); if(cap.textContent!==t) cap.textContent=t;
+  scMeshKey=meshKey(); const cap=$('inset').querySelector('.it'), t=mqPhone.matches?'Assetto':'Assetto del veicolo'+(scReal?' · modello NASA':e&&e.st===0?' · carico il modello':''); if(cap.textContent!==t) cap.textContent=t;
 }
 function syncScMesh(sc){ const r=realShape(sel); if(r) loadShape(r[1]); if(scMeshKey!==meshKey()) buildScMesh(sc); }
 const vS=V3(), mS=new THREE.Matrix4(), bX=V3(), bY=V3(), bZ=V3();

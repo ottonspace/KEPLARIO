@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Prova del sito autonomo in un browser reale: caricamento senza CDN, service worker, apertura senza rete, installabilità.
 Esce con errore se la pagina chiede file esterni (oltre a CelesTrak, che è facoltativo), se un file del sito manca, se c'è un
-errore JavaScript, se senza rete manca qualcosa che serviva o se la pagina scorre di lato sul computer o sul telefono."""
+errore JavaScript, se senza rete manca qualcosa che serviva o se la pagina scorre di lato sul computer o sul telefono.
+Controlla anche che all'ingresso la vista 3D arrivi in fondo alla finestra e che sul telefono i comandi siano alti almeno 44 px."""
 import json, sys, time, pathlib
 from playwright.sync_api import sync_playwright
 from comune import ARGOMENTI_CHROMIUM, PRONTO, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, osserva
@@ -11,6 +12,9 @@ OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True
 PORT, srv = avvia_server(SITO, 8765)
 URL = f'http://localhost:{PORT}/'
 esito = {}
+# comandi visibili più bassi di 44 px (mezzo pixel di tolleranza): barre, ricerca e scheda dell'oggetto scelto
+BASSI = '''[...document.querySelectorAll('.top button,.top a,.searchrow input,.searchrow button,.bottom button,#detail button,#detail a.sk')]
+  .filter(e=>e.offsetWidth>0&&!e.closest('[hidden],.pop')).map(e=>[(e.id||e.textContent).trim(),e.getBoundingClientRect().height]).filter(x=>x[1]<43.5)'''
 try:
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=ARGOMENTI_CHROMIUM)
@@ -73,12 +77,21 @@ try:
         p2 = osserva(tel.new_page(), URL, problemi); apri(p2, URL, attesa_sonde=False); time.sleep(3)
         p2.screenshot(path=str(OUT / '5-telefono.png'))
         esito['telefono_scorrimento'] = p2.evaluate('[document.documentElement.scrollWidth,innerWidth]')
+        p2.evaluate('atlante.select(25544)'); p2.wait_for_selector('#btnNear')
+        esito['telefono_comandi_bassi'] = p2.evaluate(BASSI)
+        p2.screenshot(path=str(OUT / '6-telefono-iss.png'))
+        # pagina d'ingresso da computer: la vista 3D riempie la finestra fino in fondo
+        ing = contesto(br, URL, esterni, viewport={'width': 1440, 'height': 900}, locale='it-IT')
+        p3 = osserva(ing.new_page(), URL, problemi); p3.goto(URL); p3.wait_for_function(PRONTO, timeout=TEMPO_MAX_MS)
+        esito['ingresso_vista'] = p3.evaluate('[document.getElementById("app").classList.contains("intro"),document.getElementById("gl").getBoundingClientRect().bottom,innerHeight]')
         esito['richieste_esterne'] = sorted(set(esterni))
         br.close()
     assert not esito['richieste_esterne'], ('la pagina chiede file a siti esterni', esito['richieste_esterne'])
     assert not esito['nascosti_visibili'], ('elementi [hidden] visibili', esito['nascosti_visibili'])
     assert esito['scorrimento'][0] <= esito['scorrimento'][1] and esito['telefono_scorrimento'][0] <= esito['telefono_scorrimento'][1], \
         ('la pagina scorre di lato', esito['scorrimento'], esito['telefono_scorrimento'])
+    assert esito['ingresso_vista'][0] and abs(esito['ingresso_vista'][1] - esito['ingresso_vista'][2]) < 1, ('all\'ingresso la vista non arriva in fondo', esito['ingresso_vista'])
+    assert not esito['telefono_comandi_bassi'], ('comandi troppo piccoli sul telefono', esito['telefono_comandi_bassi'])
 finally:
     ferma_server(srv)
 fine(esito, problemi)

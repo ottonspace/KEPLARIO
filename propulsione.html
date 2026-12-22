@@ -200,6 +200,16 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
   .kb-jmp:hover,.kb-jmp:focus-visible{border-color:var(--cy);outline:2px solid var(--cy);outline-offset:2px}
 }
 
+/* sul telefono tutto quello che si tocca è alto almeno 44 px, come nel Cielo */
+@media (max-width:760px){
+  .btn,.btn.sm,.kb-jmp,main details:not([hidden])>summary:not([hidden]),main select:not([multiple]),main input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]){min-height:44px}
+  .btn.sm{min-width:44px}
+  .btn.icon{width:44px}
+  .kb-home,.kb-sky,.kb-nav a,.sat li{display:flex;align-items:center;min-height:44px}
+  .kb-home,.kb-sky{padding-top:0;padding-bottom:0}
+  .ck{min-height:44px;margin:0}
+  .seg button{min-height:44px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <style>
