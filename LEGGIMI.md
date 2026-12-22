@@ -78,6 +78,7 @@ Il sito pubblicato (o `localhost`) si installa come un'app, con la sua icona e l
 - **Android, Chrome:** pulsante **Installa**, oppure menu ⋮ → «Aggiungi a schermata Home».
 - **iPhone e iPad, Safari:** Condividi → «Aggiungi alla schermata Home». L'aspetto della striscia con l'ora e la batteria iOS lo legge
   solo in questo momento: se l'icona è di prima del 22 dicembre 2026 e la barra in alto si vede sfocata, toglila e aggiungila di nuovo.
+  Le missioni salvate nell'app stanno con quell'icona: prima di toglierla segnatene i dati.
 - **Mac, Safari:** File → «Aggiungi al Dock».
 
 Dopo la prima apertura l'app parte anche senza rete, con gli ultimi dati scaricati. Le missioni
@@ -324,7 +325,8 @@ falliscono anche quando la pagina ha un errore JavaScript, quando un file del si
 Il flusso **Prova su iPhone** (`.github/workflows/iphone.yml`, da avviare a mano nella scheda Actions, circa venti minuti; parte da solo
 sulle richieste che cambiano la prova) installa il sito sulla schermata Home di un iPhone simulato, lo tocca come una persona e controlla
 che riempia lo schermo e che ogni tocco arrivi al comando giusto: serve perché l'app installata su iOS si comporta in modo diverso da
-Safari e da Chromium. Il registro del flusso contiene le schermate.
+Safari e da Chromium. Il registro del flusso contiene le schermate. Usa iOS 26.5: con iOS 27.2 le macchine di GitHub, a dicembre 2026,
+si bloccano prima di finire.
 Anche il flusso di pubblicazione esegue `prova_motore.js`: se una prova non passa, il sito non viene
 ripubblicato e resta in linea l'ultima versione verificata. I risultati dei confronti sono in `VALIDAZIONE.md`.
 

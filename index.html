@@ -290,6 +290,7 @@ a.chip:focus-visible{outline:2px solid var(--mg);outline-offset:1px}
   .hv-card{padding:14px 14px 12px;gap:11px}
   .hv-labs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media (max-width:860px){.app[data-lato=""] .hv-dock{background:#000}}   /* telefono: la vista continua un poco dietro al riquadro (aboutFit); ai suoi lati finisce dove comincia lui, non più in basso */
 @media (max-width:720px) and (max-height:760px){.hv-labs span{display:none}.hv-labs a{min-height:44px;justify-content:center}}   /* schermi bassi (telefono piccolo, o Safari con le sue barre): solo i nomi, così il satellite si vede */
 @media (max-height:480px){.hv-lead,.hv-labs span{display:none}.hv-labs a{min-height:44px;justify-content:center}.hv-card{padding:12px 14px;gap:10px}}   /* telefono di traverso: il riquadro sta tutto a sinistra e il satellite a destra */
 .fold>.hd[data-fold]{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
@@ -460,7 +461,8 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 .lit.dark::before{background:transparent;box-shadow:inset 0 0 0 1px var(--tx3)}
 
 /* bottom strip */
-.bottom{grid-column:1/-1;grid-row:3;border-top:1px solid var(--ln2);background:var(--pn);display:flex;align-items:center;gap:10px;min-width:0;
+/* su iPhone la barra continua fino al bordo dello schermo, dietro alla linea per tornare alla Home: senza, sotto resta una striscia nera */
+.bottom{grid-column:1/-1;grid-row:3;border-top:1px solid var(--ln2);background:var(--pn);box-shadow:0 env(safe-area-inset-bottom,0px) 0 var(--pn);display:flex;align-items:center;gap:10px;min-width:0;
   padding:6px max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px))}
 .bottom .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);white-space:nowrap}
 .nav{display:flex;gap:4px;overflow-x:auto;min-width:0;padding-bottom:1px;scrollbar-width:none}
@@ -543,7 +545,9 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 /* barre e scheda: comandi come testo; quello attivo ha la riga ciano sotto, come le schede */
 .datawrap>.sk,#btnNow,.nav .sk,.d-actions .sk{background:none;border-color:transparent}
 .nav .sk{color:var(--tx2)}
-@media (hover:hover){.datawrap>.sk:hover,#btnNow:hover,.nav .sk:hover,.d-actions .sk:hover{border-color:transparent;background:var(--pn2);color:var(--tx)}.vis .sk+.sk:hover{border-left-color:var(--ln)}}
+@media (hover:hover){.datawrap>.sk:hover,#btnNow:hover,.nav .sk:hover,.d-actions .sk:hover{border-color:transparent;background:var(--pn2);color:var(--tx)}.vis .sk+.sk:hover{border-left-color:var(--ln)}
+/* la vista scelta si vede accesa anche finché il mouse resta sopra al tasto: il suo fondo sta dietro, e quello del passaggio lo coprirebbe */
+.vis .sk[aria-pressed="true"]:hover{background:none}}
 .vis .sk+.sk{border-left-color:var(--ln)}
 .datawrap>.sk[aria-pressed="true"],.datawrap>.sk[aria-expanded="true"]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
 /* dove se ne sceglie uno fra tanti (viste, sezioni, pagine, pianeti) il segno della scelta è un pezzo a parte, che scorre dal vecchio al nuovo */
@@ -5291,13 +5295,15 @@ const vS=V3(), mS=new THREE.Matrix4(), bX=V3(), bY=V3(), bZ=V3();
 const toS=(x,y,z,o)=>o.set(x,z,-y);           // equator-of-date components to scene axes
 function scAttitude(){ const A=att.A; toS(A[0],A[1],A[2],bX); toS(A[3],A[4],A[5],bY); toS(A[6],A[7],A[8],bZ); mS.makeBasis(bX,bY,bZ); scG.quaternion.setFromRotationMatrix(mS); nearG.quaternion.copy(scG.quaternion);
   if(scJoints.length){ mulA(A,env.sun,jS); const al=Math.atan2(jS[1],jS[0]), ga=-Math.asin(Math.max(-1,Math.min(1,jS[2]))); for(const j of scJoints){ if(j.z) j.n.rotation.z=al; else j.n.rotation.y=ga; } } }
+// The close view fades the vehicle in and out with its size on the screen; the attitude box draws the same model with the same materials and
+// always shows it whole. Each of the two sets the opacity right before drawing, otherwise the box stays empty once the camera has flown away.
+function fadeModel(alpha){ nearG.traverse(n=>{ const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[]; for(const m of ms){ if(m.userData._op===undefined){ m.userData._op=m.opacity; m.userData._tr=m.transparent; }
+    if(alpha<0.999){ m.transparent=true; m.opacity=m.userData._op*alpha; } else { m.transparent=m.userData._tr; m.opacity=m.userData._op; } } }); }
 function renderNear(dt){
   nearOn=false; nearPx=0; if(!sel||!att.ready||selPre()) return; syncScMesh(scModel(sel));
   vS.copy(camera.position).sub(selPos); const dm=vS.length()*1e6, px=scSize/dm*view.clientHeight/(2*Math.tan(camera.fov*D2R/2)); nearPx=px; if(!(px>2.5)) return;
   glbFade=reduceMotion?1:Math.min(1,glbFade+(dt||0.016)/0.34);
-  const alpha=smoothS(2.5,16,px)*glbFade;
-  nearG.traverse(n=>{ const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[]; for(const m of ms){ if(m.userData._op===undefined){ m.userData._op=m.opacity; m.userData._tr=m.transparent; }
-    if(alpha<0.999){ m.transparent=true; m.opacity=m.userData._op*alpha; } else { m.transparent=m.userData._tr; m.opacity=m.userData._op; } } });
+  const alpha=smoothS(2.5,16,px)*glbFade; fadeModel(alpha);
   scAttitude(); nearCam.fov=camera.fov; nearCam.aspect=camera.aspect; nearCam.position.copy(vS).multiplyScalar(1e6); nearCam.quaternion.copy(camera.quaternion);
   nearCam.near=Math.max(0.02,dm-scSize*2); nearCam.far=dm+scSize*2;
   if(Math.abs(curOffX)>0.2) nearCam.setViewOffset(view.clientWidth,view.clientHeight,curOffX,0,view.clientWidth,view.clientHeight); else nearCam.clearViewOffset();
@@ -5323,7 +5329,7 @@ function renderInset(){
   const box=$('inset'), hide=!sel||!att.ready||selPre()||!$('chkInset').checked||nearOn||app.classList.contains('intro');
   box.hidden=false; box.classList.toggle('off',hide);
   if(hide) return;
-  updateInset();
+  updateInset(); fadeModel(1);
   const s=box.clientWidth, padR=(!mqPhone.matches&&app.classList.contains('has-sel'))?(parseFloat(getComputedStyle(app).getPropertyValue('--rw'))||352):0;
   const x=view.clientWidth-padR-s-10, y=10;
   renderer.autoClear=false; renderer.setScissorTest(true); renderer.setViewport(x,y,s,s); renderer.setScissor(x,y,s,s); renderer.clear(true,true,true); renderer.render(insetScene,insetCam);
