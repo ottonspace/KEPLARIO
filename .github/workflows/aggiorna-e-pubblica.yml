@@ -54,10 +54,11 @@ jobs:
 
       # Al più 20 minuti (lo strumento smette di chiedere a Horizons dopo 16 e salva ogni sonda finita, le nuove per prime): se Horizons è lento o le sonde da rifare sono tante, il sito si pubblica lo stesso con le traiettorie di prima
       # (il 10 dicembre 2026 questo passo è rimasto fermo oltre un'ora e ha bloccato ogni pubblicazione successiva).
+      # Questo succede al giro di ogni giorno e a mano. Quando invece cambia il sito restano le traiettorie già in linea, e la modifica si vede in pochi minuti.
       - name: Aggiorna le traiettorie reali delle sonde (JPL Horizons)
         timeout-minutes: 20
         continue-on-error: true
-        run: python3 -u strumenti/aggiorna_traiettorie.py --minuti 16 --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Traiettorie delle sonde non aggiornate, restano i dati di prima"
+        run: python3 -u strumenti/aggiorna_traiettorie.py ${{ github.event_name == 'push' && '--solo-ripresa' || '--minuti 16' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Traiettorie delle sonde non aggiornate, restano i dati di prima"
 
       - name: Aggiorna l'attività solare e geomagnetica (F10.7 e Ap da CelesTrak, per l'atmosfera NRLMSISE-00)
         run: python3 strumenti/aggiorna_meteo_spaziale.py || echo "::warning::Indici di attività solare non aggiornati, restano quelli di prima"

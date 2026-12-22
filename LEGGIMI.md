@@ -92,7 +92,7 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Data e sito reali dei lanci | `data/lanci.json` | catalogo SATCAT di CelesTrak | `strumenti/aggiorna_tle.py`, ogni giorno |
 | Tipo di missione dei satelliti | `data/missioni.json` | gruppi GP di CelesTrak, più i nomi delle costellazioni | `strumenti/aggiorna_missioni.py`, ogni giorno |
 | Sonde oltre l'orbita terrestre | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno |
-| Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni |
+| Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni, al giro di ogni giorno, finché la missione è in corso; quando cambia solo il sito restano i file già in linea |
 | Orientamento della Terra (UT1 − UTC, polo) | `data/eop.json` | IERS: serie C04 (Osservatorio di Parigi) e Bollettino A (USNO) | `strumenti/aggiorna_eop.py`, ogni giorno |
 | Asteroidi del laboratorio (sorvoli multipli) | `data/asteroidi/<ID>.json`, `data/asteroidi/indice.json` | JPL Horizons | `strumenti/aggiorna_asteroidi.py`, un file si rifà quando JPL pubblica una soluzione nuova dell'orbita (controllo settimanale) |
 | Pianeti del laboratorio (Tra pianeti, sorvoli) | `data/pianeti/<pianeta>_<anno>.json`, `data/pianeti/indice.json` | JPL DE440 | `strumenti/aggiorna_pianeti.py`, a mano: DE440 non cambia |

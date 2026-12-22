@@ -246,7 +246,7 @@ class FintoSonda(Finto):
         else:
             s = (t - self.t_marte) * 86400
             P = self.corpo('mars', t)
-            rel = stato_kepler(self.q_m, self.e_m, MU_M, s) if s < 0 else stato_kepler(self.q_m / (self.e_m - 1) * (1 - 0.9), 0.9, MU_M, s)
+            rel = stato_kepler(self.q_m, self.e_m if s < 0 else 0.9, MU_M, s)      # la frenata cambia la velocità, non la quota del pericentro
         return tuple(P[i] + rel[i] for i in range(6))
 
     def serie(self, cmd, centro, a, b, passo):
@@ -336,6 +336,22 @@ print('7. Sonda intera con Horizons finto: sorvolo della Terra (quota 559,0 km, 
 print('7b. Fasi attorno ai corpi: Terra %d punti (pericentro %.3f km contro %.3f dell\'evento), Marte %d punti fino alla cattura; dentro la copertura principale, finestre unite correttamente: ok'
       % (len(terra_f['punti']), d_terra, v['dist_km'], len(marte_f['punti'])))
 
+# la stessa sonda attraverso elabora, cioè per la strada che fanno le sonde vere: stessi eventi e una fase per il Sole, una per la Terra e una per Marte
+doc_e, riep_e = T.elabora(FintoSonda(), dict(id='PROVA', cmd='-99', nome='Sonda finta', tipo='fit', c='mars', scoperta=True),
+                          __import__('datetime').datetime(2026, 12, 4, 5, 0, 0), tabelle, log=lambda *a: None)
+assert T.controlla_documento(doc_e) == [], T.controlla_documento(doc_e)
+assert [x['centro'] for x in doc_e['fasi']] == ['sun', 'earth', 'mars'] and [x['tipo'] for x in doc_e['eventi']] == ['inizio', 'sorvolo', 'cattura'], doc_e['eventi']
+# se il file supera comunque la dimensione obiettivo (TESS, dieci anni di orbite), le fasi attorno ai corpi non si allargano: il pericentro deve tornare
+kb_max, T.KB_SONDA_MAX = T.KB_SONDA_MAX, 1
+try:
+    doc_g, riep_g = T.elabora(FintoSonda(), dict(id='PROVA', cmd='-99', nome='Sonda finta', tipo='fit', c='mars', scoperta=True),
+                              __import__('datetime').datetime(2026, 12, 4, 5, 0, 0), tabelle, log=lambda *a: None)
+finally:
+    T.KB_SONDA_MAX = kb_max
+assert riep_g['fattore_fasi'] == 1 and doc_g['fasi'] == doc_e['fasi'] and T.controlla_documento(doc_g) == []
+print('7c. La stessa sonda attraverso elabora: %d punti attorno al Sole, %d alla Terra, %d a Marte, file valido anche oltre la dimensione obiettivo: ok'
+      % tuple(x['n'] for x in doc_e['fasi']))
+
 # ---------------------------------------------------------------- 8. formato e controlli
 assert list(doc) == ['versione', 'id', 'nome', 'cmd', 'generato', 'fonte', 'terna', 'tempi', 'fasi', 'eventi', 'partenza', 'oggi']
 assert doc['nome'] == 'Sonda finta' and doc['fonte'] == 'JPL Horizons' and doc['terna'] == 'ICRF' and doc['tempi'] == 'TDB'
@@ -408,7 +424,43 @@ with tempfile.TemporaryDirectory() as tmp:
     assert any(u.endswith('BBB.json') for u in chiamate), 'riprendi ha interrotto il ciclo dopo il 404 su AAA'
     assert (cart / 'BBB.json').exists(), 'BBB.json non scaricato dopo il 404 su AAA'
 
-    # 9b. documento con due fasi non sovrapposte su centro='earth' (sonde L1/L2 longeve)
+    # 9b. --solo-ripresa tiene i file del sito in linea e non chiede nulla a Horizons
+    doc_r, chiesti = dict(copy.deepcopy(doc), id='LRO', generato='2026-12-08T00:00:00Z'), []
+    def _fake_sito(req, timeout=90):
+        chiesti.append(req.full_url)
+        return _Resp(b'{"versione":1,"sonde":{}}' if req.full_url.endswith('indice.json') else json.dumps(doc_r).encode('utf-8'))
+    try:
+        urllib.request.urlopen = _fake_sito
+        uscita = T.main(['--solo-ripresa', '--in-linea', 'https://example.invalid', '--cartella', str(cart / 'ripresa'), '--solo', 'LRO'])
+    finally:
+        urllib.request.urlopen = orig_open
+    assert uscita == 0 and json.loads((cart / 'ripresa' / 'LRO.json').read_text(encoding='utf-8')) == doc_r, 'ripresa dal sito in linea'
+    assert 'LRO' in json.loads((cart / 'ripresa' / 'indice.json').read_text(encoding='utf-8'))['sonde'] and all('example.invalid' in u for u in chiesti), chiesti
+
+    # 9c. un file fatto a missione finita non si rifà; una sonda che gira attorno alla Terra per anni non ha un file (il suo percorso sarebbe un
+    # groviglio); l'indice si riscrive anche se Horizons non risponde, perché i file possono venire dal sito in linea
+    class _Horizons:
+        richieste, scadenza, guasto = 0, None, False
+        def __init__(self, *a): self.chieste = []; _Horizons.ultimo = self
+        def copertura(self, cmd):
+            self.chieste.append(cmd)
+            if self.guasto: raise RuntimeError('Horizons non risponde')
+            return 'Sonda (spacecraft)', 2458227.0, 2461930.0
+    finite = cart / 'finite'; finite.mkdir()
+    doc_f = dict(copy.deepcopy(doc), id='FINITA', generato='2020-01-01T00:00:00Z')
+    (finite / 'FINITA.json').write_text(json.dumps(doc_f), encoding='utf-8')
+    orig_hz, orig_sonde = T.Orizzonte, T.S.SONDE
+    try:
+        T.Orizzonte, T.S.SONDE = _Horizons, [dict(id='FINITA', cmd='-1', tipo='kep', nome='Sonda', fine='2009-06-29'), dict(id='GIRA', cmd='-2', tipo='kep', nome='Sonda', c='earth')]
+        for _Horizons.guasto in (False, True):
+            (finite / 'indice.json').unlink(missing_ok=True)
+            assert T.main(['--cartella', str(finite)]) == 0 and _Horizons.ultimo.chieste == ['-2'], _Horizons.ultimo.chieste
+            assert list(json.loads((finite / 'indice.json').read_text(encoding='utf-8'))['sonde']) == ['FINITA'] and not (finite / 'GIRA.json').exists()
+    finally:
+        T.Orizzonte, T.S.SONDE = orig_hz, orig_sonde
+    assert json.loads((finite / 'FINITA.json').read_text(encoding='utf-8')) == doc_f, 'il file della missione finita è cambiato'
+
+    # 9d. documento con due fasi non sovrapposte su centro='earth' (sonde L1/L2 longeve)
     r_l1 = [[2450000.0 + k * 5.0, 1.5e6, 2e5 * math.sin(k * 0.2), 1e5 * math.cos(k * 0.2), 0.1, 0.2, 0.05] for k in range(20)]
     r_l2 = [[2460500.0 + k * 5.0, 1.5e6, 2e5 * math.sin(k * 0.2), 1e5 * math.cos(k * 0.2), 0.1, 0.2, 0.05] for k in range(20)]
     doc_l = T.costruisci_documento('SOHO', 'SOHO', '-21', 'earth', r_l1, [{'tipo': 'inizio', 'jd': r_l1[0][0]}], None,
@@ -467,6 +519,11 @@ if True:
     # un punto sotto la superficie della Terra
     sotto = pulite[:10] + [[pulite[9][0] + 1 / 2880, 3395.0, 0.0, 0.0, 0.0, 8.0, 0.0]] + pulite[10:]
     assert T.togli_impossibili(sotto, 'earth') == (pulite, 1)
+    # lo stesso nelle fasi attorno ai corpi; una fase fatta solo di punti sotto la superficie non resta
+    fase = dict(corpo='earth', da=sotto[0][0], a=sotto[-1][0], eventi=[], righe=sotto, toll=[1.0] * len(sotto), griglia=0.0)
+    interno = [[k / 144, 3000.0 + k, 0.0, 0.0, 0.0, 8.0, 0.0] for k in range(5)]
+    resta = T.decima_fasi([fase, dict(fase, righe=interno, toll=[1.0] * 5)], 1)
+    assert len(resta) == 1 and len(resta[0]['punti']) >= 2 and not any(T.punto_impossibile(r, 'earth') for r in resta[0]['punti']), resta
     # attorno al Sole niente controllo della velocità (Juno a Giove va a 71 km/s rispetto al Sole)
     assert not T.punto_impossibile([0, 8.1e8, 0, 0, 71.0, 0, 0], 'sun') and T.punto_impossibile([0, 8.1e4, 0, 0, 71.0, 0, 0], 'earth')
     # i file del sito: nessun punto da togliere, nessun punto sotto la superficie; LPF comincia dopo i dati incoerenti del 3-14 dic 2015
