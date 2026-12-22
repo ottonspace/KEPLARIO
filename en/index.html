@@ -39,6 +39,9 @@
 /* Regole di base che il visualizzatore integrato aggiunge da solo e su cui la pagina conta. */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{background:#000;scroll-padding-top:env(safe-area-inset-top,0px)}
+/* App installata su iPhone senza tasto Home: iOS chiede 34 px liberi in fondo, ma la linea per tornare alla Home ne occupa 13 e le barre di iOS
+   arrivano a una ventina dal bordo. Con 34 la barra dei pianeti lasciava sotto di sé una fascia vuota. Solo iOS: altrove può esserci una barra vera. */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:root{padding-bottom:min(20px,env(safe-area-inset-bottom,0px))}}}
 /* App installata su iPhone (iOS 26 e 27): con la barra di stato sopra la pagina, iOS dà alla pagina un'altezza più corta dello
    schermo, quanto la barra di stato, e la allunga di colpo al primo trascinamento: resta una fascia nera in fondo e i comandi si
    spostano sotto il dito (WebKit 301108). Se il documento è alto quanto lo schermo, l'altezza è giusta fin dall'inizio e non cambia.
@@ -98,6 +101,12 @@ button{cursor:pointer}
 .hd{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin:0;padding:6px 0 5px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:8px}
 .hd b{color:var(--tx);font-weight:400}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* App installata su iPhone (iOS 26 e 27): il sistema sfoca la cima della pagina, a meno che WebKit non trovi, al centro e 4 px sotto il bordo,
+   un elemento fermo, largo quanto la pagina e alto più di 10 px: allora dipinge la zona dell'ora del suo colore e non sfoca niente. La barra in alto
+   sta nella griglia e non conta, quindi c'è questa striscia, sopra a tutto e mai nascosta: dichiara il colore della barra ma non disegna niente
+   (background-clip:text dove non c'è testo) e lascia passare i tocchi. La stessa è in kit.css; la controlla cima_ferma in strumenti/prove/comune.py. */
+.cima{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--pn);-webkit-background-clip:text;background-clip:text}
 
 /* top strip */
 .top{grid-column:1/-1;grid-row:1;position:relative;z-index:30;display:flex;align-items:stretch;flex-wrap:wrap;border-bottom:1px solid var(--ln2);background:var(--pn);
@@ -572,6 +581,7 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
 </head>
 <body>
 <noscript><p style="padding:16px;color:#e6eaee;font-family:sans-serif">Keplario mostra in 3D e in tempo reale i satelliti in orbita e le sonde del sistema solare, con orbite, assetto, disturbi e progetto di missione. Per funzionare ha bisogno di JavaScript e WebGL.</p><p lang="en" style="padding:0 16px 16px;color:#e6eaee;font-family:sans-serif">Keplario shows satellites in orbit and solar-system probes in 3D and in real time, with orbits, attitude, disturbances and mission design. It needs JavaScript and WebGL to run.</p></noscript>
+<div class="cima" aria-hidden="true"></div>
 <div class="app" id="app">
   <header class="top">
     <div class="brand"><button class="brand-btn" id="btnAbout" type="button" aria-expanded="true" aria-controls="about" title="Torna alla pagina iniziale"><h1>Keplario</h1></button></div>

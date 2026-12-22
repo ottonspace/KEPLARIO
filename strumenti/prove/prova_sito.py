@@ -6,7 +6,7 @@ Controlla anche che all'ingresso la vista 3D arrivi in fondo alla finestra (sul 
 del Sole, che nell'elenco i satelliti in evidenza stiano prima dei punti di Lagrange e che sul telefono i comandi siano alti almeno 44 px."""
 import json, math, sys, time, pathlib
 from playwright.sync_api import sync_playwright
-from comune import ARGOMENTI_CHROMIUM, PRONTO, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, osserva
+from comune import ARGOMENTI_CHROMIUM, PRONTO, TEMPO_MAX_MS, apri, avvia_server, cima_ferma, contesto, ferma_server, fine, osserva
 
 SITO = pathlib.Path(sys.argv[1]).resolve()
 OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True)
@@ -98,6 +98,7 @@ try:
         esito['telefono_scorrimento'] = p2.evaluate('[document.documentElement.scrollWidth,innerWidth]')
         p2.evaluate('atlante.select(25544)'); p2.wait_for_selector('#btnNear')
         esito['telefono_comandi_bassi'] = p2.evaluate(BASSI)
+        esito['cima_cielo'] = cima_ferma(p2)
         p2.screenshot(path=str(OUT / '6-telefono-iss.png'))
         # pagina d'ingresso da computer: la vista 3D riempie la finestra fino in fondo
         ing = contesto(br, URL, esterni, viewport={'width': 1440, 'height': 900}, locale='it-IT')
@@ -116,6 +117,9 @@ try:
         alto = p3.evaluate('document.querySelector(".hv-card").getBoundingClientRect().top')
         lati = [p3.screenshot(clip={'x': 2, 'y': y, 'width': 8, 'height': 8}) for y in (alto - 12, alto + 4, 834)]
         esito['ingresso_telefono'] = {'vista sopra al riquadro': lati[0] != lati[2], 'nero ai suoi lati': lati[1] == lati[2]}
+        # app installata su iPhone: all'ingresso, passando al Cielo e una volta dentro la cima resta ferma, altrimenti iOS la sfoca
+        esito['cima_ingresso'] = cima_ferma(p3); p3.click('text=Esplora il Cielo 3D'); esito['cima_passaggio'] = cima_ferma(p3)
+        p3.wait_for_function('document.getElementById("about").hidden', timeout=TEMPO_MAX_MS); esito['cima_dopo_ingresso'] = cima_ferma(p3)
         esito['richieste_esterne'] = sorted(set(esterni))
         br.close()
     assert not esito['richieste_esterne'], ('la pagina chiede file a siti esterni', esito['richieste_esterne'])
@@ -124,6 +128,8 @@ try:
         ('la pagina scorre di lato', esito['scorrimento'], esito['telefono_scorrimento'])
     assert esito['ingresso_vista'][0] and abs(esito['ingresso_vista'][1] - esito['ingresso_vista'][2]) < 1, ('all\'ingresso la vista non arriva in fondo', esito['ingresso_vista'])
     assert all(esito['ingresso_telefono'].values()), ('all\'ingresso sul telefono la vista finisce nel punto sbagliato', esito['ingresso_telefono'])
+    cima = {k: v for k, v in esito.items() if k.startswith('cima_') and v}
+    assert not cima, ('su iPhone la cima dell\'app verrebbe sfocata', cima)
     assert esito['ingresso_al_sole'] > 0.95, ('all\'ingresso il satellite è spesso in ombra', esito['ingresso_al_sole'], esito['ingresso_scelte'])
     assert esito['evidenza_prima'], 'nell\'elenco i satelliti in evidenza non stanno prima dei punti di Lagrange'
     assert not esito['telefono_comandi_bassi'], ('comandi troppo piccoli sul telefono', esito['telefono_comandi_bassi'])

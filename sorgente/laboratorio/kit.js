@@ -54,7 +54,8 @@ const K = (() => {
       '</nav><div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
       '<button class="kb-link" type="button" title="' + t('Copia il link con i parametri attuali', 'Copy link with current parameters') + '">Link</button>' +
       '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
-    document.body.prepend(h);
+    const c = document.createElement('div'); c.className = 'kb-cima'; c.setAttribute('aria-hidden', 'true');
+    document.body.prepend(c, h);
     const bl = h.querySelector('.kb-link');
     // la conferma non allarga il tasto: un segno di spunta al posto della parola e il messaggio sotto la barra, così «Cielo» non si sposta
     let tl = 0;

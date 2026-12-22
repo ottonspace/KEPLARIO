@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Prova del Laboratorio in un browser reale: ogni scheda delle sei pagine, sul computer (1440 × 900) e sul telefono (390 × 844).
 Esce con errore se c'è un errore JavaScript, se una pagina scorre di lato, se sul telefono la vista non resta in cima mentre si
-scorrono i dati, se la riga in fondo non mostra il risultato principale o se un comando è più basso di 44 px. Sui telefoni (390, 360 e 320 px
+scorrono i dati, se la riga in fondo non mostra il risultato principale, se un comando è più basso di 44 px o se nell'app installata su
+iPhone la cima verrebbe sfocata. Sui telefoni (390, 360 e 320 px
 di larghezza, in italiano e in inglese) controlla che nessun numero, nome o voce di menu sia tagliato.
 Controlla anche che Cielo e Laboratorio abbiano lo stesso stile: angoli vivi, le stesse grandezze di testo e la stessa barra in alto.
 Uso: python3 prova_laboratorio.py <cartella del sito> <cartella delle schermate> [schede | testi-it | testi-en: solo quella parte]"""
 import pathlib, sys
 from playwright.sync_api import sync_playwright
-from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, contesto, ferma_server, fine, osserva
+from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, apri, avvia_server, cima_ferma, contesto, ferma_server, fine, osserva
 
 SITO = pathlib.Path(sys.argv[1]).resolve()
 OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True)
@@ -18,15 +19,16 @@ PAGINE = ('orbite', 'assetto', 'propulsione', 'strutture', 'comunicazioni', 'sis
 SENZA_VISTA = {('sistemi', 'bud')}      # i bilanci sono tabelle: niente vista da tenere ferma
 GRANDEZZE = [12, 13, 15, 19, 26]        # px, uguali nel Cielo e nel Laboratorio (kit.css e pagina-sorgente.html)
 
-# elementi visibili con testo proprio e grandezza fuori dalla scala, o con gli angoli tondi (i pallini delle legende sono tondi apposta);
-# non contano le scritte dentro i disegni, gli indici in alto e in basso e il titolo dell'ingresso
+# elementi visibili con testo proprio e grandezza fuori dalla scala, o con gli angoli tondi (sono tondi apposta i pallini delle legende e
+# quelli accanto ai nomi dei pianeti, che nel Cielo si vedono solo quando un pianeta è nell'inquadratura); non contano le scritte dentro i
+# disegni, gli indici in alto e in basso e il titolo dell'ingresso
 STILE = '''G=>{const o={testo:{},angoli:[]};for(const e of document.querySelectorAll('body *')){
   if(!e.getClientRects().length||e.closest('svg,sub,sup,#about')||e.matches('option,optgroup,script,style')) continue;
   const s=getComputedStyle(e); if(s.visibility==='hidden') continue;
   const chi=e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.split(' ')[0]:'');
   if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())||e.matches('input:not([type=range]):not([type=checkbox]):not([type=radio]),select')){
     const f=parseFloat(s.fontSize); if(!G.some(g=>Math.abs(g-f)<0.05)) (o.testo[f]=o.testo[f]||[]).push(chi); }
-  if(parseFloat(s.borderTopLeftRadius)>0&&!e.matches('.dot,input')) o.angoli.push(chi+' '+s.borderTopLeftRadius); }
+  if(parseFloat(s.borderTopLeftRadius)>0&&!e.matches('.dot,.blab i,input')) o.angoli.push(chi+' '+s.borderTopLeftRadius); }
   for(const k in o.testo) o.testo[k]=[...new Set(o.testo[k])].slice(0,6); o.angoli=[...new Set(o.angoli)].slice(0,6); return o; }'''
 # testi che non entrano nel loro spazio: campi (valore o esempio), voci scelte nei menu, nomi che finiscono con i puntini, tabelle più larghe del riquadro
 TAGLIATI = '''()=>{const v=e=>e.getClientRects().length>0,q=document.createElement('canvas').getContext('2d'),L=(e,t)=>{const s=getComputedStyle(e);q.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;
@@ -80,6 +82,8 @@ try:
             for m in schede(page):
                 apri_scheda(page, m)
                 if page.evaluate(DI_LATO) > 0: errori.append(f'{nome}/{m}: sul telefono la pagina scorre di lato')
+                cima = cima_ferma(page)
+                if cima: errori.append(f'{nome}/{m}: su iPhone la cima dell\'app verrebbe sfocata ({cima})')
                 bassi = page.evaluate(BASSI)
                 if bassi: errori.append(f'{nome}/{m}: comandi troppo piccoli sul telefono {bassi[:5]}')
                 if m == 'info' or (nome, m) in SENZA_VISTA: continue

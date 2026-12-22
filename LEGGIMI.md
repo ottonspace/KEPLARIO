@@ -324,9 +324,9 @@ falliscono anche quando la pagina ha un errore JavaScript, quando un file del si
 (`osserva` e `fine` in `strumenti/prove/comune.py`); se qualcosa non va, il flusso conserva le schermate per 14 giorni.
 Il flusso **Prova su iPhone** (`.github/workflows/iphone.yml`, da avviare a mano nella scheda Actions, circa venti minuti; parte da solo
 sulle richieste che cambiano la prova) installa il sito sulla schermata Home di un iPhone simulato, lo tocca come una persona e controlla
-che riempia lo schermo e che ogni tocco arrivi al comando giusto: serve perché l'app installata su iOS si comporta in modo diverso da
-Safari e da Chromium. Il registro del flusso contiene le schermate. Usa iOS 26.5: con iOS 27.2 le macchine di GitHub, a dicembre 2026,
-si bloccano prima di finire.
+che riempia lo schermo, che ogni tocco arrivi al comando giusto e che la zona dell'ora prenda il colore della barra in alto (se no, da
+iOS 27, la cima della pagina è sfocata): serve perché l'app installata su iOS si comporta in modo diverso da Safari e da Chromium. Il
+registro del flusso contiene le schermate. Usa iOS 26.5: con iOS 27.2 le macchine di GitHub, a dicembre 2026, si bloccano prima di finire.
 Anche il flusso di pubblicazione esegue `prova_motore.js`: se una prova non passa, il sito non viene
 ripubblicato e resta in linea l'ultima versione verificata. I risultati dei confronti sono in `VALIDAZIONE.md`.
 

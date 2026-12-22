@@ -9,6 +9,7 @@ Le prove importano questo file: `from comune import ...` (stanno nella stessa ca
 - apri: apre la pagina con #cielo-it o #cielo-en, che salta la schermata di presentazione (quella che copre i pulsanti) e aspetta
   catalogo e sonde. Tempo massimo di due minuti: il primo caricamento su una macchina occupata è lento.
 - nuova_missione: apre una missione nuova come farebbe il pulsante «Nuova missione» del pannello Laboratorio.
+- cima_ferma: controlla che l'app installata su iPhone non abbia la cima sfocata.
 - osserva / fine: annotano ciò che va storto nella pagina (eccezioni JavaScript, errori in console, file del sito mancanti) e alla
   fine fanno uscire la prova con errore se c'è qualcosa. Così il flusso «Verifica» su GitHub diventa rosso anche quando i numeri
   controllati dalla prova tornano ma la pagina ha un errore.
@@ -85,6 +86,25 @@ def nuova_missione(page):
         return 'pulsante'
     page.evaluate('atlante.newDesign(null)')
     return 'funzione'
+
+
+CIMA = '''() => {
+  // i tocchi passano attraverso la striscia, WebKit invece la vede: qui la si rende visibile alla ricerca per un attimo
+  const s=document.createElement('style'); s.textContent='*{pointer-events:auto!important}'; document.head.append(s);
+  const e=document.elementFromPoint(innerWidth/2,4); s.remove(); if(!e) return 'niente';
+  const c=getComputedStyle(e), r=e.getBoundingClientRect(), barra=getComputedStyle(document.querySelector('.top,.kb')).backgroundColor, no=[];
+  if(c.position!=='fixed') no.push('position '+c.position);
+  if(r.width<innerWidth*0.9||r.height<=10||r.height>innerHeight/2) no.push(Math.round(r.width)+' × '+Math.round(r.height)+' px');
+  if(c.visibility!=='visible'||c.opacity<1||c.backdropFilter&&c.backdropFilter!=='none') no.push('non è piena');
+  if(c.backgroundColor!==barra) no.push('colore '+c.backgroundColor+' invece di '+barra);
+  return no.length?(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className?'.'+e.className:''))+': '+no.join(', '):''; }'''
+
+
+def cima_ferma(page):
+    """'' se in cima alla pagina, al centro e 4 px sotto il bordo, c'è un elemento fermo, largo quanto la pagina, alto più di 10 px e del colore della
+    barra in alto; altrimenti che cosa c'è al suo posto. Senza, iOS 26 e 27 sfocano la cima dell'app installata: è la regola di WebKit
+    (LocalFrameView::fixedContainerEdges), che cerca l'elemento all'apertura e quando se ne aggiunge o toglie uno fermo, non mentre si scorre."""
+    return page.evaluate(CIMA)
 
 
 def osserva(page, url_base, problemi):

@@ -50,13 +50,30 @@ final class ProvaIPhone: XCTestCase {
     XCTFail("\(nome): «\(testo)» non risponde ai tocchi")
   }
 
-  /// L'app comincia sotto l'ora e finisce sopra la linea in fondo: nessuna fascia vuota. La versione «Prima» si misura soltanto.
+  /// L'app comincia sotto l'ora e finisce sopra la linea in fondo, a 20 punti dal bordo: nessuna fascia vuota. La versione «Prima» si misura soltanto.
   func misure(_ quando: String) {
     let m = chiedi("_misure").split(separator: ",").compactMap { Double($0) }
     guard m.count == 5 else { XCTFail("\(nome): nessuna misura"); return }
-    let vuoto = m[0] - m[4] - m[2], cima = m[1] - m[3]
+    let vuoto = m[0] - min(m[4], 20) - m[2], cima = m[1] - m[3]
     dico("MISURE \(quando): schermo \(Int(m[0])), app da \(Int(m[1])) a \(Int(m[2])), vuoto in fondo \(Int(vuoto)), scarto in cima \(Int(cima))")
     if nome != "Prima" { XCTAssertLessThan(abs(vuoto), 1.5, "\(nome), \(quando): vuoto in fondo"); XCTAssertLessThan(abs(cima), 1.5, "\(nome), \(quando): scarto in cima") }
+  }
+
+  /// Colore dello schermo in un punto, da 0 a 255 per canale.
+  func colore(_ foto: CGImage, _ x: CGFloat, _ y: CGFloat) -> [Int] {
+    let k = CGFloat(foto.width) / casa.frame.width, w = CGFloat(foto.width), h = CGFloat(foto.height)
+    guard let c = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return [] }
+    c.draw(foto, in: CGRect(x: -(x * k).rounded(), y: -(h - 1 - (y * k).rounded()), width: w, height: h))
+    guard let p = c.data?.assumingMemoryBound(to: UInt8.self) else { return [] }
+    return (0..<3).map { Int(p[$0]) }
+  }
+
+  /// Con lo stile «black» la zona dell'ora la dipinge iOS: del colore della barra se in cima alla pagina trova un elemento fermo. Se non lo trova resta
+  /// nera e, da iOS 27, la cima della pagina è sfocata.
+  func cima(_ quando: String) {
+    guard nome == "Nuova", let f = XCUIScreen.main.screenshot().image.cgImage else { return }
+    let ora = colore(f, 16, 8), barra = colore(f, 3, 68); dico("CIMA \(quando): dietro l'ora \(ora), barra \(barra)")
+    XCTAssertTrue(zip(ora, barra).allSatisfy { abs($0 - $1) < 3 } && ora.reduce(0, +) > 15, "\(quando): iOS non riconosce la barra in cima, su iOS 27 sarebbe sfocata")
   }
 
   /// Cerca un elemento di iOS per nome o identificativo; lo tocca se c'è.
@@ -101,9 +118,9 @@ final class ProvaIPhone: XCTestCase {
 
   func giro() {
     guard installa() else { return }
-    apri(); premiWeb("Explore the 3D Sky"); aspetta(4); foto("cielo"); misure("Cielo")
+    apri(); premiWeb("Explore the 3D Sky"); aspetta(4); foto("cielo"); misure("Cielo"); cima("Cielo")
     for _ in 1...5 { premiWeb("Keplario"); premiWeb("Explore the 3D Sky") }                    // avanti e indietro dall'ingresso
-    premiWeb("Keplario"); aspetta(2); foto("ingresso"); misure("ingresso"); premiWeb("Explore the 3D Sky")
+    premiWeb("Keplario"); aspetta(2); foto("ingresso"); misure("ingresso"); cima("ingresso"); premiWeb("Explore the 3D Sky")
     for t in ["Engineering", "Vehicle", "Trajectory", "Overview", "Orbit", "Sheet", "Follow", "View Earth", "Link"] { premiWeb(t) }
     foto("dopo-i-tasti")
     if let p = dove("Engineering") {
@@ -114,9 +131,9 @@ final class ProvaIPhone: XCTestCase {
     premiWeb("Search satellite, probe or planet"); aspetta(2); foto("tastiera")
     punto(200, 250).tap(); aspetta(2); foto("tastiera-chiusa"); misure("dopo la tastiera")
     premiWeb("Lab"); aspetta(1); foto("menu-lab")
-    premiWeb("Orbits and manoeuvres"); aspetta(8); foto("laboratorio")
-    premiWeb("Attitude and control"); aspetta(6); foto("laboratorio-assetto")
-    premiWeb("Sky"); aspetta(6); foto("di-nuovo-cielo"); misure("Cielo dal Laboratorio")
+    premiWeb("Orbits and manoeuvres"); aspetta(8); foto("laboratorio"); cima("Laboratorio")
+    premiWeb("Attitude and control"); aspetta(6); foto("laboratorio-assetto"); cima("Laboratorio, seconda pagina")
+    premiWeb("Sky"); aspetta(6); foto("di-nuovo-cielo"); misure("Cielo dal Laboratorio"); cima("Cielo dal Laboratorio")
     dico("TOCCHI \(tocchi), annullati da iOS \(annullati)")
   }
 
