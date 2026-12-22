@@ -3745,6 +3745,11 @@ const KO={c:'sun',q:1,e:0,i:0,O:0,w:0,M:0,mu:1,fr:null};
 const sK=[0,0,0], sV=[0,0,0];
 function kFromState(r,v,c,K){ const f=elementsFull(r,v,BODY[c].gm), e=f.e; K.c=c; K.q=f.a*(1-e); K.e=e; K.i=f.i; K.O=f.O; K.w=f.w;
   if(e<1){ const E=2*Math.atan2(Math.sqrt(1-e)*Math.sin(f.nu/2),Math.sqrt(1+e)*Math.cos(f.nu/2)); K.M=E-e*Math.sin(E); } else { const H=2*Math.atanh(Math.sqrt((e-1)/(e+1))*Math.tan(f.nu/2)); K.M=e*Math.sinh(H)-H; } K.mu=BODY[c].gm; K.fr=null; return K; }
+/* Mean elements in pieces, for an orbiter followed for years (MAVEN, 25,000 turns around Mars: too many for a file of its path). A piece is [start, a, e, i, Ω, Ω', ω, ω', u, u', u"/2]:
+   km, degrees and days (TDB), equator of the body, like the model «fit»; it lasts as long as it follows the ephemerides, up to 120 days (medi_a_pezzi in strumenti/aggiorna_sonde.py). */
+function medOsc(m,jt,K){ const P=m.pezzi, b=BODY[m.c]; let lo=0, hi=P.length; while(hi-lo>1){ const q=(lo+hi)>>1; if(P[q][0]<=jt) lo=q; else hi=q; }
+  const g=P[lo], tau=jt-g[0], w=(g[6]+g[7]*tau)*D2R, u=(g[8]+g[9]*tau+g[10]*tau*tau)*D2R;
+  K.c=m.c; K.q=g[1]*(1-g[2]); K.e=g[2]; K.i=g[3]*D2R; K.O=(g[4]+g[5]*tau)*D2R; K.w=w; K.M=u-w; K.mu=b.gm; K.fr=b.basis; return K; }
 function probeOsc(p,jt,segFix,K){ K=K||KO;
   if(p.type==='eph'){ ephAt(p,utcMsOfJt(jt),sK,sV); return kFromState(sK,sV,p.c,K); }
   if(p.type!=='des'&&p.type!=='L'){ const f=realAt(p,jt); if(f){ trjEval(f,jt,sK,sV); return kFromState(sK,sV,f.c,K); } }   // a real trajectory covers this instant: the conic through its state
@@ -3754,6 +3759,7 @@ function probeOsc(p,jt,segFix,K){ K=K||KO;
   if(p.type==='fit'){ const c=p.fc, tau=jt-p.t0, w=(p.w[0]+p.w[1]*tau)*D2R, u=(p.u[0]+p.u[1]*tau+p.u[2]*tau*tau)*D2R;
     K.c=c; K.q=p.a*(1-p.e); K.e=p.e; K.i=p.i*D2R; K.O=(p.om[0]+p.om[1]*tau)*D2R; K.w=w; K.M=u-w; K.mu=BODY[c].gm; K.fr=BODY[c].basis; return K; }
   let s=segFix; if(!s){ s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; } }
+  if(p.medi&&s.c===p.medi.c) return medOsc(p.medi,jt,K);
   const k=s.k, a=Math.abs(k[0]/(1-k[1])), mu=BODY[s.c].gm;
   K.c=s.c; K.q=k[0]; K.e=k[1]; K.i=k[2]*D2R; K.O=k[3]*D2R; K.w=k[4]*D2R; K.M=Math.sqrt(mu/(a*a*a))*(jt-k[5])*86400; K.mu=mu; K.fr=null; return K;
 }
@@ -3816,12 +3822,14 @@ const MESI={gen:0,feb:1,mar:2,apr:3,mag:4,giu:5,lug:6,ago:7,set:8,ott:9,nov:10,d
 function launchJt(p){ if(!p||p.type==='des'||p.type==='eph'||!PINFO[p.id]) return null; const e=TRJ.by[p.id], k=e&&e.st===1&&e.dep?1:0; if(p._ljk===k) return p._lj;
   let v=null; if(k) v=Math.min(e.dep.jd,e.ph[0].da); /* Mangalyaan left for Mars 25 days after its launch */ else { const m=/(\d+)\s+([a-zà-ù]+)\s+(\d{4})/i.exec(PINFO[p.id][2]), mo=m?MESI[m[2].slice(0,3).toLowerCase()]:undefined; if(mo!==undefined) v=jtOf(jdOf(Date.UTC(+m[3],mo,+m[1]))); }
   p._ljk=k; p._lj=v; return v; }
-const PEND={CASSINI:'2017-09-15',GALILEO:'2003-09-21',MESSENGER:'2015-04-30',ROSETTA:'2016-09-30',DAWN:'2018-11-01',VEX:'2015-01-01',ULYSSES:'2009-06-30',PIO10:'2003-01-23',PIO11:'1995-09-30',
+/* Last instant of a mission that is over, UTC: a day (until its end) or, where the last hours would show a motion that never was, the exact time, the same as «fine» in
+   strumenti/aggiorna_sonde.py. CASSINI: loss of signal inside Saturn's atmosphere; GALILEO: entry into Jupiter's; SLIM: landing (JPL Horizons -82, -77, -240). */
+const PEND={CASSINI:'2017-09-15T10:32',GALILEO:'2003-09-21T18:57',MESSENGER:'2015-04-30',ROSETTA:'2016-09-30',DAWN:'2018-11-01',VEX:'2015-01-01',ULYSSES:'2009-06-30',PIO10:'2003-01-23',PIO11:'1995-09-30',
   MARINER2:'1963-01-03',PIO6:'2000-12-08',PIO8:'1996-08-22',APOLLO10:'1969-05-28',ICE:'2014-09-16',CLEM:'1994-05-03',NEAR:'2001-02-28',MPF:'1997-07-04',LP:'1999-07-31',NOZOMI:'2003-12-14',
   DS1:'2001-12-18',STARDUST:'2011-03-24',WMAP:'2010-10-01',GENESIS:'2004-09-08',HAYABUSA:'2010-06-13',SPIRIT:'2004-01-04',OPPORTUNITY:'2004-01-25',SPITZER:'2020-01-30',EPOXI:'2013-08-08',
   STB:'2018-10-17',PHOENIX:'2008-05-25',OUNA:'2009-06-29',CH1:'2009-08-29',KEPLER:'2018-11-15',HERSCHEL:'2013-06-17',PLANCK:'2013-10-23',LCROSS:'2009-10-09',AKATSUKI:'2024-05-31',
   GRAILA:'2012-12-17',GRAILB:'2012-12-17',MSL:'2012-08-06',LADEE:'2014-04-18',MOM:'2022-10-02',MAVEN:'2026-03-01',GAIA:'2025-03-27',LPF:'2017-07-18',INSIGHT:'2018-11-26',
-  MARCOA:'2019-01-05',TIANWEN1:'2021-02-11',M2020:'2021-02-18',DART:'2022-09-27',CAPSTONE:'2026-08-14',ARTEMIS1:'2022-12-11',CH3:'2023-08-23',SLIM:'2024-01-20'};
+  MARCOA:'2019-01-05',TIANWEN1:'2021-02-11',M2020:'2021-02-18',DART:'2022-09-27',CAPSTONE:'2026-08-14',ARTEMIS1:'2022-12-11',CH3:'2023-08-23',SLIM:'2024-01-19T15:20'};
 /* Arrival at a Sun-Earth L1/L2 point: the orbit insertion that ends the transfer, UTC, as the mission or JPL Horizons gives it (date and time
    when given, otherwise the date; Wind only the month, and then the green path runs to the end of that month). The green real path stops
    here and the violet loop (the orbit about the point) starts.
@@ -3851,7 +3859,7 @@ const LARR_NO={HERSCHEL:['Herschel non ha fatto una manovra d\'inserimento: è e
 function lArrJt(id){ const s=LARR[id]; if(!s) return Infinity; const ms=s.length===7?Date.UTC(+s.slice(0,4),+s.slice(5,7),1):Date.parse(s.length===10?s+'T00:00:00Z':s+'Z'); return isFinite(ms)?jtOf(jdOf(ms)):Infinity; }
 function lArrText(id){ const s=LARR[id]; if(!s) return ''; const d=new Date(Date.parse((s.length===7?s+'-01':s.slice(0,10))+'T00:00:00Z'));
   return s.length===7?new Intl.DateTimeFormat(LOC,{timeZone:'UTC',month:'long',year:'numeric'}).format(d):fmtDate.format(d); }
-function endJt(p){ if(!p||p.type==='des'||p.type==='eph') return null; const ds=PEND[p.id]; if(ds){ const ms=Date.parse(ds+'T23:59:59Z'); if(isFinite(ms)) return jtOf(jdOf(ms)); } return null; }
+function endJt(p){ if(!p||p.type==='des'||p.type==='eph') return null; const ds=PEND[p.id]; if(ds){ const ms=Date.parse(ds.length>10?ds+'Z':ds+'T23:59:59Z'); if(isFinite(ms)) return jtOf(jdOf(ms)); } return null; }
 function notYet(p,jt){ const l=launchJt(p); return l!==null&&jt<l; }
 function ended(p,jt){ const e=endJt(p); return e!==null&&jt>e; }
 function probeAlive(p,jt){ return !notYet(p,jt)&&!ended(p,jt); }
@@ -3880,12 +3888,13 @@ function probeState(p,jd){
 
 /* ================= real trajectories: JPL Horizons files, data/traiettorie/<ID>.json =================
    Each file holds phases {centro, da, a, n, dati}: dati is the base64 of n × 7 little-endian float64 [JD (TDB), x, y, z, vx, vy, vz], in km and km/s,
-   ICRF axes, relative to the phase centre: the Sun, the Earth, or the Moon where the Moon holds the probe (Clementine, Ouna, CAPSTONE after its arrival).
+   ICRF axes, relative to the phase centre: the Sun, the Earth, or the body that holds the probe (the Moon for Clementine, Ouna, CAPSTONE and SLIM; Saturn for Cassini,
+   Jupiter for Galileo, Venus for Akatsuki, Mars for Mangalyaan, each from its arrival to the end of the mission).
    The files were thinned so that the cubic Hermite curve through the points stays within 1 km of the full ephemeris, or within 1/10,000 of the distance
    from the centre where that is more: between two points the position is that curve. Where a file covers the simulated instant, the probe takes its position,
    velocity and osculating conic from it; elsewhere the earlier models (JPL elements, fits, Lagrange geometry) stay in charge. */
 const TRJ={by:{},ids:null,big:null,off:false};   // off: tests only, back to the earlier models
-const TRJ_KB=300;   // a file above this size (missions around the Moon, now over: Kaguya/Ouna 5 MB, more than all the others together; CAPSTONE; Clementine) is not loaded at start; same limit in sw.js
+const TRJ_KB=300;   // a file above this size (missions now over, with hundreds or thousands of turns around the Moon or a planet: Kaguya/Ouna 5 MB, Mangalyaan 2.6, Akatsuki, Cassini...) is not loaded at start; same limit in sw.js
 const BEN={sun:'Sun',mercury:'Mercury',venus:'Venus',earth:'Earth',moon:'Moon',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune',io:'Io',europa:'Europa',ganymede:'Ganymede',callisto:'Callisto'};
 const bnm=k=>LANG==='en'?(BEN[k]||k):(BODY[k]?BODY[k].name:k);
 function realAt(p,jt){ if(TRJ.off||p.type==='des'||p.type==='eph') return null; const e=TRJ.by[p.id]; if(!e||e.st!==1) return null; for(const f of e.ph) if(jt>=f.da&&jt<=f.a) return f; return null; }
@@ -3940,7 +3949,7 @@ function trjChanged(e){ e.paths=null; e.evs=null; rpKey=''; lastOrb=0; trAt=0; n
 function trjStart(){
   fetch('data/traiettorie/indice.json').then(r=>{ if(!r.ok) throw new Error('indice'); return r.json(); }).then(j=>{ if(!j||!j.sonde) throw new Error('indice');
     TRJ.ids=new Set(Object.keys(j.sonde).filter(id=>/^[A-Za-z0-9]+$/.test(id)&&probeById[id])); let k=0;
-    // the heavy ones (thousands of orbits about the Moon) wait until their probe is chosen (trjWant) or you go to the body it orbits (buildCentreUi)
+    // the heavy ones (hundreds or thousands of turns about the Moon or a planet) wait until their probe is chosen (trjWant) or you go to the body it orbits (buildCentreUi)
     TRJ.big=new Set([...TRJ.ids].filter(id=>j.sonde[id].kb>TRJ_KB)); navSig='';
     const ids=[...TRJ.ids].filter(id=>!TRJ.big.has(id));
     const next=()=>{ while(k<ids.length){ const e=trjLoad(ids[k++]); if(e.p) return e.p.then(next,next); } };
@@ -4000,9 +4009,9 @@ function rpParts(e){ if(e.paths) return e.paths; const P=[], q=[0,0,0], cD=[0,0,
     for(let k=0;k<m;k++){ t[k]=tt[ord[k]]; rel[3*k]=rr[3*ord[k]]; rel[3*k+1]=rr[3*ord[k]+1]; rel[3*k+2]=rr[3*ord[k]+2]; }
     // brk[k]: the stretch from sample k to sample k+1 crosses a jump in the data and is not drawn
     let brk=null; for(let g=0;g<gaps.length;g+=2) for(let k=0;k<m-1;k++) if(t[k]<=gaps[g]+1e-9&&t[k+1]>=gaps[g+1]-1e-9){ if(!brk) brk=new Uint8Array(m); brk[k]=1; break; }
-    P.push({f,c:f.c,m,t,rel,brk,giro:f.c==='moon',sx:new Float64Array(3*m),rotAt:NaN,past:null,key:'',seen:0}); }
+    P.push({f,c:f.c,m,t,rel,brk,giro:f.c!=='sun'&&f.c!=='earth',sx:new Float64Array(3*m),rotAt:NaN,past:null,key:'',seen:0}); }
   return e.paths=P; }
-// Around the Moon a probe makes hundreds of turns, one on top of the other: only the last one is drawn, the turn that ends at the probe.
+// Around the Moon or the planet it was sent to, a probe makes tens, hundreds or thousands of turns, one on top of the other: only the last one is drawn, the turn that ends at the probe.
 // Index of the sample one full turn before sample idx (angles between the positions, added up going back; at most RP_GIRO samples)
 const RP_GIRO=1000;
 function rpGiro(q,idx){ const r=q.rel; let a=0, i=idx; while(i>0&&a<2*Math.PI&&idx-i<RP_GIRO){ const j=3*i, k=j-3, c=(r[j]*r[k]+r[j+1]*r[k+1]+r[j+2]*r[k+2])/(Math.hypot(r[j],r[j+1],r[j+2])*Math.hypot(r[k],r[k+1],r[k+2])); a+=Math.acos(Math.max(-1,Math.min(1,c))); i--; } return i; }
@@ -4074,6 +4083,9 @@ function rpLabels(on){ const hi=on?evList.filter(x=>x.hi):[];
 const TGT={MRO:'mars',ODY:'mars',MEX:'mars',TGO:'mars',HOPE:'mars',JUNO:'jupiter',CLIPPER:'jupiter',JUICE:'jupiter',BEPI:'mercury',LRO:'moon',CH2:'moon',KPLO:'moon',ARTP1:'moon',ARTP2:'moon',CASSINI:'saturn',GALILEO:'jupiter',MESSENGER:'mercury',VEX:'venus',
   MARINER2:'venus',CLEM:'moon',LP:'moon',OUNA:'moon',CH1:'moon',LCROSS:'moon',GRAILA:'moon',GRAILB:'moon',LADEE:'moon',CAPSTONE:'moon',ARTEMIS1:'moon',CH3:'moon',SLIM:'moon',
   AKATSUKI:'venus',MPF:'mars',SPIRIT:'mars',OPPORTUNITY:'mars',PHOENIX:'mars',MSL:'mars',MOM:'mars',MAVEN:'mars',INSIGHT:'mars',TIANWEN1:'mars',M2020:'mars'};
+/* Known defects of the source data, corrected in the file (LUNA_DI_TROPPO in strumenti/aggiorna_sonde.py). */
+const TRJ_NOTE={SLIM:['Dal 26 dicembre 2023 all\'8 gennaio 2024 Horizons dà per errore posizioni rispetto alla Terra come se fossero rispetto alla Luna: qui l\'errore è tolto. In quei giorni sono previsioni della JAXA, non misure.',
+  'From 26 December 2023 to 8 January 2024 Horizons gives by mistake positions relative to the Earth as if they were relative to the Moon: here the mistake is removed. For those days they are JAXA predictions, not measurements.']};
 const TGT_END={JUICE:1};   // the file ends on the day of arrival: that day is the arrival
 function realTarget(p,e){ const k=TGT[p.id]; if(!k) return null; const evs=trjEvents(e); let ar=evs.find(x=>x.kind==='cattura'&&x.body===k)||evs.find(x=>x.kind==='sorvolo'&&x.body===k);
   if(!ar&&TGT_END[p.id]) ar={kind:'fine',body:k,jd:e.ph[e.ph.length-1].a,vinf:NaN};
@@ -4087,7 +4099,7 @@ function htmlReale(p){ const e=TRJ.by[p.id]; if(!e||e.st!==1) return ''; const S
   if(e.dep){ s+='<dt>'+L2('Velocità di eccesso alla partenza','Excess speed at departure')+'<i>v∞</i></dt><dd>'+fmt(e.dep.vinf_kms,3)+'<u>km/s</u></dd><dt>'+L2('Energia di lancio','Launch energy')+'<i>C3</i></dt><dd>'+fmt(e.dep.c3_km2s2,2)+'<u>km²/s²</u></dd>'; }
   s+='</dl>';
   const evs=trjEvents(e); if(evs.length){ s+='<div class="sheet evl">'+evs.map(ev=>'<div class="row"><span>'+jd2(ev.jd)+'</span><span><button class="evgo" data-jd="'+ev.jd+'" title="'+esc(L2('Porta l\'orologio a questo istante','Move the clock to this moment')+(ev.kind==='cattura'?'. '+CATNOTE():''))+'">'+esc(evShort(ev))+'</button>'+(evDetail(ev).length?' <i>'+esc(evDetail(ev).join(' · '))+'</i>':'')+'</span></div>').join('')+'</div>'+(evs.some(x=>x.kind==='cattura')?'<p class="note">'+esc(CATNOTE())+'</p>':''); }
-  s+='<p class="note">'+L2('Posizioni dalle effemeridi JPL Horizons, con la curva di Hermite fra i punti del file (scarto sotto 1 km o un decimillesimo della distanza). ','Positions from the JPL Horizons ephemerides, with the Hermite curve between the points of the file (error under 1 km or one ten-thousandth of the distance). ')+(isFinite(e.today)&&end>e.today?L2('Dopo il '+jd2(e.today)+' sono previsioni: cambiano con le prossime manovre. ','After '+jd2(e.today)+' the positions are predictions: they change with the next manoeuvres. '):'')+L2('Nella vista 3D il percorso è disegnato fino all\'istante simulato; i sorvoli e gli arrivi che devono ancora avvenire sono nell\'elenco qui sopra.','In the 3D view the path is drawn up to the simulated instant; the flybys and arrivals still to come are in the list above.')+(e.ph.some(g=>g.c==='moon')?L2(' Attorno alla Luna si vede solo l\'ultimo giro.',' Around the Moon only the last turn is shown.'):'')+'</p>';
+  s+='<p class="note">'+L2('Posizioni dalle effemeridi JPL Horizons, con la curva di Hermite fra i punti del file (scarto sotto 1 km o un decimillesimo della distanza). ','Positions from the JPL Horizons ephemerides, with the Hermite curve between the points of the file (error under 1 km or one ten-thousandth of the distance). ')+(isFinite(e.today)&&end>e.today?L2('Dopo il '+jd2(e.today)+' sono previsioni: cambiano con le prossime manovre. ','After '+jd2(e.today)+' the positions are predictions: they change with the next manoeuvres. '):'')+L2('Nella vista 3D il percorso è disegnato fino all\'istante simulato; i sorvoli e gli arrivi che devono ancora avvenire sono nell\'elenco qui sopra.','In the 3D view the path is drawn up to the simulated instant; the flybys and arrivals still to come are in the list above.')+rpParts(e).filter(q=>q.giro).map(q=>L2(' Attorno '+ap('a',BODY[q.c])+' si vede solo l\'ultimo giro.',' Around '+(q.c==='moon'?'the ':'')+bnm(q.c)+' only the last turn is shown.')).join('')+(TRJ_NOTE[p.id]?' '+L2(...TRJ_NOTE[p.id]):'')+'</p>';
   const T=realTarget(p,e);
   if(T){ const I=idealTarget(T.k), row=(l,r,i,u,dd)=>(isFinite(r)||isFinite(i)?'<span class="l">'+l+'</span><span class="v">'+(isFinite(r)?fmt(r,dd)+'<u>'+u+'</u>':'—')+'</span><span class="v">'+(isFinite(i)?fmt(i,dd)+'<u>'+u+'</u>':'—')+'</span>':''), moon=T.k==='moon';
     s+='<p class="hd">'+L2('Reale e ideale','Real and ideal')+'</p><div class="cmp"><span></span><span class="h">'+L2('Reale','Real')+'</span><span class="h">'+L2('Ideale','Ideal')+'</span>'+
@@ -4145,6 +4157,8 @@ function realTraj(box,p){ const e=TRJ.by[p.id]; if(!box||!e||e.st!==1) return; c
   trajView(box,{title:helioc?L2('Percorso reale, visto dall\'alto (piano dell\'eclittica)','Real path, seen from above (ecliptic plane)'):L2('Percorso reale attorno alla Terra, nel piano dell\'eclittica','Real path around the Earth, in the ecliptic plane'),R:Rm*1.08,t0:0,t1:span,dur:18,dateOf:t=>utcMsOfJt(t0+t/86400),paths,fixed,events,at,
     note:L2('Linea azzurra: percorso reale; tratteggio grigio: trasferimento ideale. ','Blue line: real path; grey dashes: ideal transfer. ')+(helioc?L2('Le orbite dei pianeti sono circolari, ma i pianeti (punti) stanno dove erano in quella data. ','Planet orbits are drawn as circles, but the planets (dots) are where they were on that date. '):'')+L2('Dimensioni non in scala.','Sizes not to scale.')}); }
 
+/* last instant of the loaded path (JD TDB), 0 without one: for a mission that is over the path often goes further than the elements of probes.json (CAPSTONE, Cassini) */
+function trjEnd(p){ const e=TRJ.by[p.id]; return !TRJ.off&&e&&e.st===1?Math.max(...e.ph.map(f=>f.a)):0; }
 function realSrc(p,jd){ if(!realAt(p,jtOf(jd))) return ''; return L2('Posizione e velocità dalle effemeridi JPL Horizons (file data/traiettorie/'+p.id+'.json), con la curva di Hermite fra i punti del file; l\'orbita osculante è calcolata da quello stato. Per gli altri periodi: ','Position and velocity from the JPL Horizons ephemerides (file data/traiettorie/'+p.id+'.json), with the Hermite curve between the points of the file; the osculating orbit is computed from that state. For other periods: '); }
 
 /* ================= spacecraft model: a box with two wings along ±z, as flat faces ================= */
@@ -4810,13 +4824,13 @@ function updateSelState(){
     selVelFromProbe(st);
     set('sCn',LANG==='en'?'above '+ap('',b):ap('su',b)); set('sAlt',fmt(el.rm-b.R,dd)); set('sV',fmt(el.vm,4)); set('sR',fmt(el.rm,dd)); set('sFpa',deg(el.fpa,3));
     set('sFrame',helioc?'Eclittica J2000':'Equat. '+b.name); set('rx',fmt(st.r[0],dd)); set('ry',fmt(st.r[1],dd)); set('rz',fmt(st.r[2],dd)); set('vx',fmt(st.v[0],4)); set('vy',fmt(st.v[1],4)); set('vz',fmt(st.v[2],4));
-    const jt=jtOf(jd), re=!!realAt(p,jt), stale=!re&&!!p.until&&(jt>p.until+2||jt<probesFrom-30), note=$('sNote');
-    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Le linee sono nel riferimento che ruota con il Sole e la Terra, con l\'origine nel centro della Terra: il Sole resta sempre dalla stessa parte e ogni punto è alla sua vera distanza dalla Terra. ','Position from JPL Horizons ephemerides. The lines are in the frame that turns with the Sun and the Earth, with its origin at the centre of the Earth: the Sun always stays on the same side and every point is at its true distance from the Earth. ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):LARR_NO[p.id]?L2('Linea verde chiaro: tutto il percorso dei dati. '+LARR_NO[p.id][0]+', quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. '+LARR_NO[p.id][1]+', so journey and orbit are not told apart.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Per questa data le effemeridi JPL Horizons caricate non ci sono: la sonda è segnata nel punto L'+p.point+' Sole-Terra, senza la sua orbita attorno al punto (posizione indicativa, l\'orbita vera è larga centinaia di migliaia di km).','The loaded JPL Horizons ephemerides do not cover this date: the probe is marked on the Sun-Earth L'+p.point+' point itself, without its orbit around it (indicative position; the real orbit is hundreds of thousands of km wide).'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
+    const jt=jtOf(jd), re=!!realAt(p,jt), med=!re&&!!p.medi&&jt>=p.medi.pezzi[0][0]-0.1&&jt<=p.until+1, stale=!re&&!med&&!!p.until&&(jt>p.until+2||jt<probesFrom-30), note=$('sNote');
+    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Le linee sono nel riferimento che ruota con il Sole e la Terra, con l\'origine nel centro della Terra: il Sole resta sempre dalla stessa parte e ogni punto è alla sua vera distanza dalla Terra. ','Position from JPL Horizons ephemerides. The lines are in the frame that turns with the Sun and the Earth, with its origin at the centre of the Earth: the Sun always stays on the same side and every point is at its true distance from the Earth. ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):LARR_NO[p.id]?L2('Linea verde chiaro: tutto il percorso dei dati. '+LARR_NO[p.id][0]+', quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. '+LARR_NO[p.id][1]+', so journey and orbit are not told apart.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Per questa data le effemeridi JPL Horizons caricate non ci sono: la sonda è segnata nel punto L'+p.point+' Sole-Terra, senza la sua orbita attorno al punto (posizione indicativa, l\'orbita vera è larga centinaia di migliaia di km).','The loaded JPL Horizons ephemerides do not cover this date: the probe is marked on the Sun-Earth L'+p.point+' point itself, without its orbit around it (indicative position; the real orbit is hundreds of thousands of km wide).'):med?L2('Posizione da elementi orbitali medi, adattati alle effemeridi JPL Horizons: scarto mediano '+p.medi.scarto_km[0]+' km, sotto '+p.medi.scarto_km[1]+' km in 99 istanti su 100.','Position from mean orbital elements fitted to the JPL Horizons ephemerides: median error '+p.medi.scarto_km[0]+' km, below '+p.medi.scarto_km[1]+' km at 99 instants out of 100.'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
     if(note){ if(note.textContent!==msg) note.textContent=msg; note.className='note'+(stale?' warn':''); }
     if(tab==='orbita'){ set('eFrame',(p.type==='L'?L2('Attorno a un punto di Lagrange il moto è a tre corpi (Sole-Terra): la conica osculante a due corpi è solo indicativa. ','Around a Lagrange point the motion is three-body (Sun-Earth): the two-body osculating conic is indicative only. '):'')+'Elementi osculanti rispetto '+ap('a',b)+', piano di riferimento: '+st.frame+'.'); fillElements(el,b.R); }
     if(tab==='dati'&&p.type==='eph') ephSource(p,jd);
-    else if(tab==='dati'){ set('srcTxt',realSrc(p,jd)+(p.type==='L'?'Posizione da effemeridi JPL Horizons dove coperte; fuori copertura, il punto L'+p.point+' Sole-Terra stesso (posizione indicativa).':'Elementi orbitali da JPL Horizons, generati il '+fmtDate.format(new Date(probesGen+'T00:00:00Z'))+(p.type==='fit'?'; modello con precessione lineare di nodo e pericentro, adattato alle effemeridi previste.':'; propagazione kepleriana a tratti.')));
-      const v=$('srcVal'); if(v){ const t=p.until?('Effemeridi valide fino al '+fmtDate.format(new Date(msOfJd(p.until)))+'.'+(stale?' Oltre questa data la posizione è indicativa.':'')):''; if(v.textContent!==t) v.textContent=t; v.className='note'+(stale?' warn':''); } }
+    else if(tab==='dati'){ set('srcTxt',realSrc(p,jd)+(p.type==='L'?'Posizione da effemeridi JPL Horizons dove coperte; fuori copertura, il punto L'+p.point+' Sole-Terra stesso (posizione indicativa).':'Elementi orbitali da JPL Horizons, generati il '+fmtDate.format(new Date(probesGen+'T00:00:00Z'))+(p.type==='fit'?'; modello con precessione lineare di nodo e pericentro, adattato alle effemeridi previste.':'; propagazione kepleriana a tratti.')+(p.medi?L2(' Attorno '+ap('a',BODY[p.medi.c])+': elementi medi con precessione lineare di nodo e pericentro, rifatti ogni volta che l\'orbita cambia.',' Around '+bnm(p.medi.c)+': mean elements with linear precession of node and pericentre, fitted anew each time the orbit changes.'):'')));
+      const v=$('srcVal'); if(v){ const t=p.until?('Effemeridi valide fino al '+fmtDate.format(new Date(msOfJd(Math.max(p.until,trjEnd(p)))))+'.'+(stale?' Oltre questa data la posizione è indicativa.':'')):''; if(v.textContent!==t) v.textContent=t; v.className='note'+(stale?' warn':''); } }
   }
 }
 function ephSource(p,jd){ const n=p.segs.reduce((a,s)=>a+s.t.length,0), s0=p.segs[0], ms=msOfJd(jd), out=ms<p.t0||ms>p.t1;
