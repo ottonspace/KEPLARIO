@@ -1,0 +1,57 @@
+# Prova di Keplario su un iPhone simulato (iOS 26), installato sulla schermata Home e toccato come da una persona.
+name: Prova su iPhone
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        versione: [ora]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepara la versione da provare
+        run: |
+          mkdir -p /tmp/iphone /tmp/sito
+          git archive HEAD | tar -x -C /tmp/sito
+          python3 strumenti/prove/iphone/server.py /tmp/sito 8901 /tmp/iphone/registro.txt &
+          sleep 1; curl -sI http://localhost:8901/index.html | head -1
+      - name: Accende l'iPhone
+        run: |
+          xcodebuild -version
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[(k,x['udid'],x['name']) for k,v in d.items() for x in v if 'iOS-26' in k and x['name']=='iPhone 16']
+          print(sorted(c)[-1][1], file=sys.stdout); print(sorted(c), file=sys.stderr)")
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"
+          time xcrun simctl bootstatus "$ID" -b | tail -3
+      - name: Costruisce la prova
+        run: |
+          brew install xcodegen 2>&1 | tail -1
+          cd strumenti/prove/iphone && xcodegen generate
+          time xcodebuild build-for-testing -project ProvaIPhone.xcodeproj -scheme ProvaIPhone -destination "id=$ID" -derivedDataPath /tmp/dd -quiet
+      - name: Tocca
+        run: |
+          cd strumenti/prove/iphone
+          export TEST_RUNNER_INDIRIZZO=http://localhost:8901/ TEST_RUNNER_CARTELLA=/tmp/iphone
+          time xcodebuild test-without-building -project ProvaIPhone.xcodeproj -scheme ProvaIPhone -destination "id=$ID" -derivedDataPath /tmp/dd 2>&1 | grep -v "^    t = " | tail -700
+      - name: Registro e schermate
+        if: always()
+        run: |
+          echo "=== REGISTRO"; cat /tmp/iphone/registro.txt
+          echo "=== WEBCLIP"; for f in ~/Library/Developer/CoreSimulator/Devices/$ID/data/Library/WebClips/*/Info.plist; do echo "$f"; plutil -p "$f"; done || true
+          cd /tmp/iphone; for f in *.png; do sips -s format jpeg -s formatOptions 45 --resampleWidth 393 "$f" --out "${f%.png}.jpg" >/dev/null; echo "=== FOTO ${f%.png}"; base64 -b 4000 -i "${f%.png}.jpg"; echo "=== FINE"; done

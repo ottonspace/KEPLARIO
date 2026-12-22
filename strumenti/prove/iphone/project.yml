@@ -1,0 +1,37 @@
+name: ProvaIPhone
+options:
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGNING_REQUIRED: "NO"
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: "YES"
+targets:
+  Ospite:
+    type: application
+    platform: iOS
+    sources: [Ospite.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ottonspace.keplario.ospite
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+  ProvaIPhone:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ProvaIPhone.swift]
+    dependencies:
+      - target: Ospite
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ottonspace.keplario.prova
+        TEST_TARGET_NAME: Ospite
+schemes:
+  ProvaIPhone:
+    build:
+      targets:
+        Ospite: all
+        ProvaIPhone: [test]
+    test:
+      targets: [ProvaIPhone]
