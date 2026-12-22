@@ -5343,9 +5343,9 @@ function renderInset(){
   const box=$('inset'), hide=!sel||!att.ready||selPre()||!$('chkInset').checked||nearOn||app.classList.contains('intro');
   box.hidden=false; box.classList.toggle('off',hide);
   if(hide) return;
+  const s=box.clientWidth, x=box.offsetLeft+box.clientLeft, y=view.clientHeight-box.offsetTop-box.clientTop-s;   // exactly inside the frame, also while it slides
+  if(!s) return;
   updateInset(); fadeModel(1);
-  const s=box.clientWidth, padR=(!mqPhone.matches&&app.classList.contains('has-sel'))?(parseFloat(getComputedStyle(app).getPropertyValue('--rw'))||352):0;
-  const x=view.clientWidth-padR-s-10, y=10;
   renderer.autoClear=false; renderer.setScissorTest(true); renderer.setViewport(x,y,s,s); renderer.setScissor(x,y,s,s); renderer.clear(true,true,true); renderer.render(insetScene,insetCam);
   renderer.setScissorTest(false); renderer.setViewport(0,0,view.clientWidth,view.clientHeight); renderer.autoClear=true;
 }
