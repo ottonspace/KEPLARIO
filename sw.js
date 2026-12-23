@@ -2,7 +2,7 @@
    Tiene una copia del sito sul dispositivo, così l'app si apre anche senza rete.
 
    - Pagine (index.html e quelle del laboratorio, come orbite.html): prima la rete, la copia locale se la rete manca.
-   - Dati che cambiano (data/active.txt, meta.json, missioni.json, probes.json, lanci.json, meteo_spaziale.json, sonde_storie.json, gcat.json, eop.json,
+   - Dati che cambiano (data/active.txt, meta.json, missioni.json, probes.json, lanci.json, meteo_spaziale.json, sonde_storie.json, gcat.json, spenti.json, eop.json,
      traiettorie/ e l'elenco dei modelli modelli/indice.json): prima la rete, la copia locale se la rete manca. Si copiano tutti
      all'installazione, così dalla seconda apertura in poi anche senza rete non manca niente di ciò che la pagina chiede all'avvio.
    - Effemeridi degli asteroidi (data/asteroidi/): anche loro prima la rete; l'indice si copia all'installazione, i file degli
@@ -33,7 +33,7 @@ const FISSI = [
   'data/gravita_terra.json', 'data/gravita_luna.json', 'data/gravita_marte.json', 'data/gravita_venere.json',
 ];
 const VARIABILI = ['data/meta.json', 'data/active.txt', 'data/missioni.json', 'data/probes.json', 'data/lanci.json', 'data/meteo_spaziale.json',
-  'data/sonde_storie.json', 'data/gcat.json', 'data/eop.json', 'data/traiettorie/indice.json', 'modelli/indice.json', 'data/asteroidi/indice.json'];
+  'data/sonde_storie.json', 'data/gcat.json', 'data/spenti.json', 'data/eop.json', 'data/traiettorie/indice.json', 'modelli/indice.json', 'data/asteroidi/indice.json'];
 // Le traiettorie reali delle sonde (data/traiettorie/<ID>.json) si rigenerano ogni tanto: anche loro prima la rete.
 const eVariabile = rel => VARIABILI.includes(rel) || /^data\/(traiettorie|asteroidi)\/[A-Za-z0-9_-]+\.json$/.test(rel);
 

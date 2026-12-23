@@ -702,9 +702,11 @@ def crociera(sonda, t0, fine=None):
 # ---------------------------------------------------------------- programma
 
 def con_scheda(voce, s):
-    """Le sonde scoperte in automatico portano con sé la scheda (la pagina non ne ha una scritta a mano) e il modello 3D, se c'è."""
+    """Le sonde scoperte in automatico portano con sé la scheda (la pagina non ne ha una scritta a mano), il numero NORAD e il modello 3D, se c'è."""
     if s.get('scoperta'):
         voce = dict(voce, info=s['info'], info_en=s.get('info_en'))
+        if s.get('norad'):   # la pagina non la mostra una seconda volta fra i satelliti del catalogo storico
+            voce['norad'] = s['norad']
         if s.get('modello'):
             voce['model'] = s['modello']
     return voce

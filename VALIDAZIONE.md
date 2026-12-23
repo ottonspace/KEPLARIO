@@ -108,6 +108,10 @@ Esempio: la ISS senza manovre (TLE del 7 dicembre 2026, partenza l'11 dicembre a
 
 Confronto con Skyfield 1.55 (`passaggi_skyfield.py`) per la ISS e per Hubble, da Roma (41,9° N, 12,5° E, 50 m), elevazione minima 10°, tre giorni dal 14 novembre 2026, stessi TLE. Tutti i 21 passaggi coincidono: inizio e fine entro 0,46 s, istante del massimo entro 0,15 s, elevazione massima entro 0,003°. La visibilità a occhio nudo (satellite illuminato con il Sole almeno 6° sotto l'orizzonte), calcolata da Skyfield con le effemeridi DE421 ogni 10 s, coincide in 21 casi su 21.
 
+Dal 23 dicembre 2026 «a occhio nudo» chiede anche che la magnitudine stimata non superi 6, il limite dell'occhio sotto un cielo buio: prima la pagina
+chiamava visibili anche passaggi di magnitudine 9 e oltre. La magnitudine è quella di una sfera diffusa con albedo 0,2 e la sezione media del veicolo:
+serve a distinguere la ISS da un CubeSat, non è una previsione fotometrica.
+
 
 ## 6. Propagatore numerico
 
@@ -603,3 +607,25 @@ distanza: righe tolte. Le accensioni che si leggono nei dati corretti cadono dov
 
 Prove: sezione 12 di `prova_traiettorie.py` (ogni file del sito ha la fase attorno al corpo giusto; accensioni e salti finti), sezione 5 di
 `prova_sonde.py`, blocco 10 di `prova_migliorie.py` (corpo e distanza mostrati nella scheda contro quelli di Horizons).
+
+## 31. Satelliti spenti, masse e ricerca (23 dic 2026)
+
+Circa 3 500 satelliti ancora in orbita non sono nell'elenco dei satelliti attivi di CelesTrak: la pagina li metteva sulla loro orbita (quota e
+inclinazione del catalogo) ma in un punto qualsiasi, e lo mostrava come vero. Ora:
+
+- quelli con elementi pubblici li prendono da `data/spenti.json` (CelesTrak) e si muovono con SGP4 come gli altri: posizione uguale a quella di python-sgp4
+  entro 10 m, in ogni giro di `prova_satelliti.py`;
+- per gli altri, e per ogni satellite a più di 365 giorni dall'epoca dei suoi elementi, la pagina dichiara la posizione indicativa: intervalli di quota e
+  velocità dall'orbita del catalogo, niente latitudine, longitudine, illuminazione e passaggi, punto più scuro nel Cielo.
+
+**Masse e misure** di satelliti e sonde vengono dal GCAT di J. McDowell (prima erano una stima per categoria: 250 kg per Fermi, che ne pesa 4 303, e 1 000 kg
+per ogni sonda). Un satellite spento, o alto più di 2 000 km, conta con la massa a vuoto: il propellente è stato usato quasi tutto. Il modello resta un parallelepipedo con
+due ali piane; la larghezza delle ali non è nel GCAT ed è stimata (un terzo della lunghezza). Le sonde senza ali solari (Voyager, Cassini, New Horizons e le
+altre con un generatore a radioisotopi o con le celle sul corpo) non le hanno più.
+
+**Quota**: una sola in tutta la pagina, quella sull'ellissoide WGS-84. Prima le pagine Disturbi e Veicolo la misuravano dal raggio equatoriale: per la ISS a
+51,6° di latitudine 13 km in meno.
+
+**Ricerca**: 38 parole di prova in italiano e in inglese (nomi, soprannomi, trattini, numeri romani, NORAD, COSPAR), ognuna con l'oggetto giusto al primo posto.
+
+Prove: `prova_satelliti.py` nel browser, `prova_gcat.py` e `prova_spenti.py` senza rete.
