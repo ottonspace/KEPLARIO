@@ -280,10 +280,10 @@ const K = (() => {
 
   /* ---------- risultati e avvisi ---------- */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // voce: ['#', 'Titolo'] oppure [etichetta, valore, unità, nota, classe]  (valore già formattato)
+  // voce: ['#', 'Titolo'] oppure [etichetta, valore, unità, nota, classe]  (valore già formattato). Con '@v_p' come prima voce la riga ha anche i passaggi della grandezza v_p (verifica.js)
   function rows(el, list) {
-    $(el).innerHTML = list.filter(Boolean).map(r => r[0] === '#' ? '<h3>' + r[1] + '</h3>' :
-      '<div class="row' + (r[4] ? ' ' + r[4] : '') + '"><span>' + r[0] + '</span><span class="v">' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span>' +
+    $(el).innerHTML = list.filter(Boolean).map(r => String(r[0])[0] === '@' ? Object.assign(r.slice(1), { q: r[0].slice(1) }) : r).map(r => r[0] === '#' ? '<h3>' + r[1] + '</h3>' :
+      '<div class="row' + (r[4] ? ' ' + r[4] : '') + '"' + (r.q ? ' data-q="' + r.q + '"' : '') + '><span>' + r[0] + '</span><span class="v">' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span>' +
       (r[3] ? '<span class="n">' + r[3] + '</span>' : '') + '</div>').join('');
   }
   function msg(el, text, kind) { $(el).innerHTML = text ? '<p class="msg' + (kind ? ' ' + kind : '') + '">' + text + '</p>' : ''; }
@@ -293,7 +293,7 @@ const K = (() => {
     let tm = 0; const go = () => { clearTimeout(tm); tm = setTimeout(fn, ms == null ? 160 : ms); };
     $(scope).addEventListener('input', go); $(scope).addEventListener('change', go); return go;
   }
-  let keepIds = [], keepExtra = {}, keepDef = {};
+  let keepIds = [], keepExtra = {}, keepDef = {}, lastSave = [], hook = null;
   function keep(ids, extra) {          // salva solo i campi diversi dai valori predefiniti nell'indirizzo
     keepIds = ids; keepExtra = extra || {}; keepDef = {};
     ids.forEach(id => { const el = $(id); if (!el) return; keepDef[id] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim(); });
@@ -313,14 +313,15 @@ const K = (() => {
         const parti = () => { if (finito) return; va(); if (window.ResizeObserver) { ro = new ResizeObserver(va); ro.observe(document.body); } setTimeout(basta, 6000); };
         if (document.readyState === 'complete') setTimeout(parti, 0); else addEventListener('load', () => setTimeout(parti, 0));
       }
-      p.vuoto = [...p.keys()].every(k => k === 'm' || k === 'cm' || k === 'vai');   // l'indirizzo dice solo quale scheda aprire: la pagina mette i suoi esempi, come senza indirizzo
+      p.vuoto = [...p.keys()].every(k => ['m', 'cm', 'vai', 'vq', 'vx', 'vu'].includes(k));   // l'indirizzo dice solo quale scheda aprire: la pagina mette i suoi esempi, come senza indirizzo
       return p;
     }
     return null;
   }
   function save(extra, salta) {        // salta: campi da lasciare fuori dall'indirizzo
+    if (extra) lastSave = [extra, salta]; else [extra, salta] = lastSave;      // senza argomenti (tasto Link, numero da controllare): gli stessi dell'ultima volta
     const p = new URLSearchParams();
-    Object.entries(Object.assign({}, keepExtra, extra || {})).forEach(([k, v]) => { if (v != null && v !== '') p.set(k, v); });
+    Object.entries(Object.assign({}, keepExtra, extra || {}, hook && hook() || {})).forEach(([k, v]) => { if (v != null && v !== '') p.set(k, v); });
     keepIds.forEach(id => {
       const el = $(id); if (!el || salta && salta.includes(id)) return;
       const cur = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim();
@@ -627,6 +628,6 @@ const K = (() => {
     return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };
   }
 
-  return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
+  return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, resave: () => save(), saveHook: f => { hook = f; }, fill, wipe, decodeNorad,
     MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, satellite, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
 })();

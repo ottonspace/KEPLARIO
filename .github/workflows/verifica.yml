@@ -145,6 +145,9 @@ jobs:
           - nome: Radiazioni (fasce e dose contro IRBEM e SHIELDOSE-2)
             prova: prova_radiazioni
             argomenti: . /tmp/schermate
+          - nome: Controlla il tuo risultato (passaggi ed errori tipici)
+            prova: prova_verifica
+            argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7

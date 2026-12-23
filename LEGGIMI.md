@@ -383,6 +383,7 @@ python3 strumenti/prove/prova_volo.py . /tmp/schermate       # avvicinamento all
 python3 strumenti/prove/prova_osservazioni.py . /tmp/schermate # orbite ricavate da misure fatte con un calcolo indipendente, incertezze, riconoscimento, Cerere (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_costellazioni.py . /tmp/schermate # costellazioni vere contro python-sgp4, tabella degli schemi rifatta punto per punto, PDOP, telefono (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_radiazioni.py . /tmp/schermate  # fasce e dose contro IRBEM e SHIELDOSE-2 originali, tempeste solari contro la norma europea, telefono (servono Playwright e numpy, Linux x86-64)
+python3 strumenti/prove/prova_verifica.py . /tmp/schermate    # «Controlla il tuo risultato»: passaggi uguali ai risultati, errori tipici riconosciuti, telefono (serve Playwright)
 python3 strumenti/prove/prova_spinta.py . /tmp/schermate     # spirale con il motore elettrico e spinta vera delle sonde contro un calcolo indipendente e contro i percorsi di JPL (serve Playwright)
 python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)

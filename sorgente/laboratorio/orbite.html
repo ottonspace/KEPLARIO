@@ -180,6 +180,7 @@
       </div>
       <div class="acts">
         <button class="btn" type="button" id="oex" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vo" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="osky" data-en="Open in 3D Sky">Apri nel Cielo 3D</button>
         <button class="btn" type="button" id="oclr" data-en="Clear">Svuota</button>
       </div>
@@ -227,6 +228,7 @@
       </div>
       <div class="out cols"><div id="oo1"></div><div id="oo2"></div></div>
       <div class="out cols"><div id="ogt1"></div><div id="ogt2"></div></div>
+      <div id="vo"></div>
       <div class="cols"><div id="och1"></div><div id="och2"></div></div>
       <p class="note" id="ochn"></p>
     </div>
@@ -298,6 +300,7 @@
       </div>
       <div class="acts">
         <button class="btn" type="button" id="mex" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vm" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="mclr" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" id="mexn" aria-live="polite"></p>
@@ -334,6 +337,7 @@
         <span class="t" id="mtl">—</span>
       </div>
       <div class="out cols"><div id="mo1"></div><div id="mo2"></div></div>
+      <div id="vm"></div>
       <div id="msol"></div>
       <div id="mch"></div>
       <div id="mch2"></div>
@@ -382,6 +386,7 @@
         </div>
         <div class="acts">
           <button class="btn" type="button" id="tiex" data-en="Fill in an example">Compila un esempio</button>
+          <button class="btn" type="button" data-vk="vt" data-en="Check your result">Controlla il tuo risultato</button>
           <button class="btn" type="button" id="ticlr" data-en="Clear">Svuota</button>
         </div>
         <p class="hint" id="tiexn" aria-live="polite"></p>
@@ -409,6 +414,7 @@
           <p class="hint" id="syexn" aria-live="polite"></p>
         </div>
       </form>
+      <div id="vs"></div>
     </div>
     <div>
       <div id="timsg" aria-live="polite"></div>
@@ -418,6 +424,7 @@
       </div>
       <p class="note" data-en="Drag to turn the sphere. Solid lines are on the near side, dashed lines behind; below the horizon they fade. The dotted circle is the daily path of the object.">Trascina per girare la sfera. Le linee piene sono sul lato vicino, quelle tratteggiate dietro; sotto l'orizzonte si attenuano. Il cerchio punteggiato è il percorso dell'oggetto in un giorno.</p>
       <div class="out cols"><div id="tio1"></div><div id="tio2"></div></div>
+      <div id="vt"></div>
     </div>
   </section>
 
@@ -427,6 +434,12 @@
       <div class="pnl">
         <h2 data-en="What this page does">Che cosa trovi qui</h2>
         <p data-en="In “Orbit” two numbers of any kind are enough: the page draws the orbit, flies it and shows its ground track, also the one that repeats. In “Manoeuvres” you go from Hohmann to Lambert arcs between two orbits or between planets, up to missions with one or more flybys, to spirals with an electric thruster and to the measured thrust of real ion probes. “Time and frames” converts times and directions: Julian day, sidereal time, azimuth and elevation.">In «Orbita» bastano due numeri qualsiasi: la pagina disegna l'orbita, la fa percorrere e ne mostra la traccia a terra, anche quella che si ripete. In «Manovre» si va da Hohmann agli archi di Lambert tra due orbite o tra pianeti, fino alle missioni con uno o più sorvoli, alle spirali con un motore elettrico e alla spinta misurata delle sonde a ioni vere. «Tempo e riferimenti» converte tempi e direzioni: giorno giuliano, tempo siderale, azimut ed elevazione.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Check your result">Controlla il tuo risultato</h2>
+        <p data-en="Enter your data as usual, then scroll below the results: pick a quantity and type the number you got. If it matches, the page says so, taking into account how many digits you wrote. If it does not, the page redoes the calculation with the typical mistakes, one at a time: a skipped root or square, a wrong sign, the altitude instead of the radius, a unit not converted, the calculator in radians. It names a mistake only when that calculation gives your number.">Metti i tuoi dati come sempre, poi scorri sotto i risultati: scegli una grandezza e scrivi il numero che ti è venuto. Se torna, la pagina te lo dice, tenendo conto di quante cifre hai scritto. Se non torna, rifà il conto con gli errori tipici, uno alla volta: una radice o un quadrato saltati, un segno sbagliato, la quota al posto del raggio, un'unità non convertita, la calcolatrice in radianti. Nomina un errore solo quando quel conto dà il tuo numero.</p>
+        <p data-en="Two different mistakes can give almost the same number: then the page lists more than one. If you made two mistakes together it may find neither, and then the steps help: compare them with yours from the top.">Due errori diversi possono dare quasi lo stesso numero: allora la pagina ne elenca più di uno. Se ne hai fatti due insieme può non trovarli, e allora servono i passaggi: confrontali con i tuoi partendo dal primo.</p>
+        <p data-en="A book may use slightly different constants, for example μ = 398 600 km³/s² or R = 6 378 km: the result changes in the fourth or fifth digit, and the page tells you.">Un libro può usare costanti un po' diverse, per esempio μ = 398 600 km³/s² o R = 6 378 km: il risultato cambia alla quarta o quinta cifra, e la pagina te lo dice.</p>
       </div>
       <div class="pnl">
         <h2 data-en="Assumptions">Ipotesi</h2>
@@ -1182,39 +1195,39 @@ function orbResults(O, S) {
   const kn = o.closed ? t('chiusa: ripassa sempre dagli stessi punti', 'closed: it keeps passing through the same points') : o.e === 1 ? t('al limite della fuga: non torna', 'on the edge of escape: it does not come back') : t('aperta: lascia ', 'open: it leaves ') + bThe(B);
   const L = [['#', t('Forma', 'Shape')],
     [t('Orbita', 'Orbit'), kind, '', kn + ' · ' + t('ricavata da ', 'worked out from ') + SYM[S.used[0]] + t(' e ', ' and ') + SYM[S.used[1]]],
-    [t('Semiasse maggiore', 'Semi-major axis') + ' a', o.e === 1 ? '∞' : km(o.a), 'km', o.e > 1 ? t("negativo nell'iperbole", 'negative for a hyperbola') : ''],
-    [t('Eccentricità', 'Eccentricity') + ' e', fE(o.e)],
-    o.closed && o.e > 0 ? [t('Semiasse minore', 'Semi-minor axis') + ' b', km(o.b), 'km'] : null,
-    [t('Semilato retto', 'Semi-latus rectum') + ' p', km(o.p), 'km'],
-    [t('Raggio al ', 'Radius at ') + pe + ' r<sub>p</sub>', km(o.rp), 'km', alt(o.rp)],
-    o.closed ? [t("Raggio all'", 'Radius at ') + ap + ' r<sub>a</sub>', km(o.ra), 'km', alt(o.ra)] : null];
+    ['@a', t('Semiasse maggiore', 'Semi-major axis') + ' a', o.e === 1 ? '∞' : km(o.a), 'km', o.e > 1 ? t("negativo nell'iperbole", 'negative for a hyperbola') : ''],
+    ['@e', t('Eccentricità', 'Eccentricity') + ' e', fE(o.e)],
+    o.closed && o.e > 0 ? ['@b', t('Semiasse minore', 'Semi-minor axis') + ' b', km(o.b), 'km'] : null,
+    ['@p', t('Semilato retto', 'Semi-latus rectum') + ' p', km(o.p), 'km'],
+    ['@r_p', t('Raggio al ', 'Radius at ') + pe + ' r<sub>p</sub>', km(o.rp), 'km', alt(o.rp)],
+    o.closed ? ['@r_a', t("Raggio all'", 'Radius at ') + ap + ' r<sub>a</sub>', km(o.ra), 'km', alt(o.ra)] : null];
   if (o.closed) L.push(['#', t('Tempo', 'Time')],
-    [t('Periodo', 'Period') + ' T', ...periodMain(o.T), fmt(o.T, 1) + ' s = ' + fmt(o.T / 60, 2) + ' min = ' + fmt(o.T / 3600, 4) + ' h' + (o.T > 2 * DAY ? ' = ' + fmt(o.T / DAY, 3) + ' d' : ''), 'key'],
-    [t('Moto medio', 'Mean motion') + ' n', sig(o.n, 5), 'rad/s', fmt(DAY / o.T, 4) + t(' giri al giorno', ' revolutions per day')]);
+    ['@T', t('Periodo', 'Period') + ' T', ...periodMain(o.T), fmt(o.T, 1) + ' s = ' + fmt(o.T / 60, 2) + ' min = ' + fmt(o.T / 3600, 4) + ' h' + (o.T > 2 * DAY ? ' = ' + fmt(o.T / DAY, 3) + ' d' : ''), 'key'],
+    ['@n', t('Moto medio', 'Mean motion') + ' n', sig(o.n, 5), 'rad/s', fmt(DAY / o.T, 4) + t(' giri al giorno', ' revolutions per day')]);
   else L.push(['#', t('Geometria', 'Geometry')],
-    [t('Angolo di deviazione', 'Turning angle') + ' δ', dg(o.delta * R2D, 3), '°', t('di quanto ', 'how much ') + bThe(B) + t(' piega la traiettoria', ' bends the path')],
-    [t("Anomalia vera dell'asintoto", 'True anomaly of the asymptote') + ' ν∞', dg(o.nuInf * R2D, 3), '°'],
-    o.e > 1 ? [t("Parametro d'impatto", 'Impact parameter') + ' b', km(o.bImp), 'km', t("distanza tra l'asintoto e il centro", 'distance between the asymptote and the centre')] : null);
+    ['@delta', t('Angolo di deviazione', 'Turning angle') + ' δ', dg(o.delta * R2D, 3), '°', t('di quanto ', 'how much ') + bThe(B) + t(' piega la traiettoria', ' bends the path')],
+    ['@nu_inf', t("Anomalia vera dell'asintoto", 'True anomaly of the asymptote') + ' ν∞', dg(o.nuInf * R2D, 3), '°'],
+    o.e > 1 ? ['@b_i', t("Parametro d'impatto", 'Impact parameter') + ' b', km(o.bImp), 'km', t("distanza tra l'asintoto e il centro", 'distance between the asymptote and the centre')] : null);
   const vesc = Math.sqrt(2 * B.mu / o.rp), st = at(o, O.tnu), kk = B.mu / o.h;
   const R = [['#', t('Velocità ed energia', 'Speed and energy')],
-    !o.closed ? [t("Velocità all'infinito", 'Hyperbolic excess speed') + ' v∞', fmt(o.vinf, 4), 'km/s', 'C3 = v∞² = ' + fmt(o.C3, 3) + ' km²/s²', 'key'] : null,
-    [t('Velocità al ', 'Speed at ') + pe + ' v<sub>p</sub>', fmt(o.vp, 4), 'km/s'],
-    o.closed ? [t("Velocità all'", 'Speed at ') + ap + ' v<sub>a</sub>', fmt(o.va, 4), 'km/s'] : null,
-    [t('Velocità di fuga al ', 'Escape speed at ') + pe, fmt(vesc, 4), 'km/s', o.closed ? t('per uscire da qui servono ', 'to escape from here you need ') + fmt(vesc - o.vp, 4) + t(' km/s in più', ' km/s more') : ''],
-    [t('Energia specifica', 'Specific energy') + ' ε', sig(o.eps, 6), 'km²/s²', o.eps < 0 ? t('negativa: orbita chiusa', 'negative: closed orbit') : o.eps === 0 ? t('zero: parabola', 'zero: parabola') : t('positiva: orbita aperta', 'positive: open orbit')],
-    [t('Momento angolare', 'Angular momentum') + ' h', sig(o.h, 6), 'km²/s'],
+    !o.closed ? ['@v_inf', t("Velocità all'infinito", 'Hyperbolic excess speed') + ' v∞', fmt(o.vinf, 4), 'km/s', 'C3 = v∞² = ' + fmt(o.C3, 3) + ' km²/s²', 'key'] : null,
+    ['@v_p', t('Velocità al ', 'Speed at ') + pe + ' v<sub>p</sub>', fmt(o.vp, 4), 'km/s'],
+    o.closed ? ['@v_a', t("Velocità all'", 'Speed at ') + ap + ' v<sub>a</sub>', fmt(o.va, 4), 'km/s'] : null,
+    ['@v_f', t('Velocità di fuga al ', 'Escape speed at ') + pe, fmt(vesc, 4), 'km/s', o.closed ? t('per uscire da qui servono ', 'to escape from here you need ') + fmt(vesc - o.vp, 4) + t(' km/s in più', ' km/s more') : ''],
+    ['@eps', t('Energia specifica', 'Specific energy') + ' ε', sig(o.eps, 6), 'km²/s²', o.eps < 0 ? t('negativa: orbita chiusa', 'negative: closed orbit') : o.eps === 0 ? t('zero: parabola', 'zero: parabola') : t('positiva: orbita aperta', 'positive: open orbit')],
+    ['@h', t('Momento angolare', 'Angular momentum') + ' h', sig(o.h, 6), 'km²/s'],
     ['#', t('Nel punto scelto, ν = ', 'At the chosen point, ν = ') + dg(O.nu * R2D, 1) + '°'],
-    [t('Distanza dal centro', 'Distance from the centre') + ' r', km(st.r), 'km', alt(st.r)],
-    [t('Velocità', 'Speed') + ' v', fmt(st.v, 4), 'km/s', t('radiale ', 'radial ') + fmt(kk * o.e * Math.sin(st.nu), 4) + ' · ' + t('orizzontale ', 'horizontal ') + fmt(kk * (1 + o.e * Math.cos(st.nu)), 4) + ' km/s'],
-    [t('Angolo di volo', 'Flight-path angle') + ' γ', dg(st.gam * R2D, 3), '°', t("tra la velocità e l'orizzontale locale", 'between the velocity and the local horizontal')],
-    [t('Tempo dal ', 'Time from ') + pe, dur(O.tnu), '', O.tnu < 0 ? t('negativo: prima del ', 'negative: before ') + pe : '']];
+    ['@r', t('Distanza dal centro', 'Distance from the centre') + ' r', km(st.r), 'km', alt(st.r)],
+    ['@v', t('Velocità', 'Speed') + ' v', fmt(st.v, 4), 'km/s', t('radiale ', 'radial ') + fmt(kk * o.e * Math.sin(st.nu), 4) + ' · ' + t('orizzontale ', 'horizontal ') + fmt(kk * (1 + o.e * Math.cos(st.nu)), 4) + ' km/s'],
+    ['@gam', t('Angolo di volo', 'Flight-path angle') + ' γ', dg(st.gam * R2D, 3), '°', t("tra la velocità e l'orizzontale locale", 'between the velocity and the local horizontal')],
+    ['@t_p', t('Tempo dal ', 'Time from ') + pe, dur(O.tnu), '', O.tnu < 0 ? t('negativo: prima del ', 'negative: before ') + pe : '']];
   if (B.J2 && o.closed) {
     const k2 = o.n * B.J2 * Math.pow(B.R / o.p, 2), ci = Math.cos(O.i), w5 = 5 * ci * ci - 1;
     const dO = -1.5 * k2 * ci * R2D * DAY, dw = 0.75 * k2 * w5 * R2D * DAY, iS = ssoInc(o, B), rate = 360 / B.year, pd = t('°/giorno', '°/day');
     L.push(['#', t('Schiacciamento ', 'Oblateness ') + L2(B.of) + ' (J2)'],
-      [t('Rotazione del nodo', 'Node drift') + ' dΩ/dt', fmt(dO, 4), pd, Math.abs(ci) < 1e-9 ? t('ferma: orbita polare', 'still: polar orbit') : dO < 0 ? t('verso ovest', 'westward') : t('verso est', 'eastward')],
-      [t('Rotazione del ', 'Drift of the ') + pe + ' dω/dt', fmt(dw, 4), pd, Math.abs(w5) < 0.01 ? t('quasi ferma: inclinazione critica 63,4°', 'almost still: critical inclination 63.4°') : dw > 0 ? t('avanza nel verso del moto', 'moves forward with the motion') : t('arretra', 'moves backward')],
-      Number.isFinite(iS) ? [t('Inclinazione eliosincrona', 'Sun-synchronous inclination'), dg(iS * R2D, 2), '°', t('il nodo segue il Sole: ', 'the node follows the Sun: ') + fmt(rate, 4) + ' ' + pd]
+      ['@dOm', t('Rotazione del nodo', 'Node drift') + ' dΩ/dt', fmt(dO, 4), pd, Math.abs(ci) < 1e-9 ? t('ferma: orbita polare', 'still: polar orbit') : dO < 0 ? t('verso ovest', 'westward') : t('verso est', 'eastward')],
+      ['@dom', t('Rotazione del ', 'Drift of the ') + pe + ' dω/dt', fmt(dw, 4), pd, Math.abs(w5) < 0.01 ? t('quasi ferma: inclinazione critica 63,4°', 'almost still: critical inclination 63.4°') : dw > 0 ? t('avanza nel verso del moto', 'moves forward with the motion') : t('arretra', 'moves backward')],
+      Number.isFinite(iS) ? ['@i_s', t('Inclinazione eliosincrona', 'Sun-synchronous inclination'), dg(iS * R2D, 2), '°', t('il nodo segue il Sole: ', 'the node follows the Sun: ') + fmt(rate, 4) + ' ' + pd]
         : [t('Inclinazione eliosincrona', 'Sun-synchronous inclination'), t('non possibile', 'not possible'), '', t('a questa quota J2 non fa girare il nodo di ', 'at this altitude J2 cannot turn the node by ') + fmt(rate, 4) + ' ' + pd, 'warn']);
   }
   K.rows('oo1', L); K.rows('oo2', R);
@@ -1560,18 +1573,19 @@ MAN.hoh = (B, msgs) => {
   const fr = up ? t('da ', 'from ') : t('frenata da ', 'braking from ');
   S.unit = u; S.real = 12;
   S.rows1 = [['#', t('Trasferimento di Hohmann', 'Hohmann transfer')],
-    [t('Prima accensione', 'First burn') + ' Δv<sub>1</sub>', ...dvs(H.dv1, u), fr + fmt(H.v1, 3) + t(' a ', ' to ') + fmt(H.vt1, 3) + ' km/s, ' + (up ? t('al ', 'at ') + pe : t("all'", 'at ') + ap) + t(' del trasferimento', ' of the transfer')],
-    [t('Seconda accensione', 'Second burn') + ' Δv<sub>2</sub>', ...dvs(H.dv2, u), fr + fmt(H.vt2, 3) + t(' a ', ' to ') + fmt(H.v2, 3) + t(" km/s: l'orbita torna circolare", ' km/s: the orbit is circular again')],
-    [t('Δv totale', 'Total Δv'), ...dvs(H.dv, u), '', 'key'],
-    [t('Durata', 'Time'), dur(H.tt), '', t("metà periodo dell'orbita di trasferimento", 'half the period of the transfer orbit')]];
+    ['@dv_1', t('Prima accensione', 'First burn') + ' Δv<sub>1</sub>', ...dvs(H.dv1, u), fr + fmt(H.v1, 3) + t(' a ', ' to ') + fmt(H.vt1, 3) + ' km/s, ' + (up ? t('al ', 'at ') + pe : t("all'", 'at ') + ap) + t(' del trasferimento', ' of the transfer')],
+    ['@dv_2', t('Seconda accensione', 'Second burn') + ' Δv<sub>2</sub>', ...dvs(H.dv2, u), fr + fmt(H.vt2, 3) + t(' a ', ' to ') + fmt(H.v2, 3) + t(" km/s: l'orbita torna circolare", ' km/s: the orbit is circular again')],
+    ['@dv', t('Δv totale', 'Total Δv'), ...dvs(H.dv, u), '', 'key'],
+    ['@t_t', t('Durata', 'Time'), dur(H.tt), '', t("metà periodo dell'orbita di trasferimento", 'half the period of the transfer orbit')]];
   S.rows2 = [['#', t('Orbita di trasferimento', 'Transfer orbit')],
-    [t('Semiasse maggiore', 'Semi-major axis') + ' a<sub>t</sub>', km(H.at), 'km'],
-    [t('Eccentricità', 'Eccentricity') + ' e<sub>t</sub>', fE(H.et)],
+    ['@a_t', t('Semiasse maggiore', 'Semi-major axis') + ' a<sub>t</sub>', km(H.at), 'km'],
+    ['@e_t', t('Eccentricità', 'Eccentricity') + ' e<sub>t</sub>', fE(H.et)],
     [t('Raggio al ', 'Radius at ') + pe, km(lo), 'km', t('quota ', 'altitude ') + km(lo - B.R) + ' km'],
     [t("Raggio all'", 'Radius at ') + ap, km(hi), 'km', t('quota ', 'altitude ') + km(hi - B.R) + ' km'],
     ['#', t('Confronto', 'Comparison')],
-    [t('Rapporto tra i raggi', 'Ratio of the radii'), fmt(Rr, 3), '', Rr < 11.94 ? t('sotto 11,94: Hohmann costa meno di qualunque bi-ellittica', 'below 11.94: Hohmann costs less than any bi-elliptic') : Rr < 15.58 ? t('tra 11,94 e 15,58: una bi-ellittica con r<sub>b</sub> grande può costare meno', 'between 11.94 and 15.58: a bi-elliptic with a large r<sub>b</sub> can cost less') : t('sopra 15,58: una bi-ellittica costa meno, ma ci mette molto di più', 'above 15.58: a bi-elliptic costs less, but takes much longer')],
-    ['Δv / v<sub>1</sub>', fmt(H.dv / Math.sqrt(B.mu / lo), 4), '', t("v<sub>1</sub> è la velocità dell'orbita più bassa, come nel grafico", 'v<sub>1</sub> is the speed of the lower orbit, as in the chart')]];
+    ['@q_r', t('Rapporto tra i raggi', 'Ratio of the radii'), fmt(Rr, 3), '', Rr < 11.94 ? t('sotto 11,94: Hohmann costa meno di qualunque bi-ellittica', 'below 11.94: Hohmann costs less than any bi-elliptic') : Rr < 15.58 ? t('tra 11,94 e 15,58: una bi-ellittica con r<sub>b</sub> grande può costare meno', 'between 11.94 and 15.58: a bi-elliptic with a large r<sub>b</sub> can cost less') : t('sopra 15,58: una bi-ellittica costa meno, ma ci mette molto di più', 'above 15.58: a bi-elliptic costs less, but takes much longer')],
+    ['@dv_n', 'Δv / v<sub>1</sub>', fmt(H.dv / Math.sqrt(B.mu / lo), 4), '', t("v<sub>1</sub> è la velocità dell'orbita più bassa, come nel grafico", 'v<sub>1</sub> is the speed of the lower orbit, as in the chart')]];
+  S.F = VM.hoh(B, r1, r2);
   S.chart = ratioChart(Rr, null);
   S.note = t('Il grafico vale per qualunque corpo centrale: conta solo il rapporto tra i raggi.', 'The chart holds for any central body: only the ratio of the radii matters.');
   return S;
@@ -1586,20 +1600,21 @@ MAN.bie = (B, msgs) => {
   const Bi = bielliptic(B.mu, r1, r2, rb), H = hohmann(B.mu, r1, r2), S = sceneBie(B, r1, r2, rb, Bi), u = Bi.dv < 1 ? 'm' : 'k', save = H.dv - Bi.dv;
   S.unit = u; S.real = 14;
   S.rows1 = [['#', t('Trasferimento bi-ellittico', 'Bi-elliptic transfer')],
-    [t('Prima accensione', 'First burn') + ' Δv<sub>1</sub>', ...dvs(Bi.dv1, u), t('a r<sub>1</sub>, per salire fino a r<sub>b</sub>', 'at r<sub>1</sub>, to climb to r<sub>b</sub>')],
-    [t('Seconda accensione', 'Second burn') + ' Δv<sub>2</sub>', ...dvs(Bi.dv2, u), t('a r<sub>b</sub>, per portare il pericentro a r<sub>2</sub>', 'at r<sub>b</sub>, to move the periapsis to r<sub>2</sub>')],
-    [t('Terza accensione', 'Third burn') + ' Δv<sub>3</sub>', ...dvs(Bi.dv3, u), t("a r<sub>2</sub>, l'orbita torna circolare", 'at r<sub>2</sub>, the orbit is circular again')],
-    [t('Δv totale', 'Total Δv'), ...dvs(Bi.dv, u), '', 'key'],
-    [t('Durata', 'Time'), dur(Bi.tt), '', t('metà periodo di ciascuna ellisse', 'half the period of each ellipse')]];
+    ['@dv_1', t('Prima accensione', 'First burn') + ' Δv<sub>1</sub>', ...dvs(Bi.dv1, u), t('a r<sub>1</sub>, per salire fino a r<sub>b</sub>', 'at r<sub>1</sub>, to climb to r<sub>b</sub>')],
+    ['@dv_2', t('Seconda accensione', 'Second burn') + ' Δv<sub>2</sub>', ...dvs(Bi.dv2, u), t('a r<sub>b</sub>, per portare il pericentro a r<sub>2</sub>', 'at r<sub>b</sub>, to move the periapsis to r<sub>2</sub>')],
+    ['@dv_3', t('Terza accensione', 'Third burn') + ' Δv<sub>3</sub>', ...dvs(Bi.dv3, u), t("a r<sub>2</sub>, l'orbita torna circolare", 'at r<sub>2</sub>, the orbit is circular again')],
+    ['@dv', t('Δv totale', 'Total Δv'), ...dvs(Bi.dv, u), '', 'key'],
+    ['@t_t', t('Durata', 'Time'), dur(Bi.tt), '', t('metà periodo di ciascuna ellisse', 'half the period of each ellipse')]];
   S.rows2 = [['#', t('Confronto con Hohmann', 'Compared with Hohmann')],
-    [t('Δv totale con Hohmann', 'Total Δv with Hohmann'), ...dvs(H.dv, u)],
+    ['@dv_H', t('Δv totale con Hohmann', 'Total Δv with Hohmann'), ...dvs(H.dv, u)],
     save >= 0 ? [t('Risparmio', 'Saving'), ...dvs(save, 'm'), t('la bi-ellittica costa meno', 'the bi-elliptic costs less')] : [t('Costo in più', 'Extra cost'), ...dvs(-save, 'm'), t('qui Hohmann conviene', 'here Hohmann is better'), 'warn'],
-    [t('Durata con Hohmann', 'Time with Hohmann'), dur(H.tt)],
+    ['@t_H', t('Durata con Hohmann', 'Time with Hohmann'), dur(H.tt)],
     [t('Tempo in più', 'Extra time'), dur(Bi.tt - H.tt)],
     ['#', t('Le due ellissi', 'The two ellipses')],
-    [t('Prima', 'First') + ': a<sub>1</sub>', km(Bi.a1), 'km', 'e<sub>1</sub> = ' + fE(Bi.e1)],
-    [t('Seconda', 'Second') + ': a<sub>2</sub>', km(Bi.a2), 'km', 'e<sub>2</sub> = ' + fE(Bi.e2)],
+    ['@a_1', t('Prima', 'First') + ': a<sub>1</sub>', km(Bi.a1), 'km', 'e<sub>1</sub> = ' + fE(Bi.e1)],
+    ['@a_2', t('Seconda', 'Second') + ': a<sub>2</sub>', km(Bi.a2), 'km', 'e<sub>2</sub> = ' + fE(Bi.e2)],
     [t('Rapporti', 'Ratios'), fmt(hi / lo, 3), '', 'r₂/r₁ · r<sub>b</sub>/r₁ = ' + fmt(rb / lo, 3)]];
+  S.F = VM.bie(B);
   S.chart = ratioChart(hi / lo, rb / lo);
   S.note = t('Rapporti presi rispetto all\'orbita più bassa. La curva viola si ferma dove r₂ supererebbe il tuo r<sub>b</sub>.', 'Ratios taken against the lower orbit. The violet curve stops where r₂ would go past your r<sub>b</sub>.').replace(/<\/?sub>/g, '');
   return S;
@@ -1615,29 +1630,30 @@ MAN.pla = (B, msgs) => {
   S.unit = u; S.real = 12;
   if (!R2) {
     S.rows1 = [['#', t('Cambio di piano puro', 'Pure plane change')],
-      [t("Velocità dell'orbita", 'Orbit speed') + ' v', fmt(P.v1, 4), 'km/s'],
-      ['Δv = 2 v sin(Δi/2)', ...dvs(P.pure, u), t('accensione su uno dei due nodi', 'burn at one of the two nodes'), 'key']];
+      ['@v_1', t("Velocità dell'orbita", 'Orbit speed') + ' v', fmt(P.v1, 4), 'km/s'],
+      ['@dv', 'Δv = 2 v sin(Δi/2)', ...dvs(P.pure, u), t('accensione su uno dei due nodi', 'burn at one of the two nodes'), 'key']];
     S.rows2 = [['#', t('Quanto costa un grado', 'What one degree costs')],
       [t('Δv per 1°', 'Δv for 1°'), ...dvs(2 * P.v1 * Math.sin(D2R / 2), 'm'), t('più in alto si va piano e costa meno', 'higher up you go slower and it costs less')],
       [t('Δv per 1° in GEO', 'Δv for 1° in GEO'), ...dvs(2 * Math.sqrt(K.MU / 42164.17) * Math.sin(D2R / 2), 'm'), t('per confronto, attorno alla Terra', 'for comparison, around the Earth')]];
   } else {
     const up = R2 > r1;
     S.rows1 = [['#', t('Accensioni separate', 'Separate burns')],
-      [t('Hohmann', 'Hohmann') + ' Δv<sub>1</sub> + Δv<sub>2</sub>', ...dvs(P.H.dv, u)],
-      [t('Cambio di piano puro, nell\'orbita più lenta', 'Pure plane change, in the slower orbit'), ...dvs(Math.min(P.pure, P.pure2), u)],
-      [t('Totale', 'Total'), ...dvs(P.sep, u)],
+      ['@dv_H', t('Hohmann', 'Hohmann') + ' Δv<sub>1</sub> + Δv<sub>2</sub>', ...dvs(P.H.dv, u)],
+      ['@dv_i', t('Cambio di piano puro, nell\'orbita più lenta', 'Pure plane change, in the slower orbit'), ...dvs(Math.min(P.pure, P.pure2), u)],
+      ['@dv_s', t('Totale', 'Total'), ...dvs(P.sep, u)],
       ['#', t('Cambio di piano combinato', 'Combined plane change')],
-      [t('Prima accensione', 'First burn') + ' Δv<sub>1</sub>', ...dvs(P.burnA, u), up ? t('solo Hohmann, al ', 'Hohmann only, at ') + pe : t('Hohmann e Δi insieme, a r<sub>1</sub>', 'Hohmann and Δi together, at r<sub>1</sub>')],
-      [t('Seconda accensione', 'Second burn') + ' Δv<sub>2</sub>', ...dvs(P.burnB, u), up ? t("Δi e circolarizzazione insieme, all'", 'Δi and circularisation together, at ') + ap : t('solo circolarizzazione', 'circularisation only')],
-      [t('Totale combinato', 'Combined total'), ...dvs(P.comb, u), '', 'key'],
+      ['@dv_1', t('Prima accensione', 'First burn') + ' Δv<sub>1</sub>', ...dvs(P.burnA, u), up ? t('solo Hohmann, al ', 'Hohmann only, at ') + pe : t('Hohmann e Δi insieme, a r<sub>1</sub>', 'Hohmann and Δi together, at r<sub>1</sub>')],
+      ['@dv_2', t('Seconda accensione', 'Second burn') + ' Δv<sub>2</sub>', ...dvs(P.burnB, u), up ? t("Δi e circolarizzazione insieme, all'", 'Δi and circularisation together, at ') + ap : t('solo circolarizzazione', 'circularisation only')],
+      ['@dv', t('Totale combinato', 'Combined total'), ...dvs(P.comb, u), '', 'key'],
       [t('Risparmio rispetto alle accensioni separate', 'Saving against separate burns'), ...dvs(P.sep - P.comb, u)]];
     S.rows2 = [['#', t('Divisione migliore di Δi', 'Best split of Δi')],
       [t('Alla prima accensione', 'At the first burn'), dg(P.opt1 * R2D, 2), '°'],
       [t('Alla seconda accensione', 'At the second burn'), dg(P.opt2 * R2D, 2), '°'],
       [t('Totale', 'Total'), ...dvs(P.opt, u), (P.comb - P.opt) * 1000 >= 0.05 ? fmt((P.comb - P.opt) * 1000, 1) + t(' m/s meno del combinato', ' m/s less than the combined one') : t('come il combinato', 'same as the combined one')],
       ['#', t('Trasferimento', 'Transfer')],
-      [t('Durata', 'Time'), dur(P.H.tt), '', t('metà periodo del trasferimento di Hohmann', 'half the period of the Hohmann transfer')]];
+      ['@t_t', t('Durata', 'Time'), dur(P.H.tt), '', t('metà periodo del trasferimento di Hohmann', 'half the period of the Hohmann transfer')]];
   }
+  S.F = VM.pla(B, r1, R2);
   const xmax = Math.max(60, Math.ceil(di * 1.3 / 10) * 10), xs = [], s1 = [], s2 = [], s3 = [];
   for (let k = 0; k <= 180; k++) {
     const x = xmax * k / 180, Q = planeChange(B.mu, r1, R2, x * D2R); xs.push(x);
@@ -1664,16 +1680,17 @@ MAN.pha = (B, msgs) => {
   else if (B.key === 'earth' && P.rp - B.R < 150) msgs.push([t("Il perigeo della fasatura è nell'atmosfera (", 'The phasing perigee is in the atmosphere (') + km(P.rp - B.R) + t(' km): aumenta k.', ' km): increase k.'), 'info']);
   S.unit = P.dv < 1 ? 'm' : 'k'; S.real = Math.min(4 + 3 * k, 24);
   S.rows1 = [['#', t('Fasatura', 'Phasing')],
-    [t("Periodo dell'orbita", 'Orbit period') + ' T', dur(P.T)],
-    [t('Periodo di fasatura', 'Phasing period') + ' T<sub>f</sub>', dur(P.Tp), '', ahead ? t('più corto: recuperi terreno', 'shorter: you catch up') : t('più lungo: lasci arrivare il bersaglio', 'longer: you let the target come to you')],
-    [t('Δv per accensione', 'Δv per burn'), ...dvs(P.dv1, S.unit), (P.lower ? t('frena', 'brake') : t('accelera', 'speed up')) + t(', poi il contrario dopo ', ', then the opposite after ') + k + t(k === 1 ? ' giro' : ' giri', k === 1 ? ' revolution' : ' revolutions')],
-    [t('Δv totale', 'Total Δv'), ...dvs(P.dv, S.unit), '', 'key'],
-    [t('Durata', 'Time'), dur(P.time), '', k + ' × T<sub>f</sub>']];
+    ['@T', t("Periodo dell'orbita", 'Orbit period') + ' T', dur(P.T)],
+    ['@T_f', t('Periodo di fasatura', 'Phasing period') + ' T<sub>f</sub>', dur(P.Tp), '', ahead ? t('più corto: recuperi terreno', 'shorter: you catch up') : t('più lungo: lasci arrivare il bersaglio', 'longer: you let the target come to you')],
+    ['@dv_1', t('Δv per accensione', 'Δv per burn'), ...dvs(P.dv1, S.unit), (P.lower ? t('frena', 'brake') : t('accelera', 'speed up')) + t(', poi il contrario dopo ', ', then the opposite after ') + k + t(k === 1 ? ' giro' : ' giri', k === 1 ? ' revolution' : ' revolutions')],
+    ['@dv', t('Δv totale', 'Total Δv'), ...dvs(P.dv, S.unit), '', 'key'],
+    ['@t_t', t('Durata', 'Time'), dur(P.time), '', k + ' × T<sub>f</sub>']];
   S.rows2 = [['#', t('Orbita di fasatura', 'Phasing orbit')],
-    [t('Semiasse maggiore', 'Semi-major axis') + ' a<sub>f</sub>', km(P.ap), 'km'],
-    [t('Quota al ', 'Altitude at ') + pe, km(P.rp - B.R), 'km'],
-    [t("Quota all'", 'Altitude at ') + ap, km(P.ra - B.R), 'km'],
-    [t('Eccentricità', 'Eccentricity'), fE((P.ra - P.rp) / (P.ra + P.rp))]];
+    ['@a_f', t('Semiasse maggiore', 'Semi-major axis') + ' a<sub>f</sub>', km(P.ap), 'km'],
+    ['@h_p', t('Quota al ', 'Altitude at ') + pe, km(P.rp - B.R), 'km'],
+    ['@h_a', t("Quota all'", 'Altitude at ') + ap, km(P.ra - B.R), 'km'],
+    ['@e_f', t('Eccentricità', 'Eccentricity'), fE((P.ra - P.rp) / (P.ra + P.rp))]];
+  S.F = VM.pha(B, ahead, k, 2 * P.ap - r < r);
   const kmax = Math.max(10, k + 4), xs = [], ys = [];
   for (let j = 1; j <= kmax; j++) { const Q = phasing(B.mu, r, th * D2R, ahead, j); if (!Q) continue; xs.push(Q.time / 3600); ys.push(Q.dv * 1000); }
   S.chart = xs.length > 1 ? { title: t('Δv totale e durata, da 1 a ', 'Total Δv and time, from 1 to ') + kmax + t(' giri', ' revolutions'), x: xs, series: [{ name: 'Δv', y: ys, color: C.cy }], xLabel: t('durata, h', 'time, h'), yLabel: 'm/s', unit: 'm/s', xName: 't', yMin: 0, marks: [{ x: P.time / 3600, label: 'k = ' + k, color: C.gr }] } : null;
@@ -1693,17 +1710,18 @@ MAN.esc = (B, msgs) => {
   const X = escapeDv(B.mu, r, vinf), S = sceneEsc(B, r, X), u = X.dv < 1 ? 'm' : 'k';
   S.unit = u; S.real = 9;
   S.rows1 = [['#', t('Fuga', 'Escape')],
-    [t('Velocità circolare', 'Circular speed'), fmt(X.vc, 4), 'km/s'],
-    [t('Velocità di fuga a questo raggio', 'Escape speed at this radius'), fmt(X.vesc, 4), 'km/s'],
-    [t("Velocità dopo l'accensione", 'Speed after the burn'), fmt(X.vp, 4), 'km/s', t("al pericentro dell'iperbole", 'at the periapsis of the hyperbola')],
-    ['Δv', ...dvs(X.dv, u), '', 'key'],
-    ['C3 = v∞²', fmt(X.C3, 3), 'km²/s²']];
+    ['@v_c', t('Velocità circolare', 'Circular speed'), fmt(X.vc, 4), 'km/s'],
+    ['@v_e', t('Velocità di fuga a questo raggio', 'Escape speed at this radius'), fmt(X.vesc, 4), 'km/s'],
+    ['@v_p', t("Velocità dopo l'accensione", 'Speed after the burn'), fmt(X.vp, 4), 'km/s', t("al pericentro dell'iperbole", 'at the periapsis of the hyperbola')],
+    ['@dv', 'Δv', ...dvs(X.dv, u), '', 'key'],
+    ['@C3', 'C3 = v∞²', fmt(X.C3, 3), 'km²/s²']];
   S.rows2 = [['#', t("Iperbole d'uscita", 'Departure hyperbola')],
-    [t('Eccentricità', 'Eccentricity') + ' e', fE(X.e)],
-    [t('Direzione di uscita', 'Departure direction') + ' ν∞', dg(X.nuInf * R2D, 2), '°', t("angolo tra il punto dell'accensione e la direzione finale, visto dal centro", 'angle between the burn point and the final direction, seen from the centre')],
+    ['@e', t('Eccentricità', 'Eccentricity') + ' e', fE(X.e)],
+    ['@nu_inf', t('Direzione di uscita', 'Departure direction') + ' ν∞', dg(X.nuInf * R2D, 2), '°', t("angolo tra il punto dell'accensione e la direzione finale, visto dal centro", 'angle between the burn point and the final direction, seen from the centre')],
     ['#', t('Effetto Oberth', 'Oberth effect')],
-    [t('Prima fuggi, poi acceleri lontano', 'Escape first, then speed up far away'), ...dvs(X.twoStep, u), fmt(X.vesc - X.vc, 3) + ' + ' + fmt(vinf, 3) + ' km/s'],
+    ['@dv_l', t('Prima fuggi, poi acceleri lontano', 'Escape first, then speed up far away'), ...dvs(X.twoStep, u), fmt(X.vesc - X.vc, 3) + ' + ' + fmt(vinf, 3) + ' km/s'],
     [t("Risparmio con un'accensione sola", 'Saving with a single burn'), ...dvs(X.twoStep - X.dv, u)]];
+  S.F = VM.esc(B);
   const xmax = Math.max(6, Math.ceil(vinf * 1.5)), xs = [], a = [], b = [];
   for (let k = 0; k <= 160; k++) { const v = xmax * k / 160, Q = escapeDv(B.mu, r, v); xs.push(v); a.push(Q.dv); b.push(Q.twoStep); }
   S.chart = { title: t('Δv al variare di v∞', 'Δv against v∞'), x: xs, xLabel: 'v∞, km/s', yLabel: 'km/s', unit: 'km/s', xName: 'v∞', yMin: 0, marks: [{ x: vinf, label: t('la tua', 'yours'), color: C.gr }],
@@ -1929,18 +1947,18 @@ function setArcView(S) { if (S && S.arcMode) S.view = planeView(S.nHat, S.e1, MV
 function orbitRows(title, r, v, mu, B, tof) {
   const o = V3.rv2coe(r, v, mu); if (!o) return [['#', title], [t('Moto radiale: nessuna orbita definita', 'Radial motion: no orbit defined'), '—']];
   const rp = o.e < 1 ? o.a * (1 - o.e) : o.p / (1 + o.e), rows = [['#', title]];
-  rows.push([t('Semiasse maggiore', 'Semi-major axis') + ' a', Number.isFinite(o.a) ? km(o.a) : '∞', 'km', o.e > 1 ? t('negativo: iperbole', 'negative: hyperbola') : '']);
-  rows.push([t('Eccentricità', 'Eccentricity') + ' e', fE(o.e), '', o.e < 1e-6 ? t('circolare', 'circular') : o.e < 1 ? t('ellisse', 'ellipse') : o.e > 1 ? t('iperbole', 'hyperbola') : t('parabola', 'parabola')]);
+  rows.push(['@a', t('Semiasse maggiore', 'Semi-major axis') + ' a', Number.isFinite(o.a) ? km(o.a) : '∞', 'km', o.e > 1 ? t('negativo: iperbole', 'negative: hyperbola') : '']);
+  rows.push(['@e', t('Eccentricità', 'Eccentricity') + ' e', fE(o.e), '', o.e < 1e-6 ? t('circolare', 'circular') : o.e < 1 ? t('ellisse', 'ellipse') : o.e > 1 ? t('iperbole', 'hyperbola') : t('parabola', 'parabola')]);
   rows.push([t('Inclinazione', 'Inclination') + ' i', dg(o.i * R2D, 3), '°']);
   rows.push([t('Nodo ascendente', 'Ascending node') + ' Ω', o.equat ? '—' : dg(o.raan * R2D, 3), o.equat ? '' : '°', o.equat ? t('orbita nel piano xy: il nodo non esiste', 'orbit in the xy plane: there is no node') : '']);
   rows.push([t('Argomento del pericentro', 'Argument of periapsis') + ' ω', o.circ ? '—' : dg(o.argp * R2D, 3), o.circ ? '' : '°', o.equat && !o.circ ? t('misurato dall\'asse x', 'measured from the x axis') : '']);
   rows.push([t('Anomalia vera alla partenza', 'True anomaly at departure') + ' ν₁', dg(o.nu * R2D, 3), '°']);
   if (tof != null) { const s2 = V3.prop(r, v, tof, mu), o2 = V3.rv2coe(s2.r, s2.v, mu); rows.push([t('Anomalia vera all\'arrivo', 'True anomaly at arrival') + ' ν₂', o2 ? dg(o2.nu * R2D, 3) : '—', '°']); }
-  rows.push([t('Raggio al ', 'Radius at ') + peW(B), km(rp), 'km', B.R ? t('quota ', 'altitude ') + km(rp - B.R) + ' km' : '']);
-  if (o.e < 1) { rows.push([t('Raggio all\'', 'Radius at ') + apW(B), km(o.a * (1 + o.e)), 'km']); rows.push([t('Periodo', 'Period') + ' T', dur(periodOf(o, mu))]); }
-  else rows.push(['v∞', fmt(Math.sqrt(-mu / o.a), 4), 'km/s']);
-  rows.push([t('Energia specifica', 'Specific energy') + ' ε', sig(o.eps, 6), 'km²/s²']);
-  rows.push([t('Momento angolare', 'Angular momentum') + ' h', sig(o.h, 6), 'km²/s']);
+  rows.push(['@r_p', t('Raggio al ', 'Radius at ') + peW(B), km(rp), 'km', B.R ? t('quota ', 'altitude ') + km(rp - B.R) + ' km' : '']);
+  if (o.e < 1) { rows.push(['@r_a', t('Raggio all\'', 'Radius at ') + apW(B), km(o.a * (1 + o.e)), 'km']); rows.push(['@T', t('Periodo', 'Period') + ' T', dur(periodOf(o, mu))]); }
+  else rows.push(['@v_inf', 'v∞', fmt(Math.sqrt(-mu / o.a), 4), 'km/s']);
+  rows.push(['@eps', t('Energia specifica', 'Specific energy') + ' ε', sig(o.eps, 6), 'km²/s²']);
+  rows.push(['@h', t('Momento angolare', 'Angular momentum') + ' h', sig(o.h, 6), 'km²/s']);
   return rows;
 }
 function passesBelow(r1, v1, tof, mu, R, N) {      // raggio minimo sull'arco, se scende sotto R; null altrimenti (esatto: pericentro attraversato o estremi)
@@ -2003,7 +2021,7 @@ MAN.lam = (B, msgs) => {
     r1.push([t('Δv totale', 'Total Δv'), ...dvs(sol.tot, u), P1.v && P2.v ? '' : t('una sola accensione: manca la velocità dell\'altro capo', 'a single burn: the velocity at the other end is missing'), 'key']);
   } else r1.push([t('Semiasse dell\'arco', 'Semi-major axis of the arc') + ' a', km(sol.a), 'km', t('dai v₁⁻ o v₂⁺ (o gli elementi) per avere anche il Δv', 'give v₁⁻ or v₂⁺ (or the elements) to get the Δv too'), 'key']);
   S.rows1 = r1;
-  S.rows2 = orbitRows(t('Orbita di trasferimento', 'Transfer orbit'), P1.r, sol.v1, mu, B, tof);
+  S.rows2 = orbitRows(t('Orbita di trasferimento', 'Transfer orbit'), P1.r, sol.v1, mu, B, tof); S.F = VM.arco(B, P1.r, sol.v1);
   if (P1.v && P2.v && Math.abs(dth - Math.PI) < 2 * D2R) {
     const o1 = V3.rv2coe(P1.r, P1.v, mu), o2 = V3.rv2coe(P2.r, P2.v, mu);
     if (o1 && o2 && o1.e < 0.02 && o2.e < 0.02) { const H = hohmann(mu, R1, R2); S.rows2.push(['#', t('Confronto con Hohmann', 'Compared with Hohmann')], [t('Δv di Hohmann', 'Hohmann Δv'), ...dvs(H.dv, u), t('stessi raggi, orbite circolari complanari', 'same radii, coplanar circular orbits')], [t('Durata di Hohmann', 'Hohmann time'), dur(H.tt), '', Math.abs(tof - H.tt) < 0.02 * H.tt ? t('quasi uguale al tuo Δt: l\'arco di Lambert è un trasferimento di Hohmann', 'almost your Δt: the Lambert arc is a Hohmann transfer') : '']); }
@@ -2241,7 +2259,7 @@ MAN.tra = (B, msgs) => {
   S.rows2 = [['#', t('Stati agli estremi', 'States at the ends')],
     [sub_('r', '1'), km(V3.norm(q.s1.r)), 'km', vfmt(q.s1.r, 2)], [t('v₁ sull\'arco', 'v₁ on the arc'), fmt(V3.norm(q.v1), 4), 'km/s', vfmt(q.v1, 4)],
     [sub_('r', '2'), km(V3.norm(q.s2.r)), 'km', vfmt(q.s2.r, 2)], [t('v₂ sull\'arco', 'v₂ on the arc'), fmt(V3.norm(q.v2), 4), 'km/s', vfmt(q.v2, 4)]]
-    .concat(orbitRows(t('Orbita di trasferimento', 'Transfer orbit'), q.s1.r, q.v1, mu, B, pick.dt));
+    .concat(orbitRows(t('Orbita di trasferimento', 'Transfer orbit'), q.s1.r, q.v1, mu, B, pick.dt)); S.F = VM.arco(B, q.s1.r, q.v1);
   // grafico: Δv al variare del tempo di volo, con la partenza fissa
   const xs = [], ys = [], lo = Math.max(0.05 * pick.dt, pick.dt * 0.2), hi = pick.dt * 2.2;
   for (let k = 0; k <= 160; k++) { const d = lo + (hi - lo) * k / 160, c = traCost(A, Bo, mu, pick.t1, d, dir, Nmax, B.R); xs.push(d / U); ys.push(c && c.tot <= Math.max(q.tot * 5, q.tot + 2) ? c.tot : NaN); }
@@ -2909,30 +2927,31 @@ MAN.imp = (B, msgs) => {
   S.unit = u; S.real = 12;
   const ct = X.vnh, cr = X.rth, f4 = x => fmt(x, 4), circ1 = o1.e < 1e-6;
   S.rows1 = [['#', t('Nel punto dell\'accensione', 'At the burn point')],
-    [t('Raggio', 'Radius') + ' r', km(X.R), 'km', R ? t('quota ', 'altitude ') + km(X.R - R) + ' km' : ''],
+    ['@r', t('Raggio', 'Radius') + ' r', km(X.R), 'km', R ? t('quota ', 'altitude ') + km(X.R - R) + ' km' : ''],
     circ1 ? [t('Argomento di latitudine', 'Argument of latitude') + ' u', dgs(o1.nu, 2), '°', t('orbita circolare: si misura dal nodo', 'circular orbit: measured from the node') + (o1.equat ? t(' (qui dall\'asse x)', ' (here from the x axis)') : '')] : [t('Anomalia vera', 'True anomaly') + ' ν', dgs(o1.nu, 2), '°'],
-    [t('Velocità prima', 'Speed before') + ' v⁻', fmt(X.V, 4), 'km/s', t('angolo di volo γ⁻ = ', 'flight-path angle γ⁻ = ') + dgs(X.g1, 3) + '°'],
-    [t('Velocità dopo', 'Speed after') + ' v⁺', fmt(X.V2, 4), 'km/s', t('angolo di volo γ⁺ = ', 'flight-path angle γ⁺ = ') + dgs(X.g2, 3) + '°'],
-    ['|Δv|', ...dvs(X.D, u), frame === 'vnh' ? t('radiale ', 'radial ') + f4(cr[0]) + t(' · trasversale ', ' · transverse ') + f4(cr[1]) + t(' · fuori piano ', ' · out of plane ') + f4(cr[2]) + ' km/s'
+    ['@v_1', t('Velocità prima', 'Speed before') + ' v⁻', fmt(X.V, 4), 'km/s', t('angolo di volo γ⁻ = ', 'flight-path angle γ⁻ = ') + dgs(X.g1, 3) + '°'],
+    ['@v_2', t('Velocità dopo', 'Speed after') + ' v⁺', fmt(X.V2, 4), 'km/s', t('angolo di volo γ⁺ = ', 'flight-path angle γ⁺ = ') + dgs(X.g2, 3) + '°'],
+    ['@dv', '|Δv|', ...dvs(X.D, u), frame === 'vnh' ? t('radiale ', 'radial ') + f4(cr[0]) + t(' · trasversale ', ' · transverse ') + f4(cr[1]) + t(' · fuori piano ', ' · out of plane ') + f4(cr[2]) + ' km/s'
       : t('lungo v ', 'along v ') + f4(ct[0]) + t(' · normale ', ' · normal ') + f4(ct[1]) + t(' · fuori piano ', ' · out of plane ') + f4(ct[2]) + ' km/s'],
     [t('Angolo tra Δv e v⁻', 'Angle between Δv and v⁻') + ' ψ', dgs(X.psi, 2), '°', X.psi < 1e-6 ? t('tutto lungo la velocità: è il modo che cambia di più l\'energia', 'all along the velocity: the way that changes the energy most') : ''],
     ['#', t('Energia', 'Energy')],
-    [t('Prima', 'Before') + ' ε⁻', sig(X.eps1, 6), 'km²/s²'], [t('Dopo', 'After') + ' ε⁺', sig(X.eps2, 6), 'km²/s²'],
-    ['Δε = v⁻·Δv + Δv²/2', sig(X.dEf, 5), 'km²/s²', fmt(V3.dot(v, X.dv), 4) + ' + ' + fmt(X.D * X.D / 2, 4) + t(': il primo termine pesa di più dove si va veloci', ': the first term weighs more where you are fast')],
-    [t('Momento angolare', 'Angular momentum') + ' h⁺', sig(o2.h, 6), 'km²/s', 'Δh = ' + sgn(sig(o2.h - o1.h, 4)) + (Math.abs(cr[2]) < 1e-12 ? t(' = r·Δv<sub>θ</sub>: solo la parte trasversale cambia h', ' = r·Δv<sub>θ</sub>: only the transverse part changes h') : t(' (con la parte fuori piano h ruota anche)', ' (with the out-of-plane part h also turns)'))]];
+    ['@eps_1', t('Prima', 'Before') + ' ε⁻', sig(X.eps1, 6), 'km²/s²'], ['@eps_2', t('Dopo', 'After') + ' ε⁺', sig(X.eps2, 6), 'km²/s²'],
+    ['@d_eps', 'Δε = v⁻·Δv + Δv²/2', sig(X.dEf, 5), 'km²/s²', fmt(V3.dot(v, X.dv), 4) + ' + ' + fmt(X.D * X.D / 2, 4) + t(': il primo termine pesa di più dove si va veloci', ': the first term weighs more where you are fast')],
+    ['@hh_2', t('Momento angolare', 'Angular momentum') + ' h⁺', sig(o2.h, 6), 'km²/s', 'Δh = ' + sgn(sig(o2.h - o1.h, 4)) + (Math.abs(cr[2]) < 1e-12 ? t(' = r·Δv<sub>θ</sub>: solo la parte trasversale cambia h', ' = r·Δv<sub>θ</sub>: only the transverse part changes h') : t(' (con la parte fuori piano h ruota anche)', ' (with the out-of-plane part h also turns)'))]];
   const A = gmApse(o1, o2), dd = (x2, x1, f, un) => t('prima ', 'before ') + f(x1) + un + ' · Δ ' + sgn(f(x2 - x1)) + un;
   const an = (x2, x1, ok) => ok ? [dgs(wrap2(x2), 3), '°', t('prima ', 'before ') + dgs(wrap2(x1), 3) + '° · Δ ' + sgn(dgs(wrapPi(x2 - x1), 3)) + '°'] : ['—', '', t('non definito per questa orbita', 'not defined for this orbit')];
   const orbTxt = o => o.e < 1 ? km(rpOf(o)) + ' × ' + km(o.a * (1 + o.e)) : km(rpOf(o));
   S.rows2 = [['#', t('Nuova orbita', 'New orbit')],
     [t('Nuova orbita', 'New orbit'), orbTxt(o2), 'km', open ? t('aperta: raggio al ', 'open: radius at ') + peW(B) : t('raggio al ', 'radius at ') + peW(B) + t(' × raggio all\'', ' × radius at ') + apW(B) + t('; prima ', '; before ') + orbTxt(o1) + ' km', 'key'],
-    [t('Semiasse maggiore', 'Semi-major axis') + ' a', Number.isFinite(o2.a) ? km(o2.a) : '∞', 'km', !Number.isFinite(o1.a) ? '' : (o1.e < 1) === (o2.e < 1) && Number.isFinite(o2.a) ? dd(o2.a, o1.a, km, ' km') : t('prima ', 'before ') + km(o1.a) + ' km'],
-    [t('Eccentricità', 'Eccentricity') + ' e', fE(o2.e), '', dd(o2.e, o1.e, z => fmt(z, 5), '')],
+    ['@a_2', t('Semiasse maggiore', 'Semi-major axis') + ' a', Number.isFinite(o2.a) ? km(o2.a) : '∞', 'km', !Number.isFinite(o1.a) ? '' : (o1.e < 1) === (o2.e < 1) && Number.isFinite(o2.a) ? dd(o2.a, o1.a, km, ' km') : t('prima ', 'before ') + km(o1.a) + ' km'],
+    ['@e_2', t('Eccentricità', 'Eccentricity') + ' e', fE(o2.e), '', dd(o2.e, o1.e, z => fmt(z, 5), '')],
     [t('Inclinazione', 'Inclination') + ' i', ...an(o2.i, o1.i, true)],
     [t('Nodo ascendente', 'Ascending node') + ' Ω', ...an(o2.raan, o1.raan, !o1.equat && !o2.equat)],
     [t('Argomento del pericentro', 'Argument of periapsis') + ' ω', ...an(o2.argp, o1.argp, !o1.circ && !o2.circ && o1.e >= 1e-6 && o2.e >= 1e-6)],
     [t('Anomalia vera nel punto', 'True anomaly at the point') + ' ν', ...an(o2.nu, o1.nu, o1.e >= 1e-6 && o2.e >= 1e-6)],
-    open ? ['v∞ = √(2ε⁺)', o2.eps > 0 ? fmt(Math.sqrt(2 * o2.eps), 4) : '0', 'km/s', t('la velocità che resta lontano dal pianeta', 'the speed left far from the planet')] : [t('Periodo', 'Period') + ' T', dur(periodOf(o2, mu)), '', o1.e < 1 ? t('prima ', 'before ') + dur(periodOf(o1, mu)) : ''],
+    open ? ['@v_inf', 'v∞ = √(2ε⁺)', o2.eps > 0 ? fmt(Math.sqrt(2 * o2.eps), 4) : '0', 'km/s', t('la velocità che resta lontano dal pianeta', 'the speed left far from the planet')] : ['@T_2', t('Periodo', 'Period') + ' T', dur(periodOf(o2, mu)), '', o1.e < 1 ? t('prima ', 'before ') + dur(periodOf(o1, mu)) : ''],
     [t('Rotazione della linea degli apsidi', 'Rotation of the apse line'), A ? dgs(A.a, 3) : '—', A ? '°' : '', A ? (A.plane ? (Math.abs(A.a) < 1e-9 ? t('la linea non gira', 'the line does not turn') : gmRev(A.a) + t(', = −Δν nel punto', ', = −Δν at the point')) : t('angolo tra le due linee: anche il piano è cambiato', 'angle between the two lines: the plane changed too')) : t('una delle due orbite è circolare: la linea non esiste', 'one of the orbits is circular: there is no line')]];
+  S.F = VM.imp(B, r, v, X);
   const xs = [], ys = [];
   for (let k = 0; k <= 180; k++) { xs.push(k); ys.push(X.V * X.D * Math.cos(k * D2R) + X.D * X.D / 2); }
   S.chart = { title: t('Δε al variare della direzione di Δv, con il tuo |Δv|', 'Δε against the direction of Δv, with your |Δv|'), x: xs, xLabel: t('ψ tra Δv e v⁻, °', 'ψ between Δv and v⁻, °'), yLabel: 'km²/s²', unit: 'km²/s²', xName: 'ψ', series: [{ name: 'Δε', y: ys, color: C.cy }],
@@ -2964,12 +2983,13 @@ MAN.crs = (B, msgs) => {
   const S = gmSceneCrs(B, c1, w1 * D2R, c2, w2 * D2R, X, P), u = P.dv < 1 ? 'm' : 'k';
   S.unit = u; S.real = 12;
   S.rows1 = [['#', X.pts.length > 1 ? t('I due punti d\'incrocio', 'The two crossing points') : t('Il punto di contatto', 'The point of contact')]];
-  X.pts.forEach(q => S.rows1.push([t('Δv nel punto ', 'Δv at point ') + nm(q), ...dvs(q.dv, u), 'ν₁ ' + dgs(q.t1) + '° · ν₂ ' + dgs(q.t2) + '° · r ' + km(q.r) + ' km' + (tie ? t(' · costano uguale', ' · both cost the same') : X.pts.length > 1 && q === best ? t(' · il più economico', ' · the cheapest') : ''), q === P ? 'key' : '']));
+  X.pts.forEach(q => S.rows1.push([...(q === P ? ['@dv'] : []), t('Δv nel punto ', 'Δv at point ') + nm(q), ...dvs(q.dv, u), 'ν₁ ' + dgs(q.t1) + '° · ν₂ ' + dgs(q.t2) + '° · r ' + km(q.r) + ' km' + (tie ? t(' · costano uguale', ' · both cost the same') : X.pts.length > 1 && q === best ? t(' · il più economico', ' · the cheapest') : ''), q === P ? 'key' : '']));
   S.rows1.push(['#', t('Accensione nel punto ', 'Burn at point ') + nm(P)],
-    [t('Sull\'orbita 1', 'On orbit 1') + ' v₁', fmt(P.s1.v, 4), 'km/s', t('angolo di volo γ₁ = ', 'flight-path angle γ₁ = ') + dgs(P.s1.g, 3) + '°'],
-    [t('Sull\'orbita 2', 'On orbit 2') + ' v₂', fmt(P.s2.v, 4), 'km/s', t('angolo di volo γ₂ = ', 'flight-path angle γ₂ = ') + dgs(P.s2.g, 3) + '°'],
-    ['Δv = √(v₁² + v₂² − 2v₁v₂ cos Δγ)', ...dvs(P.dv, u), 'Δγ = γ₂ − γ₁ = ' + dgs(P.dg, 3) + '°'],
-    [t('Direzione di Δv', 'Direction of Δv') + ' ϕ', dgs(P.phi, 2), '°', t('dall\'orizzonte locale: ', 'from the local horizontal: ') + gmDirTxt(P.phi) + ' (Δv<sub>r</sub> ' + fmt(P.dvr, 4) + ', Δv<sub>θ</sub> ' + fmt(P.dvt, 4) + ' km/s)']);
+    ['@v_1', t('Sull\'orbita 1', 'On orbit 1') + ' v₁', fmt(P.s1.v, 4), 'km/s', t('angolo di volo γ₁ = ', 'flight-path angle γ₁ = ') + dgs(P.s1.g, 3) + '°'],
+    ['@v_2', t('Sull\'orbita 2', 'On orbit 2') + ' v₂', fmt(P.s2.v, 4), 'km/s', t('angolo di volo γ₂ = ', 'flight-path angle γ₂ = ') + dgs(P.s2.g, 3) + '°'],
+    ['@dv', 'Δv = √(v₁² + v₂² − 2v₁v₂ cos Δγ)', ...dvs(P.dv, u), 'Δγ = γ₂ − γ₁ = ' + dgs(P.dg, 3) + '°'],
+    ['@phi', t('Direzione di Δv', 'Direction of Δv') + ' ϕ', dgs(P.phi, 2), '°', t('dall\'orizzonte locale: ', 'from the local horizontal: ') + gmDirTxt(P.phi) + ' (Δv<sub>r</sub> ' + fmt(P.dvr, 4) + ', Δv<sub>θ</sub> ' + fmt(P.dvt, 4) + ' km/s)']);
+  S.F = VM.crs(B, c1, c2, P);
   const same = Math.abs(c1.a - c2.a) < 1e-9 * c1.a && Math.abs(c1.e - c2.e) < 1e-9;
   S.rows2 = [['#', t('Le due orbite', 'The two orbits')],
     [t('Orbita 1', 'Orbit 1') + ', r<sub>p</sub> × r<sub>a</sub>', km(c1.rp) + ' × ' + km(c1.ra), 'km', 'e ' + fE(c1.e) + ' · h ' + sig(c1.h, 6) + ' km²/s'],
@@ -3010,17 +3030,18 @@ MAN.cax = (B, msgs) => {
   const S = gmSceneCax(B, c1, c2, X, tA, tB);
   S.unit = u; S.real = 12;
   S.rows1 = [['#', t('Trasferimento', 'Transfer')],
-    [t('Partenza', 'Departure') + ' A', km(X.rA), 'km', 'ν<sub>A</sub> = ' + dg(wrap2(tA) * R2D, 2) + t('° sull\'orbita 1', '° on orbit 1')],
-    [t('Arrivo', 'Arrival') + ' B', km(X.rB), 'km', 'ν<sub>B</sub> = ' + dg(wrap2(tB) * R2D, 2) + t('° sull\'orbita 2', '° on orbit 2')],
-    [t('Prima accensione, in A', 'First burn, at A') + ' Δv₁', ...dvs(X.dvA, u), 'ϕ ' + dgs(X.jA.phi, 2) + '°: ' + gmDirTxt(X.jA.phi)],
-    [t('Seconda accensione, in B', 'Second burn, at B') + ' Δv₂', ...dvs(X.dvB, u), 'ϕ ' + dgs(X.jB.phi, 2) + '°: ' + gmDirTxt(X.jB.phi)],
-    [t('Δv totale', 'Total Δv'), ...dvs(X.dv, u), '', 'key'],
+    ['@r_A', t('Partenza', 'Departure') + ' A', km(X.rA), 'km', 'ν<sub>A</sub> = ' + dg(wrap2(tA) * R2D, 2) + t('° sull\'orbita 1', '° on orbit 1')],
+    ['@r_B', t('Arrivo', 'Arrival') + ' B', km(X.rB), 'km', 'ν<sub>B</sub> = ' + dg(wrap2(tB) * R2D, 2) + t('° sull\'orbita 2', '° on orbit 2')],
+    ['@dv_1', t('Prima accensione, in A', 'First burn, at A') + ' Δv₁', ...dvs(X.dvA, u), 'ϕ ' + dgs(X.jA.phi, 2) + '°: ' + gmDirTxt(X.jA.phi)],
+    ['@dv_2', t('Seconda accensione, in B', 'Second burn, at B') + ' Δv₂', ...dvs(X.dvB, u), 'ϕ ' + dgs(X.jB.phi, 2) + '°: ' + gmDirTxt(X.jB.phi)],
+    ['@dv', t('Δv totale', 'Total Δv'), ...dvs(X.dv, u), '', 'key'],
     [t('Durata', 'Time'), dur(X.tof), '', t('da A a B, ', 'from A to B, ') + dg(X.dth * R2D, 1) + t('° sull\'orbita di trasferimento', '° along the transfer orbit')]];
+  S.F = VM.cax(B, c1, c2, tA, tB);
   const best = [H1, H2].filter(h => !h.err).reduce((a, b) => !a || b.dv < a.dv ? b : a, null);
   S.rows2 = [['#', t('Orbita di trasferimento', 'Transfer orbit')],
     ['e<sub>T</sub> = (r<sub>A</sub> − r<sub>B</sub>) / (r<sub>B</sub> cos ν<sub>B</sub> − r<sub>A</sub> cos ν<sub>A</sub>)', fE(Math.abs(X.eS)), '', X.eS < 0 ? t('la formula dà ', 'the formula gives ') + fmt(X.eS, 5) + t(': il pericentro del trasferimento sta dall\'altra parte dell\'asse', ': the periapsis of the transfer is on the other side of the axis') : ''],
-    ['h<sub>T</sub>', sig(X.hT, 6), 'km²/s', 'h<sub>T</sub>² = μ r<sub>A</sub> r<sub>B</sub> (cos ν<sub>B</sub> − cos ν<sub>A</sub>) / (r<sub>B</sub> cos ν<sub>B</sub> − r<sub>A</sub> cos ν<sub>A</sub>)'],
-    [t('Semiasse maggiore', 'Semi-major axis') + ' a<sub>T</sub>', Number.isFinite(cT.a) ? km(cT.a) : '∞', 'km', cT.e > 1 ? t('negativo: iperbole', 'negative: hyperbola') : cT.e === 1 ? t('parabola', 'parabola') : ''],
+    ['@h_T', 'h<sub>T</sub>', sig(X.hT, 6), 'km²/s', 'h<sub>T</sub>² = μ r<sub>A</sub> r<sub>B</sub> (cos ν<sub>B</sub> − cos ν<sub>A</sub>) / (r<sub>B</sub> cos ν<sub>B</sub> − r<sub>A</sub> cos ν<sub>A</sub>)'],
+    ['@a_T', t('Semiasse maggiore', 'Semi-major axis') + ' a<sub>T</sub>', Number.isFinite(cT.a) ? km(cT.a) : '∞', 'km', cT.e > 1 ? t('negativo: iperbole', 'negative: hyperbola') : cT.e === 1 ? t('parabola', 'parabola') : ''],
     [t('Raggio al ', 'Radius at ') + peW(B), km(cT.rp), 'km', B.R ? t('quota ', 'altitude ') + km(cT.rp - B.R) + ' km' : ''],
     cT.closed ? [t('Raggio all\'', 'Radius at ') + apW(B), km(cT.ra), 'km'] : ['v∞', fmt(cT.vinf, 4), 'km/s']];
   if (best) {
@@ -3066,12 +3087,13 @@ function gmCplHoh(B, msgs, r1) {
     ['Δv₁', ...dvs(Q.d1, u), fmt(H.v1, 3) + ' → ' + fmt(H.vt1, 3) + t(' km/s, con il piano ruotato di Δi₁', ' km/s, with the plane turned by Δi₁')],
     ['Δv₂', ...dvs(Q.d2, u), fmt(H.vt2, 3) + ' → ' + fmt(H.v2, 3) + t(' km/s, con il piano ruotato di Δi₂', ' km/s, with the plane turned by Δi₂')],
     [t('Δv totale', 'Total Δv'), ...dvs(Q.opt, u), '', 'key'],
-    [t('Durata', 'Time'), dur(H.tt), '', t('metà periodo del trasferimento di Hohmann', 'half the period of the Hohmann transfer')]];
+    ['@t_t', t('Durata', 'Time'), dur(H.tt), '', t('metà periodo del trasferimento di Hohmann', 'half the period of the Hohmann transfer')]];
   S.rows2 = [['#', t('Confronto', 'Comparison')],
-    [t('Tutto Δi alla prima accensione', 'All of Δi at the first burn'), ...dvs(Q.start, u), plus(Q.start)],
-    [t('Tutto Δi alla seconda accensione', 'All of Δi at the second burn'), ...dvs(Q.end, u), plus(Q.end)],
-    [t('Manovre separate', 'Separate burns'), ...dvs(Q.sep, u), t('Hohmann ', 'Hohmann ') + fmt(H.dv, 3) + t(' + cambio di piano puro nell\'orbita più lenta ', ' + pure plane change in the slower orbit ') + fmt(Q.pure, 3) + ' km/s; ' + plus(Q.sep)],
-    [t('Solo Hohmann, nello stesso piano', 'Hohmann only, in the same plane'), ...dvs(H.dv, u), t('il cambio di piano aggiunge ', 'the plane change adds ') + dvTxt(Q.opt - H.dv, 'm')]];
+    ['@dv_x', t('Tutto Δi alla prima accensione', 'All of Δi at the first burn'), ...dvs(Q.start, u), plus(Q.start)],
+    ['@dv_y', t('Tutto Δi alla seconda accensione', 'All of Δi at the second burn'), ...dvs(Q.end, u), plus(Q.end)],
+    ['@dv_s', t('Manovre separate', 'Separate burns'), ...dvs(Q.sep, u), t('Hohmann ', 'Hohmann ') + fmt(H.dv, 3) + t(' + cambio di piano puro nell\'orbita più lenta ', ' + pure plane change in the slower orbit ') + fmt(Q.pure, 3) + ' km/s; ' + plus(Q.sep)],
+    ['@dv_H', t('Solo Hohmann, nello stesso piano', 'Hohmann only, in the same plane'), ...dvs(H.dv, u), t('il cambio di piano aggiunge ', 'the plane change adds ') + dvTxt(Q.opt - H.dv, 'm')]];
+  S.F = VM.div(B, r1, r2);
   const xs = [], s0 = [], s1 = [], s2 = [];
   for (let k = 0; k <= 180; k++) { const x = D * k / 180; xs.push(x * R2D); s0.push(Q.f(x)); s1.push(Q.f1(x)); s2.push(Q.f2(D - x)); }
   S.chart = { title: t('Δv al variare della parte di Δi data alla prima accensione', 'Δv against the share of Δi given to the first burn'), x: xs, xLabel: 'Δi₁, °', yLabel: 'km/s', unit: 'km/s', xName: 'Δi₁', yMin: 0,
@@ -3095,20 +3117,21 @@ function gmCplNode(B, msgs, r) {
   S.unit = u; S.real = 12;
   const uTxt = eq => eq ? t('dall\'asse x nel verso del moto', 'from the x axis in the direction of motion') : t('dal nodo ascendente nel verso del moto', 'from the ascending node in the direction of motion');
   S.rows1 = [['#', t('Angolo tra i due piani', 'Angle between the planes')],
-    ['cos δ = cos i₁ cos i₂ + sin i₁ sin i₂ cos ΔΩ', dgs(N.d, 3), '°', 'Δi = ' + dg(i2 - i1, 2) + '°, ΔΩ = ' + dg(wrapPi(dO) * R2D, 2) + '°' + (Math.abs(Math.sin(dO)) > 1e-9 && N.d > 1e-9 ? t(': con ΔΩ ≠ 0, δ non è Δi', ': with ΔΩ ≠ 0, δ is not Δi') : '')],
+    ['@del', 'cos δ = cos i₁ cos i₂ + sin i₁ sin i₂ cos ΔΩ', dgs(N.d, 3), '°', 'Δi = ' + dg(i2 - i1, 2) + '°, ΔΩ = ' + dg(wrapPi(dO) * R2D, 2) + '°' + (Math.abs(Math.sin(dO)) > 1e-9 && N.d > 1e-9 ? t(': con ΔΩ ≠ 0, δ non è Δi', ': with ΔΩ ≠ 0, δ is not Δi') : '')],
     ['#', t('Dove accendere', 'Where to burn')],
     [t('Sull\'orbita di partenza', 'On the starting orbit') + ' u₁', dgs(N.u1, 2), '°', t('oppure ', 'or ') + dgs(wrap2(N.u1 + Math.PI), 2) + '°, ' + uTxt(N.eq1)],
     [t('Sulla nuova orbita', 'On the new orbit') + ' u₂', dgs(N.u2, 2), '°', t('oppure ', 'or ') + dgs(wrap2(N.u2 + Math.PI), 2) + '°: ' + t('dove ti trovi subito dopo', 'where you are right after')],
-    ['Δv = 2 v sin(δ/2)', ...dvs(N.dv, u), 'v = ' + fmt(v, 4) + t(' km/s; i due punti costano uguale', ' km/s; both points cost the same'), 'key'],
+    ['@dv', 'Δv = 2 v sin(δ/2)', ...dvs(N.dv, u), 'v = ' + fmt(v, 4) + t(' km/s; i due punti costano uguale', ' km/s; both points cost the same'), 'key'],
     [t('Direzione di Δv', 'Direction of Δv'), dgs(Math.PI / 2 + N.d / 2, 2), '°', t('dalla velocità di prima, verso il nuovo piano; il modulo della velocità non cambia', 'from the velocity before, towards the new plane; the speed does not change')]];
   const onlyI = 2 * v * Math.sin(dI / 2), twoA = onlyI + 2 * v * Math.sin(gmNodeOnly(i2 * D2R, dO) / 2), twoB = 2 * v * Math.sin(gmNodeOnly(i1 * D2R, dO) / 2) + onlyI, two = Math.min(twoA, twoB);
   S.rows2 = [['#', t('Confronto', 'Comparison')],
-    [t('Solo l\'inclinazione, al nodo', 'Inclination only, at the node'), ...dvs(onlyI, u), t('lascerebbe Ω = ', 'would leave Ω = ') + dg(O1, 2) + '°'],
+    ['@dv_i', t('Solo l\'inclinazione, al nodo', 'Inclination only, at the node'), ...dvs(onlyI, u), t('lascerebbe Ω = ', 'would leave Ω = ') + dg(O1, 2) + '°'],
     [t('In due accensioni', 'In two burns'), ...dvs(two, u), twoA <= twoB ? t('prima i al nodo, poi Ω', 'first i at the node, then Ω') : t('prima Ω, poi i al nodo', 'first Ω, then i at the node')],
     [t('In una sola accensione', 'In a single burn'), ...dvs(N.dv, u), t('risparmi ', 'you save ') + dvTxt(two - N.dv, 'm')]];
   if (N.u1s != null) S.rows2.push(['#', t('Triangolo sferico', 'Spherical triangle')],
     ['sin u₁ = sin ΔΩ sin i₂ / sin δ', dgs(N.u1s, 4), '°', t('con cos u₁ = (cos δ cos i₁ − cos i₂) / (sin δ sin i₁) per il quadrante', 'with cos u₁ = (cos δ cos i₁ − cos i₂) / (sin δ sin i₁) for the quadrant')],
     ['sin u₂ = sin ΔΩ sin i₁ / sin δ', dgs(N.u2s, 4), '°', t('uguale al conto con i vettori: la linea d\'intersezione è h₁ × h₂', 'the same as the vector result: the line of intersection is h₁ × h₂')]);
+  S.F = VM.nodo(B, i1, O1, i2, O2);
   const xs = [], s0 = [], s1 = [];
   for (let k = 0; k <= 180; k++) { const o = k * D2R, d = Math.acos(clamp1(Math.cos(i1 * D2R) * Math.cos(i2 * D2R) + Math.sin(i1 * D2R) * Math.sin(i2 * D2R) * Math.cos(o))); xs.push(k); s0.push(2 * v * Math.sin(d / 2)); s1.push(onlyI + Math.min(2 * v * Math.sin(gmNodeOnly(i2 * D2R, o) / 2), 2 * v * Math.sin(gmNodeOnly(i1 * D2R, o) / 2))); }
   S.chart = { title: t('Δv al variare di ΔΩ, con le stesse inclinazioni', 'Δv against ΔΩ, with the same inclinations'), x: xs, xLabel: '|ΔΩ|, °', yLabel: 'km/s', unit: 'km/s', xName: '|ΔΩ|', yMin: 0,
@@ -3516,17 +3539,18 @@ MAN.fly = (B0, msgs) => {
   const sd = x => (x < 0 ? '−' : '+') + fmt(Math.abs(x), 3);
   S.rows1 = [['#', t('Iperbole attorno a ', 'Hyperbola around ') + plName(k)],
     ['v∞', fmt(v, 4), 'km/s', 'C3 = ' + fmt(v * v, 3) + ' km²/s²'],
-    [t('Eccentricità', 'Eccentricity') + ' e', fE(H.e), '', dv ? t('in uscita ', 'leaving ') + fE(X.Ho.e) : ''],
-    [t('Angolo di deviazione', 'Turn angle') + ' δ', dgs(X.delta, 2), '°', dv ? 'arcsin(1/e⁻) + arcsin(1/e⁺)' : '2 arcsin(1/e)', 'key'],
-    [t('Deviazione massima', 'Largest turn') + ' δ<sub>max</sub>', dgs(Hm.delta, 2), '°', t('al pericentro più basso ammesso, ', 'at the lowest periapsis allowed, ') + km(rmin) + ' km (' + t('quota ', 'altitude ') + km(hmin) + ' km)'],
-    [t('Parametro d\'impatto', 'Impact parameter') + ' Δ', km(H.Delta), 'km', t('distanza dell\'asintoto d\'arrivo dal centro del pianeta', 'distance of the arrival asymptote from the planet centre')],
-    [t('Velocità al pericentro', 'Periapsis speed') + ' v<sub>p</sub>', fmt(H.vp, 4), 'km/s', t('fuga lì: ', 'escape there: ') + fmt(Math.sqrt(2 * mu / rp), 4) + ' km/s'],
-    [t('Semiasse maggiore', 'Semi-major axis') + ' a', km(H.a), 'km'],
+    ['@e', t('Eccentricità', 'Eccentricity') + ' e', fE(H.e), '', dv ? t('in uscita ', 'leaving ') + fE(X.Ho.e) : ''],
+    ['@delta', t('Angolo di deviazione', 'Turn angle') + ' δ', dgs(X.delta, 2), '°', dv ? 'arcsin(1/e⁻) + arcsin(1/e⁺)' : '2 arcsin(1/e)', 'key'],
+    ['@delta_m', t('Deviazione massima', 'Largest turn') + ' δ<sub>max</sub>', dgs(Hm.delta, 2), '°', t('al pericentro più basso ammesso, ', 'at the lowest periapsis allowed, ') + km(rmin) + ' km (' + t('quota ', 'altitude ') + km(hmin) + ' km)'],
+    ['@Delta', t('Parametro d\'impatto', 'Impact parameter') + ' Δ', km(H.Delta), 'km', t('distanza dell\'asintoto d\'arrivo dal centro del pianeta', 'distance of the arrival asymptote from the planet centre')],
+    ['@v_p', t('Velocità al pericentro', 'Periapsis speed') + ' v<sub>p</sub>', fmt(H.vp, 4), 'km/s', t('fuga lì: ', 'escape there: ') + fmt(Math.sqrt(2 * mu / rp), 4) + ' km/s'],
+    ['@a', t('Semiasse maggiore', 'Semi-major axis') + ' a', km(H.a), 'km'],
     [t('Sfera d\'influenza', 'Sphere of influence') + ' r<sub>SOI</sub>', km(soi), 'km', 'a (μ/μ☉)<sup>2/5</sup> = ' + fmt(soi / B.R, 0) + ' R'],
     [t('Tempo dentro la sfera', 'Time inside the sphere'), dur(tSoi), '', t('metà prima del pericentro, metà dopo', 'half before periapsis, half after')]];
+  S.F = VM.fly(B, v, hmin, dv);
   if (dv) S.rows1.push(['#', t('Accensione al pericentro', 'Burn at periapsis')],
     [t('Velocità al pericentro, prima → dopo', 'Periapsis speed, before → after'), fmt(H.vp, 4) + ' → ' + fmt(H.vp + dv, 4), 'km/s'],
-    [t('v∞ in uscita', 'Leaving v∞') + ' v∞⁺', fmt(X.vo, 4), 'km/s', 'C3 = ' + fmt(X.vo * X.vo, 3) + ' km²/s²'],
+    ['@v_o', t('v∞ in uscita', 'Leaving v∞') + ' v∞⁺', fmt(X.vo, 4), 'km/s', 'C3 = ' + fmt(X.vo * X.vo, 3) + ' km²/s²'],
     [t('La stessa accensione lontano dal pianeta', 'The same burn far from the planet'), fmt(X.far, 4), 'km/s', '|v∞⁻ + Δv<sub>p</sub>|'],
     [t('Guadagno del sorvolo con spinta', 'Gain of the powered flyby'), sd(X.gain), 'km/s', t('accendere in fondo alla buca del pianeta rende di più (effetto Oberth)', 'burning deep in the planet\'s well pays more (Oberth effect)')]);
   if (vin) {
@@ -3535,7 +3559,7 @@ MAN.fly = (B0, msgs) => {
       [t('Velocità del pianeta', 'Planet velocity') + ' V', fmt(Vn, 4), 'km/s', (ps.jd ? dShort(ps.jd) + ', ' : t('orbita circolare, ', 'circular orbit, ')) + t('distanza dal Sole ', 'distance from the Sun ') + fmt(ps.R / LM.AU, 4) + ' ' + t('UA', 'AU')],
       [t('Sonda prima', 'Spacecraft before') + ' V⁻', fmt(fyN(X.V1), 4), 'km/s', vt2(X.V1)],
       [t('Sonda dopo', 'Spacecraft after') + ' V⁺', fmt(fyN(X.V2), 4), 'km/s', vt2(X.V2)],
-      [t('Δv avuto dal pianeta', 'Δv given by the planet') + ' |V⁺ − V⁻|', fmt(X.dV, 4), 'km/s', dv ? t('con la spinta al pericentro', 'with the burn at periapsis') : '2 v∞ sin(δ/2) = 2 v∞/e', 'key'],
+      [...(dv ? [] : ['@dV']), t('Δv avuto dal pianeta', 'Δv given by the planet') + ' |V⁺ − V⁻|', fmt(X.dV, 4), 'km/s', dv ? t('con la spinta al pericentro', 'with the burn at periapsis') : '2 v∞ sin(δ/2) = 2 v∞/e', 'key'],
       [t('Energia attorno al Sole', 'Energy around the Sun') + ' Δε', sd(X.dE), 'km²/s²', X.dE >= 0 ? t('cresce: l\'orbita si allarga', 'grows: the orbit widens') : t('cala: l\'orbita si stringe', 'drops: the orbit shrinks')],
       [t('Lato del passaggio', 'Side of the pass'), X.lead >= 0 ? t('davanti', 'in front') : t('dietro', 'behind'), '', t('v∞ ruota di δ in senso ', 'v∞ turns by δ ') + (X.s > 0 ? t('antiorario', 'anticlockwise') : t('orario', 'clockwise')) + t(', visto dal nord dell\'eclittica', ', seen from ecliptic north')]];
     if (o1) S.rows2.push(['#', t('Orbita attorno al Sole, prima → dopo', 'Orbit around the Sun, before → after')],
@@ -4981,17 +5005,18 @@ function runTim() {
     else if (Math.abs(phi) > 1e-6 && Math.sign(R.dd) === -Math.sign(phi) && Math.abs(R.dd) > lim) msgs.push([t('A questa latitudine l\'oggetto non sorge mai.', 'At this latitude the object never rises.'), 'info']);
   }
   showMsgs('timsg', msgs);
+  VTI = obsErr || !pos ? null : { jd, jdT, phi, lst, R };
   if (obsErr || !pos) { K.rows('tio1', []); K.rows('tio2', []); TIV.S = null; $('tisv').innerHTML = ''; K.save({ m: tabs.get(), v: VIEW }); return; }
   // ---- risultati
   const ttS = dat == null ? null : ms + tt * 1000, taiS = dat == null ? null : ms + dat * 1000, d1 = '°';
   K.rows('tio1', [['#', t('Il tempo', 'Time')],
     ['UTC', TF.iso(ms), '', src < 0 ? t('adesso', 'now') : ''],
-    [t('Giorno giuliano', 'Julian day') + ' JD', fmt(jd, 6), '', t('giorni dal mezzogiorno del 1° gennaio 4713 a.C.', 'days since noon of 1 January 4713 BC')],
-    ['MJD', fmt(jd - TF.MJD0, 6), '', 'JD − ' + fmt(TF.MJD0, 1) + ': ' + t('parte dalla mezzanotte', 'starts at midnight')],
-    ['MJD2000', fmt(jd - TF.JD2000, 6), '', 'JD − ' + fmt(TF.JD2000, 1) + ': ' + t('giorni dal 1° gennaio 2000 alle 12:00', 'days since 1 January 2000 at 12:00')],
+    ['@JD', t('Giorno giuliano', 'Julian day') + ' JD', fmt(jd, 6), '', t('giorni dal mezzogiorno del 1° gennaio 4713 a.C.', 'days since noon of 1 January 4713 BC')],
+    ['@MJD', 'MJD', fmt(jd - TF.MJD0, 6), '', 'JD − ' + fmt(TF.MJD0, 1) + ': ' + t('parte dalla mezzanotte', 'starts at midnight')],
+    ['@MJD2', 'MJD2000', fmt(jd - TF.JD2000, 6), '', 'JD − ' + fmt(TF.JD2000, 1) + ': ' + t('giorni dal 1° gennaio 2000 alle 12:00', 'days since 1 January 2000 at 12:00')],
     dat == null ? null : ['TAI', TF.iso(taiS), '', 'UTC + ' + dat + ' s ' + t('(secondi intercalari dal 1972)', '(leap seconds since 1972)')],
     dat == null ? null : ['TT', TF.iso(ttS), '', 'TAI + ' + fmt(32.184, 3) + ' s · JD(TT) = ' + fmt(jdT, 6)],
-    [t('Secoli giuliani da J2000.0', 'Julian centuries from J2000.0') + ' T', fmt(T, 9), '', dat == null ? 'UTC' : 'TT'],
+    ['@T_J', t('Secoli giuliani da J2000.0', 'Julian centuries from J2000.0') + ' T', fmt(T, 9), '', dat == null ? 'UTC' : 'TT'],
     ['#', t('Tempo siderale', 'Sidereal time')],
     [t('Tempo siderale medio di Greenwich', 'Greenwich mean sidereal time') + ' θ<sub>G</sub>', hmsOf(gm / 15, 3), '', fmt(gm, 6) + '° · IAU 1982', 'key'],
     [t('Angolo di rotazione della Terra', 'Earth rotation angle'), fmt(er, 6), d1, t('IAU 2000: misurato dal CIO, non da γ; differisce da θ<sub>G</sub> per la precessione dal 2000', 'IAU 2000: measured from the CIO, not from γ; it differs from θ<sub>G</sub> by the precession since 2000')],
@@ -5010,8 +5035,8 @@ function runTim() {
       [t('Declinazione', 'Declination') + ' δ' + eqN, fmt(R.d, 4), d1, dmsOf(R.d)],
       Pm ? [t('α e δ della data', 'α and δ of date'), fmt(R.ad, 4) + ' · ' + fmt(R.dd, 4), d1, t('precessione da J2000 (IAU 1976)', 'precession from J2000 (IAU 1976)')] : null,
       [t('Angolo orario', 'Hour angle') + ' H', hmsOf(R.H / 15, 1), '', fmt(R.H, 4) + t('° verso ovest dal meridiano: H = θ − α', '° westward from the meridian: H = θ − α')],
-      [t('Azimut', 'Azimuth') + ' A', fmt(R.A, 4), d1, t('da nord verso est', 'from north towards east')],
-      [t('Elevazione', 'Elevation') + ' h', fmt(R.h, 4), d1, R.h >= 0 ? t("sopra l'orizzonte", 'above the horizon') : t("sotto l'orizzonte: non si vede", 'below the horizon: not visible'), 'key'],
+      ['@A', t('Azimut', 'Azimuth') + ' A', fmt(R.A, 4), d1, t('da nord verso est', 'from north towards east')],
+      ['@h', t('Elevazione', 'Elevation') + ' h', fmt(R.h, 4), d1, R.h >= 0 ? t("sopra l'orizzonte", 'above the horizon') : t("sotto l'orizzonte: non si vede", 'below the horizon: not visible'), 'key'],
       [t('Longitudine eclittica', 'Ecliptic longitude') + ' λ' + eqN, fmt(R.l, 4), d1],
       [t('Latitudine eclittica', 'Ecliptic latitude') + ' β' + eqN, fmt(R.b, 4), d1, t('obliquità ε = ', 'obliquity ε = ') + fmt(eX, 5) + '° (IAU 2006' + (eqx === 'j2000' ? ', J2000' : t(', della data', ', of date')) + ')']);
     const Pv = [0, Math.cos(phi * D2R), Math.sin(phi * D2R)], Zv = [0, 0, 1]; TR = TF.tri(Pv, Zv, R.w);
@@ -5166,15 +5191,15 @@ function runSyn() {
     T.push(Ts);
   });
   if (nan) msgs.push([NOTNUM]);
-  let L = [];
+  let L = []; VSY = null;
   if (T[0] && T[1]) {
     if (Math.abs(T[0] - T[1]) < 1e-9 * T[0]) msgs.push([t('Le due orbite hanno lo stesso periodo: la posizione relativa non cambia mai e il periodo sinodico è infinito.', 'The two orbits have the same period: the relative position never changes and the synodic period is infinite.'), 'info']);
     else {
-      const Ts = synodic(T[0], T[1]);
+      const Ts = synodic(T[0], T[1]); VSY = { T, U, u: $('syu').selectedOptions[0].textContent, B };
       L = [['#', t('Periodo sinodico', 'Synodic period')],
-        [t('Periodo sinodico', 'Synodic period') + ' T<sub>syn</sub>', Ts / U >= 1e5 ? sig(Ts / U, 6) : fmt(Ts / U, Ts / U < 10 ? 4 : 2), $('syu').selectedOptions[0].textContent, dur(Ts) + t(': dopo questo tempo le due orbite tornano nella stessa posizione relativa', ': after this time the two orbits are back in the same relative position'), 'key'],
-        [t('Fase relativa', 'Relative phase'), fmt(360 / (Ts / DAY), 4), t('°/giorno', '°/day'), t('la più interna guadagna sull\'altra', 'the inner one gains on the other')],
-        [t('Rapporto dei periodi', 'Ratio of the periods') + ' T₂/T₁', fmt(T[1] / T[0], 5)]];
+        ['@T_s', t('Periodo sinodico', 'Synodic period') + ' T<sub>syn</sub>', Ts / U >= 1e5 ? sig(Ts / U, 6) : fmt(Ts / U, Ts / U < 10 ? 4 : 2), $('syu').selectedOptions[0].textContent, dur(Ts) + t(': dopo questo tempo le due orbite tornano nella stessa posizione relativa', ': after this time the two orbits are back in the same relative position'), 'key'],
+        ['@w_r', t('Fase relativa', 'Relative phase'), fmt(360 / (Ts / DAY), 4), t('°/giorno', '°/day'), t('la più interna guadagna sull\'altra', 'the inner one gains on the other')],
+        ['@q_T', t('Rapporto dei periodi', 'Ratio of the periods') + ' T₂/T₁', fmt(T[1] / T[0], 5)]];
     }
   } else if (!msgs.length) msgs.push([t('Per ciascuna orbita dai il semiasse o il periodo' + (sun ? ', oppure scegli un pianeta.' : '.'), 'For each orbit give the semi-major axis or the period' + (sun ? ', or pick a planet.' : '.')), 'info']);
   showMsgs('symsg', msgs); K.rows('syo', L);
@@ -5396,16 +5421,17 @@ MAN.ele = (B, msgs) => {
   S.clock = tt => { const q = via.at(eleTra(Q.T, Q.S, tt)); return t('giorno ', 'day ') + fmt(tt / DAY, Q.t < 10 * DAY ? 1 : 0) + ' · ' + t('quota ', 'altitude ') + fmt(q.r - B.R, 0) + ' km' + (di > 1e-6 ? ' · Δi ' + dg(q.i * R2D, 1) + '°' : ''); };
   const pc = x => fmt(100 * x, 1) + ' %';
   S.rows1 = [['#', su ? t('La salita', 'The climb') : t('La discesa', 'The descent')],
-    [t('Δv totale', 'Total Δv'), ...dvs(via.dv, u), (di > 1e-6 ? '√(v₁² + v₂² − 2 v₁ v₂ cos(π Δi / 2))' : '|v₁ − v₂|') + t(', con v₁ = ', ', with v₁ = ') + fmt(via.V0, 3) + t(' e v₂ = ', ' and v₂ = ') + fmt(via.V1, 3) + ' km/s', 'key'],
-    [t('Durata', 'Duration'), gg(Q.t), t('giorni', 'days'), buio ? t('motore spento in ombra: dal ', 'thruster off in shadow: from ') + fmt(100 * eleBuio(B.R, r1), 0) + t(' al ', ' to ') + fmt(100 * eleBuio(B.R, r2), 0) + t(' % di ogni giro, con il Sole nel piano dell\'orbita', ' % of every revolution, with the Sun in the orbit plane') : t('motore sempre acceso', 'thruster always on')],
+    ['@dv', t('Δv totale', 'Total Δv'), ...dvs(via.dv, u), (di > 1e-6 ? '√(v₁² + v₂² − 2 v₁ v₂ cos(π Δi / 2))' : '|v₁ − v₂|') + t(', con v₁ = ', ', with v₁ = ') + fmt(via.V0, 3) + t(' e v₂ = ', ' and v₂ = ') + fmt(via.V1, 3) + ' km/s', 'key'],
+    [...(buio ? [] : ['@t_t']), t('Durata', 'Duration'), gg(Q.t), t('giorni', 'days'), buio ? t('motore spento in ombra: dal ', 'thruster off in shadow: from ') + fmt(100 * eleBuio(B.R, r1), 0) + t(' al ', ' to ') + fmt(100 * eleBuio(B.R, r2), 0) + t(' % di ogni giro, con il Sole nel piano dell\'orbita', ' % of every revolution, with the Sun in the orbit plane') : t('motore sempre acceso', 'thruster always on')],
     [t('Giri', 'Revolutions'), fmt(Q.giri, Q.giri < 100 ? 1 : 0), '', t('da ', 'from ') + dur(T1) + t(' a ', ' to ') + dur(T2) + t(' per giro', ' per revolution')],
-    [t('Propellente', 'Propellant'), fmt(mp, mp < 10 ? 2 : 1), 'kg', pc(mp / M.m0) + t(' della massa iniziale', ' of the initial mass')],
-    [t('Massa alla fine', 'Mass at the end'), fmt(Q.mf, 1), 'kg'],
-    [t('Accelerazione', 'Acceleration'), ...acc(a0), t('la gravità lassù è ', 'gravity up there is ') + sig(g0 / a0, 3) + t(' volte più forte; alla fine ', ' times stronger; at the end ') + acc(a1).join(' ')]];
+    ['@m_p', t('Propellente', 'Propellant'), fmt(mp, mp < 10 ? 2 : 1), 'kg', pc(mp / M.m0) + t(' della massa iniziale', ' of the initial mass')],
+    ['@m_f', t('Massa alla fine', 'Mass at the end'), fmt(Q.mf, 1), 'kg'],
+    ['@acc', t('Accelerazione', 'Acceleration'), ...acc(a0), t('la gravità lassù è ', 'gravity up there is ') + sig(g0 / a0, 3) + t(' volte più forte; alla fine ', ' times stronger; at the end ') + acc(a1).join(' ')]];
   if (di > 1e-6) S.rows1.push(['#', t('Come gira il piano', 'How the plane turns')],
     [t('Spinta fuori dal piano, all\'inizio', 'Out-of-plane thrust, at the start') + ' β₀', dg(via.b0 * R2D, 2), '°', t('poca: vicino al pianeta girare il piano costa di più', 'small: close to the planet turning the plane costs more')],
     [t('Alla fine', 'At the end') + ' β₁', dg(via.b1 * R2D, 2), '°', t('il lato cambia due volte per giro, a 90° dai nodi', 'the side changes twice per revolution, 90° from the nodes')]);
   const G = r1 === r2 && di > 0 ? { opt: 2 * via.V0 * Math.sin(di / 2), H: { tt: 0 } } : di > 1e-6 ? gmSplit(mu, Math.min(r1, r2), Math.max(r1, r2), di) : { opt: hohmann(mu, r1, r2).dv, H: hohmann(mu, r1, r2) }, mc = M.m0 * (1 - Math.exp(-G.opt / (0.320 * K.G0)));
+  S.F = VM.ele(B, di, M);
   S.rows2 = [['#', t('Con un motore chimico', 'With a chemical engine')],
     [r1 === r2 ? t('Un cambio di piano', 'One plane change') : di > 1e-6 ? t('Hohmann, con il piano diviso fra le due accensioni', 'Hohmann, with the plane split between the two burns') : 'Hohmann', ...dvs(G.opt, u), via.dv / G.opt < 1.02 ? t('quasi lo stesso: per un salto così piccolo la spirale non spreca niente', 'almost the same: for such a small step the spiral wastes nothing') : t('la spirale chiede ', 'the spiral asks for ') + fmt(via.dv / G.opt, 2) + t(' volte tanto, perché spinge anche dove rende poco', ' times as much, because it also pushes where it pays little')],
     [t('Propellente', 'Propellant'), fmt(mc, mc < 10 ? 2 : 1), 'kg', t('con un impulso specifico di 320 s: ', 'with a specific impulse of 320 s: ') + (mc > mp ? fmt(mc / mp, 1) + t(' volte quello del motore elettrico', ' times that of the electric thruster') : t('meno del motore elettrico', 'less than the electric thruster'))],
@@ -5596,6 +5622,163 @@ function selfTestSpinta(ck) {
   });
 }
 
+/* =====================================================================================================
+   Controlla il tuo risultato, e i passaggi con i tuoi numeri: qui ci sono solo le formule, il resto è in verifica.js.
+   Prove: selfTestPassi(), chiamata da selfTest(): ogni passaggio deve dare lo stesso numero scritto nei risultati.
+   ===================================================================================================== */
+const sb = (a, b) => a + '<sub>' + b + '</sub>', GD = t('°/giorno', '°/day');
+const YB = {      // simboli comuni alle tre schede
+  mu: ['μ', 'km³/s²', 'Parametro gravitazionale', 'Gravitational parameter', { fisso: 1 }], R: ['R', 'km', 'Raggio del corpo centrale', 'Radius of the central body', { fisso: 1 }],
+};
+const YO = Object.assign({}, YB, {
+  h_p: [sb('h', 'p'), 'km'], h_a: [sb('h', 'a'), 'km'], r_p: [sb('r', 'p'), 'km', '', '', { quota: 0 }], r_a: [sb('r', 'a'), 'km', '', '', { quota: 0 }],
+  a: ['a', 'km', 'Semiasse maggiore', 'Semi-major axis'], e: ['e', '', 'Eccentricità', 'Eccentricity'], b: ['b', 'km', 'Semiasse minore', 'Semi-minor axis'], p: ['p', 'km', 'Semilato retto', 'Semi-latus rectum'],
+  T_m: ['T', 'min', 'Periodo in minuti', 'Period in minutes'], T: ['T', 's', 'Periodo', 'Period'], n: ['n', 'rad/s', 'Moto medio', 'Mean motion'],
+  delta: ['δ', '°', 'Angolo di deviazione', 'Turning angle'], nu_inf: ['ν∞', '°', 'Anomalia vera dell\'asintoto', 'True anomaly of the asymptote'], b_i: ['b', 'km', 'Parametro d\'impatto', 'Impact parameter'],
+  v_inf: ['v∞', 'km/s', 'Velocità all\'infinito', 'Hyperbolic excess speed'], v_p: [sb('v', 'p'), 'km/s'], v_a: [sb('v', 'a'), 'km/s'], v_f: [sb('v', 'f'), 'km/s', 'Velocità di fuga', 'Escape speed'],
+  eps: ['ε', 'km²/s²', 'Energia specifica', 'Specific energy'], h: ['h', 'km²/s', 'Momento angolare', 'Angular momentum'],
+  nu: ['ν', '°', 'Anomalia vera', 'True anomaly'], r: ['r', 'km', 'Distanza dal centro', 'Distance from the centre'], v: ['v', 'km/s', 'Velocità', 'Speed'], gam: ['γ', '°', 'Angolo di volo', 'Flight-path angle'],
+  E: ['E', '°', 'Anomalia eccentrica', 'Eccentric anomaly'], Fh: ['F', '', 'Anomalia iperbolica', 'Hyperbolic anomaly'], D: ['D', '', 'Tangente di mezza anomalia', 'Tangent of half the anomaly'], t_p: ['t', 's'],
+  i: ['i', '°', 'Inclinazione', 'Inclination'], J2: ['J2', '', '', '', { fisso: 1 }], Y: ['Y', t('giorni', 'days'), 'Anno del pianeta', 'Year of the planet', { fisso: 1 }],
+  kJ: ['K', GD, 'Fattore comune: velocità di rotazione dovuta a J2', 'Common factor: drift rate due to J2'], dOm: ['dΩ/dt', GD, 'Rotazione del nodo', 'Node drift'], dom: ['dω/dt', GD, 'Rotazione della linea degli apsidi', 'Drift of the apse line'],
+  dS: [sb('Ω̇', 'S'), GD, 'Quanto gira il Sole visto dal pianeta', 'How fast the Sun turns, seen from the planet'], i_s: [sb('i', 's'), '°', 'Inclinazione eliosincrona', 'Sun-synchronous inclination'],
+  t0: [sb('t', '0'), 's'],
+});
+function vkOrb() {
+  const O = AN.O; if (!O) return null;
+  const { o, B } = O, D = { mu: B.mu, R: B.R, nu: O.nu * R2D, i: O.i * R2D }, P = [], has = new Set(), add = (id, f) => { if (!has.has(id)) { has.add(id); P.push(id + ' = ' + f); } }, dato = (id, x) => { has.add(id); D[id] = x; };
+  const pe = peW(B), ap = apW(B), par = o.e === 1;
+  Object.entries({ r_p: ['Raggio al ', 'Radius at '], h_p: ['Quota al ', 'Altitude at '], v_p: ['Velocità al ', 'Speed at '], t_p: ['Tempo dal ', 'Time from '] }).forEach(([k, w]) => { YO[k][2] = w[0] + pe; YO[k][3] = w[1] + pe; });
+  Object.entries({ r_a: ["Raggio all'", 'Radius at '], h_a: ["Quota all'", 'Altitude at '], v_a: ["Velocità all'", 'Speed at '] }).forEach(([k, w]) => { YO[k][2] = w[0] + ap; YO[k][3] = w[1] + ap; });
+  O.used.forEach(id => {      // i due valori scritti da chi usa la pagina
+    const x = num(id);
+    if (par && FAM[id] === 'A') return dato('e', 1);
+    if (id === 'hp') { D.h_p = x; add('r_p', 'R + h_p'); } else if (id === 'ha') { D.h_a = x; add('r_a', 'R + h_a'); }
+    else if (id === 'T') { D.T_m = x; add('T', '60*T_m'); add('a', 'cbrt(mu*(T/(2*pi))^2)'); } else if (id === 'eps') { dato('eps', x); add('a', '-mu/(2*eps)'); }
+    else dato({ a: 'a', e: 'e', rp: 'r_p', ra: 'r_a', p: 'p', vp: 'v_p' }[id], x);
+  });
+  const c = O.used.map(id => FAM[id]).join('');
+  if (par) add('r_p', /L/.test(c) ? 'p/2' : '2*mu/v_p^2');
+  const F2 = { AE: [['r_p', 'a*(1 - e)']], AP: [['e', '1 - r_p/a']], AQ: [['e', 'r_a/a - 1'], ['r_p', 'a*(1 - e)']], AL: [['e', 'sqrt(1 - p/a)'], ['r_p', 'a*(1 - e)']], AV: [['r_p', '2/(v_p^2/mu + 1/a)'], ['e', '1 - r_p/a']], EP: [], EQ: [['r_p', 'r_a*(1 - e)/(1 + e)']],
+    EL: [['r_p', 'p/(1 + e)']], EV: [['r_p', 'mu*(1 + e)/v_p^2']], PQ: [['a', '(r_p + r_a)/2'], ['e', '(r_a - r_p)/(r_a + r_p)']], PL: [['e', 'p/r_p - 1']], PV: [['e', 'r_p*v_p^2/mu - 1']], QL: [['e', '1 - p/r_a'], ['r_p', 'p/(1 + e)']],
+    QV: [['r_p', '(sqrt((v_p^2*r_a)^2 + 8*mu*r_a*v_p^2) - v_p^2*r_a)/(2*v_p^2)'], ['e', '(r_a - r_p)/(r_a + r_p)']], LV: [['r_p', 'sqrt(mu*p)/v_p'], ['e', 'p/r_p - 1']] }[c] || [];
+  if (!par) F2.forEach(x => add(...x)); else { has.has('e') || dato('e', 1); dato('eps', 0); }
+  if (!par) add('a', has.has('r_a') ? '(r_p + r_a)/2' : 'r_p/(1 - e)');
+  add('p', par ? '2*r_p' : 'a*(1 - e^2)'); if (o.closed) { add('r_a', 'a*(1 + e)'); add('b', 'a*sqrt(1 - e^2)'); add('T', '2*pi*sqrt(a^3/mu)'); add('n', '2*pi/T'); }
+  add('v_p', par ? 'sqrt(2*mu/r_p)' : 'sqrt(mu*(2/r_p - 1/a))'); if (o.closed) add('v_a', 'sqrt(mu*(2/r_a - 1/a))');
+  add('v_f', 'sqrt(2*mu/r_p)'); if (!par) add('eps', '-mu/(2*a)'); add('h', 'sqrt(mu*p)');
+  if (!o.closed) { add('v_inf', par ? 'sqrt(2*eps)' : 'sqrt(-mu/a)'); add('delta', '2*asin(1/e)'); add('nu_inf', 'acos(-1/e)'); }
+  if (o.e > 1) { add('b_i', '-a*sqrt(e^2 - 1)'); add('n', 'sqrt(mu/(-a)^3)'); }
+  add('r', 'p/(1 + e*cos(nu))'); add('v', par ? 'sqrt(2*mu/r)' : 'sqrt(mu*(2/r - 1/a))'); add('gam', 'atan(e*sin(nu)/(1 + e*cos(nu)))');
+  if (o.closed) { add('E', ((D.nu % 360) + 360) % 360 > 180 ? '360 + 2*atan(sqrt((1 - e)/(1 + e))*tan(nu/2))' : '2*atan(sqrt((1 - e)/(1 + e))*tan(nu/2))'); add('t_p', '(rad(E) - e*sin(E))/n'); }
+  else if (par) { add('D', 'tan(nu/2)'); add('t_p', 'sqrt(p^3/mu)*(D + D^3/3)/2'); } else { add('Fh', '2*atanh(sqrt((e - 1)/(e + 1))*tan(nu/2))'); add('t_p', '(e*sinh(Fh) - Fh)/n'); }
+  if (B.J2 && o.closed) { D.J2 = B.J2; D.Y = B.year; add('kJ', '1.5*deg(n)*86400*J2*(R/p)^2'); add('dOm', '-kJ*cos(i)'); add('dom', 'kJ/2*(5*cos(i)^2 - 1)'); add('dS', '360/Y'); add('i_s', 'acos(-dS/kJ)'); }
+  return { dati: D, passi: P, scambi: [['r_p', 'r_a'], ['v_p', 'v_a'], ['p', 'a'], ['p', 'r_p'], ['a', 'r_p'], ['a', 'r_a'], ['b', 'a']] };
+}
+
+/* ---------- manovre ---------- */
+const DVN = ['Prima accensione', 'First burn'], YM = Object.assign({}, YB, YO, {
+  h_1: [sb('h', '1'), 'km'], h_2: [sb('h', '2'), 'km'], h_b: [sb('h', 'b'), 'km'], r_1: [sb('r', '1'), 'km', 'Raggio iniziale', 'Initial radius', { quota: 0 }], r_2: [sb('r', '2'), 'km', 'Raggio finale', 'Final radius', { quota: 0 }], r_b: [sb('r', 'b'), 'km', 'Raggio intermedio', 'Intermediate radius', { quota: 0 }],
+  a_t: [sb('a', 't'), 'km', 'Semiasse del trasferimento', 'Semi-major axis of the transfer'], e_t: [sb('e', 't'), '', 'Eccentricità del trasferimento', 'Eccentricity of the transfer'],
+  v_1: [sb('v', '1'), 'km/s', 'Velocità sull\'orbita iniziale', 'Speed on the initial orbit'], v_2: [sb('v', '2'), 'km/s', 'Velocità sull\'orbita finale', 'Speed on the final orbit'],
+  w_1: [sb('v', 't1'), 'km/s', 'Velocità sul trasferimento, a r₁', 'Speed on the transfer, at r₁'], w_2: [sb('v', 't2'), 'km/s', 'Velocità sul trasferimento, a r₂', 'Speed on the transfer, at r₂'],
+  dv_1: [sb('Δv', '1'), 'km/s', ...DVN], dv_2: [sb('Δv', '2'), 'km/s', 'Seconda accensione', 'Second burn'], dv_3: [sb('Δv', '3'), 'km/s', 'Terza accensione', 'Third burn'], dv: ['Δv', 'km/s', 'Δv totale', 'Total Δv'],
+  t_t: ['t', 's', 'Durata', 'Time'], q_r: ['ρ', '', 'Rapporto tra i raggi', 'Ratio of the radii'], dv_n: ['Δv/v', '', 'Δv diviso la velocità sull\'orbita più bassa', 'Δv over the speed on the lower orbit'],
+  a_1: [sb('a', '1'), 'km', 'Semiasse della prima ellisse', 'Semi-major axis of the first ellipse'], a_2: [sb('a', '2'), 'km', 'Semiasse della seconda ellisse', 'Semi-major axis of the second ellipse'],
+  u_1: [sb('v', 'a1'), 'km/s', 'Velocità sulla prima ellisse, a r₁', 'Speed on the first ellipse, at r₁'], u_b: [sb('v', 'b1'), 'km/s', 'Velocità sulla prima ellisse, a r<sub>b</sub>', 'Speed on the first ellipse, at r<sub>b</sub>'], u_c: [sb('v', 'b2'), 'km/s', 'Velocità sulla seconda ellisse, a r<sub>b</sub>', 'Speed on the second ellipse, at r<sub>b</sub>'], u_2: [sb('v', 'a2'), 'km/s', 'Velocità sulla seconda ellisse, a r₂', 'Speed on the second ellipse, at r₂'],
+  g_1: [sb('Δv', 'H1'), 'km/s', 'Hohmann, prima accensione', 'Hohmann, first burn'], g_2: [sb('Δv', 'H2'), 'km/s', 'Hohmann, seconda accensione', 'Hohmann, second burn'], dv_H: [sb('Δv', 'H'), 'km/s', 'Hohmann nello stesso piano', 'Hohmann in the same plane'], t_H: [sb('t', 'H'), 's', 'Durata con Hohmann', 'Time with Hohmann'],
+  di: ['Δi', '°', 'Cambio d\'inclinazione', 'Inclination change'], dv_i: [sb('Δv', 'i'), 'km/s', 'Cambio di piano puro', 'Pure plane change'], dv_s: [sb('Δv', 's'), 'km/s', 'Accensioni separate', 'Separate burns'], dv_x: [sb('Δv', 'x'), 'km/s', 'Tutto Δi alla prima accensione', 'All of Δi at the first burn'], dv_y: [sb('Δv', 'y'), 'km/s', 'Tutto Δi alla seconda accensione', 'All of Δi at the second burn'],
+  th: ['θ', '°', 'Angolo di fase', 'Phase angle'], k: ['k', '', 'Giri di fasatura', 'Phasing revolutions'], T_f: [sb('T', 'f'), 's', 'Periodo di fasatura', 'Phasing period'], a_f: [sb('a', 'f'), 'km', 'Semiasse della fasatura', 'Semi-major axis of the phasing orbit'], r_x: [sb('r', 'f'), 'km', 'Raggio dall\'altra parte della fasatura', 'Radius on the other side of the phasing orbit'], e_f: [sb('e', 'f'), '', 'Eccentricità della fasatura', 'Eccentricity of the phasing orbit'], v_b: [sb('v', 'f'), 'km/s', 'Velocità sull\'orbita di fasatura', 'Speed on the phasing orbit'],
+  h_p: [sb('h', 'p'), 'km', 'Quota al pericentro', 'Altitude at periapsis'], h_a: [sb('h', 'a'), 'km', 'Quota all\'apocentro', 'Altitude at apoapsis'], r_p: [sb('r', 'p'), 'km', 'Raggio al pericentro', 'Radius at periapsis', { quota: 0 }], r_a: [sb('r', 'a'), 'km', 'Raggio all\'apocentro', 'Radius at apoapsis'],
+  v_c: [sb('v', 'c'), 'km/s', 'Velocità circolare', 'Circular speed'], v_e: [sb('v', 'f'), 'km/s', 'Velocità di fuga', 'Escape speed'], v_p: [sb('v', 'p'), 'km/s', 'Velocità al pericentro dell\'iperbole', 'Speed at the periapsis of the hyperbola'], C3: ['C3', 'km²/s²', 'Energia caratteristica', 'Characteristic energy'], dv_l: [sb('Δv', 'l'), 'km/s', 'Prima fuggi, poi acceleri lontano', 'Escape first, then speed up far away'],
+  v_r: [sb('v', 'r'), 'km/s', 'Parte radiale della velocità', 'Radial part of the velocity'], v_t: [sb('v', 'θ'), 'km/s', 'Parte trasversale della velocità', 'Transverse part of the velocity'], c_r: [sb('Δv', 'r'), 'km/s'], c_t: [sb('Δv', 'θ'), 'km/s'], c_h: [sb('Δv', 'h'), 'km/s'],
+  eps_1: ['ε⁻', 'km²/s²', 'Energia prima', 'Energy before'], eps_2: ['ε⁺', 'km²/s²', 'Energia dopo', 'Energy after'], d_eps: ['Δε', 'km²/s²', 'Variazione di energia', 'Energy change'], hh_2: ['h⁺', 'km²/s', 'Momento angolare dopo', 'Angular momentum after'], T_2: ['T⁺', 's', 'Nuovo periodo', 'New period'],
+  e_1: [sb('e', '1'), ''], e_2: [sb('e', '2'), '', 'Nuova eccentricità', 'New eccentricity'], p_1: [sb('p', '1'), 'km', 'Semilato retto dell\'orbita 1', 'Semi-latus rectum of orbit 1'], nu_1: [sb('ν', '1'), '°'], nu_2: [sb('ν', '2'), '°'], g_a: [sb('γ', '1'), '°', 'Angolo di volo sull\'orbita 1', 'Flight-path angle on orbit 1'], g_b: [sb('γ', '2'), '°', 'Angolo di volo sull\'orbita 2', 'Flight-path angle on orbit 2'], phi: ['ϕ', '°', 'Direzione di Δv dall\'orizzonte', 'Direction of Δv from the horizontal'],
+  r_A: [sb('r', 'A'), 'km', 'Raggio alla partenza', 'Radius at departure'], r_B: [sb('r', 'B'), 'km', 'Raggio all\'arrivo', 'Radius at arrival'], nu_A: [sb('ν', 'A'), '°'], nu_B: [sb('ν', 'B'), '°'], e_T: [sb('e', 'T'), '', 'Eccentricità del trasferimento, con il segno', 'Eccentricity of the transfer, with its sign'], h_T: [sb('h', 'T'), 'km²/s', 'Momento angolare del trasferimento', 'Angular momentum of the transfer'], a_T: [sb('a', 'T'), 'km', 'Semiasse del trasferimento', 'Semi-major axis of the transfer'],
+  s_1: [sb('γ', 'T1'), '°', 'Angolo di volo sul trasferimento, in A', 'Flight-path angle on the transfer, at A'], s_2: [sb('γ', 'T2'), '°', 'Angolo di volo sul trasferimento, in B', 'Flight-path angle on the transfer, at B'],
+  i_1: [sb('i', '1'), '°'], i_2: [sb('i', '2'), '°'], O_1: [sb('Ω', '1'), '°'], O_2: [sb('Ω', '2'), '°'], del: ['δ', '°', 'Angolo tra i due piani', 'Angle between the planes'],
+  h_m: [sb('h', 'min'), 'km'], r_m: [sb('r', 'min'), 'km', 'Raggio più basso ammesso', 'Lowest radius allowed'], e_m: [sb('e', 'min'), '', 'Eccentricità a quel raggio', 'Eccentricity at that radius'], delta_m: [sb('δ', 'max'), '°', 'Deviazione massima', 'Largest turn'], Delta: ['Δ', 'km', 'Parametro d\'impatto', 'Impact parameter'], c_p: [sb('Δv', 'p'), 'km/s', 'Spinta al pericentro', 'Burn at periapsis'], v_o: ['v∞⁺', 'km/s', 'Velocità all\'infinito in uscita', 'Leaving excess speed'], e_o: ['e⁺', '', 'Eccentricità in uscita', 'Eccentricity on leaving'], dV: ['ΔV', 'km/s', 'Δv avuto dal pianeta', 'Δv given by the planet'],
+  m_0: [sb('m', '0'), 'kg', 'Massa iniziale', 'Initial mass'], I_s: [sb('I', 'sp'), 's', 'Impulso specifico', 'Specific impulse', { fisso: 1 }], g0: ['g₀', 'm/s²', 'Gravità standard', 'Standard gravity', { fisso: 1 }], c: ['c', 'm/s', 'Velocità di scarico', 'Exhaust speed'], F_m: ['F', 'mN', 'Spinta', 'Thrust'], P_e: ['P', 'kW', 'Potenza', 'Power'], eta: ['η', '%', 'Rendimento', 'Efficiency', { fisso: 1 }], F: ['F', 'N', 'Spinta in newton', 'Thrust in newtons'], m_f: [sb('m', 'f'), 'kg', 'Massa alla fine', 'Mass at the end'], m_p: [sb('m', 'p'), 'kg', 'Propellente', 'Propellant'], mdot: ['ṁ', 'kg/s', 'Propellente al secondo', 'Propellant per second'], acc: ['a', 'm/s²', 'Accelerazione all\'inizio', 'Acceleration at the start'],
+});
+const VM = (() => {
+  const base = B => ({ dati: { mu: B.mu, R: B.R }, passi: [], scambi: [['r_1', 'r_2'], ['v_1', 'v_2'], ['w_1', 'w_2'], ['r_p', 'r_a'], ['v_c', 'v_e'], ['v_1', 'w_1'], ['v_2', 'w_2']] });
+  const rag = (F, hid, rid, r, h) => { if (K.given(hid)) { F.dati[h] = num(hid); F.passi.push(r + ' = R + ' + h); } else F.dati[r] = num(rid); };
+  const lg = (a, b, x) => 'sqrt(' + a + '^2 + ' + b + '^2 - 2*' + a + '*' + b + '*cos(' + x + '))', vv = (r, a) => 'sqrt(mu*(2/' + r + ' - 1/' + a + '))', gv = (e, n) => 'atan(' + e + '*sin(' + n + ')/(1 + ' + e + '*cos(' + n + ')))';
+  const hoh = (d1, d2) => ['a_t = (r_1 + r_2)/2', 'v_1 = sqrt(mu/r_1)', 'w_1 = ' + vv('r_1', 'a_t'), d1 + ' = abs(w_1 - v_1)', 'w_2 = ' + vv('r_2', 'a_t'), 'v_2 = sqrt(mu/r_2)', d2 + ' = abs(v_2 - w_2)'];
+  const ORB2 = { a_1: ['Semiasse dell\'orbita 1', 'Semi-major axis of orbit 1'], a_2: ['Semiasse dell\'orbita 2', 'Semi-major axis of orbit 2'], e_1: ['Eccentricità dell\'orbita 1', 'Eccentricity of orbit 1'], e_2: ['Eccentricità dell\'orbita 2', 'Eccentricity of orbit 2'], v_1: ['Velocità sull\'orbita 1', 'Speed on orbit 1'], v_2: ['Velocità sull\'orbita 2', 'Speed on orbit 2'] };
+  const una = F => { F.nomi = { r_1: ['Raggio dell\'orbita', 'Radius of the orbit', 'r'], h_1: ['Quota dell\'orbita', 'Altitude of the orbit', 'h'], v_1: ['Velocità dell\'orbita', 'Orbit speed', 'v'] }; return F; };
+  return {
+    hoh(B, r1, r2) { const F = base(B); rag(F, 'h1', 'r1', 'r_1', 'h_1'); rag(F, 'h2', 'r2', 'r_2', 'h_2'); F.passi.push(...hoh('dv_1', 'dv_2'), 'dv = dv_1 + dv_2', 't_t = pi*sqrt(a_t^3/mu)', 'e_t = abs(r_2 - r_1)/(r_1 + r_2)', 'q_r = ' + (r2 > r1 ? 'r_2/r_1' : 'r_1/r_2'), 'dv_n = dv/' + (r2 > r1 ? 'v_1' : 'v_2')); return F; },
+    bie(B) { const F = base(B); rag(F, 'h1', 'r1', 'r_1', 'h_1'); rag(F, 'h2', 'r2', 'r_2', 'h_2'); rag(F, 'hb', 'rb', 'r_b', 'h_b');
+      F.passi.push('a_1 = (r_1 + r_b)/2', 'a_2 = (r_2 + r_b)/2', 'v_1 = sqrt(mu/r_1)', 'u_1 = ' + vv('r_1', 'a_1'), 'dv_1 = abs(u_1 - v_1)', 'u_b = ' + vv('r_b', 'a_1'), 'u_c = ' + vv('r_b', 'a_2'), 'dv_2 = abs(u_c - u_b)', 'u_2 = ' + vv('r_2', 'a_2'), 'v_2 = sqrt(mu/r_2)', 'dv_3 = abs(v_2 - u_2)', 'dv = dv_1 + dv_2 + dv_3', 't_t = pi*(sqrt(a_1^3/mu) + sqrt(a_2^3/mu))', 'a_t = (r_1 + r_2)/2', 'w_1 = ' + vv('r_1', 'a_t'), 'w_2 = ' + vv('r_2', 'a_t'), 'g_1 = abs(w_1 - v_1)', 'g_2 = abs(v_2 - w_2)', 'dv_H = g_1 + g_2', 't_H = pi*sqrt(a_t^3/mu)'); F.scambi.push(['a_1', 'a_2'], ['r_1', 'r_b']); return F; },
+    pla(B, r1, r2) { const F = base(B); rag(F, 'h1', 'r1', 'r_1', 'h_1'); F.dati.di = num('di'); if (r2 == null) { F.passi.push('v_1 = sqrt(mu/r_1)', 'dv = 2*v_1*sin(di/2)'); return una(F); }
+      rag(F, 'h2', 'r2', 'r_2', 'h_2'); F.passi.push(...hoh('g_1', 'g_2'), 'dv_H = g_1 + g_2', 'dv_i = 2*' + (r2 > r1 ? 'v_2' : 'v_1') + '*sin(di/2)', 'dv_s = dv_H + dv_i', ...(r2 > r1 ? ['dv_1 = g_1', 'dv_2 = ' + lg('w_2', 'v_2', 'di')] : ['dv_1 = ' + lg('v_1', 'w_1', 'di'), 'dv_2 = g_2']), 'dv = dv_1 + dv_2', 't_t = pi*sqrt(a_t^3/mu)'); return F; },
+    pha(B, ahead, k, giu) { const F = base(B); rag(F, 'h1', 'r1', 'r_1', 'h_1'); Object.assign(F.dati, { th: num('th'), k });
+      F.passi.push('T = 2*pi*sqrt(r_1^3/mu)', 'T_f = T*(1 ' + (ahead ? '-' : '+') + ' th/(360*k))', 'a_f = cbrt(mu*(T_f/(2*pi))^2)', 'v_c = sqrt(mu/r_1)', 'v_b = ' + vv('r_1', 'a_f'), 'dv_1 = abs(v_b - v_c)', 'dv = 2*dv_1', 't_t = k*T_f', 'r_x = 2*a_f - r_1', 'h_p = ' + (giu ? 'r_x' : 'r_1') + ' - R', 'h_a = ' + (giu ? 'r_1' : 'r_x') + ' - R', 'e_f = abs(r_x - r_1)/(r_x + r_1)'); return una(F); },
+    esc(B) { const F = base(B); rag(F, 'h1', 'r1', 'r_1', 'h_1'); const c3 = !K.given('vinf') && K.given('c3'); if (c3) { F.dati.C3 = num('c3'); F.passi.push('v_inf = sqrt(C3)'); } else { F.dati.v_inf = num('vinf') || 0; F.passi.push('C3 = v_inf^2'); }
+      F.passi.push('v_c = sqrt(mu/r_1)', 'v_e = sqrt(2*mu/r_1)', 'v_p = sqrt(v_inf^2 + v_e^2)', 'dv = v_p - v_c', 'e = 1 + r_1*v_inf^2/mu', 'nu_inf = acos(-1/e)', 'dv_l = v_e - v_c + v_inf'); return una(F); },
+    imp(B, r, v, X) { const F = base(B), vr = LM.dot(v, r) / X.R, vt = Math.sqrt(Math.max(0, LM.dot(v, v) - vr * vr)); Object.assign(F.dati, { r: X.R, v_r: vr, v_t: vt, c_r: X.rth[0], c_t: X.rth[1], c_h: X.rth[2] });
+      F.passi.push('v_1 = sqrt(v_r^2 + v_t^2)', 'v_2 = sqrt((v_r + c_r)^2 + (v_t + c_t)^2 + c_h^2)', 'dv = sqrt(c_r^2 + c_t^2 + c_h^2)', 'eps_1 = v_1^2/2 - mu/r', 'eps_2 = v_2^2/2 - mu/r', 'd_eps = eps_2 - eps_1', 'hh_2 = r*sqrt((v_t + c_t)^2 + c_h^2)', 'a_2 = -mu/(2*eps_2)', 'e_2 = sqrt(max(0, 1 + 2*eps_2*hh_2^2/mu^2))', X.eps2 < 0 ? 'T_2 = 2*pi*sqrt(a_2^3/mu)' : 'v_inf = sqrt(2*eps_2)'); F.nomi = { a_2: ['Nuovo semiasse maggiore', 'New semi-major axis', 'a⁺'], e_2: ['Nuova eccentricità', 'New eccentricity', 'e⁺'], v_1: ['Velocità prima', 'Speed before', 'v⁻'], v_2: ['Velocità dopo', 'Speed after', 'v⁺'] }; return F; },
+    crs(B, c1, c2, Q) { const F = base(B); Object.assign(F.dati, { a_1: c1.a, e_1: c1.e, a_2: c2.a, e_2: c2.e, nu_1: Q.t1 * R2D, nu_2: Q.t2 * R2D });
+      F.passi.push('p_1 = a_1*(1 - e_1^2)', 'r = p_1/(1 + e_1*cos(nu_1))', 'v_1 = ' + vv('r', 'a_1'), 'g_a = ' + gv('e_1', 'nu_1'), 'v_2 = ' + vv('r', 'a_2'), 'g_b = ' + gv('e_2', 'nu_2'), 'dv = ' + lg('v_1', 'v_2', 'g_b - g_a'), 'phi = atan2(v_2*sin(g_b) - v_1*sin(g_a), v_2*cos(g_b) - v_1*cos(g_a))'); F.nomi = ORB2; return F; },
+    cax(B, c1, c2, tA, tB) { const F = base(B); Object.assign(F.dati, { a_1: c1.a, e_1: c1.e, a_2: c2.a, e_2: c2.e, nu_A: tA * R2D, nu_B: tB * R2D });
+      F.passi.push('r_A = a_1*(1 - e_1^2)/(1 + e_1*cos(nu_A))', 'r_B = a_2*(1 - e_2^2)/(1 + e_2*cos(nu_B))', 'e_T = (r_A - r_B)/(r_B*cos(nu_B) - r_A*cos(nu_A))', 'h_T = sqrt(mu*r_A*(1 + e_T*cos(nu_A)))', 'a_T = h_T^2/(mu*(1 - e_T^2))',
+        'v_1 = ' + vv('r_A', 'a_1'), 'w_1 = ' + vv('r_A', 'a_T'), 'g_a = ' + gv('e_1', 'nu_A'), 's_1 = ' + gv('e_T', 'nu_A'), 'dv_1 = ' + lg('v_1', 'w_1', 's_1 - g_a'), 'w_2 = ' + vv('r_B', 'a_T'), 'v_2 = ' + vv('r_B', 'a_2'), 's_2 = ' + gv('e_T', 'nu_B'), 'g_b = ' + gv('e_2', 'nu_B'), 'dv_2 = ' + lg('w_2', 'v_2', 'g_b - s_2'), 'dv = dv_1 + dv_2'); F.scambi.push(['r_A', 'r_B']); F.nomi = Object.assign({ w_1: ['Velocità sul trasferimento, in A', 'Speed on the transfer, at A'], w_2: ['Velocità sul trasferimento, in B', 'Speed on the transfer, at B'] }, ORB2); return F; },
+    div(B, r1, r2) { const F = base(B); rag(F, 'gch1', 'gcr1', 'r_1', 'h_1'); rag(F, 'gch2', 'gcr2', 'r_2', 'h_2'); F.dati.di = num('gcdi');
+      F.passi.push(...hoh('g_1', 'g_2'), 'dv_H = g_1 + g_2', 'dv_i = 2*' + (r2 > r1 ? 'v_2' : 'v_1') + '*sin(di/2)', 'dv_s = dv_H + dv_i', 'dv_x = ' + lg('v_1', 'w_1', 'di') + ' + g_2', 'dv_y = g_1 + ' + lg('w_2', 'v_2', 'di'), 't_t = pi*sqrt(a_t^3/mu)'); return F; },
+    nodo(B, i1, O1, i2, O2) { const F = base(B); rag(F, 'gch1', 'gcr1', 'r_1', 'h_1'); Object.assign(F.dati, { i_1: i1, O_1: O1, i_2: i2, O_2: O2 });
+      F.passi.push('v_1 = sqrt(mu/r_1)', 'del = acos(cos(i_1)*cos(i_2) + sin(i_1)*sin(i_2)*cos(O_2 - O_1))', 'dv = 2*v_1*sin(del/2)', 'dv_i = 2*v_1*sin(abs(i_2 - i_1)/2)'); return una(F); },
+    fly(B, v, hmin, dv) { const F = base(B); rag(F, 'fh', 'frp', 'r_p', 'h_p'); Object.assign(F.dati, { v_inf: v, h_m: hmin });
+      F.passi.push('e = 1 + r_p*v_inf^2/mu', 'v_p = sqrt(v_inf^2 + 2*mu/r_p)', 'a = -mu/v_inf^2', 'Delta = r_p*sqrt(1 + 2*mu/(r_p*v_inf^2))', 'r_m = R + h_m', 'e_m = 1 + r_m*v_inf^2/mu', 'delta_m = 2*asin(1/e_m)');
+      if (dv) { F.dati.c_p = dv; F.passi.push('v_o = sqrt((v_p + c_p)^2 - 2*mu/r_p)', 'e_o = 1 + r_p*v_o^2/mu', 'delta = asin(1/e) + asin(1/e_o)'); } else F.passi.push('delta = 2*asin(1/e)', 'dV = 2*v_inf*sin(delta/2)'); return F; },
+    ele(B, di, M) { const F = base(B); rag(F, 'h1', 'r1', 'r_1', 'h_1'); rag(F, 'h2', 'r2', 'r_2', 'h_2'); Object.assign(F.dati, { m_0: M.m0, I_s: M.isp, g0: K.G0 });
+      F.passi.push('v_1 = sqrt(mu/r_1)', 'v_2 = sqrt(mu/r_2)'); if (di > 1e-6) { F.dati.di = di * R2D; F.passi.push('dv = ' + lg('v_1', 'v_2', '90*rad(di)')); } else F.passi.push('dv = abs(v_1 - v_2)');
+      F.passi.push('c = I_s*g0'); if (K.given('eF')) { F.dati.F_m = num('eF'); F.passi.push('F = F_m/1000'); } else if (K.given('eP')) { Object.assign(F.dati, { P_e: num('eP'), eta: K.given('eh') ? num('eh') : 50 }); F.passi.push('F = 2*eta/100*1000*P_e/c'); } else F.dati.F = M.F;
+      F.passi.push('m_f = m_0*exp(-1000*dv/c)', 'm_p = m_0 - m_f', 'mdot = F/c', 't_t = m_p/mdot', 'acc = F/m_0'); return F; },
+    arco(B, r, v) { const o = LM.rv2coe(r, v, B.mu); if (!o) return null; const F = base(B); Object.assign(F.dati, { r: LM.norm(r), v: LM.norm(v), h: o.h });
+      F.passi.push('eps = v^2/2 - mu/r', 'a = -mu/(2*eps)', 'e = sqrt(max(0, 1 + 2*eps*h^2/mu^2))', 'r_p = a*(1 - e)', ...(o.e < 1 ? ['r_a = a*(1 + e)', 'T = 2*pi*sqrt(a^3/mu)'] : ['v_inf = sqrt(2*eps)'])); return F; },
+  };
+})();
+
+/* ---------- tempo e riferimenti ---------- */
+const YT = {
+  JD: ['JD', '', 'Giorno giuliano', 'Julian day', { cifre: 13, assoluto: 1 }], JT: [sb('JD', 'TT'), '', 'Giorno giuliano in TT', 'Julian day in TT', { cifre: 13, assoluto: 1 }], MJD: ['MJD', '', 'Giorno giuliano modificato', 'Modified Julian day', { cifre: 11, assoluto: 1 }], MJD2: ['MJD2000', '', 'Giorni da J2000', 'Days since J2000', { cifre: 11, assoluto: 1 }], T_J: ['T', '', 'Secoli giuliani da J2000', 'Julian centuries since J2000'],
+  phi: ['φ', '°', 'Latitudine', 'Latitude'], th: ['θ', '°', 'Tempo siderale locale', 'Local sidereal time'], alp: ['α', '°', 'Ascensione retta della data', 'Right ascension of date'], del: ['δ', '°', 'Declinazione della data', 'Declination of date'], H: ['H', '°', 'Angolo orario', 'Hour angle'], h: ['h', '°', 'Elevazione', 'Elevation'], A: ['A', '°', 'Azimut, da nord verso est', 'Azimuth, from north towards east'],
+  mu: YB.mu, a_1: [sb('a', '1'), 'km', 'Semiasse dell\'orbita 1', 'Semi-major axis of orbit 1'], a_2: [sb('a', '2'), 'km', 'Semiasse dell\'orbita 2', 'Semi-major axis of orbit 2'],
+};
+let VSY = null, VTI = null;
+function vkSyn() {      // tutto nell'unità scelta per i periodi
+  if (!VSY) return null; const { T, U, u, B } = VSY, F = { dati: { mu: B.mu }, passi: [], scambi: [['T_1', 'T_2']] };
+  [1, 2].forEach(j => { YT['T_' + j] = [sb('T', j), u, 'Periodo dell\'orbita ' + j, 'Period of orbit ' + j]; if (!(B.key === 'sun' && $('syp' + j).value) && K.given('sya' + j)) { F.dati['a_' + j] = num('sya' + j); F.passi.push('T_' + j + ' = 2*pi*sqrt(a_' + j + '^3/mu)/' + U); } else F.dati['T_' + j] = T[j - 1] / U; });
+  YT.T_s = [sb('T', 'syn'), u, 'Periodo sinodico', 'Synodic period']; YT.w_r = ['Δn', GD, 'Fase relativa', 'Relative phase']; YT.q_T = [sb('T', '2') + '/' + sb('T', '1'), '', 'Rapporto dei periodi', 'Ratio of the periods'];
+  F.passi.push('T_s = 1/abs(1/T_1 - 1/T_2)', 'w_r = 360/T_s' + (U === DAY ? '' : U < DAY ? '*' + DAY / U : '/' + U / DAY), 'q_T = T_2/T_1'); return F;
+}
+function vkTim() {
+  if (!VTI) return null; const { jd, jdT, phi, lst, R } = VTI, F = { dati: { JD: jd, JT: jdT }, passi: ['MJD = JD - 2400000.5', 'MJD2 = JD - 2451545', 'T_J = (JT - 2451545)/36525'] };
+  if (R.u) { Object.assign(F.dati, { phi, th: lst, alp: R.ad, del: R.dd }); F.passi.push('H = giro(th - alp)', 'h = asin(sin(phi)*sin(del) + cos(phi)*cos(del)*cos(H))', 'A = giro(atan2(-cos(del)*sin(H), sin(del)*cos(phi) - cos(del)*sin(phi)*cos(H)))'); F.scambi = [['phi', 'del'], ['th', 'alp']]; } return F;
+}
+const VP = {};
+function vkStart() {
+  VP.orb = K.verifica('vo', { righe: ['oo1', 'oo2', 'ogt1', 'ogt2'], simboli: YO, foglio: vkOrb });
+  VP.man = K.verifica('vm', { righe: ['mo1', 'mo2'], simboli: YM, foglio: () => MA.S && MA.S.F });
+  VP.tim = K.verifica('vt', { righe: ['tio1', 'tio2'], simboli: YT, foglio: vkTim });
+  VP.syn = K.verifica('vs', { righe: ['syo'], simboli: YT, foglio: vkSyn });
+}
+/* ogni riga con i passaggi, in ogni esempio della pagina e in ogni coppia di dati dell'orbita, deve dare il numero scritto nei risultati */
+function selfTestPassi(ck) {
+  const save = {}; document.querySelectorAll('#fo input,#fo select,#fm input,#fm select,#fti input,#fti select,#fsy input,#fsy select').forEach(e => { if (e.id) save[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
+  let n = 0;
+  OEX.forEach((ex, k) => { fillOrb(ex); runOrb(); n += K.verifica.prova(ck, VP.orb, 'orbita ' + (k + 1)); });
+  [conic(7000, 0.3, K.MU), conic(8000, 1, K.MU), conic(7000, 1.5, K.MU)].forEach(ref => { for (let i = 0; i < SH.length; i++) for (let j = i + 1; j < SH.length; j++) {
+    const a = SH[i], b = SH[j]; if (FAM[a] === FAM[b]) continue; const x = fieldVal(a, ref, BODIES.earth), y = fieldVal(b, ref, BODIES.earth); if (x === undefined || y === undefined) continue;
+    fillOrb({ v: { [a]: x, [b]: y, inc: 40, nu: 50 } }); ORD = [a, b]; runOrb(); if (AN.O) n += K.verifica.prova((nm, g, ...r) => { if (g) ck(nm, g, ...r); }, VP.orb, 'da ' + a + ' e ' + b + ', e = ' + ref.e);
+  } });
+  Object.keys(MEX).forEach(mv => { if (/ipl|mga|tra|ion/.test(mv)) return; MEX[mv].forEach((ex, k) => { fillMan(ex); $('mv').value = mv; runMan(); if (MA.S) n += K.verifica.prova(ck, VP.man, mv + ' ' + (k + 1)); }); });
+  TIEX.forEach((ex, k) => { tiFill(ex); runTim(); n += K.verifica.prova(ck, VP.tim, 'tempo ' + (k + 1)); }); SYEX.forEach((ex, k) => { K.fill(ex.v); runSyn(); n += K.verifica.prova(ck, VP.syn, 'sinodico ' + (k + 1)); });
+  console.info('selfTest', 'passaggi confrontati: ' + n);
+  K.fill(save); ORD = []; syncSel(); runOrb(); runMan(); runTim(); runSyn();
+}
+
 /* ---------- prova interna: ?test ---------- */
 function selfTest() {
   let all = true;
@@ -5672,7 +5855,7 @@ function selfTest() {
     ck('Mars Express 2003: smallest Δv, departure + arrival [km/s]', Rm.f, 5.6675, 2e-3, true);
     ck('  departure, days after 2003-06-06 00:00', Rm.p[0] - jdM(2003, 6, 6), 0.35, 0.6, true);
     ck('  arrival, days after 2003-12-27 00:00', Rm.p[1] - jdM(2003, 12, 27), 0.71, 0.6, true);
-    selfTestMga(ck);
+    selfTestMga(ck); selfTestPassi(ck);
     return selfTestAst(ck);
   }).then(() => selfTestSpinta(ck)).catch(e => ck('self-test with the JPL files: ' + (e && e.message || e), NaN, 0, 0, true)).then(() => console.info('selfTest', all ? 'ALL OK' : 'SOME CHECKS FAILED'));
 }
@@ -5709,7 +5892,7 @@ $('fm').addEventListener('input', () => { LSEL = null; PK.sel = null; });
 if (window.ResizeObserver) { let rPk = 0; new ResizeObserver(() => { cancelAnimationFrame(rPk); rPk = requestAnimationFrame(() => drawPork()); }).observe($('pkw')); }
 setView(VIEW);
 runOrb(); runMan();
-gtStart(); tiStart(st);
+gtStart(); tiStart(st); vkStart();
 if (st && st.get('m')) tabs.set(st.get('m'));
 requestAnimationFrame(loop);
 if (/[?&]test\b/.test(location.search)) selfTest();

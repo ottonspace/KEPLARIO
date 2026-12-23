@@ -188,7 +188,7 @@ try:
         def compila(dati, corpo='earth'):
             """Riempie i campi da capo e calcola subito; torna numeri e avvisi."""
             return pc.evaluate('''([v,c])=>{ fillMan({v:Object.assign({mb:c},v)}); runMan(); const S=MA.S, g=i=>{const e=$(i); return e.value.trim()||e.placeholder}; return {
-                S:S?{t:S.total,ver:S.verifica,rows:S.rows1.concat(S.rows2).map(r=>r.slice(0,4).join(' | ')),cap:S.cap[1][1]}:null, avvisi:$('mmsg').innerText,
+                S:S?{t:S.total,ver:S.verifica,rows:S.rows1.concat(S.rows2).map(r=>r.filter((x,i)=>i||!/^@/.test(x)).slice(0,4).join(' | ')),cap:S.cap[1][1]}:null, avvisi:$('mmsg').innerText,
                 campi:Object.fromEntries(['h1','r1','h2','r2','em','eF','eP','eh','eI','et'].map(i=>[i,g(i)])), ambra:[...document.querySelectorAll('#fm .bad')].map(e=>e.id)}; }''', [dati, corpo])
 
         def numero(testo):

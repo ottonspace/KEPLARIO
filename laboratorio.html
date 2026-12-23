@@ -188,6 +188,35 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .note{font-size:13px;color:var(--tx3);margin:12px 0 0;max-width:80ch}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 26px}
 
+/* «Controlla il tuo risultato» e i passaggi con i numeri (verifica.js) */
+.vk{margin-top:22px;scroll-margin-top:12px}   /* lo spazio per la barra o per la vista ferma lo mette scroll-padding-top */
+.vkf{display:grid;grid-template-columns:minmax(0,1fr) 150px 92px;gap:8px}
+.vkf select,.vkf input{width:100%;min-width:0;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 9px;font:inherit;font-size:13px}
+.vkf input{font-family:var(--num);font-variant-numeric:tabular-nums;text-align:right}
+.vkf input:hover,.vkf select:hover{border-color:var(--tx3)}
+.vkf input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
+.vkf input::placeholder{color:var(--tx3);opacity:1;font-family:var(--ui)}
+.vkf input.bad{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
+.vkf select:disabled{color:var(--tx2);opacity:1}
+@media (max-width:600px){.vkf{grid-template-columns:minmax(0,1fr) 104px}.vkf select:first-child{grid-column:1/-1}}
+.vkm{font-size:15px;line-height:1.5;color:var(--tx2);border-left:2px solid var(--tx2);padding:2px 0 2px 12px;margin:14px 0 0;max-width:80ch}
+.vkm.no{border-left-color:var(--am)}
+.vkm b{color:var(--tx)}
+.vkm em{font-style:normal;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--gr);white-space:nowrap}
+.vks h3{font-size:13px;font-weight:700;color:var(--tx2);margin:20px 0 4px}
+.vks .note{margin-top:8px}
+.vkd{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 4px;font-size:13px;color:var(--tx3);font-family:var(--num);font-variant-numeric:tabular-nums}
+.vks ol{list-style:none;counter-reset:vk;margin:0;padding:0}
+.vks li{counter-increment:vk;position:relative;padding:9px 0 9px 30px;border-bottom:1px solid var(--ln);font-size:13px}
+.vks li::before{content:counter(vk);position:absolute;left:0;top:9px;width:20px;text-align:right;color:var(--tx3);font-family:var(--num)}
+.vks li.qui{box-shadow:inset 2px 0 0 var(--am)}
+.vks li.qui::before{color:var(--am)}
+.vks .t{color:var(--tx2)}
+.vf{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.75;color:var(--tx);overflow-wrap:anywhere}
+.vf + .vf{color:var(--tx2)}
+.vf b{font-weight:400;color:var(--gr);white-space:nowrap}
+.vf sub,.vf sup,.vkd sub,.vkm sub,.vkm sup{line-height:0}
+
 /* grafici */
 .chart{position:relative;margin-top:14px;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:8px 8px 4px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
@@ -231,6 +260,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
   .kb-live .cap{left:0;right:0;bottom:0;max-width:none;flex-wrap:nowrap;gap:14px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;border-width:1px 0 0;padding:4px 18px;pointer-events:auto;background:rgba(8,10,13,.94)}   /* legenda in una riga sola, che scorre di lato: la vista ferma è bassa */
   .kb-live .cap::-webkit-scrollbar{display:none}
   .kb-live .cap > *{flex:none}
+  .lab:has(.vkf input:focus) .kb-live{position:relative}   /* mentre scrivi il tuo risultato la vista ferma lascia posto alla risposta, sopra la tastiera */
   .lab .kb-tm{order:-1;margin:-4px 0 18px!important}
   .kb-dock:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--pn);border-top:1px solid var(--ln2);padding-bottom:env(safe-area-inset-bottom,0px)}
   .kb-dock button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:46px;padding:0 18px;background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;text-align:left;cursor:pointer}
@@ -319,6 +349,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
       <h2><a href="orbite.html" data-en="Orbits and manoeuvres">Orbite e manovre</a></h2>
       <ul>
         <li data-k="elementi orbitali kepleriani perigeo apogeo pericentro apocentro energia vis-viva parametro anomalia orbital elements keplerian perigee apogee periapsis energy semi-major axis"><a href="orbite.html#m=orb"><b data-en="Orbit from two numbers">Orbita da due numeri</b><span data-en="Semi-major axis, altitudes, eccentricity, period, speed: give two and get the rest.">Semiasse, quote, eccentricità, periodo, velocità: ne dai due e trovi il resto.</span></a></li>
+        <li data-k="verificare controllare esercizio compito errore sbagliato giusto soluzione passaggi svolgimento formula torna check verify exercise homework mistake wrong right solution steps worked" data-p="controlla risultato verifica check result"><a href="orbite.html#m=orb&amp;vai=vo"><b data-en="Check your result">Controlla il tuo risultato</b><span data-en="Type the number you got for an orbit or a manoeuvre: the page says whether it matches, which mistake gives that number, and shows the steps.">Scrivi il numero che ti è venuto per un'orbita o una manovra: la pagina dice se torna, quale errore dà quel numero, e mostra i passaggi.</span></a></li>
         <li data-k="j2 sso precessione deriva nodo raan molniya precession drift node critical inclination"><a href="orbite.html#m=orb"><b data-en="Oblateness and Sun-synchronous orbit">Schiacciamento della Terra e orbita eliosincrona</b><span data-en="How fast node and perigee turn because of J₂, and which inclination makes the node follow the Sun.">Quanto girano nodo e perigeo per J₂, e con quale inclinazione il nodo segue il Sole.</span></a></li>
         <li data-k="mappa longitudine latitudine map longitude latitude"><a href="orbite.html#m=orb&amp;v=gt"><b data-en="Ground track">Traccia a terra</b><span data-en="The satellite's path on the map, lap after lap.">Il percorso del satellite sulla mappa, giro dopo giro.</span></a></li>
         <li data-k="ripetizione rivisitazione landsat sentinel repeat cycle revisit"><a href="orbite.html#m=orb&amp;v=gt&amp;vai=frg"><b data-en="Repeating ground track">Traccia che si ripete</b><span data-en="The altitude to fly over the same points after k laps in m days.">La quota per ripassare sugli stessi punti dopo k giri in m giorni.</span></a></li>
@@ -352,7 +383,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
         <li data-k="triad quest davenport wahba sensori star tracker sensors"><a href="assetto.html#m=det"><b data-en="Attitude determination">Determinazione dell'assetto</b><span data-en="The orientation from measured directions: Sun, stars, magnetic field.">L'orientamento da direzioni misurate: Sole, stelle, campo magnetico.</span></a></li>
         <li data-k="attuatori dimensionamento ruote di reazione scarico momento actuators sizing reaction wheels momentum dumping"><a href="assetto.html#m=ctl"><b data-en="Wheels, magnetorquers and thrusters">Ruote, magnetotorquer e propulsori</b><span data-en="The first estimate of the torque, momentum and propellant you need.">La prima stima di coppia, momento e propellente che servono.</span></a></li>
         <li data-k="piramide giroscopi singolarità pyramid gyroscopes singularity envelope"><a href="assetto.html#m=ctl&amp;cm=arr"><b data-en="Wheel and CMG arrays">Configurazioni di ruote e CMG</b><span data-en="How much momentum an array gives, in every direction, and if a wheel fails.">Quanto momento dà una schiera, in ogni direzione, e se una ruota si guasta.</span></a></li>
-        <li data-k="despin rotazione cavo tether spin"><a href="assetto.html#m=ctl&amp;cm=yoyo"><b data-en="Despin with a yo-yo">Fermare la rotazione con uno yo-yo</b><span data-en="Two weights on a cord that unwinds.">Due pesi legati a un filo che si srotola.</span></a></li>
+        <li data-k="despin rotazione cavo tether spin" data-p="yo"><a href="assetto.html#m=ctl&amp;cm=yoyo"><b data-en="Despin with a yo-yo">Fermare la rotazione con uno yo-yo</b><span data-en="Two weights on a cord that unwinds.">Due pesi legati a un filo che si srotola.</span></a></li>
         <li data-k="smorzatore passivo viscoso passive damper viscous"><a href="assetto.html#m=ctl&amp;cm=damp"><b data-en="Nutation damping">Smorzamento della nutazione</b><span data-en="A ring of fluid that uses up the wobble.">Un anello di fluido che consuma l'oscillazione.</span></a></li>
         <li data-k="pid pd b-dot simulazione feedback quaternione montecarlo simulation"><a href="assetto.html#m=ctl&amp;cm=cc"><b data-en="Closed-loop control">Controllo in anello chiuso</b><span data-en="Detumbling, acquisition and pointing with wheels and magnetorquers, sensors included.">Detumbling, acquisizione e puntamento con ruote e magnetotorquer, sensori compresi.</span></a></li>
         <li data-k="schmitt trigger pwpf bang-bang piano delle fasi phase plane limit cycle"><a href="assetto.html#m=ctl&amp;cm=thr"><b data-en="On/off thrusters">Propulsori on/off</b><span data-en="The limit cycle in the phase plane and the propellant it uses.">Il ciclo limite nel piano delle fasi e quanto propellente consuma.</span></a></li>
@@ -739,10 +770,10 @@ const K = (() => {
 
   /* ---------- risultati e avvisi ---------- */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // voce: ['#', 'Titolo'] oppure [etichetta, valore, unità, nota, classe]  (valore già formattato)
+  // voce: ['#', 'Titolo'] oppure [etichetta, valore, unità, nota, classe]  (valore già formattato). Con '@v_p' come prima voce la riga ha anche i passaggi della grandezza v_p (verifica.js)
   function rows(el, list) {
-    $(el).innerHTML = list.filter(Boolean).map(r => r[0] === '#' ? '<h3>' + r[1] + '</h3>' :
-      '<div class="row' + (r[4] ? ' ' + r[4] : '') + '"><span>' + r[0] + '</span><span class="v">' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span>' +
+    $(el).innerHTML = list.filter(Boolean).map(r => String(r[0])[0] === '@' ? Object.assign(r.slice(1), { q: r[0].slice(1) }) : r).map(r => r[0] === '#' ? '<h3>' + r[1] + '</h3>' :
+      '<div class="row' + (r[4] ? ' ' + r[4] : '') + '"' + (r.q ? ' data-q="' + r.q + '"' : '') + '><span>' + r[0] + '</span><span class="v">' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span>' +
       (r[3] ? '<span class="n">' + r[3] + '</span>' : '') + '</div>').join('');
   }
   function msg(el, text, kind) { $(el).innerHTML = text ? '<p class="msg' + (kind ? ' ' + kind : '') + '">' + text + '</p>' : ''; }
@@ -752,7 +783,7 @@ const K = (() => {
     let tm = 0; const go = () => { clearTimeout(tm); tm = setTimeout(fn, ms == null ? 160 : ms); };
     $(scope).addEventListener('input', go); $(scope).addEventListener('change', go); return go;
   }
-  let keepIds = [], keepExtra = {}, keepDef = {};
+  let keepIds = [], keepExtra = {}, keepDef = {}, lastSave = [], hook = null;
   function keep(ids, extra) {          // salva solo i campi diversi dai valori predefiniti nell'indirizzo
     keepIds = ids; keepExtra = extra || {}; keepDef = {};
     ids.forEach(id => { const el = $(id); if (!el) return; keepDef[id] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim(); });
@@ -772,14 +803,15 @@ const K = (() => {
         const parti = () => { if (finito) return; va(); if (window.ResizeObserver) { ro = new ResizeObserver(va); ro.observe(document.body); } setTimeout(basta, 6000); };
         if (document.readyState === 'complete') setTimeout(parti, 0); else addEventListener('load', () => setTimeout(parti, 0));
       }
-      p.vuoto = [...p.keys()].every(k => k === 'm' || k === 'cm' || k === 'vai');   // l'indirizzo dice solo quale scheda aprire: la pagina mette i suoi esempi, come senza indirizzo
+      p.vuoto = [...p.keys()].every(k => ['m', 'cm', 'vai', 'vq', 'vx', 'vu'].includes(k));   // l'indirizzo dice solo quale scheda aprire: la pagina mette i suoi esempi, come senza indirizzo
       return p;
     }
     return null;
   }
   function save(extra, salta) {        // salta: campi da lasciare fuori dall'indirizzo
+    if (extra) lastSave = [extra, salta]; else [extra, salta] = lastSave;      // senza argomenti (tasto Link, numero da controllare): gli stessi dell'ultima volta
     const p = new URLSearchParams();
-    Object.entries(Object.assign({}, keepExtra, extra || {})).forEach(([k, v]) => { if (v != null && v !== '') p.set(k, v); });
+    Object.entries(Object.assign({}, keepExtra, extra || {}, hook && hook() || {})).forEach(([k, v]) => { if (v != null && v !== '') p.set(k, v); });
     keepIds.forEach(id => {
       const el = $(id); if (!el || salta && salta.includes(id)) return;
       const cur = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim();
@@ -1086,7 +1118,7 @@ const K = (() => {
     return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };
   }
 
-  return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
+  return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, resave: () => save(), saveHook: f => { hook = f; }, fill, wipe, decodeNorad,
     MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, satellite, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
 })();
 </script>
@@ -1111,7 +1143,7 @@ const voci = [...document.querySelectorAll('.mat li')].map(li => {
   const b = li.querySelector('b'), s = li.querySelector('span');
   return { li, nome: flat(b.textContent), nomi: [b.dataset.it, b.dataset.en].map(s => flat(s).split(/[^a-z0-9]+/)), prima: (li.dataset.p || '').split(' ').map(radice), parole: flat([b.dataset.it, b.dataset.en, s.dataset.it, s.dataset.en, li.dataset.k, li.dataset.p, li.closest('.mat').querySelector('h2').textContent].join(' ')).split(/[^a-z0-9βδ₂]+/).filter(Boolean) };
 });
-const VUOTE = new Set(['di', 'il', 'lo', 'la', 'le', 'gli', 'del', 'della', 'dei', 'un', 'una', 'per', 'con', 'e', 'a', 'in', 'da', 'come', 'the', 'of', 'to', 'an', 'and', 'for', 'how', 'calcolare', 'calcola']);
+const VUOTE = new Set(['di', 'il', 'lo', 'la', 'le', 'gli', 'del', 'della', 'dei', 'un', 'una', 'per', 'con', 'e', 'a', 'in', 'da', 'come', 'the', 'of', 'to', 'an', 'and', 'for', 'how', 'calcolare', 'calcola', 'mio', 'miei', 'tuo', 'my', 'your']);
 let primo = null;
 function cerca() {
   const w = flat(q.value).split(/[^a-z0-9]+/).filter(x => x && !VUOTE.has(x)).map(radice), tutto = !w.length;
@@ -1141,7 +1173,7 @@ if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
 
 /* prova interna (?test): ogni ricerca deve mettere per primo lo strumento giusto, ogni collegamento deve portare a una scheda che c'è */
 function selfTest() {
-  const casi = [['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'stasera'], ['lagrange', 'm=pun'], ['webb', 'm=hal'], ['apollo 13', 'lagrange.html#m=tra'], ['lancio', 'volo.html#m=lan'], ['launch', 'volo.html#m=lan'], ['lanciare', 'volo.html#m=lan'], ['attraccare', 'volo.html#m=avv'], ['rientrare', 'volo.html#m=rie'], ['falcon 9', 'volo.html#m=lan'], ['saturn v', 'volo.html#m=lan'], ['quanto porta', 'ra=f9e'], ['payload', 'ra=f9e'], ['rendezvous', 'volo.html#m=avv'], ['attracco', 'volo.html#m=avv'], ['docking', 'volo.html#m=avv'], ['scudo termico', 'volo.html#m=rie'], ['rientro', 'volo.html#m=rie'], ['re-entry', 'volo.html#m=rie'], ['corridoio', 've=apollo'], ['osservazioni', 'osservazioni.html#m=tro'], ['orbit determination', 'osservazioni.html#m=tro'], ['radar', 'osservazioni.html#m=tro'], ['gauss', 'osservazioni.html'], ['ufo', 'osservazioni.html#m=che'], ['costellazioni', 'comunicazioni.html#m=cos'], ['constellation', 'comunicazioni.html#m=cos'], ['galileo', 'comunicazioni.html#m=cos'], ['iridium', 'comunicazioni.html#m=cos'], ['pdop', 'comunicazioni.html#m=cos'], ['quanti satelliti', 'vai=kq'], ['how many satellites', 'vai=kq'], ['walker', 'vai=kq'], ['che satellite', 'osservazioni.html#m=che'], ['cerere', 'osservazioni.html#m=cer'], ['ceres', 'osservazioni.html#m=cer'], ['clohessy', 'mo=spi'], ['troiani', 'ca=tro'], ['passaggi', 'passaggi'], ['starlink', 'stasera'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['radiazioni', 'sistemi.html#m=rad'], ['radiation', 'sistemi.html#m=rad'], ['van allen', 'sistemi.html#m=rad'], ['dose', 'sistemi.html#m=rad'], ['krad', 'sistemi.html#m=rad'], ['schermatura', 'sistemi.html#m=rad'], ['sud atlantico', 'sistemi.html#m=rad'], ['tempeste solari', 'sistemi.html#m=rad'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['edelbaum', 'mv=ele'], ['spinta elettrica', 'mv=ele'], ['motore a ioni', 'mv=ele'], ['sonde a ioni', 'mv=ion'], ['dawn', 'mv=ion'], ['zzz', null]];
+  const casi = [['controlla il tuo risultato', 'vai=vo'], ['verifica esercizio', 'vai=vo'], ['check my result', 'vai=vo'], ['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'stasera'], ['lagrange', 'm=pun'], ['webb', 'm=hal'], ['apollo 13', 'lagrange.html#m=tra'], ['lancio', 'volo.html#m=lan'], ['launch', 'volo.html#m=lan'], ['lanciare', 'volo.html#m=lan'], ['attraccare', 'volo.html#m=avv'], ['rientrare', 'volo.html#m=rie'], ['falcon 9', 'volo.html#m=lan'], ['saturn v', 'volo.html#m=lan'], ['quanto porta', 'ra=f9e'], ['payload', 'ra=f9e'], ['rendezvous', 'volo.html#m=avv'], ['attracco', 'volo.html#m=avv'], ['docking', 'volo.html#m=avv'], ['scudo termico', 'volo.html#m=rie'], ['rientro', 'volo.html#m=rie'], ['re-entry', 'volo.html#m=rie'], ['corridoio', 've=apollo'], ['osservazioni', 'osservazioni.html#m=tro'], ['orbit determination', 'osservazioni.html#m=tro'], ['radar', 'osservazioni.html#m=tro'], ['gauss', 'osservazioni.html'], ['ufo', 'osservazioni.html#m=che'], ['costellazioni', 'comunicazioni.html#m=cos'], ['constellation', 'comunicazioni.html#m=cos'], ['galileo', 'comunicazioni.html#m=cos'], ['iridium', 'comunicazioni.html#m=cos'], ['pdop', 'comunicazioni.html#m=cos'], ['quanti satelliti', 'vai=kq'], ['how many satellites', 'vai=kq'], ['walker', 'vai=kq'], ['che satellite', 'osservazioni.html#m=che'], ['cerere', 'osservazioni.html#m=cer'], ['ceres', 'osservazioni.html#m=cer'], ['clohessy', 'mo=spi'], ['troiani', 'ca=tro'], ['passaggi', 'passaggi'], ['starlink', 'stasera'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['radiazioni', 'sistemi.html#m=rad'], ['radiation', 'sistemi.html#m=rad'], ['van allen', 'sistemi.html#m=rad'], ['dose', 'sistemi.html#m=rad'], ['krad', 'sistemi.html#m=rad'], ['schermatura', 'sistemi.html#m=rad'], ['sud atlantico', 'sistemi.html#m=rad'], ['tempeste solari', 'sistemi.html#m=rad'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['edelbaum', 'mv=ele'], ['spinta elettrica', 'mv=ele'], ['motore a ioni', 'mv=ele'], ['sonde a ioni', 'mv=ion'], ['dawn', 'mv=ion'], ['zzz', null]];
   const ko = casi.map(([s, u]) => { q.value = s; cerca(); return (u === null ? !primo : primo && primo.li.querySelector('a').href.replace(/\?lang=\w+/, '').includes(u)) ? '' : s + ' → ' + (primo && primo.nome); }).filter(Boolean);
   q.value = ''; cerca();
   console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK (' + casi.length + ' ricerche, ' + voci.length + ' strumenti)');
