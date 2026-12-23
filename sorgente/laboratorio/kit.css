@@ -223,6 +223,8 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
   .kb-dock .k{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
   .kb-dock .k span{min-width:0;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}   /* i nomi lunghi vanno su due righe */
   .kb-dock .k b{flex:none;font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:400;color:var(--gr)}
+  .kb-dock .k b.nome{flex:0 1 auto;min-width:0;white-space:normal;line-height:1.25}                /* un nome lungo può andare a capo, un numero mai */
+  .kb-dock .k:has(b.nome) span{flex:none;max-width:42%}
   .kb-dock .k b small{color:var(--tx3);font-size:12px;margin-left:4px}
   .kb-dock .k.am span,.kb-dock .k.am b{color:var(--am)}
   .kb-dock .go{flex:none;color:var(--cy)}

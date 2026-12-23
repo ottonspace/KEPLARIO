@@ -19,6 +19,7 @@ Keplario ha due posti:
 | `sistemi.html` | Sistemi e missione / Systems and mission |
 | `lagrange.html` | Tre corpi e punti di Lagrange / Three bodies and Lagrange points |
 | `volo.html` | Dal lancio al rientro / From launch to re-entry |
+| `osservazioni.html` | Dalle osservazioni all'orbita / From observations to the orbit |
 | `stasera.html` | Stasera sopra di te / Tonight above you |
 
 ## File

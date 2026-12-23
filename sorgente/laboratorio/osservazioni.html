@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="From observations to the orbit · Keplario">Dalle osservazioni all'orbita · Keplario</title>
+<meta name="description" content="Trova l'orbita di un satellite da quello che vede un radar, un telescopio o il tuo occhio, scopri quale satellite hai visto e rifai il conto con cui Gauss ritrovò Cerere." data-en-content="Find the orbit of a satellite from what a radar, a telescope or your own eye sees, find out which satellite you saw and redo the calculation with which Gauss found Ceres again.">
+<link rel="canonical" href="https://ottonspace.github.io/KEPLARIO/osservazioni.html">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Dalle osservazioni all'orbita · Keplario","description":"Trova l'orbita di un satellite da quello che vede un radar, un telescopio o il tuo occhio, scopri quale satellite hai visto e rifai il conto con cui Gauss ritrovò Cerere.","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"https://ottonspace.github.io/KEPLARIO/osservazioni.html","inLanguage":["it","en"],"isPartOf":{"@type":"WebSite","name":"Keplario","url":"https://ottonspace.github.io/KEPLARIO/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!--KIT:CSS-->
+<style>
+/* osservazioni: solo quello che il kit non ha */
+.dove{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.dove p{grid-column:1/-1;margin:0;font-size:13px;color:var(--tx3)}
+.dove p:empty,.hint:empty{display:none}
+.dove .btn{width:44px;padding:0}
+.view.wide{aspect-ratio:16/10}
+.view canvas.due{touch-action:pan-y}
+.l3{position:absolute;left:0;top:0;font-size:12px;line-height:1.2;color:var(--tx2);white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
+@media (min-width:361px){.f.nou.lg{grid-template-columns:76px minmax(0,1fr)}}
+textarea{width:100%;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:8px 10px;font:12px/1.6 var(--num);font-variant-numeric:tabular-nums;resize:vertical;white-space:pre;overflow-x:auto}
+textarea:focus{border-color:var(--cy);outline:none}
+.righe{font:12px/1.6 var(--mono);color:var(--tx);background:#000;border:1px solid var(--ln);padding:9px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+.tle{margin-top:16px}
+.tle h3{font-size:13px;font-weight:700;margin:0 0 8px}
+main details.tab{margin-top:16px;border-top:1px solid var(--ln)}
+main details.tab>summary{font-size:13px;color:var(--cy);cursor:pointer;padding:10px 0;display:flex;align-items:center;gap:8px;list-style:none}
+main details.tab>summary::-webkit-details-marker{display:none}
+main details.tab>summary::before{content:"";width:6px;height:6px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);transition:transform .16s ease}
+main details.tab[open]>summary::before{transform:rotate(45deg)}
+.scorre{overflow-x:auto}
+/* che cos'era: la mappa con i due punti da trascinare e i risultati */
+#vV .man{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;background:none;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+#vV .man::before{content:"";position:absolute;left:14px;top:14px;width:20px;height:20px;border:2px solid var(--vi);border-radius:50%;background:rgba(0,0,0,.35);box-sizing:border-box}
+#vV .man.b::before{background:var(--vi)}
+#vV .man:active{cursor:grabbing}
+#vV .man:focus-visible{outline-offset:-8px}
+.chi{list-style:none;margin:0;padding:0;border-top:1px solid var(--ln2)}
+.chi:empty{display:none}
+.chiT{font-size:13px;font-weight:700;margin:20px 0 8px}
+#outV .v{font-size:19px;white-space:normal}
+#outV .row{grid-template-columns:minmax(min-content,1fr) minmax(0,auto)}
+.chi li{border-bottom:1px solid var(--ln)}
+.chi button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:60px;padding:9px 0;background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;align-content:center}
+.chi .n{font-size:15px;justify-self:start;border-bottom:2px solid transparent}
+.chi .p{font-size:15px;color:var(--gr);font-variant-numeric:tabular-nums}
+.chi .d{font-size:13px;color:var(--tx2);grid-column:1/-1;line-height:1.4}
+.chi [aria-pressed=true] .n{border-bottom-color:var(--cy)}
+.chi button:focus-visible{outline-offset:-2px}
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tre select{width:100%;min-width:0;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 4px 6px 8px;font:inherit;font-size:13px}
+.tre select:focus{border-color:var(--cy);outline:none}
+.tre select:disabled{color:var(--tx3);border-color:var(--ln)}
+.due2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+#m-info{max-width:860px}
+#m-info .pnl p,#m-info .pnl li{max-width:78ch;color:var(--tx2);font-size:15px}
+#m-info .pnl ul{margin:6px 0 0;padding-left:20px}
+#m-info .pnl li{margin:4px 0}
+.eq{font-family:var(--num);color:var(--tx)!important;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:9px 12px;margin:10px 0;line-height:1.9;overflow-x:auto}
+#tleC{min-width:104px}
+</style>
+</head>
+<body>
+<main>
+  <div class="ph">
+    <div>
+      <h1 data-en="From observations to the orbit">Dalle osservazioni all'orbita</h1>
+      <p class="lead" data-en="A satellite crosses the sky and you note where you see it. A few directions are enough to work out its whole orbit, and to say where it will be tomorrow.">Un satellite attraversa il cielo e tu segni dove lo vedi. Bastano poche direzioni per ricavare tutta la sua orbita, e per dire dove sarà domani.</p>
+    </div>
+  </div>
+
+  <div class="seg" role="tablist" id="seg" aria-label="Cosa fare" data-en-aria-label="What to do">
+    <button role="tab" data-m="tro" aria-controls="m-tro" aria-selected="true" data-en="Find the orbit">Trova l'orbita</button>
+    <button role="tab" data-m="che" aria-controls="m-che" aria-selected="false" data-en="What was it?">Che cos'era?</button>
+    <button role="tab" data-m="cer" aria-controls="m-cer" aria-selected="false" data-en="Ceres, 1801">Cerere, 1801</button>
+    <button role="tab" data-m="info" aria-controls="m-info" aria-selected="false" data-en="How it works">Come funziona</button>
+  </div>
+
+  <!-- ===================== Trova l'orbita ===================== -->
+  <section id="m-tro" class="lab">
+    <form class="stack" id="fo" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="What you observe">Che cosa osservi</h2>
+        <div class="f nou lg"><label for="og" data-en="Satellite">Satellite</label><select id="og">
+          <option value="iss" data-en="International Space Station">Stazione spaziale</option>
+          <option value="geo" data-en="Geostationary, nearest to you">Geostazionario più vicino</option>
+          <option value="gal" data-en="Galileo, for navigation">Galileo, per la navigazione</option>
+          <option value="alt" data-en="Another one">Un altro</option>
+          <option value="mie" data-en="Unknown: I have my own data">Non lo so: ho le mie misure</option>
+        </select></div>
+        <div id="sat" hidden></div>
+        <p class="hint" id="ogN"></p>
+      </div>
+      <div class="pnl" id="dove">
+        <h2 data-en="Where you are">Dove sei</h2>
+        <div class="dove">
+          <div class="sat" id="cerca">
+            <label class="vh" for="q" data-en="Your town">La tua città</label>
+            <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="ql" placeholder="Cerca la tua città" data-en-placeholder="Search for your town">
+            <ul id="ql" role="listbox" hidden></ul>
+          </div>
+          <button class="btn" type="button" id="geo" aria-label="Usa la mia posizione" title="Usa la mia posizione" data-en-aria-label="Use my location" data-en-title="Use my location"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 2 9.2 14 7.4 8.6 2 6.8Z"/></svg></button>
+          <p id="qn" role="status"></p>
+        </div>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Instrument">Strumento</h2>
+        <div class="f nou lg"><label for="st" data-en="With">Con</label><select id="st">
+          <option value="radar" data-en="A radar">Un radar</option>
+          <option value="tel" data-en="A telescope">Un telescopio</option>
+          <option value="occhio" data-en="The naked eye">A occhio nudo</option>
+          <option value="mio" data-en="Your own numbers">Con i tuoi numeri</option>
+        </select></div>
+        <div id="pSt" hidden>
+          <div class="f"><label for="sg" data-en="Error of the direction">Errore della direzione</label><input id="sg" inputmode="decimal" value="0,02"><span class="u">°</span></div>
+          <div class="f"><label for="sk" data-en="Error of the distance">Errore della distanza</label><input id="sk" inputmode="decimal"><span class="u">m</span></div>
+        </div>
+        <p class="hint" id="stN"></p>
+      </div>
+      <div class="pnl" id="pQu">
+        <h2 data-en="Measurements">Misure</h2>
+        <div class="f nou"><label for="np" data-en="Passes observed">Passaggi osservati</label><select id="np"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select></div>
+        <div class="f nou"><label for="nm" data-en="Measurements in each">Misure in ognuno</label><select id="nm"><option>3</option><option>5</option><option>10</option><option selected>20</option><option>40</option></select></div>
+        <div class="acts"><button class="btn" type="button" id="altri" data-en="Measure again">Rifai le misure</button><button class="btn" type="button" id="mano" data-en="Edit them by hand">Cambiale a mano</button></div>
+        <p class="hint" data-en="The satellite and its orbit are real, the measurements are simulated with the errors of the instrument. At each try the errors are different.">Il satellite e la sua orbita sono veri, le misure sono simulate con gli errori dello strumento. A ogni prova gli errori cambiano.</p>
+      </div>
+      <div class="pnl" id="pMie" hidden>
+        <h2 data-en="Your measurements">Le tue misure</h2>
+        <p class="why" data-en="One per line: date, time, the two angles and, if you have it, the distance in km. At least three.">Una per riga: data, ora, i due angoli e, se ce l'hai, la distanza in km. Almeno tre.</p>
+        <label class="vh" for="mi" data-en="Measurements">Misure</label><textarea id="mi" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div class="f nou" style="margin-top:10px"><label for="di" data-en="Angles">Angoli</label><select id="di">
+          <option value="ae" data-en="Azimuth and height, °">Azimut e altezza, °</option>
+          <option value="rd" data-en="Right ascension and dec.">Asc. retta e declinazione</option></select></div>
+        <div class="f nou"><label for="ou" data-en="Time">Ora</label><select id="ou"><option value="utc">UTC</option><option value="loc" data-en="Local time there">Quella del luogo</option></select></div>
+        <div class="f"><label for="se" data-en="Error of the time">Errore dell'ora</label><input id="se" inputmode="decimal" value="0"><span class="u">s</span></div>
+        <p class="hint" data-en="Right ascension and declination refer to the stars of a J2000 catalogue: in degrees, or 05:35:17.3 −05:23:28. Lines in the IOD format used by satellite observers work too.">Ascensione retta e declinazione si riferiscono alle stelle di un catalogo J2000: in gradi, oppure 05:35:17,3 −05:23:28. Vanno bene anche le righe nel formato IOD, quello di chi osserva i satelliti per passione.</p>
+      </div>
+    </form>
+    <div>
+      <div id="msgO"></div>
+      <div class="view wide" id="vO"><div class="tl"><button class="btn sm" type="button" id="ov" aria-pressed="false" data-en="Whole orbit">Tutta l'orbita</button></div><div class="cap" id="capO"></div></div>
+      <div class="out" id="outO"></div>
+      <div class="tle" id="tle" hidden>
+        <h3 data-en="The orbit in the format of the catalogues (TLE)">L'orbita nel formato dei cataloghi (TLE)</h3>
+        <pre class="righe" id="tleT" tabindex="0"></pre>
+        <div class="links"><button class="btn" type="button" id="tleC" data-en="Copy">Copia</button><button class="btn" type="button" id="tleV" data-en="See it in the Sky">Vedila nel Cielo</button></div>
+      </div>
+      <div id="chO1"></div>
+      <div id="chO2"></div>
+      <details class="tab" id="tab" hidden><summary data-en="All the measurements">Tutte le misure</summary><div class="scorre" id="tabT"></div></details>
+    </div>
+  </section>
+
+  <!-- ===================== Che cos'era? ===================== -->
+  <section id="m-che" class="lab" hidden>
+    <form class="stack" id="fv" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="When you saw it">Quando l'hai visto</h2>
+        <div class="f nou"><label for="vd" data-en="Day">Giorno</label><input id="vd" type="date"></div>
+        <div class="f nou"><label for="vt" data-en="Local time">Ora del posto</label><input id="vt" type="time"></div>
+        <div class="f nou"><label for="ve" data-en="The time is right to within">L'ora è giusta a meno di</label><select id="ve"><option value="0.5" data-en="half a minute">mezzo minuto</option><option value="1.5" selected data-en="a couple of minutes">un paio di minuti</option><option value="5" data-en="five minutes">cinque minuti</option><option value="15" data-en="a quarter of an hour">un quarto d'ora</option></select></div>
+        <p class="hint" id="vN"></p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Where">Dove</h2>
+        <p class="why" data-en="Drag the two circles on the map: the empty one to where you first saw it, the full one to where you lost it.">Trascina i due cerchi sulla mappa: quello vuoto dove l'hai visto la prima volta, quello pieno dove l'hai perso.</p>
+        <div class="f"><label for="a1" data-en="First seen, direction">Prima volta, direzione</label><input id="a1" inputmode="decimal"><span class="u">°</span></div>
+        <div class="f"><label for="h1" data-en="height">altezza</label><input id="h1" inputmode="decimal"><span class="u">°</span></div>
+        <div class="f"><label for="a2" data-en="Last seen, direction">Ultima volta, direzione</label><input id="a2" inputmode="decimal"><span class="u">°</span></div>
+        <div class="f"><label for="h2" data-en="height">altezza</label><input id="h2" inputmode="decimal"><span class="u">°</span></div>
+        <p class="hint" data-en="Direction: 0 north, 90 east, 180 south, 270 west. Height: 0 the horizon, 90 right overhead. A fist at arm's length covers about 10°.">Direzione: 0 nord, 90 est, 180 sud, 270 ovest. Altezza: 0 l'orizzonte, 90 proprio sopra di te. Un pugno a braccio teso copre circa 10°.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="How it looked">Com'era</h2>
+        <div class="f nou"><label for="vm" data-en="Brightness">Luminosità</label><select id="vm">
+          <option value="" data-en="I don't remember">Non ricordo</option>
+          <option value="-3.5" data-en="Like Venus">Come Venere</option>
+          <option value="-1" data-en="Brighter than any star">Più di ogni stella</option>
+          <option value="1" data-en="Like the brightest stars">Come le stelle più luminose</option>
+          <option value="2.7" data-en="Like an ordinary star">Come una stella qualsiasi</option>
+          <option value="4.3" data-en="Barely visible">Appena visibile</option></select></div>
+        <label class="ck"><input type="checkbox" id="vl"><span data-en="It was blinking, or it changed direction">Lampeggiava o cambiava direzione</span></label>
+      </div>
+    </form>
+    <div>
+      <div id="msgV"></div>
+      <div class="view sq" id="vV"><canvas class="due" id="cV" role="img" aria-label="Mappa del cielo con quello che hai visto e i satelliti che passavano" data-en-aria-label="Map of the sky with what you saw and the satellites that were passing"></canvas>
+        <button class="man a" type="button" id="p1" aria-label="Dove l'hai visto la prima volta" data-en-aria-label="Where you first saw it"></button><button class="man b" type="button" id="p2" aria-label="Dove l'hai perso" data-en-aria-label="Where you lost it"></button>
+        <div class="cap"><span style="color:var(--vi)"><i></i><span data-en="what you saw">quello che hai visto</span></span><span style="color:var(--cy)"><i></i><span id="capV" data-en="satellite">satellite</span></span></div></div>
+      <div class="out" id="outV"></div>
+      <div class="links" id="linV" hidden style="margin-top:14px"></div>
+      <h3 class="chiT" id="chiT" hidden data-en="Others that were passing">Passavano anche</h3>
+      <ol class="chi" id="chi"></ol>
+    </div>
+  </section>
+
+  <!-- ===================== Cerere, 1801 ===================== -->
+  <section id="m-cer" class="lab" hidden>
+    <form class="stack" id="fc" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="A lost planet">Un pianeta perduto</h2>
+        <p class="why" data-en="On the first night of 1801, in Palermo, Giuseppe Piazzi finds a star that moves. He follows it for 41 days, then it disappears behind the Sun. With so few measurements nobody knows where to look for it again, until Carl Friedrich Gauss, aged 24, works out the orbit.">La prima notte del 1801, a Palermo, Giuseppe Piazzi trova una stella che si sposta. La segue per 41 giorni, poi sparisce dietro al Sole. Con così poche misure nessuno sa dove cercarla, finché Carl Friedrich Gauss, a 24 anni, ne calcola l'orbita.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Choose the measurements">Scegli le misure</h2>
+        <p class="why" data-en="Three directions are enough. These are Piazzi's own, in the order he took them.">Bastano tre direzioni. Queste sono proprio quelle di Piazzi, nell'ordine in cui le prese.</p>
+        <div class="tre" id="c3"><select id="c1" aria-label="Prima misura" data-en-aria-label="First measurement"></select><select id="c2" aria-label="Seconda misura" data-en-aria-label="Second measurement"></select><select id="c4" aria-label="Terza misura" data-en-aria-label="Third measurement"></select></div>
+        <label class="ck"><input type="checkbox" id="cq"><span data-en="Use all 19">Usale tutte e 19</span></label>
+        <div class="acts"><button class="btn" type="button" id="cg" data-en="The three used by Gauss">Le tre di Gauss</button></div>
+      </div>
+    </form>
+    <div>
+      <div id="msgC"></div>
+      <div class="due2">
+        <div class="view sq" id="vC"><canvas class="due" id="cC" role="img" aria-label="Il Sole, la Terra e Cerere visti da sopra" data-en-aria-label="The Sun, the Earth and Ceres seen from above"></canvas><div class="cap" id="capC"></div></div>
+        <div class="view sq" id="vS"><canvas class="due" id="cS" role="img" aria-label="Il cielo dove cercare Cerere" data-en-aria-label="The sky where to look for Ceres"></canvas><div class="cap" id="capS"></div></div>
+      </div>
+      <div class="bar"><label for="tc" class="vh" data-en="Day">Giorno</label><input id="tc" type="range" min="0" max="425" step="1" value="364"><span class="t" id="tcT"></span></div>
+      <div class="out" id="outC"></div>
+      <div id="chC"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Come funziona ===================== -->
+  <section id="m-info" hidden>
+    <div class="stack">
+      <div class="pnl">
+        <h2 data-en="Six numbers">Sei numeri</h2>
+        <p data-en="An orbit is made of six numbers: how large it is, how stretched, how it is turned in space (three angles) and where the satellite is at a given moment. Every direction you measure is worth two numbers, so three directions are the least you need. A radar also measures the distance: three numbers each time, and two measurements are enough.">Un'orbita è fatta di sei numeri: quanto è grande, quanto è allungata, com'è girata nello spazio (tre angoli) e dove si trova il satellite in un certo istante. Ogni direzione che misuri vale due numeri, quindi tre direzioni sono il minimo. Un radar misura anche la distanza: tre numeri per volta, e bastano due misure.</p>
+        <p data-en="With the least there is an orbit, but no way to tell if it is right. That is why observers take many more, and look for the orbit that passes as close as possible to all of them.">Con il minimo un'orbita c'è, ma niente dice se è giusta. Per questo si fanno molte più misure e si cerca l'orbita che passa il più vicino possibile a tutte.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="First orbit, then least squares">Prima un'orbita, poi i minimi quadrati</h2>
+        <ul>
+          <li data-en="First orbit. From three directions: Gauss's method, the one of 1801. From three positions: Gibbs, or Herrick and Gibbs when the positions are close together. With rough measurements the page also tries many pairs of distances, joins them with an orbit (Lambert's problem) and keeps those that agree with the measurements in between.">La prima orbita. Da tre direzioni: il metodo di Gauss, quello del 1801. Da tre posizioni: Gibbs, oppure Herrick e Gibbs se le posizioni sono vicine fra loro. Con misure grossolane la pagina prova anche molte coppie di distanze, le unisce con un'orbita (il problema di Lambert) e tiene quelle che vanno d'accordo con le misure in mezzo.</li>
+          <li data-en="Least squares. It moves the six numbers a little at a time until the sum of the squared misfits, each divided by the error of the instrument, no longer goes down. The motion is SGP4, the same model behind the catalogues: it includes the flattened Earth, the air, the Moon and the Sun, so the result is an orbit you can use anywhere a TLE is used.">I minimi quadrati. Sposta i sei numeri un poco alla volta finché la somma dei quadrati degli scarti, ognuno diviso per l'errore dello strumento, non scende più. Il moto è SGP4, il modello dei cataloghi: comprende la Terra schiacciata, l'aria, la Luna e il Sole, quindi il risultato è un'orbita che puoi usare dovunque si usa un TLE.</li>
+          <li data-en="The uncertainty. The same calculation says how much each number can still move without spoiling the agreement: it is the ± next to the results, one standard deviation. Two times out of three the true value falls within it.">L'incertezza. Lo stesso conto dice di quanto ogni numero può ancora spostarsi senza rovinare l'accordo: è il ± accanto ai risultati, una deviazione standard. Due volte su tre il valore vero ci cade dentro.</li>
+        </ul>
+        <p class="eq">r = R + ρ·L<br>r₂ = c₁·r₁ + c₃·r₃<br>r₂⁸ + a·r₂⁶ + b·r₂³ + c = 0<br>Δx = (AᵀWA)⁻¹·AᵀW·Δm , P = (AᵀWA)⁻¹</p>
+        <ul>
+          <li data-en="R is where you are, L the direction you measure, ρ the distance you do not know. Three positions of the same orbit lie on one plane, so the middle one is a combination of the other two: that is what gives Gauss the distances, through an equation of the eighth degree.">R è dove sei tu, L la direzione che misuri, ρ la distanza che non conosci. Tre posizioni della stessa orbita stanno su un piano, quindi quella di mezzo è una combinazione delle altre due: è questo che dà a Gauss le distanze, con un'equazione di ottavo grado.</li>
+          <li data-en="Δm are the misfits, A says how the measurements change when each number of the orbit changes, W holds the errors of the instrument, P the uncertainties.">Δm sono gli scarti, A dice come cambiano le misure quando cambia ogni numero dell'orbita, W contiene gli errori dello strumento, P le incertezze.</li>
+        </ul>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Why the error grows">Perché l'errore cresce</h2>
+        <p data-en="The orbit is known well where you measured it. Then what matters is the length of the lap: if the orbit found is 10 metres too high, at every lap the satellite is 94 metres off, always in the same direction, and in a day it makes more than a kilometre. That is why a second pass, hours later, is worth much more than twice as many measurements in the first.">L'orbita si conosce bene dove l'hai misurata. Poi conta la durata del giro: se l'orbita trovata è 10 metri troppo alta, a ogni giro il satellite è fuori posto di 94 metri, sempre dalla stessa parte, e in un giorno fanno più di un chilometro. Per questo un secondo passaggio, ore dopo, vale molto più del doppio delle misure nel primo.</p>
+        <p class="eq">Δs = 3π·Δa <span data-en="per lap">a ogni giro</span></p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Recognising a satellite">Riconoscere un satellite</h2>
+        <p data-en="The page computes the path in your sky of all the satellites of the catalogue, working ones and dead ones, in the minutes around the time you gave. For each it counts how far it was from the two points you remember, how early or late it was, whether the Sun was lighting it and how bright it was. A witness is often off by ten degrees or by a minute, and notices bright satellites much more than faint ones: the page takes that into account, and tells you when nothing in the catalogue fits.">La pagina calcola il percorso nel tuo cielo di tutti i satelliti del catalogo, quelli che lavorano e quelli spenti, nei minuti attorno all'ora che hai dato. Di ognuno conta quanto era lontano dai due punti che ricordi, quanto era in anticipo o in ritardo, se il Sole lo illuminava e quanto brillava. Un testimone sbaglia spesso di una decina di gradi o di un minuto, e nota i satelliti luminosi molto più di quelli deboli: la pagina ne tiene conto, e ti dice quando nel catalogo non c'è niente che vada bene.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Ceres">Cerere</h2>
+        <p data-en="The measurements are Piazzi's own, printed in September 1801 in the Monatliche Correspondenz. The page removes from each what does not belong to Ceres: the motion of the Earth that shifts the stars, the slow turning of the Earth's axis, the place of Palermo on the globe and the time light takes to arrive. Then it applies Gauss's method around the Sun. The real Ceres is the one of JPL Horizons, traced back to 1801.">Le misure sono quelle di Piazzi, stampate nel settembre 1801 sulla Monatliche Correspondenz. Da ognuna la pagina toglie quello che non dipende da Cerere: il moto della Terra che sposta le stelle, il lento girare dell'asse terrestre, il posto di Palermo sul globo e il tempo che la luce ci mette ad arrivare. Poi applica il metodo di Gauss attorno al Sole. La Cerere vera è quella di JPL Horizons, riportata indietro fino al 1801.</p>
+        <p data-en="Gauss had only paper and logarithm tables, and refined his calculation several times: the numbers of this page are not the ones he published, but the measurements and the idea are the same.">Gauss aveva solo carta e tavole dei logaritmi, e rifinì il conto più volte: i numeri di questa pagina non sono quelli che pubblicò, ma le misure e l'idea sono le stesse.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="What is left out">Che cosa manca</h2>
+        <ul>
+          <li data-en="The refraction of the air. It raises the image by 5′ at a height of 10° and by 1′ at 45°: if your instrument is more precise than that, remove it from the measurements before writing them here. With right ascension and declination there is no need: the stars next to the satellite are raised as much as it is.">La rifrazione dell'aria. Alza l'immagine di 5′ a 10° di altezza e di 1′ a 45°: se il tuo strumento è più preciso, toglila dalle misure prima di scriverle qui. Con ascensione retta e declinazione non serve: le stelle accanto al satellite sono alzate quanto lui.</li>
+          <li data-en="Manoeuvres between one pass and the next: if the satellite fires its engines, no single orbit fits all the measurements, and the page tells you.">Le manovre fra un passaggio e l'altro: se il satellite accende i motori nessuna orbita sola va bene per tutte le misure, e la pagina te lo dice.</li>
+          <li data-en="Systematic errors: the simulated instruments are wrong at random, a real one can also be wrong always in the same way (a badly aligned mount, a slow clock).">Gli errori sistematici: gli strumenti simulati sbagliano a caso, uno vero può anche sbagliare sempre allo stesso modo (una montatura storta, un orologio indietro).</li>
+          <li data-en="SGP4 itself is right to within about a kilometre: with very precise measurements over many days the misfits come from the model, not from the instrument.">SGP4 stesso è giusto a meno di un chilometro circa: con misure molto precise su molti giorni gli scarti vengono dal modello, non dallo strumento.</li>
+        </ul>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Sources">Fonti</h2>
+        <ul>
+          <li>C. F. Gauss, <i>Theoria motus corporum coelestium</i>, 1809.</li>
+          <li data-en="G. Piazzi, observations of 1801, in <i>Monatliche Correspondenz</i>, September 1801; the story in <a href=&quot;https://ow3.math.rutgers.edu/~cherlin/History/Papers1999/weiss.html&quot; rel=&quot;noopener&quot;>Gauss and Ceres</a>, Rutgers University.">G. Piazzi, osservazioni del 1801, in <i>Monatliche Correspondenz</i>, settembre 1801; la storia in <a href="https://ow3.math.rutgers.edu/~cherlin/History/Papers1999/weiss.html" rel="noopener">Gauss and Ceres</a>, Rutgers University.</li>
+          <li>H. D. Curtis, <i>Orbital Mechanics for Engineering Students</i>, Elsevier, <span data-en="chapter 5">capitolo 5</span>.</li>
+          <li>D. A. Vallado, <i>Fundamentals of Astrodynamics and Applications</i>, Microcosm, <span data-en="chapters 7 and 10">capitoli 7 e 10</span>.</li>
+          <li>D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, <i>Revisiting Spacetrack Report #3</i>, AIAA 2006-6753.</li>
+          <li data-en="Satellites: CelesTrak. Rotation of the Earth: IERS. Ceres: JPL Horizons. Sun, Earth and precession: Astronomy Engine.">Satelliti: CelesTrak. Rotazione della Terra: IERS. Cerere: JPL Horizons. Sole, Terra e precessione: Astronomy Engine.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/astronomy.browser.min.js"></script>
+<script src="vendor/satellite.min.js"></script>
+<!--KIT:JS-->
+<script>
+'use strict';
+/* ---------- motore: dalle misure all'orbita ---------- */
+/* Le misure di un posto a terra (direzioni, distanze) diventano un'orbita in due passi, come nella pratica:
+   1. la prima orbita da poche misure, senza sapere niente: Gauss (tre direzioni), Gibbs o Herrick–Gibbs (tre posizioni), oppure la ricerca delle due distanze estreme;
+   2. i minimi quadrati su tutte le misure, con SGP4 come moto del satellite: ne escono gli elementi di un TLE e quanto sono incerti.
+   Terne: TEME (equatore vero ed equinozio medio della data), quella di SGP4. Chilometri, secondi, radianti; gli istanti sono millisecondi UTC. */
+const OSS = (() => {
+  const TAU = 2 * Math.PI, D2R = Math.PI / 180, GIORNO = 86400000, LUCE = 299792.458;
+  const MU = 398600.4418, MU72 = 398600.8, RT = 6378.137, SCH = 1 / 298.257223563, OM = 7.29211585530e-5;     // SGP4 lavora con le costanti WGS-72
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const mod = a => Math.hypot(a[0], a[1], a[2]), per = (a, k) => [a[0] * k, a[1] * k, a[2] * k], piu = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]], uni = a => per(a, 1 / mod(a));
+  const giro = x => ((x % TAU) + TAU) % TAU, mezzo = x => { const y = giro(x); return y > Math.PI ? y - TAU : y; };      // 0…2π e −π…π
+  const ang = (a, b) => Math.atan2(mod(cross(a, b)), dot(a, b));
+
+  /* ----- la Terra: rotazione con UT1 e moto del polo (data/eop.json), posto sull'ellissoide WGS-84 ----- */
+  let EOP = null;
+  function eopSet(j) {
+    if (!j || !Array.isArray(j.u)) { EOP = null; return; }
+    const somma = (v, s) => { const o = new Float64Array(v.length); let x = 0; for (let k = 0; k < v.length; k++) o[k] = (x += v[k]) * s; return o; };
+    EOP = { d0: j.mjd0, u: somma(j.u, j.su), x: somma(j.x, j.sp * D2R / 3600), y: somma(j.y, j.sp * D2R / 3600) };
+  }
+  function eop(ms) {
+    if (!EOP) return [0, 0, 0];
+    const d = ms / GIORNO + 40587 - EOP.d0, n = EOP.u.length; if (!(d >= 0)) return [0, 0, 0];
+    const k = Math.min(n - 2, Math.floor(d)), f = Math.min(1, d - k), a = EOP.u[k]; let b = EOP.u[k + 1]; if (b - a > 0.5) b -= 1; else if (a - b > 0.5) b += 1;      // un secondo intercalare in mezzo
+    return [a + (b - a) * f, EOP.x[k] + (EOP.x[k + 1] - EOP.x[k]) * f, EOP.y[k] + (EOP.y[k + 1] - EOP.y[k]) * f];
+  }
+  const gmst = ms => satellite.gstime(ms / GIORNO + 2440587.5 + eop(ms)[0] / 86400);
+  // il posto all'istante ms: posizione, velocità e le tre direzioni est, nord, su
+  function posto(S, ms) {
+    if (!S._x) {
+      const la = S.lat * D2R, lo = S.lon * D2R, s = Math.sin(la), c = Math.cos(la), N = RT / Math.sqrt(1 - SCH * (2 - SCH) * s * s), h = (S.h || 0) / 1000;
+      S._x = [(N + h) * c * Math.cos(lo), (N + h) * c * Math.sin(lo), (N * (1 - SCH) * (1 - SCH) + h) * s]; S._u = [c * Math.cos(lo), c * Math.sin(lo), s]; S._e = [-Math.sin(lo), Math.cos(lo), 0]; S._n = [-s * Math.cos(lo), -s * Math.sin(lo), c];
+    }
+    const [du, xp, yp] = eop(ms), th = satellite.gstime(ms / GIORNO + 2440587.5 + du / 86400), C = Math.cos(th), Z = Math.sin(th);
+    const g = ([x, y, z]) => { const X = x - xp * z, Y = y + yp * z; return [C * X - Z * Y, Z * X + C * Y, z + xp * x - yp * y]; }, R = g(S._x);
+    return { R, V: [-OM * R[1], OM * R[0], 0], e: g(S._e), n: g(S._n), u: g(S._u) };
+  }
+  const verso = (P, az, el) => { const c = Math.cos(el); return piu(piu(per(P.e, c * Math.sin(az)), P.n, c * Math.cos(az)), P.u, Math.sin(el)); };
+  const azel = (P, u) => { const m = mod(u); return [giro(Math.atan2(dot(u, P.e), dot(u, P.n))), Math.asin(Math.max(-1, Math.min(1, dot(u, P.u) / m)))]; };
+
+  /* ----- due corpi ----- */
+  function elem(r, v, mu = MU) {
+    const R = mod(r), h = cross(r, v), H = mod(h), rv = dot(r, v), e = piu(per(cross(v, h), 1 / mu), r, -1 / R), ec = mod(e), a = 1 / (2 / R - dot(v, v) / mu), i = Math.atan2(Math.hypot(h[0], h[1]), h[2]);
+    const O = Math.hypot(h[0], h[1]) > 1e-12 * H ? giro(Math.atan2(h[0], -h[1])) : 0, no = [Math.cos(O), Math.sin(O), 0], q = cross(per(h, 1 / H), no), u = Math.atan2(dot(r, q), dot(r, no)), w = ec > 1e-11 ? Math.atan2(dot(e, q), dot(e, no)) : 0, nu = u - w;
+    let M; if (ec < 1) { const E = Math.atan2(Math.sqrt(1 - ec * ec) * Math.sin(nu), ec + Math.cos(nu)); M = giro(E - ec * Math.sin(E)); }
+    else { const s = Math.sqrt(Math.max(0, ec * ec - 1)) * Math.sin(nu) / (1 + ec * Math.cos(nu)); M = ec * s - Math.asinh(s); }
+    return { a, e: ec, i, O, w: giro(w), M, u: giro(u), nu: giro(nu), n: Math.sqrt(mu / Math.abs(a * a * a)), rp: H * H / mu / (1 + ec), ra: ec < 1 ? H * H / mu / (1 - ec) : Infinity, h: H, rv };
+  }
+  function stato(q, mu = MU) {        // da { a, e, i, O, w, M } a posizione e velocità, orbite chiuse
+    let E = q.e < 0.8 ? q.M : Math.PI; for (let k = 0; k < 40; k++) { const d = (E - q.e * Math.sin(E) - q.M) / (1 - q.e * Math.cos(E)); E -= d; if (Math.abs(d) < 1e-14) break; }
+    const c = Math.cos(E), s = Math.sin(E), b = Math.sqrt(1 - q.e * q.e), n = Math.sqrt(mu / (q.a * q.a * q.a)), k = q.a * n / (1 - q.e * c), x = q.a * (c - q.e), y = q.a * b * s, vx = -k * s, vy = k * b * c;
+    const co = Math.cos(q.O), so = Math.sin(q.O), ci = Math.cos(q.i), si = Math.sin(q.i), cw = Math.cos(q.w), sw = Math.sin(q.w);
+    const P = [co * cw - so * sw * ci, so * cw + co * sw * ci, sw * si], Q = [-co * sw - so * cw * ci, -so * sw + co * cw * ci, cw * si];
+    return { r: piu(per(P, x), Q, y), v: piu(per(P, vx), Q, vy) };
+  }
+  const stC = z => z > 1e-4 ? (1 - Math.cos(Math.sqrt(z))) / z : z < -1e-4 ? (Math.cosh(Math.sqrt(-z)) - 1) / -z : 0.5 - z / 24 + z * z / 720;
+  const stS = z => { if (z > 1e-4) { const q = Math.sqrt(z); return (q - Math.sin(q)) / (q * z); } if (z < -1e-4) { const q = Math.sqrt(-z); return (Math.sinh(q) - q) / (q * -z); } return 1 / 6 - z / 120 + z * z / 5040; };
+  // coefficienti di Lagrange con la variabile universale: r(t) = f·r + g·v
+  function lagrange(r, v, dt, mu = MU) {
+    const R = mod(r), vr = dot(r, v) / R, al = 2 / R - dot(v, v) / mu, sm = Math.sqrt(mu); let x = al > 0 ? sm * al * dt : Math.sign(dt) * Math.min(Math.abs(sm * dt / R), 40 * Math.sqrt(1 / Math.max(1e-12, -al)));
+    let C = 0.5, S = 1 / 6;
+    for (let k = 0; k < 60; k++) {
+      const z = al * x * x; C = stC(z); S = stS(z);
+      const F = R * vr / sm * x * x * C + (1 - al * R) * x * x * x * S + R * x - sm * dt, d1 = R * vr / sm * x * (1 - al * x * x * S) + (1 - al * R) * x * x * C + R; const d = F / d1; x -= d; if (Math.abs(d) < 1e-10 * (1 + Math.abs(x))) break;
+    }
+    const z = al * x * x; C = stC(z); S = stS(z);
+    return { f: 1 - x * x / R * C, g: dt - x * x * x * S / sm };
+  }
+  function kepler(r, v, dt, mu = MU) {
+    const { f, g } = lagrange(r, v, dt, mu), q = piu(per(r, f), v, g), Q = mod(q), R = mod(r), al = 2 / R - dot(v, v) / mu;
+    // velocità dal momento angolare e dal prodotto r·v, senza un'altra variabile: ḟ e ġ da x
+    const sm = Math.sqrt(mu), x = (() => { let y = al > 0 ? sm * al * dt : sm * dt / R; const vr = dot(r, v) / R; for (let k = 0; k < 60; k++) { const z = al * y * y, C = stC(z), S = stS(z), F = R * vr / sm * y * y * C + (1 - al * R) * y * y * y * S + R * y - sm * dt, d1 = R * vr / sm * y * (1 - al * y * y * S) + (1 - al * R) * y * y * C + R, d = F / d1; y -= d; if (Math.abs(d) < 1e-10 * (1 + Math.abs(y))) break; } return y; })();
+    const z = al * x * x, fd = sm / (Q * R) * (al * x * x * x * stS(z) - x), gd = 1 - x * x / Q * stC(z);
+    return { r: q, v: piu(per(r, fd), v, gd) };
+  }
+  // l'orbita che va da r1 a r2 in dt secondi per la strada corta (angolo minore di mezzo giro): variabile universale, bisezione
+  function lambert(r1, r2, dt, mu = MU) {
+    const a = mod(r1), b = mod(r2), th = ang(r1, r2); if (!(th > 1e-9 && th < Math.PI - 1e-6)) return null;
+    const A = Math.sin(th) * Math.sqrt(a * b / (1 - Math.cos(th))), sm = Math.sqrt(mu), y = z => a + b + A * (z * stS(z) - 1) / Math.sqrt(stC(z)), T = z => { const Y = y(z); if (Y <= 0) return -1; const q = Math.sqrt(Y / stC(z)); return (q * q * q * stS(z) + A * Math.sqrt(Y)) / sm; };
+    let lo = -400, hi = 4 * Math.PI * Math.PI - 1e-6; if (T(hi) < dt) return null; if (T(lo) > dt) return null;
+    for (let k = 0; k < 70; k++) { const m = (lo + hi) / 2; if (T(m) < dt) lo = m; else hi = m; if (hi - lo < 1e-11 * (1 + Math.abs(hi))) break; }
+    const Y = y((lo + hi) / 2); if (!(Y > 0)) return null; const f = 1 - Y / a, g = A * Math.sqrt(Y / mu); return { v1: per(piu(r2, r1, -f), 1 / g), v2: per(piu(per(r2, 1 - Y / b), r1, -1), 1 / g) };
+  }
+
+  /* ----- prima orbita ----- */
+  // Gauss: tre direzioni L viste da tre posti R agli istanti t (s). Può dare più di un'orbita possibile: le restituisce tutte
+  function gauss(R, L, t, mu = MU) {
+    const t1 = t[0] - t[1], t3 = t[2] - t[1], T = t3 - t1, p = [cross(L[1], L[2]), cross(L[0], L[2]), cross(L[0], L[1])], D0 = dot(L[0], p[0]); if (!(Math.abs(D0) > 1e-13)) return [];
+    const D = R.map(q => p.map(w => dot(q, w)));
+    const A = (-D[0][1] * t3 / T + D[1][1] + D[2][1] * t1 / T) / D0, B = (D[0][1] * (t3 * t3 - T * T) * t3 / T + D[2][1] * (T * T - t1 * t1) * t1 / T) / (6 * D0), E = dot(R[1], L[1]), R2 = dot(R[1], R[1]);
+    const a = -(A * A + 2 * A * E + R2), b = -2 * mu * B * (A + E), c = -mu * mu * B * B, F = r => { const q = r * r * r; return q * q * r * r + a * q * q + b * q + c; };
+    const scala = Math.sqrt(R2), rad = []; let x0 = 0.3 * scala, f0 = F(x0);
+    for (let k = 1; k <= 900; k++) { const x1 = 0.3 * scala * Math.pow(400, k / 900), f1 = F(x1); if (f0 * f1 < 0) { let u = x0, w = x1, fu = f0; for (let j = 0; j < 80; j++) { const m = (u + w) / 2, fm = F(m); if (fu * fm <= 0) w = m; else { u = m; fu = fm; } } rad.push((u + w) / 2); } x0 = x1; f0 = f1; }
+    const out = [];
+    for (const r of rad) {
+      const q = r * r * r, d1 = ((6 * (D[2][0] * t1 / t3 + D[1][0] * T / t3) * q + mu * D[2][0] * (T * T - t1 * t1) * t1 / t3) / (6 * q + mu * (T * T - t3 * t3)) - D[0][0]) / D0;
+      const d2 = A + mu * B / q, d3 = ((6 * (D[0][2] * t3 / t1 - D[1][2] * T / t1) * q + mu * D[0][2] * (T * T - t3 * t3) * t3 / t1) / (6 * q + mu * (T * T - t1 * t1)) - D[2][2]) / D0; if (!(d2 > 0)) continue;
+      let f1 = 1 - mu * t1 * t1 / (2 * q), f3 = 1 - mu * t3 * t3 / (2 * q), g1 = t1 - mu * t1 * t1 * t1 / (6 * q), g3 = t3 - mu * t3 * t3 * t3 / (6 * q);
+      let r1 = piu(R[0], L[0], d1), r2 = piu(R[1], L[1], d2), r3 = piu(R[2], L[2], d3), v2 = per(piu(per(r1, -f3), r3, f1), 1 / (f1 * g3 - f3 * g1)); const grezza = { r: r2, v: v2, d: [d1, d2, d3] };
+      // miglioramento: f e g esatti al posto della serie, finché le distanze non cambiano più
+      let D1 = d1, D2 = d2, D3 = d3, ok = false, k = 0;
+      for (; k < 400; k++) {
+        const u = lagrange(r2, v2, t1, mu), w = lagrange(r2, v2, t3, mu); if (![u.f, u.g, w.f, w.g].every(Number.isFinite)) break;
+        f1 = (f1 + u.f) / 2; g1 = (g1 + u.g) / 2; f3 = (f3 + w.f) / 2; g3 = (g3 + w.g) / 2; const den = f1 * g3 - f3 * g1, c1 = g3 / den, c3 = -g1 / den;
+        const n1 = (-D[0][0] + D[1][0] / c1 - c3 / c1 * D[2][0]) / D0, n2 = (-c1 * D[0][1] + D[1][1] - c3 * D[2][1]) / D0, n3 = (-c1 / c3 * D[0][2] + D[1][2] / c3 - D[2][2]) / D0;
+        r1 = piu(R[0], L[0], n1); r2 = piu(R[1], L[1], n2); r3 = piu(R[2], L[2], n3); v2 = per(piu(per(r1, -f3), r3, f1), 1 / den);
+        const s = Math.abs(n1 - D1) + Math.abs(n2 - D2) + Math.abs(n3 - D3); D1 = n1; D2 = n2; D3 = n3; if (!Number.isFinite(s) || !(n2 > 0)) break; if (s < 1e-9 * scala) { ok = true; break; }
+      }
+      out.push(ok ? { r: r2, v: v2, d: [D1, D2, D3], grezza, giri: k + 1 } : Object.assign({ grezza, giri: 0 }, grezza));
+    }
+    return out;
+  }
+  // tre posizioni: Gibbs (punti lontani fra loro) o Herrick–Gibbs (punti vicini, con i tempi)
+  function gibbs(r1, r2, r3, mu = MU) {
+    const a = mod(r1), b = mod(r2), c = mod(r3), p = cross(r2, r3), q = cross(r3, r1), w = cross(r1, r2), N = piu(piu(per(p, a), q, b), w, c), D = piu(piu(p, q), w), S = piu(piu(per(r1, b - c), r2, c - a), r3, a - b);
+    return per(piu(per(cross(D, r2), 1 / b), S), Math.sqrt(mu / (mod(N) * mod(D))));
+  }
+  function herrick(r1, r2, r3, t, mu = MU) {
+    const a = t[1] - t[0], b = t[2] - t[1], c = t[2] - t[0], k = r => mu / (12 * Math.pow(mod(r), 3));
+    return piu(piu(per(r1, -b * (1 / (a * c) + k(r1))), r2, (b - a) * (1 / (a * b) + k(r2))), r3, a * (1 / (b * c) + k(r3)));
+  }
+
+  /* ----- SGP4 con elementi a piena precisione ----- */
+  // satellite.js legge le colonne delle due righe: qui le «righe» danno a ogni colonna un numero con tutte le sue cifre
+  const righe = m => ({ substring: (a, b) => m[a + ',' + b] === undefined ? '0' : m[a + ',' + b] });
+  function rec(q) {                       // q: { n (rad/min), e, i, O, w, M, b, ms }
+    const g = new Date(q.ms), a0 = Date.UTC(g.getUTCFullYear(), 0, 1), b = Math.abs(q.b || 0), esp = b > 0 ? Math.floor(Math.log10(b)) + 1 : 0, man = b > 0 ? Math.round(b / Math.pow(10, esp) * 1e12) : 0;
+    const r = satellite.twoline2satrec(righe({ '2,7': '00000', '18,20': String(g.getUTCFullYear() % 100).padStart(2, '0'), '20,32': String((q.ms - a0) / GIORNO + 1), '33,43': '0', '44,50': '0', '50,52': '0', '53,54': q.b < 0 ? '-' : ' ', '54,59': String(man), '59,61': String(esp) }),
+      righe({ '8,16': String(q.i / D2R), '17,25': String(giro(q.O) / D2R), '26,33': q.e.toFixed(15).slice(2), '34,42': String(giro(q.w) / D2R), '43,51': String(giro(q.M) / D2R), '52,63': String(q.n * 1440 / TAU) }));
+    r.ms = q.ms; return r;
+  }
+  function sgp4(r, ms) { const p = satellite.sgp4(r, (ms - r.ms) / 60000); return p && p.position && Number.isFinite(p.position.x) && !r.error ? { r: [p.position.x, p.position.y, p.position.z], v: [p.velocity.x, p.velocity.y, p.velocity.z] } : null; }
+  function daTle(a, b) {                  // un TLE vero: gli elementi e l'epoca al millisecondo (il moto medio si rilegge: in satrec c'è già quello di Brouwer)
+    const x = satellite.twoline2satrec(a, b); return { n: parseFloat(b.substring(52, 63)) * TAU / 1440, e: x.ecco, i: x.inclo, O: x.nodeo, w: x.argpo, M: x.mo, b: x.bstar, ms: (x.jdsatepoch + (x.jdsatepochF || 0) - 2440587.5) * GIORNO };
+  }
+  // variabili senza singolarità per le orbite tonde e per quelle sull'equatore: n, h = e·sin ϖ, k = e·cos ϖ, p = tan(i/2)·sin Ω, q = tan(i/2)·cos Ω, λ = M + ϖ
+  const equi = q => { const pi = q.w + q.O, t = Math.tan(q.i / 2); return [q.n, q.e * Math.sin(pi), q.e * Math.cos(pi), t * Math.sin(q.O), t * Math.cos(q.O), giro(q.M + pi), q.b || 0]; };
+  const nor = (x, ms) => { const e = Math.hypot(x[1], x[2]), pi = Math.atan2(x[1], x[2]), O = giro(Math.atan2(x[3], x[4])); return { n: x[0], e, i: 2 * Math.atan(Math.hypot(x[3], x[4])), O, w: giro(pi - O), M: giro(x[5] - pi), b: x[6] || 0, ms }; };
+  const buono = q => q.e >= 0 && q.e < 0.95 && q.n > 0 && Number.isFinite(q.M) && Math.pow(MU72 / (q.n / 60 * (q.n / 60)), 1 / 3) * (1 - q.e) > 6420;
+  // elementi medi di SGP4 che all'istante ms danno proprio quella posizione e quella velocità: prima per differenze, poi, dove non basta, con il metodo di Newton
+  function medi(r, v, ms, b = 0) {
+    const O = elem(r, v, MU72); if (!(O.e < 0.95) || !(O.a > 0)) return null; const vuole = equi({ n: O.n * 60, e: O.e, i: O.i, O: O.O, w: O.w, M: O.M, b }), tv = mod(r) / mod(v); let x = vuole.slice(), meglio = null;
+    const manca = y => { const q = nor(y, ms); if (!buono(q)) return null; const s = sgp4(rec(q), ms); if (!s) return null; const a = piu(s.r, r, -1), c = piu(s.v, v, -1); return { s, d: a.concat(per(c, tv)), m: Math.hypot(mod(a), mod(c) * tv) }; };
+    for (let k = 0; k < 30; k++) {
+      const p = manca(x); if (!p) break; if (!meglio || p.m < meglio.m) meglio = { x: x.slice(), m: p.m, d: p.d }; else if (p.m > 3 * meglio.m) break; if (p.m < 1e-7) break;
+      const c = elem(p.s.r, p.s.v, MU72), y = equi({ n: c.n * 60, e: c.e, i: c.i, O: c.O, w: c.w, M: c.M, b }); for (let j = 0; j < 6; j++) x[j] += j === 5 ? mezzo(vuole[j] - y[j]) : vuole[j] - y[j];
+    }
+    if (!meglio) return null; x = meglio.x;
+    for (let k = 0; k < 12 && meglio.m > 1e-7; k++) {
+      const J = []; for (let j = 0; j < 6; j++) { const a = x.slice(), c = x.slice(), h = PASSI[j]; a[j] += h; c[j] -= h; const p = manca(a), m = manca(c); if (!p || !m) return nor(x, ms); J.push(p.d.map((w, i) => (w - m.d[i]) / (2 * h))); }
+      const d = risolvi(J.map(a => J.map(c => a.reduce((s, w, i) => s + w * c[i], 0))), J.map(a => -a.reduce((s, w, i) => s + w * meglio.d[i], 0))); if (!d) break;
+      let fatto = false; for (let f = 1; f > 0.01; f /= 2) { const y = x.map((w, j) => j < 6 ? w + f * d[j] : w), p = manca(y); if (p && p.m < meglio.m) { x = y; meglio = { x, m: p.m, d: p.d }; fatto = true; break; } } if (!fatto) break;
+    }
+    return nor(x, ms);
+  }
+
+  /* ----- le misure ----- */
+  // m: { ms, u (direzione, unitaria, TEME), P (posto), s (errore dell'angolo, rad), d, sd (distanza e suo errore, km), vr, sv (velocità lungo la vista e suo errore, km/s), ott (la luce ci mette un po') }
+  function vede(r, m) {                   // quello che il satellite r dovrebbe mostrare alla misura m: vettore dal posto al satellite e velocità lungo la vista
+    let s = sgp4(r, m.ms); if (!s) return null; let x = piu(s.r, m.P.R, -1);
+    if (m.ott) { s = sgp4(r, m.ms - mod(x) / LUCE * 1000); if (!s) return null; x = piu(s.r, m.P.R, -1); }
+    return { x, d: mod(x), vr: dot(piu(s.v, m.P.V, -1), uni(x)) };
+  }
+  // scarti di una misura, divisi per l'errore dello strumento: di lato, in alto e, se ci sono, distanza e velocità
+  function scarti(m, w) {
+    const u = m.u, a = m._a || (m._a = uni(Math.abs(dot(u, m.P.u)) > 0.99999 ? m.P.e : cross(m.P.u, u))), b = m._b || (m._b = cross(u, a)), k = 1 / Math.max(1e-6, dot(w.x, u)), o = [];
+    if (m.s) { if (dot(w.x, u) > 0) o.push(-Math.atan(dot(w.x, a) * k) / (m.sl || m.s), -Math.atan(dot(w.x, b) * k) / m.s); else { const t = ang(w.x, u) / m.s; o.push(t, t); } }
+    if (m.d != null) o.push((m.d - w.d) / m.sd); if (m.vr != null) o.push((m.vr - w.vr) / m.sv);
+    return o;
+  }
+  const PASSI = [2e-8, 2e-7, 2e-7, 2e-7, 2e-7, 2e-7, 2e-6];           // incrementi delle derivate (n in rad/min)
+
+  /* minimi quadrati (Gauss–Newton con lo smorzamento di Levenberg e Marquardt): elementi medi di partenza q, misure M.
+     stimaB: cerca anche la resistenza dell'aria (B*), che parte da b0 ± sb; se no la tiene ferma.
+     tondo: eccentricità attesa 0 ± tondo, per le misure che da sole non bastano a trovarla */
+  function minimi(q, M, o = {}) {
+    const np = o.stimaB ? 7 : 6; let x = equi(q), ms = q.ms, lam = 1e-4;
+    const calcola = y => { const g = nor(y, ms); if (!buono(g)) return null; const r = rec(g), out = []; for (const m of M) { const w = vede(r, m); if (!w) return null; for (const s of scarti(m, w)) out.push(s); } if (np === 7) out.push(((o.b0 || 0) - y[6]) / o.sb); if (o.tondo) out.push(y[1] / o.tondo, y[2] / o.tondo); return out; };
+    let y = calcola(x); if (!y) return null; let S = y.reduce((s, v) => s + v * v, 0), H = null, giri = 0, ferma = false;
+    const deriva = () => { const J = []; for (let j = 0; j < np; j++) { const p = x.slice(), g = x.slice(), h = PASSI[j]; p[j] += h; g[j] -= h; const a = calcola(p), b = calcola(g); if (!a || !b) return null; J.push(a.map((v, k) => (v - b[k]) / (2 * h))); } return J; };
+    for (; giri < 60 && !ferma; giri++) {
+      const J = deriva(); if (!J) break; H = J.map(a => J.map(b => a.reduce((s, v, k) => s + v * b[k], 0))); const g = J.map(a => -a.reduce((s, v, k) => s + v * y[k], 0)); let fatto = false;
+      for (let t = 0; t < 14; t++) {
+        const d = risolvi(H.map((r, i) => r.map((v, j) => i === j ? v * (1 + lam) : v)), g); if (!d) { lam *= 10; continue; }
+        const z = x.slice(); d.forEach((v, j) => { z[j] += v; }); const w = calcola(z), s = w ? w.reduce((a, v) => a + v * v, 0) : Infinity;
+        if (s <= S * (1 + 1e-13)) { if (S - s < 1e-10 * (1 + S)) ferma = true; x = z; y = w; S = s; lam = Math.max(1e-12, lam / 8); fatto = true; break; } lam *= 6;
+      }
+      if (!fatto) break;
+    }
+    const J = deriva(); if (J) H = J.map(a => J.map(b => a.reduce((s, v, k) => s + v * b[k], 0))); const P = H && inversa(H), nm = y.length - (np === 7 ? 1 : 0) - (o.tondo ? 2 : 0), Sm = y.slice(0, nm).reduce((s, v) => s + v * v, 0);
+    return { q: nor(x, ms), x, S, y: y.slice(0, nm), P, np, giri, nm, rms: Math.sqrt(Sm / Math.max(1, nm)), ferma, tondo: o.tondo || 0, se: P ? Math.sqrt(Math.max(P[1][1], P[2][2], 0)) : 1 };
+  }
+  function risolvi(A, b) {                // Cholesky con le righe riscalate: i parametri hanno grandezze molto diverse
+    const n = b.length, s = A.map((r, i) => 1 / Math.sqrt(Math.max(1e-300, r[i]))), L = A.map(() => new Array(n).fill(0));
+    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let v = A[i][j] * s[i] * s[j]; for (let k = 0; k < j; k++) v -= L[i][k] * L[j][k]; if (i === j) { if (!(v > 1e-16)) return null; L[i][i] = Math.sqrt(v); } else L[i][j] = v / L[j][j]; }
+    const y = [], x = new Array(n); for (let i = 0; i < n; i++) { let v = b[i] * s[i]; for (let k = 0; k < i; k++) v -= L[i][k] * y[k]; y.push(v / L[i][i]); } for (let i = n - 1; i >= 0; i--) { let v = y[i]; for (let k = i + 1; k < n; k++) v -= L[k][i] * x[k]; x[i] = v / L[i][i]; }
+    return x.map((v, i) => v * s[i]);
+  }
+  const inversa = A => { const n = A.length, C = []; for (let j = 0; j < n; j++) { const c = risolvi(A, A.map((_, i) => i === j ? 1 : 0)); if (!c) return null; C.push(c); } return C; };      // simmetrica
+  // derivate di una grandezza f(elementi) e la sua incertezza (una deviazione standard)
+  function incerto(F, f) { const g = []; for (let j = 0; j < F.np; j++) { const p = F.x.slice(), m = F.x.slice(), h = PASSI[j] * 5; p[j] += h; m[j] -= h; const a = f(nor(p, F.q.ms)), b = f(nor(m, F.q.ms)); g.push((a - b) / (2 * h)); } let s = 0; for (let i = 0; i < F.np; i++) for (let j = 0; j < F.np; j++) s += g[i] * F.P[i][j] * g[j]; return Math.sqrt(Math.max(0, s)); }
+  // quanto è incerta la posizione all'istante ms: in alto, avanti, di lato (km). sb: errore di B* quando non è stato cercato
+  function ellisse(F, ms, sb = 0) {
+    const s = sgp4(rec(F.q), ms); if (!s || !F.P) return null; const R = uni(s.r), W = uni(cross(s.r, s.v)), T = cross(W, R), G = [], n = sb && F.np === 6 ? 7 : F.np;
+    for (let j = 0; j < n; j++) { const p = F.x.slice(), m = F.x.slice(), h = PASSI[j] * 5; p[j] += h; m[j] -= h; const a = sgp4(rec(nor(p, F.q.ms)), ms), b = sgp4(rec(nor(m, F.q.ms)), ms); if (!a || !b) return null; const d = per(piu(a.r, b.r, -1), 1 / (2 * h)); G.push([dot(d, R), dot(d, T), dot(d, W)]); }
+    return [0, 1, 2].map(c => { let v = n > F.np ? Math.pow(G[6][c] * sb, 2) : 0; for (let i = 0; i < F.np; i++) for (let j = 0; j < F.np; j++) v += G[i][c] * F.P[i][j] * G[j][c]; return Math.sqrt(Math.max(0, v)); });
+  }
+  const scarto = (r, q, ms) => { const a = sgp4(rec(q), ms), b = sgp4(rec(r), ms); if (!a || !b) return null; const R = uni(b.r), W = uni(cross(b.r, b.v)), T = cross(W, R), d = piu(a.r, b.r, -1); return [dot(d, R), dot(d, T), dot(d, W)]; };       // elementi q contro quelli veri r
+
+  /* ----- prima orbita da un gruppo di misure ravvicinate (un passaggio) ----- */
+  // le due distanze estreme: si prova una griglia di quote, Lambert dà l'orbita e le misure in mezzo dicono se è quella giusta
+  function dueDistanze(M) {
+    const n = M.length, A = M[0], Z = M[n - 1], dt = (Z.ms - A.ms) / 1000, mezzi = []; for (let k = 1; k <= 7; k++) { const j = Math.round(k * (n - 1) / 8); if (j > 0 && j < n - 1 && !mezzi.includes(j)) mezzi.push(j); }
+    const dist = (m, r) => { const b = dot(m.P.R, m.u), c = dot(m.P.R, m.P.R) - r * r, q = b * b - c; return q > 0 ? -b + Math.sqrt(q) : -1; };        // distanza a cui la vista tocca la sfera di raggio r
+    const prova = (r1, r2) => {
+      const d1 = dist(A, r1), d2 = dist(Z, r2); if (!(d1 > 0 && d2 > 0)) return null; const a = piu(A.P.R, A.u, d1), b = piu(Z.P.R, Z.u, d2), l = lambert(a, b, dt); if (!l) return null;
+      const o = elem(a, l.v1); if (!(o.e < 0.9) || o.rp < 6440) return null; let s = 0;
+      for (const j of mezzi) { const p = lagrange(a, l.v1, (M[j].ms - A.ms) / 1000), x = piu(piu(per(a, p.f), l.v1, p.g), M[j].P.R, -1); s += Math.pow(ang(x, M[j].u), 2); }
+      return { c: s / Math.max(1, mezzi.length), r: a, v: l.v1, r1, r2, e: o.e };
+    };
+    const Q = []; for (let k = 0; k < 34; k++) Q.push(RT + 160 * Math.pow(42000 / 160, k / 33)); const out = [];
+    for (const r1 of Q) for (const r2 of Q) { if (Math.abs(Math.log((r1 - RT) / (r2 - RT))) > 1.6 && Math.abs(r1 - r2) > 1500) continue; const p = prova(r1, r2); if (p) out.push(p); }
+    out.sort((a, b) => a.c - b.c); const scelti = []; for (const p of out) { if (scelti.length >= 5) break; if (!scelti.some(q => Math.abs(Math.log((p.r1 - RT) / (q.r1 - RT))) < 0.4)) scelti.push(p); }
+    const tondi = out.filter(p => p.e < 0.03).slice(0, 2).map(p => Object.assign({ tondo: true }, p));     // con misure grossolane l'orbita quasi tonda è la scommessa migliore
+    // rifinitura: simplesso di Nelder e Mead sui logaritmi delle due quote
+    return scelti.map(p => { const f = z => { const q = prova(RT + Math.exp(z[0]), RT + Math.exp(z[1])); return q ? Math.log(q.c + 1e-20) + 0.02 * q.e : 1e3; }, z = simplesso(f, [Math.log(p.r1 - RT), Math.log(p.r2 - RT)], 0.08), q = prova(RT + Math.exp(z[0]), RT + Math.exp(z[1])); return q || p; }).concat(tondi).map(p => { const k = kepler(p.r, p.v, (M[n >> 1].ms - A.ms) / 1000); return { r: k.r, v: k.v, c: p.c, e: p.e, tondo: !!p.tondo, ms: M[n >> 1].ms }; }).sort((a, b) => a.c - b.c);
+  }
+  function simplesso(f, x, h, giri = 120) {
+    let P = [x, [x[0] + h, x[1]], [x[0], x[1] + h]].map(p => ({ p, f: f(p) }));
+    for (let k = 0; k < giri; k++) {
+      P.sort((a, b) => a.f - b.f); if (Math.abs(P[2].f - P[0].f) < 1e-9 && Math.hypot(P[2].p[0] - P[0].p[0], P[2].p[1] - P[0].p[1]) < 1e-9) break; const c = [(P[0].p[0] + P[1].p[0]) / 2, (P[0].p[1] + P[1].p[1]) / 2], v = t => { const p = [c[0] + t * (P[2].p[0] - c[0]), c[1] + t * (P[2].p[1] - c[1])]; return { p, f: f(p) }; };
+      const r = v(-1); if (r.f < P[0].f) { const e = v(-2); P[2] = e.f < r.f ? e : r; } else if (r.f < P[1].f) P[2] = r; else { const q = v(r.f < P[2].f ? -0.5 : 0.5); if (q.f < Math.min(r.f, P[2].f)) P[2] = q; else for (let j = 1; j < 3; j++) { const p = [(P[j].p[0] + P[0].p[0]) / 2, (P[j].p[1] + P[0].p[1]) / 2]; P[j] = { p, f: f(p) }; } }
+    }
+    return P.sort((a, b) => a.f - b.f)[0].p;
+  }
+  // divide le misure in passaggi: una pausa più lunga di 25 minuti (o di cinque volte il passo) ne comincia uno nuovo
+  function gruppi(M) { const G = []; let g = null; const p = []; for (let k = 1; k < M.length; k++) p.push(M[k].ms - M[k - 1].ms); const m = p.slice().sort((a, b) => a - b)[p.length >> 1] || 0, lim = Math.max(1500000, 5 * m); for (const x of M) { if (!g || x.ms - g[g.length - 1].ms > lim) G.push(g = []); g.push(x); } return G; }
+  /* la prima orbita: metodo usato, posizione e velocità, e gli altri candidati */
+  function prima(M, parte) {
+    let G = parte || gruppi(M).slice().sort((a, b) => b.length - a.length || a[0].ms - b[0].ms)[0]; const n = G.length, k = [0, n >> 1, n - 1], tre = k.map(j => G[j]);
+    if (G.every(m => m.d != null)) {
+      if (n >= 3) {
+        const r = tre.map(m => piu(m.P.R, m.u, m.d)), t = tre.map(m => (m.ms - tre[1].ms) / 1000), a1 = ang(r[0], r[1]), a2 = ang(r[1], r[2]), vicini = Math.min(a1, a2) < 3 * D2R, v = vicini ? herrick(r[0], r[1], r[2], t) : gibbs(r[0], r[1], r[2]), l = lambert(r[0], r[2], t[2] - t[0]);
+        return { metodo: vicini ? 'herrick' : 'gibbs', tre, G, r: r[1], v, ms: tre[1].ms, angolo: a1 + a2, altri: (l ? [{ r: r[0], v: l.v1, ms: tre[0].ms }] : []).concat(n > 3 ? dueDistanze(G) : []) };
+      }
+      if (n === 2) { const r = G.map(m => piu(m.P.R, m.u, m.d)), l = lambert(r[0], r[1], (G[1].ms - G[0].ms) / 1000); if (l) return { metodo: 'lambert', tre: G, G, r: r[0], v: l.v1, ms: G[0].ms, altri: [] }; }
+      return null;
+    }
+    if (n < 3) return null;
+    const g = gauss(tre.map(m => m.P.R), tre.map(m => m.u), tre.map(m => (m.ms - tre[1].ms) / 1000)).filter(s => { const o = elem(s.r, s.v); return o.e < 0.9 && o.rp > 6420 && o.a > 0; });
+    // quanto ogni candidato manca le altre misure del passaggio
+    const errore = s => Math.sqrt(G.reduce((q, m) => { const p = lagrange(s.r, s.v, (m.ms - tre[1].ms) / 1000); return q + Math.pow(ang(piu(piu(per(s.r, p.f), s.v, p.g), m.P.R, -1), m.u), 2); }, 0) / n);
+    g.forEach(s => { s.err = errore(s); }); g.sort((a, b) => a.err - b.err);
+    const d = n >= 3 ? dueDistanze(G) : []; if (!g.length && !d.length) return null;
+    const p = g[0] || d[0]; return { metodo: g.length ? 'gauss' : 'distanze', tre, G, r: p.r, v: p.v, ms: g.length ? tre[1].ms : p.ms, radici: g, altri: g.slice(1).map(s => ({ r: s.r, v: s.v, ms: tre[1].ms })).concat(d) };
+  }
+  // resistenza dell'aria (B*) di un satellite mai visto: valore tipico e incertezza secondo la quota più bassa, dai 17 000 satelliti attivi del catalogo
+  const aria = hp => hp < 500 ? [2e-4, 3e-4] : hp < 1000 ? [7e-5, 1.2e-4] : [0, 0];
+  const quotaMin = q => Math.pow(MU72 / Math.pow(q.n / 60, 2), 1 / 3) * (1 - q.e) - RT;
+  /* tutta la catena: prima orbita, minimi quadrati sul primo passaggio, poi un passaggio alla volta. Con misure grossolane la prima orbita può
+     essere quella sbagliata: se le altre misure non ci stanno, si ricomincia dalla candidata successiva */
+  function unaSola(M) {
+    const p = prima(M); if (!p) return { prima: null, F: null }; const G = gruppi(M), i0 = G.findIndex(g => g[0].ms === p.G[0].ms), TETTO = 90; let meglio = null, conti = 0;
+    const prova = (q, m, o) => { conti++; return minimi(q, m, o); };
+    // un'orbita con l'eccentricità incerta di più di un centesimo si cerca prima quasi tonda (0 ± 0,005), poi libera
+    const cerca = (q, m, tondo) => { if (!tondo) { const F = prova(q, m); if (F && F.se < 0.01) return F; const T = prova(q, m, { tondo: 0.005 }); return T && (!F || T.rms < Math.max(1.8, 1.15 * F.rms)) ? T : F; } const T = prova(q, m, { tondo }); if (T && T.rms < 1.8) { const F = prova(T.q, m); if (F && F.se < 0.01 && F.S <= T.S) return F; } return T; };
+    // un passaggio molto lungo può coprire più di mezzo giro: se le candidate non bastano, se ne cercano altre nella sua parte centrale
+    const altre = function* () { yield { r: p.r, v: p.v, ms: p.ms }; yield* p.altri; const n = p.G.length; for (const k of [4, 8]) if (n >= 2 * k) { const q = prima(M, p.G.slice(Math.floor(n / 2 - n / k), Math.ceil(n / 2 + n / k))); if (q) { yield { r: q.r, v: q.v, ms: q.ms }; yield* q.altri; } } };
+    for (const c of altre()) {
+      if (conti > TETTO) break; let q = medi(c.r, c.v, c.ms); if (!q) continue; q.b = aria(quotaMin(q))[0]; const uno = cerca(q, p.G, 0); if (!uno) continue; let F = uno, usate = p.G.slice();
+      for (const { g } of G.map((g, k) => ({ g, k })).filter(x => x.k !== i0).sort((a, b) => Math.abs(a.k - i0) - Math.abs(b.k - i0) || a.k - b.k)) {
+        const insieme = usate.concat(g).sort((a, b) => a.ms - b.ms); let R = cerca(F.q, insieme, F.tondo);
+        // se il periodo è incerto, all'altro passaggio il satellite può essere molto più avanti o più indietro: si riparte da periodi un po' diversi
+        if (!R || R.rms > 1.8) {
+          const sn = Math.min(0.04, F.P ? 3 * Math.sqrt(Math.max(0, F.P[0][0])) / F.q.n : 0.01), passo = 0.15 / (F.q.n * Math.max(1, Math.abs(g[0].ms - F.q.ms) / 60000));
+          giro: for (let k = 1; k * passo <= sn + passo && k < 40; k++) for (const s of [1, -1]) { if (conti > TETTO) break giro; const t = cerca(Object.assign({}, F.q, { n: F.q.n * (1 + s * k * passo) }), insieme, F.tondo); if (t && (!R || t.S < R.S)) R = t; if (R && R.rms < 1.8) break giro; }
+        }
+        if (!R) break; F = R; usate = insieme;
+      }
+      const X = { uno, F, usate }; if (!meglio || usate.length > meglio.usate.length || (usate.length === meglio.usate.length && F.S < meglio.F.S)) meglio = X; if (usate.length === M.length && F.rms < 1.8) break;
+    }
+    if (!meglio) return { prima: p, F: null, G }; let { uno, F, usate } = meglio; const arco = usate[usate.length - 1].ms - usate[0].ms, hp = quotaMin(F.q), [b0, sb] = aria(hp);
+    if (sb && arco > GIORNO / 2 && !F.tondo) { const R = minimi(Object.assign({}, F.q, { b: b0 }), usate, { stimaB: true, b0, sb }); if (R) F = R; }
+    // se le misure non tornano con un'aria normale, forse il satellite frena molto di più o sta accendendo i motori: B* libero
+    if (sb && F.rms > 1.5 && arco > 3e6) { const R = minimi(Object.assign({}, F.q, { b: b0 }), usate, { stimaB: true, b0, sb: 0.02 }); if (R && R.rms < 0.7 * F.rms) F = R; }
+    return { prima: p, uno, F, G, usate, arco, hp, sb };
+  }
+  /* con misure vere qualcosa può non tornare: una riga copiata male, o i motori accesi fra un passaggio e l'altro. Si prova a lasciare fuori una misura
+     sola, o i passaggi all'inizio o alla fine; `fuori` elenca le misure rimaste senza un posto */
+  function trova(M) {
+    const R = unaSola(M), n = M.length, va = (x, k) => x.F && x.F.rms < 1.8 && x.usate.length === k; if (va(R, n)) return Object.assign(R, { fuori: [] });
+    const t0 = Date.now(), tardi = () => Date.now() - t0 > 1500, nc = M[0].d != null ? 3 : 2, G = gruppi(M), senza = m => Object.assign(m, { G, fuori: M.filter(x => !m.usate.includes(x)) });
+    // un passaggio che da solo non torna ha dentro la misura sbagliata; se tornano tutti, è fra uno e l'altro che è successo qualcosa
+    const storti = G.filter(g => g.length < 3 || !va(unaSola(g), g.length)), y = M.map((m, k) => R.F && R.usate.length === n ? Math.hypot(...R.F.y.slice(k * nc, k * nc + nc)) : 0), sospetta = m => storti.some(g => g.includes(m)) ? 1 : 0;
+    const una = () => { if (nc * (n - 1) < 10) return null; for (const k of M.map((m, k) => k).sort((a, b) => sospetta(M[b]) - sospetta(M[a]) || y[b] - y[a])) { if (tardi()) break; const X = unaSola(M.filter((m, j) => j !== k)); if (va(X, n - 1)) return senza(X); } return null; };
+    const alcuni = () => { for (let k = 1; k < G.length; k++) for (const g of [G.slice(0, G.length - k), G.slice(k)]) { if (tardi()) break; const m = g.flat(); if (m.length < 3) continue; const X = unaSola(m); if (va(X, m.length)) return senza(X); } return null; };
+    const X = storti.length || G.length < 2 ? una() || alcuni() : alcuni() || una(); if (X) return X;
+    return R.F ? senza(R) : Object.assign(R, { fuori: [] });
+  }
+
+  /* ----- quando si vede: i tratti in cui il satellite r sta sopra minEl gradi dal posto S; va(ms, s, P) può chiedere altro (buio, satellite al Sole) ----- */
+  function passaggi(r, S, da, a, quanti, minEl, va) {
+    const passo = Math.max(20, Math.min(240, TAU / r.no * 60 / 270)) * 1000, su = x => { const s = sgp4(r, x); if (!s) return false; const P = posto(S, x), d = piu(s.r, P.R, -1); return dot(d, P.u) / mod(d) >= Math.sin(minEl * D2R) && (!va || va(x, s, P)); };
+    const bordo = (x, y) => { while (Math.abs(y - x) > 200) { const m = (x + y) / 2; if (su(m)) y = m; else x = m; } return y; }, out = [];     // su(x) falso, su(y) vero
+    let inizio = null, prima = da; if (su(da)) inizio = da;
+    for (let x = da + passo; x <= a && out.length < quanti; x += passo) { const v = su(x); if (v && inizio === null) inizio = bordo(prima, x); else if (!v && inizio !== null) { out.push([inizio, bordo(x, prima)]); inizio = null; } prima = x; }
+    if (inizio !== null && out.length < quanti) out.push([inizio, prima]); return out;
+  }
+  // il Sole negli assi della data (Astronomical Almanac, formula breve, 0,01°): basta per sapere se è buio e se il satellite è illuminato
+  function sole(ms) { const n = ms / GIORNO - 10957.5, g = (357.528 + 0.9856003 * n) * D2R, l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * D2R, e = (23.439 - 4e-7 * n) * D2R; return [Math.cos(l), Math.cos(e) * Math.sin(l), Math.sin(e) * Math.sin(l)]; }
+  const alSole = (r, S) => { const k = dot(r, S); return k > 0 || mod(piu(r, S, -k)) > RT; };        // ombra a cilindro
+  const notte = (P, S) => dot(P.u, S) < -0.10453;                                                     // Sole 6° sotto l'orizzonte
+
+  // le due righe di un TLE, con le somme di controllo
+  function tle(q, nome) {
+    const g = new Date(q.ms), a0 = Date.UTC(g.getUTCFullYear(), 0, 1), gi = ((q.ms - a0) / GIORNO + 1).toFixed(8).padStart(12, '0'), somma = s => { let c = 0; for (const x of s) c += x === '-' ? 1 : x >= '0' && x <= '9' ? +x : 0; return s + c % 10; };
+    const esp = x => { if (!x) return ' 00000+0'; const s = x < 0 ? '-' : ' ', a = Math.abs(x); let e = Math.floor(Math.log10(a)) + 1, m = Math.round(a / Math.pow(10, e) * 1e5); if (m >= 1e5) { m /= 10; e++; } return s + String(Math.round(m)).padStart(5, '0') + (e < 0 ? '-' : '+') + Math.abs(e); };
+    const f = (x, n, d) => x.toFixed(d).padStart(n, ' '), G = x => { const y = giro(x) / D2R; return f(y > 359.99995 ? 0 : y, 8, 4); };
+    return [nome || '', somma('1 99999U 00000A   ' + String(g.getUTCFullYear() % 100).padStart(2, '0') + gi + '  .00000000  00000+0 ' + esp(q.b) + ' 0  999'), somma('2 99999 ' + f(q.i / D2R, 8, 4) + ' ' + G(q.O) + ' ' + q.e.toFixed(7).slice(2) + ' ' + G(q.w) + ' ' + G(q.M) + ' ' + f(q.n * 1440 / TAU, 11, 8) + '    0')];
+  }
+  const caso = s => { let a = s >>> 0; const u = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(TAU * u()); };      // errori gaussiani, sempre gli stessi per lo stesso seme
+
+  return { TAU, D2R, GIORNO, LUCE, MU, MU72, RT, dot, cross, mod, per, piu, uni, giro, mezzo, ang, eopSet, eop, gmst, posto, verso, azel, elem, stato, lagrange, kepler, lambert, gauss, gibbs, herrick, rec, sgp4, daTle, equi, nor, medi, vede, scarti, minimi, risolvi, inversa, incerto, ellisse, scarto, dueDistanze, gruppi, prima, aria, trova, passaggi, sole, alSole, notte, tle, caso };
+})();
+
+/* ---------- Cerere, 1801: le misure vere di Piazzi e il metodo di Gauss, attorno al Sole (unità astronomiche, giorni, equatore J2000) ---------- */
+const CER = (() => {
+  const { D2R, GIORNO, dot, cross, mod, per, piu, uni, ang } = OSS, MUS = 2.9591220828559115e-4, CAU = 173.1446326846693;      // k² e velocità della luce in UA al giorno
+  // Monatliche Correspondenz, settembre 1801: giorno del 1801 (mese, giorno), tempo medio di Palermo (il giorno astronomico comincia a mezzogiorno), ascensione retta in gradi, declinazione. «:» = misura che Piazzi dava per incerta
+  const TAB = [[1, 1, '8 43 17.8', '51 47 48.8', '15 37 45.5'], [1, 2, '8 39 4.6', '51 43 27.8', '15 41 5.5'], [1, 3, '8 34 53.3', '51 39 36.0', '15 44 31.6'], [1, 4, '8 30 42.1', '51 35 47.3', '15 47 57.6'], [1, 10, '8 6 15.8', '51 23 1.5', '16 10 32.0'], [1, 13, '7 54 26.2', '51 22 34.5', '16 22 49.5'], [1, 14, '7 50 31.7', '51 22 55.8', '16 27 5.7'], [1, 19, '7 31 28.5', '51 32 2.3', '16 49 16.1'], [1, 21, '7 24 2.7', '51 38 34.1', '16 58 35.9'], [1, 22, '7 20 21.7', '51 42 21.3', '17 3 18.5'], [1, 23, '7 16 43.5', '51 46 43.5', '17 8 5.5'], [1, 28, '6 58 51.3', '52 13 38.3', '17 32 54.1'], [1, 30, '6 51 52.9', '52 27 2.1', '17 43 11.0'], [1, 31, '6 48 26.4', '52 34 18.8', '17 48 21.5'], [2, 1, '6 44 59.9', '52 41 48.0', '17 53 36.3'], [2, 2, '6 41 35.8', '52 49 45.9', '17 58 57.5'], [2, 5, '6 31 31.5', '53 15 40.5', '18 15 1.0'], [2, 8, '6 21 39.2', '53 44 37.5', '18 31 23.2'], [2, 11, '6 11 58.2', '54 16 38.1', '18 47 58.8']];
+  const sex = s => { const [a, b, c] = s.split(' ').map(Number); return a + b / 60 + c / 3600; }, LON = 13.3533, OSSERV = new Astronomy.Observer(38.1117, LON, 72);
+  const ruota = (M, v, t) => { const w = Astronomy.RotateVector(M, new Astronomy.Vector(v[0], v[1], v[2], t)); return [w.x, w.y, w.z]; };
+  // ogni misura: dove stava Piazzi rispetto al Sole e in che direzione vedeva Cerere, tolte l'aberrazione della luce, la nutazione e la precessione
+  const MIS = TAB.map(([m, g, ora, ar, de]) => {
+    const ms = Date.UTC(1801, m - 1, g, 12) + (sex(ora) - LON / 15) * 3600000, t = Astronomy.MakeTime(new Date(ms)), a = sex(ar) * D2R, d = sex(de) * D2R;
+    const E = Astronomy.HelioVector(Astronomy.Body.Earth, t), O = Astronomy.ObserverVector(t, OSSERV, false), V = Astronomy.BaryState(Astronomy.Body.Earth, t);
+    const app = ruota(Astronomy.Rotation_EQD_EQJ(t), [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], t), L = uni(piu(app, [V.vx, V.vy, V.vz], -1 / CAU));
+    return { ms, t: ms / GIORNO, R: [E.x + O.x, E.y + O.y, E.z + O.z], L, m, g };
+  });
+  // tre misure: Gauss, con la luce che parte da Cerere un quarto d'ora prima
+  function gauss(i, j, k) {
+    const M = [i, j, k].map(n => MIS[n]); let s = null, T = M.map(m => m.t);
+    for (let n = 0; n < 6; n++) { const c = OSS.gauss(M.map(m => m.R), M.map(m => m.L), T.map(x => x - T[1]), MUS).filter(x => x.d.every(q => q > 0.01) && OSS.elem(x.r, x.v, MUS).a > 0); if (!c.length) return null; s = c.reduce((a, b) => OSS.elem(b.r, b.v, MUS).e < OSS.elem(a.r, a.v, MUS).e ? b : a); T = M.map((m, q) => m.t - s.d[q] / CAU); }
+    return { r: s.r, v: s.v, t: T[1], d: s.d };
+  }
+  // dove si vede dalla Terra al giorno t chi sta sull'orbita o (con il ritardo della luce): vettore
+  function vista(o, t, R) { let x = piu(OSS.kepler(o.r, o.v, t - o.t, MUS).r, R, -1); for (let k = 0; k < 2; k++) x = piu(OSS.kepler(o.r, o.v, t - mod(x) / CAU - o.t, MUS).r, R, -1); return x; }
+  function scarti(o, quali) { const y = []; for (const n of quali) { const m = MIS[n], x = vista(o, m.t, m.R), a = uni(cross([0, 0, 1], m.L)), b = cross(m.L, a), k = 1 / dot(x, m.L); y.push(-dot(x, a) * k, -dot(x, b) * k); } return y; }       // radianti: a est e a nord del punto misurato, misura meno calcolo
+  function minimi(o, quali) {
+    let q = Object.assign({}, o), y = scarti(q, quali), S = y.reduce((s, v) => s + v * v, 0), lam = 1e-6, H = null; const pas = [1e-6, 1e-6, 1e-6, 1e-8, 1e-8, 1e-8], mossa = (p, d) => ({ t: p.t, r: [p.r[0] + d[0], p.r[1] + d[1], p.r[2] + d[2]], v: [p.v[0] + d[3], p.v[1] + d[4], p.v[2] + d[5]] });
+    for (let g = 0; g < 40; g++) {
+      const J = pas.map((h, j) => { const d = [0, 0, 0, 0, 0, 0]; d[j] = h; const a = scarti(mossa(q, d), quali); d[j] = -h; const b = scarti(mossa(q, d), quali); return a.map((v, k) => (v - b[k]) / (2 * h)); });
+      H = J.map(a => J.map(b => a.reduce((s, v, k) => s + v * b[k], 0))); const G = J.map(a => -a.reduce((s, v, k) => s + v * y[k], 0)); let fatto = false, fine = false;
+      for (let t = 0; t < 12; t++) { const d = OSS.risolvi(H.map((r, i) => r.map((v, j) => i === j ? v * (1 + lam) : v)), G); if (!d) { lam *= 10; continue; } const p = mossa(q, d), z = scarti(p, quali), s = z.reduce((a, v) => a + v * v, 0); if (s <= S) { fine = S - s < 1e-9 * S; q = p; y = z; S = s; lam = Math.max(1e-14, lam / 10); fatto = true; break; } lam *= 10; }
+      if (!fatto || fine) break;
+    }
+    const s2 = S / Math.max(1, y.length - 6); return Object.assign(q, { y, rms: Math.sqrt(S / y.length), P: OSS.inversa(H), s2 });
+  }
+  const elementi = o => { const e = 23.43929111 * D2R, g = ([x, y, z]) => [x, y * Math.cos(e) + z * Math.sin(e), z * Math.cos(e) - y * Math.sin(e)]; return OSS.elem(g(o.r), g(o.v), MUS); };          // sull'eclittica J2000
+  return { MUS, CAU, TAB, MIS, gauss, vista, scarti, minimi, elementi, ruota };
+})();
+
+K.init('osservazioni');
+const { $, t, fmt, esc, en, num } = K, A = Astronomy, TAU = 2 * Math.PI, D2R = Math.PI / 180, R2D = 180 / Math.PI, AS = D2R / 3600, MINUTO = 60000, ORA = 3600000, GIORNO = 86400000, LOC = en ? 'en-GB' : 'it-IT', NB = '\u00a0';
+
+/* ---------- luogo ----------
+   Lo stesso della scheda Passaggi del Cielo e di «Stasera» (localStorage «atlante-osservatore»), con il suo fuso orario */
+const CASA = 'atlante-osservatore', LU = { lat: 41.9, lon: 12.5, h: 50, place: 'Roma, IT', tz: 'Europe/Rome' };
+const fusoOk = z => { try { return !!z && !!new Intl.DateTimeFormat(LOC, { timeZone: z }); } catch (e) { return false; } };
+const salvato = () => { try { const o = JSON.parse(localStorage.getItem(CASA) || 'null'); return o && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180 ? o : null; } catch (e) { return null; } };
+function salvaLuogo() { try { localStorage.setItem(CASA, JSON.stringify(Object.assign({ minEl: 10, days: 3, vis: true }, salvato() || {}, { lat: LU.lat, lon: LU.lon, h: LU.h, place: LU.place, tz: LU.tz }))); } catch (e) {} }
+const liscio = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); let cittaP = null;
+function citta() {          // elenco GeoNames (data/citta.txt), solo quando serve: la prima riga ha i fusi, poi un luogo per riga
+  if (!cittaP) {
+    cittaP = fetch('data/citta.txt').then(r => { if (!r.ok) throw 0; return r.text(); }).then(tx => { const righe = tx.split('\n'), fusi = righe[0].startsWith('#fusi|') ? righe.shift().slice(6).split('|') : [];
+      return righe.filter(Boolean).map(l => { const f = l.split(';'); return { n: f[0], cc: f[1], lat: +f[2], lon: +f[3], alt: f[4] || '', z: fusi[parseInt(f[5], 36)] || '', k: [f[0], f[4] || ''].filter(Boolean).map(liscio) }; }); });
+    cittaP.catch(() => { cittaP = null; });
+  }
+  return cittaP;
+}
+function vicina(L, lat, lon) { let m = null, d0 = 1e9; const c = Math.cos(lat * D2R); for (const x of L) { const a = x.lat - lat; let b = Math.abs(x.lon - lon); if (b > 180) b = 360 - b; const d = a * a + b * b * c * c; if (d < d0) { d0 = d; m = x; } } return { c: m, km: Math.sqrt(d0) * 111.2 }; }
+const nomeDi = c => (c.alt && !en ? c.alt : c.n) + ', ' + c.cc, coord = (a, b) => fmt(Math.abs(a), 2) + '° ' + (a < 0 ? 'S' : 'N') + ', ' + fmt(Math.abs(b), 2) + '° ' + (b < 0 ? (en ? 'W' : 'O') : 'E'), luogoTesto = () => LU.place ? LU.place.replace(/, [A-Z]{2}$/, '') : coord(LU.lat, LU.lon);
+const mettiLuogo = o => { Object.assign(LU, o); delete LU._x; if (!fusoOk(LU.tz)) LU.tz = ''; $('q').value = LU.place || coord(LU.lat, LU.lon); };       // _x: il conto della posizione, da rifare
+function vaiA(o) { mettiLuogo(o); const poi = () => { salvaLuogo(); nuovoLuogo(); }; if (LU.tz) return poi(); return citta().then(L => { const v = vicina(L, LU.lat, LU.lon); LU.tz = fusoOk(v.c.z) ? v.c.z : ''; }, () => {}).then(poi); }
+
+/* ---------- date nel fuso del luogo ---------- */
+const ff = {}, F = (k, o) => { const z = LU.tz || '', q = k + '|' + z; return ff[q] || (ff[q] = new Intl.DateTimeFormat(LOC, Object.assign({}, o, z ? { timeZone: z } : {}))); };
+const hm = x => F('hm', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(x), hms = x => F('hms', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(x), giornoMese = x => F('gm', { weekday: 'short', day: 'numeric', month: 'long' }).format(x);
+const muro = x => { const p = {}; for (const q of F('pz', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(x)) p[q.type] = q.value; return p; };
+const inUtc = (Y, M, D, h, m, s) => { const w = Date.UTC(Y, M - 1, D, h, m); let x = w; for (let k = 0; k < 3; k++) { const p = muro(x); x = w - (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute) - Math.floor(x / MINUTO) * MINUTO); } return x + s * 1000; };        // un'ora letta sull'orologio del posto
+const iso = x => new Date(x).toISOString(), utc = x => iso(x).slice(0, 10) + ' ' + iso(x).slice(11, 23).replace(/\.?0+$/, m => m[0] === '.' ? '' : m.replace(/0+$/, ''));
+const durata = s => { s = Math.abs(s); if (s < 90) return fmt(s, s < 10 ? 1 : 0) + NB + 's'; if (s < 5400) { const m = Math.floor(s / 60), r = Math.round(s % 60); return m + NB + 'min' + (r && s < 1200 ? ' ' + r + NB + 's' : ''); } const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h + NB + 'h' + (m ? ' ' + m + NB + 'min' : ''); };
+const VERSI = en ? ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'] : ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ovest', 'ovest', 'nord-ovest'], versoDi = az => VERSI[Math.round(((az % 360) + 360) % 360 / 45) % 8];
+// un numero con la sua incertezza, con le cifre che meritano: 412,31 ± 0,08
+const cifre = s => s > 0 && Number.isFinite(s) ? Math.max(0, Math.min(6, -Math.floor(Math.log10(s)) + (s / Math.pow(10, Math.floor(Math.log10(s))) < 2 ? 1 : 0))) : 3, piu = (v, s) => fmt(v, cifre(s)) + '<small>±' + NB + fmt(s, cifre(s)) + '</small>';
+const lungo = km => km < 1 ? fmt(km * 1000, km < 0.01 ? 1 : 0) + NB + 'm' : fmt(km, km < 10 ? 1 : 0) + NB + 'km';
+
+/* ---------- satelliti: prima l'elenco corto dei luminosi, poi il catalogo intero ---------- */
+const json = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const luminosi = json('data/luminosi.json').catch(() => ({ sat: [], treni: [] })), rotazione = json('data/eop.json').then(OSS.eopSet, () => {});      // senza la rotazione misurata resta quella media: 20 metri di differenza
+async function daNumero(n) {
+  const l = (await luminosi).sat.find(x => x[0] === n); if (l) return { id: n, nome: en && l[2] ? l[2] : l[1], q: OSS.daTle(l[6], l[7]) };
+  const s = (await K.catalog()).find(x => x.norad === n); return s ? { id: n, nome: s.name, q: OSS.daTle(s.l1, s.l2) } : null;
+}
+let scelto = null;           // quello preso dalla ricerca
+async function satellite1(tipo, quando) {
+  if (tipo === 'iss') return daNumero(25544);
+  if (tipo === 'alt') return scelto;
+  const P = OSS.posto(LU, quando), C = await K.catalog(); let m = null;
+  for (const s of C) {
+    if (tipo === 'gal' ? !/^GSAT0\d/.test(s.name) : !(Math.abs(+s.l2.slice(52, 63) - 1.00274) < 0.001 && +s.l2.slice(8, 16) < 0.15 && +s.l2.slice(26, 33) < 6000)) continue;
+    const q = OSS.daTle(s.l1, s.l2), p = OSS.sgp4(OSS.rec(q), quando); if (!p) continue; const h = OSS.azel(P, OSS.piu(p.r, P.R, -1))[1]; if (!m || h > m.h) m = { h, id: s.norad, nome: s.name, q };
+  }
+  return m;
+}
+
+/* ---------- strumenti ---------- */
+const STRU = {
+  radar: { s: 0.03 * D2R, sd: 0.03, min: 10, n: ['Misura direzione e distanza, di giorno e di notte. Errori: 0,03° e 30 m.', 'It measures direction and distance, day and night. Errors: 0.03° and 30 m.'] },
+  tel: { s: 5 * AS, min: 20, buio: true, ott: true, n: ['Fotografa il satellite fra le stelle. Errore: 5″, cioè 12 m a 500 km. Non misura la distanza, e vede solo di notte satelliti illuminati dal Sole.', 'It photographs the satellite among the stars. Error: 5″, that is 12 m at 500 km. It does not measure the distance, and only sees sunlit satellites at night.'] },
+  occhio: { s: D2R, min: 15, buio: true, ott: true, n: ['Confrontando con le stelle si arriva a circa 1°: due volte la Luna piena.', 'By comparison with the stars you get to about 1°: twice the full Moon.'] },
+};
+function strumento() {
+  const k = $('st').value; if (k !== 'mio') return Object.assign({ k }, STRU[k]);
+  const s = num('sg'), d = num('sk'); if (!(s > 0 && s <= 10)) { K.bad('sg'); return null; } if (d != null && !(d > 0 && d <= 1e6)) { K.bad('sk'); return null; } return { k, s: s * D2R, sd: d ? d / 1000 : 0, min: 10, ott: true, n: null };
+}
+
+/* ---------- misure simulate ----------
+   Quando il satellite si vede dal posto (per telescopio e occhio: cielo scuro e satellite al Sole), le direzioni vere più gli errori a caso dello strumento */
+function finestre(r, I, da, np) {
+  const buio = (x, s, P) => { const L = OSS.sole(x); return OSS.notte(P, L) && OSS.alSole(s.r, L); };
+  const cerca = (va, giorni, min) => { const L = OSS.passaggi(r, LU, da, da + giorni * GIORNO, 3 * np + 3, min, va), lunghi = L.filter(([a, b]) => b - a > 150000), out = []; for (const [a, b] of lunghi.length >= np ? lunghi : L) for (let x = a; x < b - 20000 && out.length < np; x += GIORNO) out.push([x, Math.min(b, x + 8 * ORA)]); return out; };
+  let L = I.buio ? cerca(buio, 14, I.min) : [], finto = false; if (I.buio && !L.length) L = cerca(buio, 14, 8); if (!L.length) { L = cerca(null, 7, I.min); if (!L.length) L = cerca(null, 7, 2); finto = !!I.buio && L.length > 0; }
+  return { L, finto };
+}
+function simula(q, I, da, np, nm, seme) {
+  const r = OSS.rec(q), { L, finto } = finestre(r, I, da, np), g = OSS.caso(seme), M = [];
+  for (const [a, b] of L) for (let k = 0; k < nm; k++) {
+    const x = Math.round(a + (b - a) * (nm === 1 ? 0.5 : 0.02 + 0.96 * k / (nm - 1))), P = OSS.posto(LU, x), m = { ms: x, P, s: I.s, ott: I.ott }, w = OSS.vede(r, m); if (!w) continue;
+    const [az, el] = OSS.azel(P, w.x); m.u = OSS.verso(P, az + I.s * g() / Math.max(0.02, Math.cos(el)), el + I.s * g()); if (I.sd) { m.d = w.d + I.sd * g(); m.sd = I.sd; } M.push(m);
+  }
+  return { M, L, finto };
+}
+
+/* ---------- misure scritte a mano ---------- */
+const sess = s => { const neg = /^-/.test(s), p = s.replace(/^[+-]/, '').split(':').map(Number); if (p.length > 3 || !p.every(x => x >= 0) || p[1] >= 60 || p[2] >= 60) return NaN; return (neg ? -1 : 1) * (p[0] + (p[1] || 0) / 60 + (p[2] || 0) / 3600); };
+// una direzione riferita alle stelle (J2000, o della data se J è falso) negli assi di SGP4: le stelle si spostano fino a 20″ per il moto della Terra, il satellite no
+function stelle(ar, de, x, J = true) {
+  const T = A.MakeTime(new Date(x)); let u = [Math.cos(de) * Math.cos(ar), Math.cos(de) * Math.sin(ar), Math.sin(de)];
+  if (J) { const V = A.BaryState(A.Body.Earth, T), w = A.RotateVector(A.Rotation_EQJ_EQD(T), new A.Vector(...OSS.uni(OSS.piu(u, [V.vx, V.vy, V.vz], 1 / A.C_AUDAY)), T)); u = [w.x, w.y, w.z]; }
+  const e = -A.e_tilt(T).ee * 15 * AS, c = Math.cos(e), s = Math.sin(e); return [c * u[0] - s * u[1], s * u[0] + c * u[1], u[2]];      // dall'equinozio vero a quello medio della data
+}
+// formato IOD (sette modi di scrivere gli angoli): numero, stazione, istante, errore dell'ora, angoli e loro errore
+function rigaIod(l) {
+  const m = l.match(/^\s*\d{5}\s+\d{2}\s?\d{3}\s?[A-Z]{0,3}\s+(\d{4})\s+[A-Z]?\s*(\d{12,17})\s+(\d)(\d)\s+([1-7])(\d?)\s+(\d{6,7})\s*([+-])\s*(\d{4,6})(?:\s+(\d)(\d))?/); if (!m) return null;
+  const d = m[2].padEnd(17, '0'), x = Date.UTC(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6, 8), +d.slice(8, 10), +d.slice(10, 12), +d.slice(12, 14), +d.slice(14, 17)), f = +m[5], esp = (a, b) => a * Math.pow(10, b - 8), a = m[7].padEnd(7, '0'), b = m[9].padEnd(6, '0'), n = (s, i, j) => +s.slice(i, j);
+  const oh = f === 1 || f === 7 ? n(a, 0, 2) + n(a, 2, 4) / 60 + n(a, 4, 7) / 36000 : f === 2 || f === 3 ? n(a, 0, 2) + n(a, 2, 7) / 1000 / 60 : f === 4 ? n(a, 0, 3) + n(a, 3, 5) / 60 + n(a, 5, 7) / 3600 : f === 5 ? n(a, 0, 3) + n(a, 3, 7) / 100 / 60 : n(a, 0, 7) / 1e4;
+  const v = (m[8] === '-' ? -1 : 1) * (f === 1 || f === 4 ? n(b, 0, 2) + n(b, 2, 4) / 60 + n(b, 4, 6) / 3600 : f === 2 || f === 5 ? n(b, 0, 2) + n(b, 2, 6) / 100 / 60 : n(b, 0, 6) / 1e4), oriz = f >= 4 && f <= 6, un = f === 1 || f === 4 || f === 7 ? AS : f === 2 || f === 5 ? D2R / 60 : D2R;
+  if (!oriz && m[6] && !'05'.includes(m[6])) return { errore: t('l\'equinozio dev\'essere quello della data o J2000', 'the equinox must be of date or J2000') };
+  return { x, oriz, a: oriz ? oh : oh * 15, b: v, J: m[6] !== '0', st: esp(+m[3], +m[4]), s: m[10] ? esp(+m[10], +m[11]) * un : 0 };
+}
+function leggi(I) {           // il testo nel riquadro diventa misure; in caso di errore dice la riga
+  const righe = $('mi').value.split(/\n/), oriz = $('di').value === 'ae', loc = $('ou').value === 'loc', se = num('se') || 0, M = []; let giorno = null, prima = -1;
+  if (!(se >= 0 && se < 3600)) { K.bad('se'); return { errore: t('L\'errore dell\'ora non è un numero valido.', 'The error of the time is not a valid number.') }; }
+  for (let k = 0; k < righe.length; k++) {
+    let l = righe[k].replace(/−/g, '-').replace(/[°″"]/g, ' ').trim(); if (!l || /^[#a-zA-Zàèéìòù]/.test(l)) continue; const no = s => ({ errore: t('Riga ', 'Line ') + (k + 1) + ': ' + s }), d = rigaIod(l);
+    if (d) { if (d.errore) return no(d.errore); const P = OSS.posto(LU, d.x); M.push({ ms: d.x, P, u: d.oriz ? OSS.verso(P, d.a * D2R, d.b * D2R) : stelle(d.a * D2R, d.b * D2R, d.x, d.J), s: d.s || I.s, st: Math.max(se, d.st), ott: true }); continue; }
+    if (!/[;\t]/.test(l) && !/\d\s+[-+\d]/.test(l.replace(/^(\d{4}-\d\d-\d\d|\d\d?[/.]\d\d?[/.]\d{4})\s+/, ''))) l = l.replace(/,/g, ' ');     // separate da virgole, con il punto per i decimali
+    const p = l.replace(/T(?=\d\d:)/, ' ').replace(/Z\b/, '').split(/[;\t ]+/).filter(Boolean).map(s => s.replace(',', '.')); let g = null, m;
+    if ((m = p[0].match(/^(\d{4})-(\d\d?)-(\d\d?)$/))) g = [+m[1], +m[2], +m[3]]; else if ((m = p[0].match(/^(\d\d?)[/.](\d\d?)[/.](\d{4})$/))) g = [+m[3], +m[2], +m[1]]; if (g) { p.shift(); giorno = g; prima = -1; } if (!giorno) return no(t('manca la data', 'the date is missing'));
+    m = (p.shift() || '').match(/^(\d\d?):(\d\d)(?::(\d\d(?:\.\d+)?))?$/); if (!m || +m[1] > 23 || +m[2] > 59 || +(m[3] || 0) >= 61) return no(t('non capisco l\'ora', 'the time is not clear'));
+    const s = m[1] * 3600 + m[2] * 60 + +(m[3] || 0); if (!g && prima >= 0 && s < prima - 43200) { const z = new Date(Date.UTC(giorno[0], giorno[1] - 1, giorno[2] + 1)); giorno = [z.getUTCFullYear(), z.getUTCMonth() + 1, z.getUTCDate()]; } prima = s;        // passata la mezzanotte
+    const x = Math.round(loc ? inUtc(giorno[0], giorno[1], giorno[2], +m[1], +m[2], +(m[3] || 0)) : Date.UTC(giorno[0], giorno[1] - 1, giorno[2], +m[1], +m[2]) + 1000 * (m[3] || 0)); if (p.length < 2) return no(t('servono due angoli', 'two angles are needed'));
+    const a = p[0].includes(':') ? sess(p[0]) * (oriz ? 1 : 15) : +p[0], b = p[1].includes(':') ? sess(p[1]) : +p[1], c = p.length > 2 ? +p[2] : null; if (!Number.isFinite(a) || !(a > -361 && a < 361) || !(b >= -90 && b <= 90)) return no(t('gli angoli non sono validi', 'the angles are not valid')); if (c != null && !(c > 0 && c < 1e6)) return no(t('la distanza non è valida', 'the distance is not valid'));
+    if (!(x > Date.UTC(1957, 9, 4) && x < Date.UTC(2057, 0, 1))) return no(t('la data non è valida', 'the date is not valid'));
+    const P = OSS.posto(LU, x), v = { ms: x, P, u: oriz ? OSS.verso(P, a * D2R, b * D2R) : stelle(a * D2R, b * D2R, x), s: I.s, st: se, ott: I.k !== 'radar' }; if (c != null) { v.d = c; v.sd = I.sd || Math.max(0.01, 1e-4 * c); } M.push(v);
+  }
+  M.sort((a, b) => a.ms - b.ms); if (M.some((m, k) => k && m.ms === M[k - 1].ms)) return { errore: t('Due misure hanno la stessa ora.', 'Two measurements have the same time.') };
+  // un orologio che sbaglia sposta la misura lungo il percorso, non di lato: errori diversi nelle due direzioni
+  for (const G of OSS.gruppi(M)) G.forEach((m, k) => { if (!m.st || G.length < 2) return; const a = G[Math.max(0, k - 1)], b = G[Math.min(G.length - 1, k + 1)], d = OSS.piu(b.u, a.u, -1), l = OSS.piu(d, m.u, -OSS.dot(d, m.u)), w = OSS.ang(a.u, b.u) / ((b.ms - a.ms) / 1000); if (!(OSS.mod(l) > 1e-9)) return; m._a = OSS.uni(l); m._b = OSS.cross(m.u, m._a); m.sl = Math.hypot(m.s, w * m.st); });
+  return { M };
+}
+const scrivi = M => M.map(m => { const [a, h] = OSS.azel(m.P, m.u), n = (x, d) => en ? x.toFixed(d) : x.toFixed(d).replace('.', ','); return utc(m.ms) + '  ' + n(a * R2D, 4).padStart(8) + '  ' + n(h * R2D, 4).padStart(7) + (m.d != null ? '  ' + n(m.d, 3).padStart(9) : ''); }).join('\n');
+
+/* ---------- trova l'orbita ---------- */
+const X = { seme: 1, da: Math.floor(Date.now() / ORA) * ORA, vicino: true, giro: 0, R: null, V: null, M: null };
+const orb = q => { const a = Math.cbrt(OSS.MU / Math.pow(q.n / 60, 2)); return { a, hp: a * (1 - q.e) - K.RE, ha: a * (1 + q.e) - K.RE, T: TAU / q.n * 60 }; };
+const METODI = { gauss: ['Gauss, tre direzioni', 'Gauss, three directions'], gibbs: ['Gibbs, tre posizioni', 'Gibbs, three positions'], herrick: ['Herrick e Gibbs, tre posizioni', 'Herrick and Gibbs, three positions'], lambert: ['Lambert, due posizioni', 'Lambert, two positions'], distanze: ['Distanze per tentativi', 'Trial distances'] };
+function vuotoO(s, tipo) { K.msg('msgO', s, tipo); $('outO').innerHTML = ''; $('tle').hidden = true; $('tab').hidden = true; K.unchart('chO1'); K.unchart('chO2'); $('capO').innerHTML = ''; X.R = null; disegnaO(true); }
+async function runO() {
+  const io = ++X.giro, og = $('og').value, mie = og === 'mie'; K.clear('fo'); $('sat').hidden = og !== 'alt'; $('pMie').hidden = !mie; $('pQu').hidden = mie; $('pSt').hidden = $('st').value !== 'mio'; const I = strumento(); salva();
+  $('stN').textContent = I && I.n ? t(...I.n) : $('st').value === 'mio' ? t('Lascia vuota la distanza se lo strumento misura solo la direzione.', 'Leave the distance empty if the instrument only measures the direction.') : ''; $('ogN').textContent = '';
+  if (!I) return vuotoO(t('L\'errore dello strumento non è un numero valido.', 'The error of the instrument is not a valid number.')); await rotazione; if (io !== X.giro) return;
+  let M, V = null, avviso = '', L = [];
+  if (mie) { const r = leggi(I); if (r.errore) return vuotoO(r.errore); M = r.M; if (M.length < 2 || (M.length < 3 && !M.every(m => m.d != null))) return vuotoO(t('Scrivi le tue misure: almeno tre direzioni, o due se hanno anche la distanza.', 'Write your measurements: at least three directions, or two if they also have the distance.'), 'info'); }
+  else {
+    try { V = await satellite1(og, X.da); } catch (e) { return io === X.giro && vuotoO(t('Non riesco a scaricare il catalogo: controlla la connessione.', 'The catalogue could not be downloaded: check the connection.')); } if (io !== X.giro) return;
+    if (!V) return vuotoO(og === 'alt' ? t('Cerca un satellite per nome o per numero.', 'Search for a satellite by name or number.') : t('Nel catalogo non c\'è.', 'It is not in the catalogue.'), 'info');
+    const S = simula(V.q, I, X.da, +$('np').value, +$('nm').value, X.seme); M = S.M; L = S.L; if (og !== 'alt') $('ogN').textContent = og === 'iss' ? '' : V.nome + t(', numero ', ', number ') + V.id;
+    if (!M.length) return vuotoO(t('Da ' + luogoTesto() + ' non sorge mai: scegli un altro posto o un altro satellite.', 'From ' + luogoTesto() + ' it never rises: choose another place or another satellite.'), 'info');
+    if (S.finto) avviso = t('Nei prossimi 14 giorni da qui non è mai al Sole mentre il tuo cielo è scuro. Il conto va avanti come se si vedesse lo stesso.', 'In the next 14 days from here it is never in sunlight while your sky is dark. The calculation goes on as if it could be seen anyway.');
+    else if (I.k === 'occhio' && orb(V.q).hp > 3000) avviso = t('Così lontano a occhio nudo non si vede. Il conto vale lo stesso.', 'That far away it is not visible to the naked eye. The calculation is still valid.');
+    else if (S.L.length < +$('np').value) avviso = t('Nei prossimi giorni si vede bene solo ' + (S.L.length === 1 ? 'una volta.' : S.L.length + ' volte.'), 'In the next days it is well visible only ' + (S.L.length === 1 ? 'once.' : S.L.length + ' times.'));
+  }
+  const R = OSS.trova(M); X.M = M; X.V = V; X.L = L; X.I = I; K.msg('msgO', avviso, 'info'); if (!R.F) return vuotoO(R.prima ? t('Con queste misure non trovo un\'orbita che stia sopra la Terra. Controlla gli orari e gli angoli.', 'With these measurements no orbit stays above the Earth. Check the times and the angles.') : t('Le misure stanno quasi su una riga e troppo vicine: da sole non danno un\'orbita.', 'The measurements lie almost on a line and too close together: on their own they do not give an orbit.')); X.R = R; mostraO(); if (mie) somiglia(io);
+}
+function mostraO() {
+  const { R, V, M, I } = X, Fi = R.F, G = R.G, q = Fi.q, o = orb(q), p = R.prima, z = R.usate[R.usate.length - 1].ms, e1 = OSS.elem(p.r, p.v), vero = V && OSS.sgp4(OSS.rec(V.q), p.ms), eV = vero && OSS.elem(vero.r, vero.v), inc = f => OSS.incerto(Fi, f), sHp = inc(x => orb(x).hp), sHa = inc(x => orb(x).ha), sT = inc(x => orb(x).T), sI = inc(x => x.i) * R2D, sO = inc(x => OSS.mezzo(x.O - q.O)) * R2D, sW = inc(x => OSS.mezzo(x.w - q.w)) * R2D, sE = inc(x => x.e), VE = V && Object.assign({}, V.q, ellEpoca(V.q, q.ms)), ov = V && orb(VE);       // VE: l'orbita vera nello stesso istante di quella trovata, perché l'aria la cambia ogni giorno
+  const alt = G.map(g => Math.max(...g.map(m => OSS.azel(m.P, m.u)[1])) * R2D), dir = g => { const a = versoDi(OSS.azel(g[0].P, g[0].u)[0] * R2D), b = versoDi(OSS.azel(g[g.length - 1].P, g[g.length - 1].u)[0] * R2D); return a === b ? t('verso ', 'in the ') + a : t('da ', 'from ') + a + t(' a ', ' to ') + b; };
+  const dopo = d => { const x = z + d * GIORNO, s = OSS.ellisse(Fi, x, R.sb || 0), v = V && OSS.scarto(V.q, q, x), st = OSS.sgp4(OSS.rec(q), x); return { s: s ? OSS.mod(s) : NaN, v: v ? OSS.mod(v) : null, tm: s && st ? s[1] / OSS.mod(st.v) : 0 }; }, d0 = dopo(0), d1 = dopo(1), d7 = dopo(7), ver = d => d.v == null ? '' : t('errore vero ', 'true error ') + lungo(d.v), non = R.usate.length < M.length;
+  const perd = d => !Number.isFinite(d.s) || d.s > 0.7 * o.a, riga = (n, d, cl) => perd(d) ? [n, t('perso', 'lost'), '', t('l\'incertezza è grande come l\'orbita: servono altre misure', 'the uncertainty is as large as the orbit: more measurements are needed'), 'warn'] : [n, '±' + NB + lungo(d.s), '', [d.tm > 0.05 && d.tm > 0.3 * d.s / 8 ? t('cioè ', 'that is ') + durata(d.tm) + t(' di anticipo o di ritardo', ' early or late') : '', ver(d)].filter(Boolean).join('; '), cl];
+  K.rows('outO', [
+    ['#', t('Le misure', 'The measurements')],
+    [G.length === 1 ? t('Un passaggio', 'One pass') : G.length + t(' passaggi', ' passes'), M.length, t('misure', 'measurements'), G.slice(0, 4).map((g, k) => giornoMese(g[0].ms) + t(' alle ', ' at ') + hm(g[0].ms) + ', ' + dir(g) + t(', fino a ', ', up to ') + fmt(alt[k], 0) + '°').join('<br>') + (G.length > 4 ? '<br>…' : '')],
+    ['#', t('La prima orbita, con il minimo', 'The first orbit, with the least')],
+    [t('Metodo', 'Method'), t(...METODI[p.metodo]), '', t('le misure delle ', 'the measurements at ') + p.tre.map(m => hms(m.ms)).join(', ')],
+    e1.e < 1 ? [t('Quota', 'Altitude'), fmt(e1.rp - K.RE, 0) + ' – ' + fmt(e1.ra - K.RE, 0), 'km', eV ? t('quella vera va da ', 'the true one goes from ') + fmt(eV.rp - K.RE, 0) + t(' a ', ' to ') + fmt(eV.ra - K.RE, 0) + ' km' : ''] : [t('Quota', 'Altitude'), t('non si chiude', 'it does not close')],
+    [t('Inclinazione', 'Inclination'), fmt(e1.i * R2D, 2), '°', eV ? t('quella vera ', 'the true one ') + fmt(eV.i * R2D, 2) + '°' : ''],
+    vero && [t('Posizione sbagliata di', 'Position off by'), lungo(OSS.mod(OSS.piu(p.r, vero.r, -1))), '', t('nel mezzo del passaggio', 'in the middle of the pass')],
+    ['#', t('L\'orbita, con tutte le misure', 'The orbit, with all the measurements')],
+    [t('Durata di un giro', 'Time for one lap'), piu(o.T / 60, sT / 60), 'min', ov ? t('quella vera ', 'the true one ') + fmt(ov.T / 60, Math.min(5, cifre(sT / 60) + 1)) + ' min' : '', 'key'],
+    [t('Quota più bassa', 'Lowest altitude'), piu(o.hp, sHp), 'km', ov ? t('quella vera ', 'the true one ') + fmt(ov.hp, cifre(sHp)) + ' km' : ''],
+    [t('Quota più alta', 'Highest altitude'), piu(o.ha, sHa), 'km', ov ? t('quella vera ', 'the true one ') + fmt(ov.ha, cifre(sHa)) + ' km' : ''],
+    [t('Inclinazione', 'Inclination'), piu(q.i * R2D, sI), '°', V ? t('quella vera ', 'the true one ') + fmt(VE.i * R2D, cifre(sI)) + '°' : ''],
+    [t('Eccentricità', 'Eccentricity'), piu(q.e, sE), '', (V ? t('quella vera ', 'the true one ') + fmt(VE.e, Math.min(6, cifre(sE))) : '') + (Fi.tondo ? (V ? '; ' : '') + t('le misure da sole non la dicono: qui si suppone quasi tonda', 'the measurements alone do not tell: here it is assumed almost circular') : '')],
+    q.i > 0.002 && [t('Nodo ascendente', 'Ascending node'), piu(q.O * R2D, sO), '°'],
+    sW < 40 && [t('Argomento del perigeo', 'Argument of perigee'), piu(q.w * R2D, sW), '°'],
+    Fi.np === 7 && [t('Freno dell\'aria, B*', 'Drag of the air, B*'), piu(q.b * 1e4, inc(x => x.b) * 1e4), t('10⁻⁴ per raggio terrestre', '10⁻⁴ per Earth radius'), V ? t('quello vero ', 'the true one ') + fmt(V.q.b * 1e4, cifre(inc(x => x.b) * 1e4)) : ''],
+    [t('Le misure se ne scostano', 'The measurements miss it by'), fmt(Fi.rms, 2), t('volte l\'errore dello strumento', 'times the error of the instrument'), Fi.rms < 1.8 ? t('vicino a 1: l\'orbita le spiega tutte', 'close to 1: the orbit explains them all') : t('troppo: qualcosa non torna', 'too much: something is wrong'), Fi.rms < 1.8 ? '' : 'warn'],
+    ['#', t('Dove sarà', 'Where it will be')],
+    riga(t('Alla fine delle misure', 'At the end of the measurements'), d0), riga(t('Un giorno dopo', 'A day later'), d1, 'key'), riga(t('Una settimana dopo', 'A week later'), d7),
+  ]);
+  if (non) K.msg('msgO', R.fuori.length === 1 ? t('La misura delle ' + hms(R.fuori[0].ms) + ' (UTC ' + utc(R.fuori[0].ms).slice(11, 19) + ') non va d\'accordo con le altre: l\'ho lasciata fuori. Controlla l\'ora e gli angoli di quella riga.', 'The measurement at ' + hms(R.fuori[0].ms) + ' (UTC ' + utc(R.fuori[0].ms).slice(11, 19) + ') does not agree with the others: it is left out. Check the time and the angles of that line.')
+    : t('Non c\'è un\'orbita sola che passi per tutte le misure: qui ce ne sono ' + R.usate.length + ' su ' + M.length + '. Forse in mezzo il satellite ha acceso i motori, o sono due satelliti diversi.', 'No single orbit goes through all the measurements: here there are ' + R.usate.length + ' out of ' + M.length + '. Maybe the satellite fired its engines in between, or they are two different satellites.'));
+  else if (!(Fi.rms < 1.8)) K.msg('msgO', t('Le misure non stanno su nessuna orbita: controlla gli orari, gli angoli e il posto.', 'The measurements do not lie on any orbit: check the times, the angles and the place.'));
+  const T3 = OSS.tle(Object.assign({}, q, ellEpoca(q, z)), t('Orbita trovata', 'Orbit found')); X.tle = T3; $('tleT').textContent = T3.join('\n'); $('tle').hidden = false;
+  // scarti di ogni misura, in volte l'errore dello strumento
+  const nc = (M[0].s ? 2 : 0) + (M[0].d != null ? 1 : 0), U = R.usate, x0 = U[0].ms, xs = U.map((m, k) => k + 1), Y = [0, 1, 2].slice(0, nc).map(c => U.map((m, k) => Fi.y[k * nc + c])), COL = [K.C.cy, K.C.vi, K.C.ic], NO = [t('di lato', 'sideways'), t('in altezza', 'in height'), t('in distanza', 'in distance')];
+  K.chart('chO1', { title: t('Quanto manca ogni misura', 'How much each measurement misses'), x: xs, series: Y.map((y, c) => ({ name: NO[c], y, color: COL[c], dots: true })), xLabel: t('misura', 'measurement'), xName: t('misura', 'measurement'), xFmt: v => Number.isInteger(v) ? fmt(v, 0) : '', yFmt: v => fmt(v, 1), yLabel: t('in volte l\'errore dello strumento', 'in times the error of the instrument'), bands: [], yMin: -Math.max(3.2, ...Y.flat().map(Math.abs)), yMax: Math.max(3.2, ...Y.flat().map(Math.abs)), h: 200 });
+  const N = 56, gx = [], gs = [], gv = []; for (let k = 0; k <= N; k++) { const g = 7 * k / N, d = dopo(g); gx.push(g); gs.push(Math.log10(Math.max(1e-4, d.s))); gv.push(d.v == null ? null : Math.log10(Math.max(1e-4, d.v))); } const tu = gs.concat(gv.filter(v => v != null)).filter(Number.isFinite), lo = Math.floor(Math.min(...tu) + 0.02), hi = Math.max(lo + 2, Math.ceil(Math.max(...tu) - 0.02));
+  K.chart('chO2', { title: t('Come cresce l\'errore', 'How the error grows'), x: gx, series: [{ name: t('previsto', 'expected'), y: gs, color: K.C.cy }].concat(V ? [{ name: t('vero', 'true'), y: gv, color: K.C.vi, dash: true }] : []), xLabel: t('giorni dalla fine delle misure', 'days after the measurements'), xName: t('dopo', 'after'), xFmt: v => fmt(v, v % 1 ? 1 : 0) + (v % 1 ? ' ' + t('giorni', 'days') : ''), yFmt: v => gs.includes(v) || gv.includes(v) ? lungo(Math.pow(10, v)) : Math.abs(v - Math.round(v)) > 1e-9 ? '' : v < 0 ? fmt(Math.pow(10, v + 3), v < -3 ? 1 : 0) + NB + 'm' : fmt(Math.pow(10, v), 0) + NB + 'km', yMin: lo, yMax: hi, h: 220 });
+  $('tab').hidden = false; $('tabT').innerHTML = '<table class="tbl"><thead><tr><th>UTC</th><th>' + t('Azimut', 'Azimuth') + '</th><th>' + t('Altezza', 'Height') + '</th>' + (M[0].d != null ? '<th>' + t('Distanza', 'Distance') + '</th>' : '') + '</tr></thead><tbody>' + M.map(m => { const [a, h] = OSS.azel(m.P, m.u); return '<tr><td class="num">' + utc(m.ms) + '</td><td class="num">' + fmt(a * R2D, 4) + '°</td><td class="num">' + fmt(h * R2D, 4) + '°</td>' + (m.d != null ? '<td class="num">' + fmt(m.d, 3) + ' km</td>' : '') + '</tr>'; }).join('') + '</tbody></table>';
+  X.vicinoOk = o.ha < 6000; disegnaO(true);
+}
+// gli stessi elementi portati all'istante z (l'ultima misura): il moto medio di SGP4 resta quello, cambiano gli angoli
+function ellEpoca(q, z) { const s = OSS.sgp4(OSS.rec(q), z), m = s && OSS.medi(s.r, s.v, z, q.b); return m || {}; }
+// quale satellite del catalogo sta su un'orbita così (solo per le misure scritte a mano)
+async function somiglia(io) {
+  let C; try { C = await K.catalog(); } catch (e) { return; } const M = X.M, z = M[M.length >> 1].ms, mio = OSS.sgp4(OSS.rec(X.R.F.q), z); if (!mio) return; const h = OSS.uni(OSS.cross(mio.r, mio.v)), L = []; let t0 = performance.now();
+  for (const s of C) { if (Math.abs(+s.l2.slice(8, 16) * D2R - X.R.F.q.i) > 0.05) continue; const r = satellite.twoline2satrec(s.l1, s.l2), p = satellite.sgp4(r, (z / GIORNO + 2440587.5 - r.jdsatepoch - (r.jdsatepochF || 0)) * 1440); if (!p || !p.position || !Number.isFinite(p.position.x)) continue; const a = [p.position.x, p.position.y, p.position.z], v = [p.velocity.x, p.velocity.y, p.velocity.z], d = OSS.mod(OSS.piu(a, mio.r, -1)), pi = OSS.ang(OSS.uni(OSS.cross(a, v)), h); if (pi < 0.03 && d < 1500) L.push({ s, d, pi }); if (performance.now() - t0 > 14) { await new Promise(r => setTimeout(r)); if (io !== X.giro) return; t0 = performance.now(); } }
+  if (io !== X.giro) return; L.sort((a, b) => a.d - b.d); const m = L[0], box = document.createElement('div'); K.rows(box, [['#', t('Chi è', 'Which one it is')], m ? [t('Il più vicino nel catalogo', 'The nearest in the catalogue'), '<a href="' + K.sky() + '#sat-' + m.s.norad + '">' + esc(m.s.name) + '</a>', '', t('nel mezzo delle misure passava a ', 'in the middle of the measurements it was ') + lungo(m.d) + t(' dall\'orbita trovata', ' from the orbit found')] : [t('Nel catalogo pubblico', 'In the public catalogue'), t('nessuno', 'none'), '', t('su questa orbita non c\'è nessun satellite conosciuto con elementi di questi giorni', 'no known satellite with elements of these days is on this orbit')]]); $('outO').append(...box.childNodes);
+}
+
+/* ---------- vista 3D ----------
+   «Da vicino» gli assi girano con la Terra: il posto sta fermo in cima e si vede il ventaglio delle misure di un passaggio. Se no si vede tutta l'orbita,
+   in assi fermi rispetto alle stelle (quelli di SGP4), con la Terra girata com'era a metà del passaggio */
+let S3 = null, etich = [];
+let TONDO = null; const tondo = () => { if (!TONDO) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 64; x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 30, 0, TAU); x.fill(); TONDO = new THREE.CanvasTexture(c); } return TONDO; };
+const V3 = p => K.v3(THREE, p);
+function tubo(P, col, r, chiuso) { if (P.length < 2) return; const c = new THREE.CatmullRomCurve3(P, !!chiuso); S3.g.add(new THREE.Mesh(new THREE.TubeGeometry(c, Math.min(720, P.length * 3), r, 6, !!chiuso), new THREE.MeshBasicMaterial({ color: col }))); }
+function linea(P, col, op) { S3.g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(P), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false }))); }
+function punti(P, col, px) { const m = new THREE.Points(new THREE.BufferGeometry().setFromPoints(P), new THREE.PointsMaterial({ color: col, size: px, sizeAttenuation: false, map: tondo(), transparent: true, depthWrite: false })); m.renderOrder = 2; S3.g.add(m); }
+function nome(p, s, dy) { const e = document.createElement('span'); e.className = 'l3'; e.textContent = s; $('vO').append(e); etich.push({ e, p, dy: dy || 0 }); }
+function avvia3() {
+  if (S3) return S3; if (!K.has3D()) return null;
+  S3 = K.scene3(THREE, 'vO'); S3.scene.add(K.stars(THREE, 900, 900)); S3.camera.near = 0.002; S3.camera.far = 6000; S3.T = K.earth(THREE, 1); S3.T.clouds.visible = false; S3.scene.add(S3.T.group); const v = new THREE.Vector3(), a = new THREE.Vector3();
+  S3.onFrame(() => {
+    const w = $('vO').clientWidth, h = $('vO').clientHeight, C = S3.camera.position; S3.camera.updateMatrixWorld(); const messi = [];
+    for (const q of etich) { a.copy(q.p).sub(C); const L = a.length(); a.multiplyScalar(1 / L); const b = C.dot(a), D = b * b - C.lengthSq() + 0.996, dietro = D > 0 && -b - Math.sqrt(D) > 0 && -b - Math.sqrt(D) < L - 1e-3; v.copy(q.p).project(S3.camera); const ok = v.z < 1 && !dietro; q.e.style.display = ok ? '' : 'none'; if (!ok) continue;
+      const x0 = (v.x + 1) / 2 * w, y0 = (1 - v.y) / 2 * h - 9 + q.dy, l = q.w || (q.w = q.e.offsetWidth), de = x0 + 10, si = x0 - 10 - l, lati = de + l > w - 4 ? [si, de] : si < 4 ? [de] : [de, si], prove = [0, -20, 20].flatMap(d => lati.map(x => [x, y0 + d])), p = prove.find(([x, y]) => !messi.some(m => x < m[0] + m[2] + 4 && m[0] < x + l + 4 && Math.abs(y - m[1]) < 18)); q.e.style.visibility = p ? '' : 'hidden'; if (!p) continue; messi.push([p[0], p[1], l]); q.e.style.transform = 'translate(' + Math.round(p[0]) + 'px,' + Math.round(p[1]) + 'px)'; }
+  });
+  return S3;
+}
+function inquadra(P, u) {               // tutti i punti P dentro la vista, guardando dalla direzione u; restituisce la distanza
+  const cam = S3.camera, w = $('vO').clientWidth, h = $('vO').clientHeight, r = K.room('vO') || { top: 48, bottom: 44 }; if (!w || !h) return 0;
+  const rx = new THREE.Vector3(0, 1, 0).cross(u).normalize(), uy = u.clone().cross(rx), tV = Math.tan(cam.fov * D2R / 2), tH = tV * w / h, x0 = -1 + 70 / w, x1 = 1 - 70 / w, y0 = -1 + 2 * (r.bottom + 14) / h, y1 = 1 - 2 * (r.top + 14) / h, c = new THREE.Vector3(), q = new THREE.Vector3(); let d = 0;
+  P.forEach(p => c.add(p)); c.multiplyScalar(1 / P.length); P.forEach(p => { d = Math.max(d, p.distanceTo(c)); }); d = Math.max(d * 4, 0.02);
+  for (let i = 0; i < 24; i++) { let a = 9e9, b = -9e9, e = 9e9, f = -9e9; for (const p of P) { q.copy(p).sub(c); const z = Math.max(1e-3 * d, d - q.dot(u)), x = q.dot(rx) / z / tH, y = q.dot(uy) / z / tV; a = Math.min(a, x); b = Math.max(b, x); e = Math.min(e, y); f = Math.max(f, y); }
+    c.addScaledVector(rx, ((a + b) / 2 - (x0 + x1) / 2) * tH * d).addScaledVector(uy, ((e + f) / 2 - (y0 + y1) / 2) * tV * d); d *= Math.max((b - a) / (x1 - x0), (f - e) / (y1 - y0)); }
+  S3.controls.target.copy(c); cam.position.copy(c).addScaledVector(u, d); S3.controls.minDistance = d * 0.05; S3.controls.maxDistance = Math.max(8, d * 6); S3.controls.update(); return d;
+}
+function disegnaO(cam) {
+  if ($('m-tro').hidden || !avvia3()) return; etich.forEach(q => q.e.remove()); etich = []; if (S3.g) { S3.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S3.scene.remove(S3.g); } S3.g = new THREE.Group(); S3.scene.add(S3.g);
+  const { R, M } = X, vicino = X.vicino && X.vicinoOk && !!R; $('ov').hidden = !!R && !X.vicinoOk; $('ov').setAttribute('aria-pressed', String(!vicino)); S3.T.group.visible = true; if (!R) { S3.T.group.rotation.set(0, 0, 0); inquadra([[1.1, 0, 0], [-1.1, 0, 0], [0, 1.1, 0], [0, -1.1, 0]].map(p => new THREE.Vector3(...p)), new THREE.Vector3(0.6, 0.35, 0.7).normalize()); return; }
+  const G = R.prima.G, mezzo = G[G.length >> 1], q = R.F.q, r = OSS.rec(q), T = TAU / q.n * 60000, ruota = new THREE.Quaternion(), zen = V3(mezzo.P.u).normalize(); if (vicino) ruota.setFromUnitVectors(zen, new THREE.Vector3(0, 1, 0));
+  const gira = (p, x) => { if (!vicino) return p; const a = -7.29211585530e-5 * (x - mezzo.ms) / 1000, c = Math.cos(a), s = Math.sin(a); return [c * p[0] - s * p[1], s * p[0] + c * p[1], p[2]]; }, W = (p, x) => V3(x == null ? p : gira(p, x)).applyQuaternion(ruota), giroT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), OSS.gmst(mezzo.ms)); S3.T.group.quaternion.copy(ruota).multiply(giroT); const sole = W(OSS.per(OSS.sole(mezzo.ms), 1e6)); S3.T.setSun(sole); S3.light.position.copy(sole).normalize().multiplyScalar(10);
+  const fetta = vicino ? Math.min(1, Math.max(0.3, 2.2 * (G[G.length - 1].ms - G[0].ms) / T)) : 1, lungoO = (f, n, T) => { const P = []; for (let k = 0; k < n; k++) { const x = mezzo.ms + T * fetta * (k / (vicino ? n - 1 : n) - 0.5), s = f(x); if (s) P.push(W(s, x)); } return P; }, trovata = lungoO(x => { const s = OSS.sgp4(r, x); return s && s.r; }, 240, T), p = R.prima, oP = OSS.elem(p.r, p.v), TP = oP.e < 1 ? TAU / oP.n * 1000 : 0;
+  const sat = G.map(m => W(OSS.piu(m.P.R, m.u, m.d != null ? m.d : OSS.vede(r, m).d), m.ms)), posti = G.map(m => W(m.P.R, m.ms)), tre = p.tre.map(m => G.indexOf(m)).filter(k => k >= 0);
+  if (cam || !X.dist) {
+    let u, P; if (vicino) { const a = sat[0], b = sat[sat.length - 1], moto = b.clone().sub(a).setY(0); if (moto.length() < 1e-6) moto.set(1, 0, 0); moto.normalize(); u = new THREE.Vector3(-moto.z, 0, moto.x); u.multiplyScalar(0.94).add(new THREE.Vector3(0, 0.42, 0)).addScaledVector(moto, 0.16).normalize(); P = sat.concat(posti); }
+    else { const n = W(OSS.cross(...(s => [s.r, s.v])(OSS.sgp4(r, mezzo.ms)))).normalize(), z = W(mezzo.P.u).normalize(); if (n.dot(z) < 0) n.negate(); u = n.multiplyScalar(0.62).addScaledVector(z, 0.75); u.y += 0.1; u.normalize(); P = trovata.filter((_, k) => k % 6 === 0).concat([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(q => new THREE.Vector3(...q))); }
+    X.dist = inquadra(P, u) || 0;
+  }
+  const d = X.dist || 6, s = 0.0021 * d;
+  if (TP) tubo(lungoO(x => { const f = OSS.lagrange(p.r, p.v, (x - p.ms) / 1000); return OSS.piu(OSS.per(p.r, f.f), p.v, f.g); }, 240, vicino ? T : TP), 0xa995ff, s * 0.75, !vicino);
+  tubo(trovata, 0x35d4f2, s, !vicino); G.forEach((m, k) => { if (!tre.includes(k)) linea([posti[k], sat[k]], 0xcfe3f5, 0.28); }); tre.forEach(k => tubo([posti[k], sat[k]], 0xcfe3f5, s * 0.55)); punti(sat, 0xcfe3f5, 4); punti(tre.map(k => sat[k]), 0xffffff, 8); punti([posti[G.length >> 1]], 0x58e07f, 8);
+  nome(posti[G.length >> 1], luogoTesto(), 16); if (vicino || !X.vicinoOk) tre.forEach(k => nome(sat[k], hm(G[k].ms) === hm(G[tre[0]].ms) && k !== tre[0] ? hms(G[k].ms) : hms(G[k].ms), -10));
+  $('capO').innerHTML = '<span style="color:var(--cy)"><i></i><span>' + t('orbita trovata', 'orbit found') + '</span></span><span style="color:var(--vi)"><i></i><span>' + t('prima orbita', 'first orbit') + '</span></span><span style="color:var(--ic)"><i></i><span>' + t('misure', 'measurements') + '</span></span>';
+}
+
+/* ---------- che cos'era? ----------
+   Per ogni satellite del catalogo: il percorso nel cielo del posto nei minuti attorno all'ora detta, e quanto si discosta da quello che il testimone ricorda.
+   Si sommano i quadrati degli scarti, ognuno diviso per l'errore che un testimone fa di solito: 9° per le direzioni, il margine scelto per l'ora, una magnitudine per la luce.
+   Se la luce non la ricorda, conta che uno luminoso si nota molto più facilmente di uno debole: ogni magnitudine in più dimezza la probabilità */
+const FLOTTE = /^(STARLINK|ONEWEB|KUIPER|QIANFAN|HULIANWANG)/i;       // le grandi costellazioni, quasi sempre al limite dell'occhio
+const CHE = { giro: 0, tutti: null, R: [], sel: 0, pronto: false, SA: 9 * D2R };
+let STELLE = null, FIG = null;
+function stelleGiu() { if (STELLE) return; STELLE = []; json('data/stars.json').then(a => { for (let k = 0; k + 3 < a.length; k += 4) { const r = a[k] * D2R, d = a[k + 1] * D2R; STELLE.push([Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d), a[k + 2], a[k + 3]]); } STELLE.sort((x, y) => x[3] - y[3]); disegnaV(); disegnaS(); }).catch(() => { STELLE = null; });
+  json('data/costellazioni.json').then(d => { const u = (a, b) => [Math.cos(b * D2R) * Math.cos(a * D2R), Math.cos(b * D2R) * Math.sin(a * D2R), Math.sin(b * D2R)]; FIG = { c: d.c.map(x => ({ n: en ? x[2] : x[1], g: x[3], p: u(x[4], x[5]), l: x[6].map(q => { const o = []; for (let k = 0; k + 1 < q.length; k += 2) o.push(u(q[k], q[k + 1])); return o; }) })), s: d.s.map(x => ({ n: en ? x[1] : x[0], p: u(x[2], x[3]) })) }; disegnaV(); disegnaS(); }).catch(() => {}); }
+async function elencoSat() {      // luminosi (con la loro luminosità), poi tutto il resto del catalogo, attivi e spenti
+  if (CHE.tutti) return CHE.tutti; const [L, C, S] = await Promise.all([luminosi, K.catalog(), json('data/spenti.json').catch(() => ({ tle: [] }))]), visti = new Set(), out = [], metti = (id, nome, m, l1, l2, spento) => { if (visti.has(id)) return; visti.add(id); out.push({ id, nome, m, l1, l2, spento }); };
+  for (const x of L.sat) metti(x[0], (en && x[2] ? x[2] : x[1]) + (x[3] === 'r' ? t(', stadio di razzo', ', rocket stage') : ''), x[4], x[6], x[7]);
+  for (const g of L.treni || []) for (const r of g[4]) metti(K.decodeNorad(r[0].slice(2, 7)), t('Starlink appena lanciato', 'newly launched Starlink'), g[3], r[0], r[1]);
+  for (const s of C) metti(s.norad, s.name, null, s.l1, s.l2); const T = S.tle || []; for (let k = 0; k + 1 < T.length; k += 2) metti(K.decodeNorad(T[k].slice(2, 7)), '', null, T[k], T[k + 1], true); return CHE.tutti = out;
+}
+// il cielo del posto: direzione (azimut e altezza in radianti), distanza, luce
+function cielo1(rec, ep, x, P, S) {
+  const p = satellite.sgp4(rec, (x - ep) / MINUTO), q = p && p.position; if (!q || !Number.isFinite(q.x)) return null; const r = [q.x, q.y, q.z], v = OSS.piu(r, P.R, -1), d = OSS.mod(v), h = Math.asin(OSS.dot(v, P.u) / d); let a = Math.atan2(OSS.dot(v, P.e), OSS.dot(v, P.n)); if (a < 0) a += TAU; const lit = OSS.alSole(r, S), fase = OSS.ang(OSS.per(v, -1), S);
+  return { x, a, h, d, lit, dm: 5 * Math.log10(d / 1000) - 2.5 * Math.log10(Math.max(1e-6, (Math.PI - fase) * Math.cos(fase) + Math.sin(fase))) };
+}
+const arco = (a1, h1, a2, h2) => Math.acos(Math.max(-1, Math.min(1, Math.sin(h1) * Math.sin(h2) + Math.cos(h1) * Math.cos(h2) * Math.cos(a1 - a2))));
+async function identifica(D, io) {        // D: { ms, a1, h1, a2, h2 (radianti; a2 nullo se manca), st (minuti), mag }
+  const E = await elencoSat(); if (io != null && io !== CHE.giro) return null; const st = D.st * MINUTO, W = Math.max(4 * MINUTO, 2.6 * st), n5 = Math.max(4, Math.ceil(2 * W / (2 * MINUTO))), TT = []; for (let k = 0; k <= n5; k++) { const x = D.ms - W + 2 * W * k / n5; TT.push({ x, P: OSS.posto(LU, x), S: OSS.sole(x) }); }
+  const buio = OSS.dot(OSS.posto(LU, D.ms).u, OSS.sole(D.ms)), out = []; let t0 = performance.now();
+  for (const o of E) {
+    if (performance.now() - t0 > 24) { await new Promise(r => setTimeout(r)); if (io != null && io !== CHE.giro) return null; t0 = performance.now(); }
+    if (+o.l2.slice(52, 63) < 6) continue;        // oltre 6000 km di quota nessuno si vede a occhio nudo
+    if (!o.rec) { o.rec = satellite.twoline2satrec(o.l1, o.l2); o.ep = (o.rec.jdsatepoch + (o.rec.jdsatepochF || 0) - 2440587.5) * GIORNO; }
+    let alto = false; for (const c of TT) { const p = satellite.sgp4(o.rec, (c.x - o.ep) / MINUTO), q = p && p.position; if (!q || !Number.isFinite(q.x)) break; const v = [q.x - c.P.R[0], q.y - c.P.R[1], q.z - c.P.R[2]]; if (OSS.dot(v, c.P.u) > -0.12 * OSS.mod(v)) { alto = true; break; } } if (!alto) continue;
+    const L = [], pa = 10000; for (let x = D.ms - W - 4 * MINUTO; x <= D.ms + W + 6 * MINUTO; x += pa) { const s = cielo1(o.rec, o.ep, x, OSS.posto(LU, x), TT[Math.max(0, Math.min(n5, Math.round((x - D.ms + W) / (2 * W) * n5)))].S); if (!s) break; L.push(s); } if (!L.some(s => s.h > 0.05)) continue;
+    let m = null; const mg = o.m != null ? o.m : FLOTTE.test(o.nome) ? 6.5 : 5.5, sm = o.m == null ? 1.8 : 1.1;
+    for (let j = 0; j < L.length; j++) {
+      const s = L[j]; if (s.h < 0) continue; const e1 = arco(s.a, s.h, D.a1, D.h1) / CHE.SA, et = (s.x - D.ms) / st, base = e1 * e1 + et * et; if (base > (m ? m.c : 30)) continue; let c = base, k2 = j;
+      if (D.a2 != null) { let b = 1e9; for (let k = j + 1; k < L.length && L[k].x - s.x < 8 * MINUTO; k++) { if (L[k].h < -0.02) break; const e = arco(L[k].a, L[k].h, D.a2, D.h2) / CHE.SA, z = e * e; if (z < b) { b = z; k2 = k; } } c += b; }
+      let luce = 0, mm = 99; for (let k = j; k <= k2; k++) if (L[k].lit) { luce++; mm = Math.min(mm, mg + L[k].dm); } const quota = luce / (k2 - j + 1); if (!quota) c += 25; else { c += 6 * (1 - quota); c += D.mag != null ? Math.min(12, Math.pow((mm - D.mag) / sm, 2)) : 1.4 * Math.max(0, mm + 1); c += Math.pow(Math.max(0, mm - 4.5), 2); }
+      if (!m || c < m.c) m = { c, j, k2, mag: mm };
+    }
+    if (m && m.c < 24) out.push({ o, c: m.c, L, j: m.j, k2: m.k2, mag: m.mag, scarto: (L[m.j].x - D.ms) / 1000 });
+  }
+  // quelli attaccati fra loro (i moduli e le navi di una stazione) contano come uno solo, quello con il nome più conosciuto
+  out.sort((a, b) => a.c - b.c); const soli = []; for (const x of out) { const g = soli.find(y => [y.j, y.k2].every(k => x.L[k] && arco(x.L[k].a, x.L[k].h, y.L[k].a, y.L[k].h) < 0.012 && Math.abs(x.L[k].d - y.L[k].d) < 12)); if (!g) soli.push(x); } return { L: soli.slice(0, 40), chiaro: buio > -0.07, quanti: E.length };
+}
+function domandaV() {
+  const g = $('vd').value.split('-').map(Number), o = $('vt').value.split(':').map(Number), q = ['a1', 'h1', 'a2', 'h2'].map(num); if (g.length !== 3 || !g.every(Number.isFinite) || o.length < 2 || !o.every(Number.isFinite)) return { errore: t('Scegli il giorno e l\'ora.', 'Choose the day and the time.') };
+  ['a1', 'a2'].forEach((k, j) => { if (!(q[2 * j] >= -360 && q[2 * j] <= 360)) q.no = K.bad(k) || true; }); ['h1', 'h2'].forEach((k, j) => { if (!(q[2 * j + 1] >= 0 && q[2 * j + 1] <= 90)) q.no = K.bad(k) || true; }); if (q.no) return { errore: t('Le direzioni vanno da 0 a 360, le altezze da 0 a 90.', 'Directions go from 0 to 360, heights from 0 to 90.') };
+  return { ms: inUtc(g[0], g[1], g[2], o[0], o[1], o[2] || 0), a1: OSS.giro(q[0] * D2R), h1: q[1] * D2R, a2: OSS.giro(q[2] * D2R), h2: q[3] * D2R, st: +$('ve').value, mag: $('vm').value === '' ? null : +$('vm').value };
+}
+async function runV() {
+  const io = ++CHE.giro; K.clear('fv'); salva(); const D = domandaV(), vuoto = s => { CHE.R = []; K.msg('msgV', s); $('outV').innerHTML = ''; $('chi').innerHTML = ''; $('chiT').hidden = $('linV').hidden = true; disegnaV(); }; if (D.errore) return vuoto(D.errore); CHE.D = D; disegnaV();
+  if (!CHE.pronto) $('outV').innerHTML = '<p class="note">' + t('Cerco fra tutti i satelliti del catalogo…', 'Searching all the satellites of the catalogue…') + '</p>'; let r; try { await rotazione; r = await identifica(D, io); } catch (e) { return io === CHE.giro && vuoto(t('Non riesco a scaricare il catalogo: controlla la connessione.', 'The catalogue could not be downloaded: check the connection.')); } if (!r || io !== CHE.giro) return; CHE.pronto = true;
+  // quanto conta ognuno: exp(−c/2); «nessuno di questi» vale come un satellite che combacia così così
+  const NIENTE = 14, p = r.L.map(x => Math.exp(-x.c / 2)), tot = p.reduce((s, v) => s + v, 0) + Math.exp(-NIENTE / 2), buoni = r.L.map((x, k) => Object.assign(x, { p: p[k] / tot })).filter(x => x.c < NIENTE && x.p > 0.01).slice(0, 6); CHE.R = buoni; CHE.sel = 0; const gg = Math.abs(Date.now() - D.ms) / GIORNO;
+  const giri = gg > 10 ? t('Sono passati più di dieci giorni: gli elementi del catalogo sono di oggi, e per allora possono sbagliare di minuti.', 'More than ten days away: the elements of the catalogue are of today, and for that time they can be off by minutes.') : '';
+  if (r.chiaro) K.msg('msgV', t('A quell\'ora il cielo era ancora chiaro: di giorno non si vede quasi nessun satellite. Controlla l\'ora e il posto.', 'At that time the sky was still bright: almost no satellite is visible by day. Check the time and the place.'), 'info'); else K.msg('msgV', [giri, $('vl').checked ? t('Un satellite non lampeggia e non cambia direzione: era quasi di sicuro un aereo. Qui sotto trovi lo stesso quello che passava.', 'A satellite does not blink and does not change direction: it was almost certainly a plane. Below you still find what was passing.') : ''].filter(Boolean).join(' '), 'info');
+  const senza = buoni.filter(x => !x.o.nome && !NOMI[x.o.id]); if (senza.length) try { const g = await json('data/gcat.json'), W = new Set(senza.map(x => x.o.id)); for (const q of g.rows) if (W.has(q[0])) NOMI[q[0]] = q[2]; } catch (e) {} if (io !== CHE.giro) return;
+  elencoV(); disegnaV();
+}
+let NOMI = {}; const nomeV = x => x.o.nome || (NOMI[x.o.id] || t('Satellite n. ', 'Satellite no. ') + x.o.id) + t(', spento', ', no longer working');
+function raccontoV(x) {
+  const a = x.L[x.j], b = x.L[x.k2], s = Math.round(x.scarto); return t('Alle ', 'At ') + hms(a.x) + t(' era a ', ' it was in the ') + versoDi(a.a * R2D) + ', ' + fmt(a.h * R2D, 0) + '°' + t('; alle ', '; at ') + hms(b.x) + t(' a ', ' in the ') + versoDi(b.a * R2D) + ', ' + fmt(b.h * R2D, 0) + '°. ' + (Math.abs(s) < 45 ? t('L\'ora combacia', 'The time matches') : (s > 0 ? durata(s) + t(' dopo l\'ora che ricordi', ' after the time you remember') : durata(-s) + t(' prima dell\'ora che ricordi', ' before the time you remember'))) + t(', magnitudine ', ', magnitude ') + (x.o.m == null ? t('circa ', 'about ') : '') + fmt(x.mag, x.o.m == null ? 0 : 1) + '.';
+}
+function elencoV() {
+  const R = CHE.R, m = R[0]; if (!m) { K.rows('outV', [[t('Nel catalogo', 'In the catalogue'), t('niente che vada bene', 'nothing that fits'), '', t('Se è durato uno o due secondi era una meteora. Se aveva più luci, o lampeggiava, un aereo. Una fila di luci tutte uguali è un gruppo di Starlink appena lanciati: i loro elementi escono dopo un giorno o due. E ci sono satelliti militari che nessuno elenca. Prova anche a spostare l\'ora di qualche minuto.', 'If it lasted a second or two it was a meteor. If it had several lights, or was blinking, a plane. A line of identical lights is a group of Starlinks just launched: their elements come out after a day or two. And there are military satellites that nobody lists. Try moving the time by a few minutes too.'), 'key']]); }
+  else K.rows('outV', [[m.p > 0.85 ? t('Quasi di sicuro', 'Almost certainly') : m.p > 0.5 ? t('Probabilmente', 'Probably') : t('Forse', 'Perhaps'), esc(nomeV(m)), '', raccontoV(m), 'key']]);
+  $('chiT').hidden = R.length < 2; $('chi').innerHTML = R.slice(1).map((x, k) => '<li><button type="button" data-k="' + (k + 1) + '" aria-pressed="false"><span class="n">' + esc(nomeV(x)) + '</span><span class="p">' + (x.p < 0.01 ? '&lt; 1' : fmt(x.p * 100, 0)) + '%</span><span class="d">' + raccontoV(x) + '</span></button></li>').join(''); guardaV(0);
+}
+function guardaV(k) {         // la mappa e il tasto seguono quello scelto; premuto di nuovo si torna al primo
+  CHE.sel = k; const m = CHE.R[k]; document.querySelectorAll('#chi button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === k))); $('linV').hidden = !m; $('capV').textContent = m ? nomeV(m) : t('nessun satellite', 'no satellite'); if (!m) return;
+  $('linV').innerHTML = '<a class="btn" href="' + K.sky() + '#sat-' + m.o.id + '-t' + Math.round((m.L[m.j].x + m.L[m.k2].x) / 2000) + '">' + t('Guardalo in 3D a quell\'ora', 'See it in 3D at that time') + '</a>';
+}
+// la mappa del cielo di «Stasera»: il centro è lo zenit, il bordo l'orizzonte; nord in alto ed est a destra, come una bussola
+let MV = null; const sigle = en ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] : ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+function tela(id, vista) { const cv = $(id), w = $(vista).clientWidth, h = $(vista).clientHeight; if (!w || !h) return null; const dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.lineJoin = c.lineCap = 'round'; return { c, w, h }; }
+const COLST = b => b < 0.1 ? '#cfe0ff' : b < 0.7 ? '#f2f5f8' : b < 1.2 ? '#f6ead9' : '#f3dcc4';
+function disegnaV() {
+  if ($('m-che').hidden) return; const T = tela('cV', 'vV'); if (!T) return; const { c, w, h } = T, sotto = (K.room('vV') || { bottom: 34 }).bottom, alto = h - sotto, R = Math.max(60, Math.min(w, alto) / 2 - 20), x0 = w / 2, y0 = alto / 2; MV = { R, x0, y0 };
+  const P = (a, l) => { const r = R * Math.tan((Math.PI / 2 - l) / 2); return [x0 + r * Math.sin(a), y0 - r * Math.cos(a)]; }; MV.P = P; c.fillStyle = '#04080d'; c.beginPath(); c.arc(x0, y0, R, 0, TAU); c.fill(); c.save(); c.clip(); c.strokeStyle = '#1f3543'; c.lineWidth = 1; for (const e of [30, 60]) { c.beginPath(); c.arc(x0, y0, R * Math.tan((90 - e) / 2 * D2R), 0, TAU); c.stroke(); }
+  const D = domandaV(), posti = [], scrivi = (s, x, y, col, px, forza) => { c.font = px + 'px B612, sans-serif'; const l = c.measureText(s).width, b = [x - l / 2 - 2, y - px * 0.8, x + l / 2 + 2, y + px * 0.4]; if (!forza && (posti.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) || b[0] < 2 || b[2] > w - 2)) return false; posti.push(b); c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = '#04080d'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); return true; };
+  let hor = null; if (!D.errore) { const rot = A.Rotation_EQJ_HOR(A.MakeTime(new Date(D.ms)), new A.Observer(LU.lat, LU.lon, LU.h || 0)).rot; hor = p => { const n = rot[0][0] * p[0] + rot[1][0] * p[1] + rot[2][0] * p[2], o = rot[0][1] * p[0] + rot[1][1] * p[1] + rot[2][1] * p[2], z = rot[0][2] * p[0] + rot[1][2] * p[1] + rot[2][2] * p[2], m = Math.hypot(n, o, z); return [Math.atan2(-o, n), Math.asin(z / m)]; }; }
+  if (hor && FIG) { c.strokeStyle = '#5f7d8f'; c.globalAlpha = 0.5; c.beginPath(); for (const f of FIG.c) for (const l of f.l) for (let k = 0; k + 1 < l.length; k++) { const a = hor(l[k]), b = hor(l[k + 1]); if (a[1] < 0 && b[1] < 0) continue; const p = P(...a), q = P(...b); c.moveTo(...p); c.lineTo(...q); } c.stroke(); c.globalAlpha = 1; }
+  if (hor && STELLE) for (const s of STELLE) { if (s[3] > (R > 230 ? 5 : 4.4)) break; const o = hor(s); if (o[1] < 0) continue; const p = P(...o); c.fillStyle = COLST(s[4]); c.globalAlpha = s[3] > 3.5 ? 0.75 : 1; c.beginPath(); c.arc(p[0], p[1], Math.max(0.45, 2.4 - 0.45 * s[3]), 0, TAU); c.fill(); } c.globalAlpha = 1; c.restore();
+  c.strokeStyle = '#414b57'; c.lineWidth = 1.5; c.beginPath(); c.arc(x0, y0, R, 0, TAU); c.stroke(); sigle.forEach((s, k) => { const a = k * 45 * D2R; c.font = (k % 2 ? '12px' : '700 13px') + ' B612, sans-serif'; c.fillStyle = k % 2 ? '#85919d' : '#e6eaee'; c.textAlign = 'center'; c.fillText(s, x0 + (R + 11) * Math.sin(a), y0 - (R + 11) * Math.cos(a) + 4.5); });
+  const freccia = (Q, col, sp) => { if (Q.length < 2) return; c.strokeStyle = c.fillStyle = col; c.lineWidth = sp; c.beginPath(); Q.forEach((q, k) => k ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); };
+  const m = CHE.R[CHE.sel]; if (m) { const L = m.L.filter(s => s.h >= 0), f = (a, b) => L.filter(s => s.x >= a && s.x <= b).map(s => P(s.a, s.h)), a = m.L[m.j].x, b = m.L[m.k2].x; c.setLineDash([3, 5]); freccia(f(0, a), '#1aa9c7', 1.6); freccia(f(b, 9e15), '#1aa9c7', 1.6); c.setLineDash([]); freccia(f(a, b), '#35d4f2', 3); for (const s of [m.L[m.j], m.L[m.k2]]) { if (s.h < 0) continue; const p = P(s.a, s.h); c.fillStyle = '#35d4f2'; c.beginPath(); c.arc(p[0], p[1], 3.5, 0, TAU); c.fill(); posti.push([p[0] - 5, p[1] - 5, p[0] + 5, p[1] + 5]); if (!scrivi(hm(s.x), p[0], p[1] - 10, '#e6eaee', 13)) scrivi(hm(s.x), p[0], p[1] + 20, '#e6eaee', 13); } }
+  if (!D.errore) { const a = P(D.a1, D.h1), b = P(D.a2, D.h2); $('p1').style.left = a[0] + 'px'; $('p1').style.top = a[1] + 'px'; $('p2').style.left = b[0] + 'px'; $('p2').style.top = b[1] + 'px'; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 24) { const ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l; freccia([[a[0] + ux * 11, a[1] + uy * 11], [b[0] - ux * 10, b[1] - uy * 10]], '#a995ff', 2); const an = Math.atan2(uy, ux), e = [b[0] - ux * 9, b[1] - uy * 9]; c.beginPath(); c.moveTo(...e); c.lineTo(e[0] - 11 * Math.cos(an - 0.42), e[1] - 11 * Math.sin(an - 0.42)); c.lineTo(e[0] - 11 * Math.cos(an + 0.42), e[1] - 11 * Math.sin(an + 0.42)); c.fill(); } }
+  $('p1').hidden = $('p2').hidden = !!D.errore; if (hor && FIG) { for (const s of FIG.s) { const o = hor(s.p); if (o[1] > 0.08) { const p = P(...o); scrivi(s.n, p[0], p[1] + 16, '#9aa5b1', 12); } } if (R > 170) for (const f of FIG.c) if (f.g === 1) { const o = hor(f.p); if (o[1] > 0.12) { const p = P(...o); scrivi(f.n, p[0], p[1] + 4, '#5f7d8f', 12); } } }
+}
+// esempio di partenza: l'ultimo passaggio davvero visibile di un satellite luminoso, raccontato come lo racconterebbe chi l'ha visto (minuti e gradi tondi)
+async function esempioV() {
+  await rotazione; const L = (await luminosi).sat.filter(x => x[4] < 3).slice(0, 40), adesso = Date.now(), buio = (x, s, P) => { const q = OSS.sole(x); return OSS.notte(P, q) && OSS.alSole(s.r, q); }; let m = null;
+  for (const x of L.filter(x => x[0] === 25544).concat(L.filter(x => x[0] !== 25544))) { const r = OSS.rec(OSS.daTle(x[6], x[7])), p = OSS.passaggi(r, LU, adesso - 2.5 * GIORNO, adesso - 10 * MINUTO, 12, 15, buio).filter(q => q[1] - q[0] > 100000).pop(); if (p) { m = { r, p }; break; } }
+  let D = new Date(adesso - GIORNO), v = [250, 20, 60, 35], h = '20:30'; if (m) { const [a, b] = m.p, dir = x => { const P = OSS.posto(LU, x), [z, l] = OSS.azel(P, OSS.piu(OSS.sgp4(m.r, x).r, P.R, -1)); return [Math.round(z * R2D / 5) * 5 % 360, Math.round(l * R2D / 5) * 5]; }; D = new Date(a); h = hm(a); v = dir(a).concat(dir(b)); }
+  const g = muro(D.getTime()); K.fill({ vd: g.year + '-' + g.month + '-' + g.day, vt: h, a1: v[0], h1: v[1], a2: v[2], h2: v[3] }); CHE.esempio = true; $('vN').textContent = m ? t('Qui c\'è già un esempio vero, uno degli ultimi passaggi. Cambialo con quello che hai visto tu.', 'There is already a real example here, one of the last passes. Change it to what you saw.') : '';
+}
+
+/* ---------- Cerere, 1801 ---------- */
+// la Cerere vera: posizioni rispetto al Sole di JPL Horizons, ogni 20 giorni dal 21 dicembre 1800 (giorno giuliano 2378850,5), equatore J2000, UA
+const JPLC = [[0.962786,2.373218,0.890611],[0.761451,2.405741,0.946837],[0.555513,2.423725,0.997341],[0.346156,2.426797,1.041708],[0.134631,2.414675,1.079552],[-0.077752,2.387177,1.110521],[-0.289632,2.344226,1.1343],[-0.499611,2.285864,1.150621],[-0.706259,2.212251,1.159265],[-0.908132,2.123677,1.160066],[-1.10379,2.020558,1.152922],[-1.291806,1.903445,1.13779],[-1.47079,1.773017,1.114697],[-1.639403,1.630083,1.083739],[-1.796375,1.475571,1.04508],[-1.940523,1.310524,0.998957],[-2.070769,1.136088,0.945673],[-2.18615,0.953498,0.885599],[-2.285837,0.764066,0.819164],[-2.369141,0.56916,0.746855],[-2.43552,0.370193,0.669211],[-2.484589,0.168598,0.586808],[-2.516117,-0.034182,0.500262],[-2.530026,-0.236719,0.410212]];
+const CE = { o: null, vera: null, quali: null }, G01 = Date.UTC(1801, 0, 1) / GIORNO, MC = new Intl.DateTimeFormat(LOC, { day: 'numeric', month: 'short', timeZone: 'UTC' }), MCL = new Intl.DateTimeFormat(LOC, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function veraC(t) {          // interpolazione di Lagrange su sei punti
+  const u = (t + 2440587.5 - 2378850.5) / 20, k = Math.max(0, Math.min(JPLC.length - 6, Math.floor(u) - 2)), o = [0, 0, 0]; for (let i = k; i < k + 6; i++) { let l = 1; for (let j = k; j < k + 6; j++) if (j !== i) l *= (u - j) / (i - j); for (let c = 0; c < 3; c++) o[c] += l * JPLC[i][c]; } return o;
+}
+const terraC = t => { const E = A.HelioVector(A.Body.Earth, A.MakeTime(new Date(t * GIORNO))); return [E.x, E.y, E.z]; };
+function dirVera(t, R) { let x = OSS.piu(veraC(t), R, -1); for (let k = 0; k < 2; k++) x = OSS.piu(veraC(t - OSS.mod(x) / CER.CAU), R, -1); return x; }
+const mancaC = t => { const R = terraC(t); return OSS.ang(CER.vista(CE.o, t, R), dirVera(t, R)) * R2D; };
+const gradiP = v => fmt(v, v < 1 ? 2 : 1), lune = v => { const n = v / 0.52; return n < 0.8 ? t('meno di una Luna piena', 'less than a full Moon') : n < 1.3 ? t('una Luna piena', 'one full Moon') : t(fmt(n, 0) + ' volte la Luna piena', fmt(n, 0) + ' times the full Moon'); };
+function runC() {
+  salva(); const tutte = $('cq').checked, s = [+$('c1').value, +$('c2').value, +$('c4').value].sort((a, b) => a - b); $('c1').disabled = $('c2').disabled = $('c4').disabled = tutte;
+  const no = x => { K.msg('msgC', x); CE.o = null; $('outC').innerHTML = ''; K.unchart('chC'); disegnaC(); }; if (!tutte && (s[0] === s[1] || s[1] === s[2])) return no(t('Scegli tre giorni diversi.', 'Choose three different days.'));
+  if (!CE.vera) { const a = 2378870.5 - 2440587.5, l = OSS.lambert(JPLC[1], JPLC[2], 20, CER.MUS); CE.vera = CER.elementi({ r: JPLC[1], v: l.v1 }); CE.oV = { r: JPLC[1], v: l.v1, t: a }; }
+  let o = null; try { o = CER.gauss(...(tutte ? [0, 8, 18] : s)); if (o && tutte) o = CER.minimi(o, CER.MIS.map((_, k) => k)); } catch (e) { o = null; } if (!o) return no(t('Con questi tre giorni il metodo di Gauss non trova un\'orbita chiusa attorno al Sole: sono troppo vicini, e gli errori di Piazzi pesano troppo.', 'With these three days Gauss\'s method does not find a closed orbit around the Sun: they are too close together, and Piazzi\'s errors weigh too much.'));
+  CE.o = o; CE.quali = tutte ? CER.MIS.map((_, k) => k) : s; const e = CER.elementi(o), v = CE.vera, G = R2D, anni = q => TAU / q.n / 365.25, e7 = mancaC(G01 + 340), e31 = mancaC(G01 + 364), vv = (x, d) => t('quella vera ', 'the true one ') + fmt(x, d); K.msg('msgC', !tutte && s[2] - s[0] < 6 ? t('Giorni così vicini danno un\'orbita molto incerta.', 'Days so close together give a very uncertain orbit.') : '', 'info');
+  K.rows('outC', [
+    ['#', t('Dove cercarla, dopo mesi dietro al Sole', 'Where to look for it, after months behind the Sun')],
+    [t('Il 31 dicembre 1801 sbagli di', 'On 31 December 1801 you are off by'), gradiP(e31), '°', lune(e31) + t('. Un anno dopo la scoperta la ritrovò anche Olbers, vicino al punto calcolato da Gauss', '. A year after the discovery Olbers found it again too, close to the point computed by Gauss'), 'key'],
+    [t('Il 7 dicembre 1801', 'On 7 December 1801'), gradiP(e7), '°', t('quella notte la rivide Zach, il primo a cercarla con i calcoli di Gauss', 'that night Zach saw it again, the first to look for it with Gauss\'s calculation')],
+    ['#', t('L\'orbita trovata', 'The orbit found')],
+    [t('Distanza media dal Sole', 'Average distance from the Sun'), fmt(e.a, 3), t('UA', 'AU'), vv(v.a, 3)], [t('Durata di un giro', 'Time for one lap'), fmt(anni(e), 2), t('anni', 'years'), vv(anni(v), 2)], [t('Eccentricità', 'Eccentricity'), fmt(e.e, 3), '', vv(v.e, 3)], [t('Inclinazione sull\'eclittica', 'Inclination to the ecliptic'), fmt(e.i * G, 2), '°', vv(v.i * G, 2) + '°'], [t('Nodo ascendente', 'Ascending node'), fmt(e.O * G, 2), '°', vv(v.O * G, 2) + '°'], [t('Argomento del perielio', 'Argument of perihelion'), fmt(e.w * G, 1), '°', vv(v.w * G, 1) + '°'],
+    tutte ? [t('Le misure se ne scostano', 'The measurements miss it by'), fmt(o.rms / AS, 1), '″', t('quanto sbagliava Piazzi, in media, con il suo cerchio di Palermo', 'how much Piazzi was off, on average, with his circle in Palermo')] : [t('Distanza dalla Terra quei giorni', 'Distance from the Earth on those days'), o.d.map(x => fmt(x, 2)).join(' · '), t('UA', 'AU'), t('nessuno l\'aveva misurata: viene fuori dalle tre direzioni', 'nobody had measured it: it comes out of the three directions')],
+  ]);
+  const xs = [], ys = []; for (let d = 0; d <= 425; d += 5) { xs.push(d); ys.push(mancaC(G01 + d)); }
+  K.chart('chC', { title: t('Quanto sbagli, giorno per giorno', 'How far off you are, day by day'), x: xs, series: [{ name: t('errore', 'error'), y: ys, color: K.C.cy }], xLabel: '1801 – 1802', yLabel: t('gradi nel cielo', 'degrees in the sky'), unit: '°', yMin: 0, xFmt: d => MC.format((G01 + d) * GIORNO), marks: [{ x: 41, label: t('ultima misura', 'last measurement'), color: K.C.gr }, { x: 364, label: t('31 dic', '31 Dec'), color: K.C.gr, dy: 128 }], h: 200 }); disegnaC();
+}
+const ECL = 23.43929111 * D2R, ecl = ([x, y, z]) => [x, y * Math.cos(ECL) + z * Math.sin(ECL)];         // visto da nord dell'eclittica
+function disegnaC() {
+  if ($('m-cer').hidden) return; const g = +$('tc').value, tt = G01 + g; $('tcT').textContent = MCL.format(tt * GIORNO); disegnaS(); const T = tela('cC', 'vC'); if (!T) return; const { c, w, h } = T, sotto = (K.room('vC') || { bottom: 40 }).bottom, alto = h - sotto, k = Math.min(w, alto) / 2 / 3.12, x0 = w / 2, y0 = alto / 2, P = p => { const q = ecl(p); return [x0 + k * q[0], y0 - k * q[1]]; };
+  const curva = (Q, col, sp, tr, op) => { c.strokeStyle = col; c.lineWidth = sp; c.globalAlpha = op == null ? 1 : op; c.setLineDash(tr || []); c.beginPath(); Q.forEach((q, j) => j ? c.lineTo(...P(q)) : c.moveTo(...P(q))); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }, disco = (p, r, col) => { const q = P(p); c.fillStyle = col; c.beginPath(); c.arc(q[0], q[1], r, 0, TAU); c.fill(); return q; };
+  const posti = [], scrivi = (s, p, col, dx, dy) => { c.font = '12px B612, sans-serif'; const l = c.measureText(s).width; for (const [a, b, al] of [[dx, dy, 0], [-dx, dy, 1], [0, dy + 16, 0.5], [0, dy - 16, 0.5]]) { const x = Math.max(3, Math.min(w - l - 3, p[0] + a - al * l)), y = p[1] + b, z = [x, y - 11, x + l, y + 4]; if (posti.some(q => z[0] < q[2] && z[2] > q[0] && z[1] < q[3] && z[3] > q[1])) continue; posti.push(z); c.textAlign = 'left'; c.lineWidth = 3; c.strokeStyle = '#000'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); return; } };
+  const ter = []; for (let j = 0; j <= 73; j++) ter.push(terraC(G01 + 5 * j)); curva(ter, '#5d6b78', 1.2); if (CE.oV) { const n = OSS.elem(CE.oV.r, CE.oV.v, CER.MUS).n, Q = []; for (let j = 0; j <= 180; j++) Q.push(OSS.kepler(CE.oV.r, CE.oV.v, TAU / n * j / 180, CER.MUS).r); curva(Q, '#a995ff', 1.8, [5, 4]); }
+  const S0 = disco([0, 0, 0], 6, '#f2f5f8'); posti.push([S0[0] - 8, S0[1] - 8, S0[0] + 8, S0[1] + 8]);
+  if (CE.o) { const n = OSS.elem(CE.o.r, CE.o.v, CER.MUS).n, Q = []; for (let j = 0; j <= 180; j++) Q.push(OSS.kepler(CE.o.r, CE.o.v, TAU / n * j / 180, CER.MUS).r); curva(Q, '#35d4f2', 2.2); const nq = CE.quali.length; for (const j of CE.quali) { const m = CER.MIS[j], x = CER.vista(CE.o, m.t, m.R); curva([m.R, OSS.piu(m.R, x)], '#cfe3f5', nq > 3 ? 0.8 : 1.4, null, nq > 3 ? 0.4 : 0.85); disco(m.R, 2.5, '#cfe3f5'); disco(OSS.piu(m.R, x), 2.5, '#cfe3f5'); }
+    const te = terraC(tt), ce = OSS.kepler(CE.o.r, CE.o.v, tt - CE.o.t, CER.MUS).r, ve = veraC(tt); curva([te, ce], '#35d4f2', 1, [2, 4], 0.8); disco(ve, 5, '#a995ff'); const a = disco(ce, 4, '#35d4f2'), b = disco(te, 5, '#cfe3f5'); posti.push([a[0] - 6, a[1] - 6, a[0] + 6, a[1] + 6], [b[0] - 6, b[1] - 6, b[0] + 6, b[1] + 6]); scrivi(t('Cerere', 'Ceres'), a, '#e6eaee', 10, 4); scrivi(t('Terra', 'Earth'), b, '#cfe3f5', 10, 4); }
+  scrivi(t('Sole', 'Sun'), S0, '#e6eaee', 11, 4); $('capC').innerHTML = '<span style="color:var(--cy)"><i></i><span>' + t('trovata', 'found') + '</span></span><span style="color:var(--vi)"><i></i><span>' + t('vera', 'true') + '</span></span><span style="color:var(--ic)"><i></i><span>' + t('misure', 'measurements') + '</span></span>';
+}
+// il pezzo di cielo dove cercarla: nord in alto ed est a sinistra, come lo vedi guardando a sud
+function disegnaS() {
+  if ($('m-cer').hidden || !CE.o) return; const T = tela('cS', 'vS'); if (!T) return; const { c, w, h } = T, tt = G01 + +$('tc').value, R = terraC(tt), a = OSS.uni(CER.vista(CE.o, tt, R)), b = OSS.uni(dirVera(tt, R)), err = OSS.ang(a, b), z = OSS.uni(OSS.piu(a, b)), es = OSS.uni(OSS.cross([0, 0, 1], z)), no = OSS.cross(z, es), sotto = (K.room('vS') || { bottom: 40 }).bottom, campo = Math.max(9 * D2R, 2.6 * err), k = Math.min(w, h - sotto) / 2 / Math.tan(campo / 2), x0 = w / 2, y0 = (h - sotto) / 2;
+  const P = u => { const q = OSS.dot(u, z); return q < 0.2 ? null : [x0 - k * OSS.dot(u, es) / q, y0 - k * OSS.dot(u, no) / q]; }; c.fillStyle = '#04080d'; c.fillRect(0, 0, w, h); if (FIG) { c.strokeStyle = '#5f7d8f'; c.globalAlpha = 0.6; c.lineWidth = 1; c.beginPath(); for (const f of FIG.c) for (const l of f.l) for (let j = 0; j + 1 < l.length; j++) { const p = P(l[j]), q = P(l[j + 1]); if (p && q) { c.moveTo(...p); c.lineTo(...q); } } c.stroke(); c.globalAlpha = 1; }
+  if (STELLE) for (const s of STELLE) { const p = P(s); if (!p || p[0] < -4 || p[0] > w + 4 || p[1] < -4 || p[1] > h + 4) continue; c.fillStyle = COLST(s[4]); c.beginPath(); c.arc(p[0], p[1], Math.max(0.7, 3.4 - 0.5 * s[3]), 0, TAU); c.fill(); }
+  const testo = (s, x, y, col, al) => { c.font = '12px B612, sans-serif'; c.textAlign = al || 'left'; c.lineWidth = 3; c.strokeStyle = '#04080d'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }; if (FIG) { for (const s of FIG.s) { const p = P(s.p); if (p && p[0] > 0 && p[0] < w && p[1] > 0 && p[1] < h - sotto) testo(s.n, p[0] + 8, p[1] + 4, '#9aa5b1'); } for (const f of FIG.c) { const p = P(f.p); if (p && p[0] > 40 && p[0] < w - 40 && p[1] > 20 && p[1] < h - sotto) testo(f.n, p[0], p[1], '#5f7d8f', 'center'); } }
+  // la strada della Cerere vera nei due mesi attorno, il punto calcolato e quello vero
+  c.strokeStyle = '#a995ff'; c.globalAlpha = 0.7; c.lineWidth = 1.4; c.setLineDash([4, 4]); c.beginPath(); let pen = false; for (let d = -30; d <= 30; d += 2) { const x = tt + d; if (x < G01 - 5 || x > G01 + 430) continue; const p = P(OSS.uni(dirVera(x, terraC(x)))); if (!p) { pen = false; continue; } pen ? c.lineTo(...p) : c.moveTo(...p); pen = true; } c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+  const p = P(b), q = P(a); c.fillStyle = '#a995ff'; c.beginPath(); c.arc(p[0], p[1], 5, 0, TAU); c.fill(); c.strokeStyle = '#35d4f2'; c.lineWidth = 2; c.beginPath(); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { c.moveTo(q[0] + 5 * i, q[1] + 5 * j); c.lineTo(q[0] + 14 * i, q[1] + 14 * j); } c.stroke();
+  const rl = k * Math.tan(0.26 * D2R), xl = 16 + Math.max(rl, 4), yl = 26 + Math.max(rl, 4); c.strokeStyle = '#cfe3f5'; c.lineWidth = 1.2; c.beginPath(); c.arc(xl, yl, rl, 0, TAU); c.stroke(); testo(t('Luna piena, per confronto', 'full Moon, for scale'), xl + rl + 8, yl + 4, '#9aa5b1'); testo('N', w / 2, 14, '#85919d', 'center'); testo('E', 6, y0 + 4, '#85919d');
+  $('capS').innerHTML = '<span style="color:var(--cy)"><i></i><span>' + t('dove la cerchi', 'where you look') + '</span></span><span style="color:var(--vi)"><i class="dot"></i><span>' + t('dove era', 'where it was') + '</span></span>';
+}
+{ const o = CER.MIS.map((m, k) => '<option value="' + k + '">' + esc(MC.format(Date.UTC(1801, m.m - 1, m.g))) + '</option>').join(''); ['c1', 'c2', 'c4'].forEach((id, j) => { $(id).innerHTML = o; $(id).value = [0, 8, 18][j]; }); }
+
+/* ---------- comandi ---------- */
+const IDS = ['og', 'st', 'sg', 'sk', 'np', 'nm', 'mi', 'di', 'ou', 'se', 've', 'vm', 'c1', 'c2', 'c4', 'cq'], IDV = ['vd', 'vt', 'a1', 'h1', 'a2', 'h2'];
+function salva() { const e = { m: tabs ? tabs.get() : '' }; if ($('og').value === 'alt' && scelto) e.s = scelto.id || ''; if (tabs && tabs.get() === 'che' && !CHE.esempio) for (const k of IDV) e[k] = $(k).value; K.save(e); }
+const fatto = {}; let tabs = null;
+function mostra(m) {
+  if (m === 'tro') $('fo').firstElementChild.after($('dove')); else if (m === 'che') $('fv').prepend($('dove')); if (m === 'tro') { if (!fatto.tro) { fatto.tro = 1; runO(); } else disegnaO(false); }
+  else if (m === 'che') { stelleGiu(); if (!fatto.che) { fatto.che = 1; (CHE.mio ? Promise.resolve() : esempioV()).then(runV); } else disegnaV(); } else if (m === 'cer') { stelleGiu(); if (!fatto.cer) { fatto.cer = 1; runC(); } else disegnaC(); }
+}
+function nuovoLuogo() { fatto.tro = fatto.che = 0; CHE.pronto = false; X.dist = 0; mostra(tabs.get()); }
+tabs = K.tabs('seg', m => { mostra(m); salva(); });
+K.sat('sat', async el => { scelto = null; try { if (el.fromOrb) scelto = { id: 0, nome: el.name, q: { n: Math.sqrt(OSS.MU / Math.pow(el.a, 3)) * 60, e: el.e, i: el.i * D2R, O: el.raan * D2R, w: el.argp * D2R, M: (nu => { const E = 2 * Math.atan2(Math.sqrt(1 - el.e) * Math.sin(nu / 2), Math.sqrt(1 + el.e) * Math.cos(nu / 2)); return OSS.giro(E - el.e * Math.sin(E)); })(el.nu * D2R), b: 0, ms: Date.now() } }; else scelto = await daNumero(el.norad); } catch (e) {} $('og').value = 'alt'; X.dist = 0; if (fatto.tro) runO(); });
+K.live('fo', () => { X.dist = 0; runO(); }); $('fo').addEventListener('submit', e => e.preventDefault());
+$('altri').onclick = () => { X.seme++; runO(); };
+$('mano').onclick = () => { if (!X.M) return; $('mi').value = scrivi(X.M); $('di').value = 'ae'; $('ou').value = 'utc'; $('se').value = '0'; $('og').value = 'mie'; $('sat').hidden = true; X.dist = 0; runO(); $('pMie').scrollIntoView({ block: 'nearest' }); };
+$('ov').onclick = () => { X.vicino = !X.vicino; disegnaO(true); };
+const detto = (b, s) => { const o = b.dataset.o || (b.dataset.o = b.textContent); b.style.minWidth = b.offsetWidth + 'px'; b.textContent = s; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = o; b.style.minWidth = ''; }, 1800); };
+$('tleC').onclick = () => { const no = () => detto($('tleC'), t('Non riesco', 'Failed')); try { navigator.clipboard.writeText(X.tle.join('\n')).then(() => detto($('tleC'), t('Copiato', 'Copied')), no); } catch (e) { no(); } };
+$('tleV').onclick = () => { const s = X.R && OSS.sgp4(OSS.rec(X.R.F.q), Date.now()); if (!s) return; const e = OSS.elem(s.r, s.v); K.openInSky({ c: 'earth', a: e.a, e: e.e, i: e.i * R2D, raan: e.O * R2D, argp: e.w * R2D, nu: e.nu * R2D, nm: t('Orbita trovata', 'Orbit found') }); };
+K.live('fv', () => { CHE.esempio = false; $('vN').textContent = ''; runV(); }, 260); $('fv').addEventListener('submit', e => e.preventDefault());
+$('chi').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; guardaV(+b.dataset.k === CHE.sel ? 0 : +b.dataset.k); disegnaV(); });
+for (const e of ['input', 'change']) $('dove').addEventListener(e, x => x.stopPropagation());        // cercare la città non rifà i conti: li rifà sceglierla
+// i due cerchi si trascinano sulla mappa, o si spostano con le frecce della tastiera
+[['p1', 'a1', 'h1'], ['p2', 'a2', 'h2']].forEach(([id, ka, kh]) => {
+  const b = $(id); let su = false; const metti = (x, y) => { if (!MV) return; let dx = x - MV.x0, dy = y - MV.y0; const r = Math.min(MV.R, Math.hypot(dx, dy)), h = 90 - 2 * Math.atan(r / MV.R) * R2D, a = OSS.giro(Math.atan2(dx, -dy)) * R2D; K.fill({ [ka]: Math.round(a) % 360, [kh]: Math.max(0, Math.round(h)) }); disegnaV(); }, fine = () => { if (!su) return; su = false; CHE.esempio = false; $('vN').textContent = ''; runV(); };
+  b.addEventListener('pointerdown', e => { if (e.button) return; su = true; b.setPointerCapture(e.pointerId); e.preventDefault(); }); b.addEventListener('pointermove', e => { if (!su) return; const r = $('vV').getBoundingClientRect(); metti(e.clientX - r.left - 1, e.clientY - r.top - 1); }); b.addEventListener('pointerup', fine); b.addEventListener('pointercancel', fine);
+  b.addEventListener('keydown', e => { const m = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key]; if (!m || !MV) return; e.preventDefault(); const p = MV.P((num(ka) || 0) * D2R, (num(kh) || 0) * D2R); metti(p[0] + m[0], p[1] + m[1]); clearTimeout(b._t); b._t = setTimeout(() => { su = true; fine(); }, 350); });
+});
+K.live('fc', runC, 60); $('fc').addEventListener('submit', e => e.preventDefault()); $('cg').onclick = () => { K.fill({ c1: 0, c2: 8, c4: 18, cq: false }); $('tc').value = 364; runC(); }; $('tc').addEventListener('input', disegnaC);
+// ricerca del luogo
+(() => {
+  const q = $('q'), ul = $('ql'); let L = [], sel = -1; const chiudi = () => { ul.hidden = true; q.setAttribute('aria-expanded', 'false'); sel = -1; };
+  const elenca = () => { ul.innerHTML = L.map((c, k) => '<li role="option" id="ql' + k + '" aria-selected="' + (k === sel) + '" data-k="' + k + '"><span>' + esc(!en && c.alt ? c.alt : c.n) + '</span><small>' + c.cc + ' · ' + coord(c.lat, c.lon) + '</small></li>').join(''); ul.hidden = !L.length; q.setAttribute('aria-expanded', String(!!L.length)); if (sel >= 0) q.setAttribute('aria-activedescendant', 'ql' + sel); else q.removeAttribute('aria-activedescendant'); };
+  const cerca = () => citta().then(C => { const s = liscio(q.value.trim()), a = [], b = []; $('qn').textContent = ''; if (s.length < 2) { L = []; chiudi(); return; } for (const c of C) { const m = c.k.some(x => x.startsWith(s)) ? 1 : c.k.some(x => x.includes(s)) ? 2 : 0; if (m === 1) { a.push(c); if (a.length >= 8) break; } else if (m === 2 && b.length < 8) b.push(c); } L = a.concat(b).slice(0, 8); sel = -1; elenca(); if (!L.length) $('qn').textContent = t('Nessun luogo trovato: prova con la città più vicina.', 'No place found: try the nearest town.'); }).catch(() => { $('qn').textContent = t('Non riesco a scaricare l\'elenco delle città.', 'The list of towns could not be downloaded.'); });
+  const prendi = c => { chiudi(); q.blur(); vaiA({ lat: c.lat, lon: c.lon, h: LU.h, place: nomeDi(c), tz: c.z }); };
+  q.addEventListener('focus', () => { q.select(); citta().catch(() => {}); }); q.addEventListener('input', cerca); q.addEventListener('keydown', e => { if (e.key === 'ArrowDown' && L.length) { sel = Math.min(L.length - 1, sel + 1); elenca(); e.preventDefault(); } else if (e.key === 'ArrowUp' && L.length) { sel = Math.max(0, sel - 1); elenca(); e.preventDefault(); } else if (e.key === 'Enter') { if (!ul.hidden && L.length) prendi(L[Math.max(0, sel)]); e.preventDefault(); } else if (e.key === 'Escape') chiudi(); });
+  ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); prendi(L[+li.dataset.k]); } }); q.addEventListener('blur', () => setTimeout(() => { chiudi(); if (!q.value.trim() || document.activeElement !== q) q.value = LU.place || coord(LU.lat, LU.lon); }, 150));
+})();
+$('geo').onclick = () => {
+  const dico = s => { $('qn').textContent = s; }; if (!window.isSecureContext || !navigator.geolocation) return dico(t('Qui la posizione non si può chiedere: cerca la città.', 'Location is not available here: search for your town.')); dico(t('Chiedo la posizione al dispositivo…', 'Asking the device for its location…'));
+  navigator.geolocation.getCurrentPosition(p => { const c = p.coords, o = { lat: +c.latitude.toFixed(4), lon: +c.longitude.toFixed(4), h: Number.isFinite(c.altitude) ? Math.round(c.altitude) : LU.h, place: '', tz: '' }; citta().then(L => { const v = vicina(L, o.lat, o.lon); o.tz = v.c.z; if (v.km < 25) o.place = nomeDi(v.c); }, () => {}).then(() => { dico(''); vaiA(o); }); },
+    e => dico(e.code === 1 ? t('Permesso negato: nelle impostazioni del browser puoi riattivare la posizione, oppure cerca la città.', 'Permission denied: you can turn location back on in the browser settings, or search for your town.') : t('Il dispositivo non dà la posizione: cerca la città.', 'The device does not give its location: search for your town.')), { timeout: 15000, maximumAge: 600000 });
+};
+if (window.ResizeObserver) { let r0 = ''; new ResizeObserver(() => { const k = $('vO').clientWidth + 'x' + $('vO').clientHeight; if (k !== r0) { r0 = k; if (S3 && !$('m-tro').hidden) requestAnimationFrame(() => disegnaO(true)); } }).observe($('vO')); new ResizeObserver(() => { if (fatto.che) disegnaV(); }).observe($('vV')); new ResizeObserver(() => { if (fatto.cer) disegnaC(); }).observe($('vC')); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (fatto.che) disegnaV(); if (fatto.cer) disegnaC(); });
+
+/* ---------- prova interna (?test): esempi dei libri e casi con soluzione nota ---------- */
+async function selfTest() {
+  const ko = [], v = (n, a, b, e) => { if (!(Math.abs(a - b) <= e)) ko.push(n + ' ' + a + ' (' + b + ')'); }, v3 = (n, a, b, e) => { if (!a || !(OSS.mod(OSS.piu(a, b, -1)) <= e)) ko.push(n + ' ' + (a && a.map(x => x.toFixed(4)))); };
+  // Curtis, esempi 5.11 e 5.12: Gauss, prima e dopo il miglioramento
+  { const st = th => { const f = 0.003353, N = 6378 / Math.sqrt(1 - (2 * f - f * f) * Math.sin(40 * D2R) ** 2); return [(N + 1) * Math.cos(40 * D2R) * Math.cos(th * D2R), (N + 1) * Math.cos(40 * D2R) * Math.sin(th * D2R), (N * (1 - f) ** 2 + 1) * Math.sin(40 * D2R)]; }, L = (a, d) => [Math.cos(d * D2R) * Math.cos(a * D2R), Math.cos(d * D2R) * Math.sin(a * D2R), Math.sin(d * D2R)];
+    const g = OSS.gauss([44.506, 45, 45.499].map(st), [L(43.537, -8.7833), L(54.420, -12.074), L(64.318, -15.105)], [0, 118.1, 237.58], 398600)[0]; v3('Curtis 5.12 posizione', g && g.r, [5662.1, 6538.0, 3269.0], 1.5); v3('Curtis 5.12 velocità', g && g.v, [-3.8856, 5.1214, -2.2433], 0.005); }
+  v3('Gibbs', OSS.gibbs([-294.32, 4265.1, 5986.7], [-1365.5, 3637.6, 6346.8], [-2940.3, 2473.7, 6555.8], 398600), [-6.2174, -4.0122, 1.5990], 2e-4); v3('Herrick e Gibbs', OSS.herrick([3419.85564, 6019.82602, 2784.60022], [2935.91195, 6326.18324, 2660.59584], [2434.95202, 6597.38674, 2521.52311], [0, 76.48, 153.04]), [-6.4415572, 3.7775596, -1.7205676], 1e-6);
+  { const l = OSS.lambert([5000, 10000, 2100], [-14600, 2500, 7000], 3600, 398600); v3('Lambert', l && l.v1, [-5.9925, 1.9254, 3.2456], 1e-3); const k = OSS.kepler([1131.340, -2282.343, 6672.423], [-5.64305, 4.30333, 2.42879], 2400); v3('Keplero', k.r, [-4219.7527, 4363.0292, -3958.7666], 2e-3); }
+  // Cerere: le tre misure di Gauss e il punto del cielo dove JPL dice che stava il 31 dicembre 1801
+  { const o = CER.gauss(0, 8, 18), e = CER.elementi(o); v('Cerere a', e.a, 2.766, 0.02); v('Cerere i', e.i * R2D, 10.63, 0.1); const c0 = CE.o; CE.o = o; v('Cerere, gradi', mancaC(G01 + 364), 0, 0.5); CE.o = c0; const w = dirVera(G01 + 364, terraC(G01 + 364)); v('JPL ascensione retta', OSS.giro(Math.atan2(w[1], w[0])) * R2D, 187.019025, 2e-3); v('JPL declinazione', Math.asin(w[2] / OSS.mod(w)) * R2D, 10.000458, 2e-3); }
+  // un satellite vero, misure senza errori: si ritrova l'orbita di partenza
+  await rotazione; const S = await daNumero(25544); if (!S) ko.push('manca la Stazione'); else { const da = S.q.ms + GIORNO; for (const [k, I] of [['radar', { s: 1e-7, sd: 1e-5, min: 10 }], ['tel', { s: 1e-7, min: 10, ott: true }]]) { const m = simula(S.q, I, da, 2, 12, 3), R = OSS.trova(m.M), z = R.F && OSS.scarto(S.q, R.F.q, m.M[12].ms); if (!z) ko.push(k + ' niente'); else v(k + ' km', OSS.mod(z), 0, 0.05); }
+    // le stesse misure scritte e rilette: azimut e altezza, ora locale, ascensione retta e declinazione
+    const m = simula(S.q, { s: 1e-9, sd: 0.03, min: 10 }, da, 1, 5, 1).M, vecchi = ['mi', 'di', 'ou', 'se'].map(k => $(k).value); $('di').value = 'ae'; $('ou').value = 'utc'; $('se').value = '0'; $('mi').value = scrivi(m); let r = leggi({ s: 1e-3, sd: 0.03 }); if (!r.M || r.M.length !== 5) ko.push('leggi ' + (r.errore || '')); else v('riletta, secondi d\'arco', OSS.ang(r.M[2].u, m[2].u) / AS, 0, 0.5);
+    { const u = m[2].u, T0 = A.MakeTime(new Date(m[2].ms)); let a = [0, 0, 0], ar = 0, de = 0; for (let k = 0; k < 40; k++) { a = stelle(ar, de, m[2].ms); const f = [0, 1].map(j => { const b = stelle(ar + (j ? 0 : 1e-5), de + (j ? 1e-5 : 0), m[2].ms); return OSS.per(OSS.piu(b, a, -1), 1e5); }), d = OSS.piu(u, a, -1), G = [[OSS.dot(f[0], f[0]), OSS.dot(f[0], f[1])], [0, OSS.dot(f[1], f[1])]], q = [OSS.dot(f[0], d), OSS.dot(f[1], d)], D = G[0][0] * G[1][1] - G[0][1] ** 2; ar += Math.max(-1, Math.min(1, (q[0] * G[1][1] - q[1] * G[0][1]) / D)); de = Math.max(-1.55, Math.min(1.55, de + Math.max(-0.5, Math.min(0.5, (q[1] * G[0][0] - q[0] * G[0][1]) / D)))); } v('stelle, inversa', OSS.ang(a, u) / AS, 0, 0.01); void T0; }
+    ['mi', 'di', 'ou', 'se'].forEach((k, j) => { $(k).value = vecchi[j]; }); }
+  { const r = rigaIod('25544 98 067A   2701 G 20261223174210500 17 25 1100114-184298 39 I+020 10  10000'); if (!r || r.errore) ko.push('IOD'); else { v('IOD ascensione', r.a, (11 + 0.114 / 60) * 15, 1e-6); v('IOD declinazione', r.b, -(18 + 42.98 / 60), 1e-6); v('IOD istante', r.x, Date.UTC(2026, 11, 23, 17, 42, 10, 500), 0.5); v('IOD errore', r.st, 0.1, 1e-9); } }
+  console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK');
+}
+
+/* ---------- partenza ---------- */
+{ const o = salvato(); if (o) mettiLuogo({ lat: +o.lat, lon: +o.lon, h: Number.isFinite(o.h) ? +o.h : 0, place: o.place || '', tz: o.tz || (o.place === 'Roma, IT' ? 'Europe/Rome' : '') }); else mettiLuogo({}); if (!LU.tz) citta().then(L => { const v = vicina(L, LU.lat, LU.lon); if (fusoOk(v.c.z)) { LU.tz = v.c.z; if (fatto.tro && X.R) mostraO(); } }, () => {}); }
+const st = K.keep(IDS), sp = new URLSearchParams(location.search); if (sp.has('sat') || sp.has('orb')) $('og').value = 'alt';
+if (st && IDV.every(k => st.has(k))) { for (const k of IDV) $(k).value = st.get(k); CHE.mio = true; }
+if ($('og').value === 'alt' && st && st.get('s')) daNumero(+st.get('s')).then(s => { if (s) { scelto = s; const q = $('sat').querySelector('input'); if (q) q.value = s.nome; if (fatto.tro) runO(); } }, () => {});
+if (st && st.get('m')) tabs.set(st.get('m')); else mostra('tro');
+if (/[?&]test\b/.test(location.search)) { window.osservazioni = { OSS, CER, X, CHE, CE, LU, simula, finestre, identifica, leggi, scrivi, stelle, rigaIod, mancaC, dirVera, terraC, vaiA, inUtc, daNumero, luminosi, rotazione, elencoSat, runO, runV, orb, strumento, STRU }; selfTest(); }
+</script>
+</body>
+</html>
