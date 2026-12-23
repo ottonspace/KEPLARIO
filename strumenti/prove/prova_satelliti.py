@@ -10,6 +10,8 @@ masse e misure note, e un data/spenti.json di tre satelliti), così la prova non
 4. Masse e misure dal GCAT per satelliti e sonde; niente ali dove non ci sono; TESS una volta sola.
 5. Passaggi: «a occhio nudo» solo fino alla magnitudine 6; per gli altri la pagina dice che sono troppo deboli.
 6. Pagina iniziale: si citano solo i programmi con cui il confronto c'è davvero in VALIDAZIONE.md.
+7. Collegamenti: un indirizzo apre anche un satellite spento o rientrato e una missione finita, nel tempo in cui c'erano (anche prima del 1970), e il tasto Link
+   ridà lo stesso indirizzo; dalla scheda al Laboratorio passano gli elementi veri, o solo quota e inclinazione quando il resto non è pubblico.
 Un numero che non è un numero (NaN) o un errore JavaScript fa fallire la prova."""
 import datetime, json, math, pathlib, re, sys, time
 from playwright.sync_api import sync_playwright
@@ -208,6 +210,67 @@ try:
         frase = page.evaluate("document.getElementById('hvVer').textContent")
         for nome in ('GMAT', 'Orekit', 'Basilisk', 'JPL Horizons'):
             assert nome not in frase or nome in validazione, ('la pagina iniziale cita un confronto che non c\'è', nome, frase)
+
+        # ---- 7. collegamenti
+        passo('collegamenti')
+        ora = round(ADESSO.replace(tzinfo=datetime.timezone.utc).timestamp())
+        aperto = "window.atlante&&atlante.sats.length>20000&&!document.getElementById('detail').hidden"
+
+        def collegamento(h):
+            page.goto('about:blank')
+            page.goto(URL + h)
+            page.wait_for_function(aperto, timeout=TEMPO_MAX_MS)
+            page.wait_for_timeout(500)
+            return page.evaluate("[document.querySelector('#detail h2').textContent,Math.round(atlante.state().simMs/1000)]")
+        lancio_mir = page.evaluate('atlante.sats.find(s=>s.norad===16609).lMs/1000')
+        for h, nome, quando in (('#sat-27386-t%d-stato' % (ora + 3600), 'Envisat', ora + 3600), ('#sat-16609-t804430738-stato', 'Mir', 804430738), ('#sat-16609', 'Mir', lancio_mir + 86400),
+                                ('#sat-2-tm385700000-stato', 'Sputnik 1', -385700000), ('#sat-2-t-385700000-stato', 'Sputnik 1', -385700000),
+                                ('#sonda-CASSINI', 'Cassini', datetime.datetime(2017, 9, 14, 10, 32, tzinfo=datetime.timezone.utc).timestamp())):
+            chi, t = collegamento(h)
+            assert chi.startswith(nome) and abs(t - quando) < 90, (h, chi, t, quando)
+        collegamento('#sat-2-tm385700000-stato')
+        page.click('#btnLink')
+        assert page.evaluate('location.hash') == '#sat-2-tm385700000-stato', page.evaluate('location.hash')
+
+        def laboratorio(apre):
+            page.goto(URL + apre.split('/')[-1])
+            page.wait_for_function("document.querySelector('#sat input').value!==''||/pubblici/.test(document.querySelector('.satnote').textContent)", timeout=TEMPO_MAX_MS)
+            page.wait_for_timeout(300)
+            return page.evaluate("""()=>{const n=id=>parseFloat(document.getElementById(id).value.replace(',','.'));
+              return [document.querySelector('#sat input').value,document.querySelector('.satnote').textContent,n('a'),n('inc'),/NaN|undefined/.test(document.body.innerText)];}""")
+        collegamento('#sat-27386')
+        chi, nota, a, inc, rotto = laboratorio(page.get_attribute('#btnLab', 'href'))
+        assert chi == 'Envisat' and 'Elementi medi' in nota and abs(inc - 98.123) < 1e-3 and 7130 < a < 7150 and not rotto, (chi, nota, a, inc, rotto)
+        collegamento('#sat-%d' % senza['leo'])
+        quota = page.evaluate('n=>{const g=atlante.sats.find(s=>s.norad===n).gcat;return [6378.137+(g.hp+g.ha)/2,g.inc];}', senza['leo'])
+        chi, nota, a, inc, rotto = laboratorio(page.get_attribute('#btnLab', 'href'))
+        assert 'del catalogo' in nota and abs(a - quota[0]) < 1 and abs(inc - quota[1]) < 0.01 and not rotto, (chi, nota, a, inc, quota, rotto)
+        chi, nota, a, inc, rotto = laboratorio('orbite.html?sat=99999')
+        assert chi == '' and 'non ci sono elementi pubblici' in nota and not rotto, (chi, nota)
+        # da una sonda: l'orbita attorno al suo corpo in Orbite, un avviso nelle pagine che fanno i conti solo per la Terra
+        for sigla, nome, corpo in (('JUNO', 'Juno', 'jupiter'), ('MRO', 'Mars Reconnaissance Orbiter', 'mars'), ('PSP', 'Parker Solar Probe', 'sun'), ('BEPI', 'BepiColombo', None)):
+            collegamento('#sonda-' + sigla)
+            v = page.evaluate("[document.getElementById('btnLab').getAttribute('href'),document.getElementById('btnLab').href.match(/c=(\\w+)/)[1],atlante.state().simMs]")
+            page.goto(URL + v[0])
+            page.wait_for_function("document.querySelectorAll('#oo1 .row').length>3&&document.querySelector('#sat input').value!==''", timeout=TEMPO_MAX_MS)
+            q = page.evaluate("""()=>{const n=id=>parseFloat(document.getElementById(id).value.replace(',','.')), p=new URLSearchParams(location.search).get('orb').split(',').map(Number);
+              return [document.querySelector('#sat input').value,document.getElementById('body').value,Math.abs(n('a')/p[0]-1)<1e-6&&Math.abs(n('e')-p[1])<1e-6&&Math.abs(n('inc')-p[2])<1e-3,Date.parse(document.getElementById('gep').value.replace(' ','T')+'Z'),/NaN|undefined/.test(document.body.innerText)];}""")
+            assert q[0] == nome and q[1] == v[1] == (corpo or v[1]) and q[2] and abs(q[3] - v[2]) < 6e4 and not q[4], (sigla, v, q)
+            if sigla == 'JUNO':
+                for pagina in ('assetto', 'comunicazioni', 'sistemi', 'osservazioni'):
+                    page.goto(URL + v[0].replace('orbite', pagina))
+                    page.wait_for_timeout(700)
+                    n = page.evaluate("[document.querySelector('.satnote').textContent,document.querySelectorAll('main .row').length,/NaN|undefined/.test(document.body.innerText)]")
+                    assert 'non è attorno alla Terra' in n[0] and n[1] > 3 and not n[2], (pagina, n)
+        # e ritorno: l'orbita trovata in Orbite da un periodo e un'eccentricità, attorno a Marte
+        page.goto(URL + 'orbite.html#body=mars&T=300&e=0.4&inc=60')
+        page.wait_for_function("document.querySelectorAll('#oo1 .row').length>3", timeout=TEMPO_MAX_MS)
+        page.click('#osky')
+        page.wait_for_function(aperto, timeout=TEMPO_MAX_MS)
+        a = (42828.374857 * (300 * 60 / (2 * math.pi)) ** 2) ** (1 / 3)
+        m = page.evaluate("(()=>{const p=atlante.sup.sel.p;return [p.c,p.a,p.e,p.i*180/Math.PI];})()")
+        assert m[0] == 'mars' and abs(m[1] - a) < 1 and abs(m[2] - 0.4) < 1e-6 and abs(m[3] - 60) < 1e-6, (m, a)
+        esito['collegamenti'] = 'sei indirizzi, sette passaggi al Laboratorio e uno al Cielo'
 
         # ---- in inglese
         passo('in inglese')

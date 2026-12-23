@@ -1028,7 +1028,10 @@ precessione IAU 1976 e i termini principali della nutazione, differisce al massi
 riga è e la lascia fuori. Se il satellite accende i motori fra un passaggio e l'altro (3 km più in alto) tiene i passaggi che vanno d'accordo e lo dice.
 
 **Che cos'era?** Il conto cerca fra tutti i satelliti del catalogo quelli che nei minuti attorno all'ora passavano vicino ai due punti detti. Ogni differenza conta per quanto sbaglia di solito un testimone (9° per le direzioni, il margine scelto per l'ora),
-e i satelliti luminosi contano di più, perché si notano di più. Con passaggi veri raccontati male (errori medi di 8° nelle direzioni e di un minuto nell'ora) il satellite giusto è il primo 22 volte su 24 e fra i primi tre 23 volte su 24.
+e i satelliti luminosi contano di più, perché si notano di più. La luminosità viene dalle misure pubblicate o dalle dimensioni vere (3 919 satelliti fuori dall'elenco dei più luminosi: un cubo di 10 cm non può essere il punto che hai visto); per le grandi
+costellazioni è la media misurata, riportata a 1000 km: Starlink 7,2 (6,4 sotto i 400 km), OneWeb 7,1, Kuiper 6,9, Qianfan 5,2, Guowang 4,2 (Mallama e altri, arXiv 2507.00107 e 2601.07708). Con 208 passaggi veri, visibili a occhio nudo e raccontati male (errori
+medi di 8° nelle direzioni e di un minuto nell'ora), fra 19 489 satelliti quello giusto è il primo 88 volte su 100 e fra i primi tre 97. Su 160 di questi si è guardato anche che cosa dice la pagina: con «Quasi di sicuro» era lui 99 volte su 100, con
+«Probabilmente» 95, con «Forse» 62.
 
 **Cerere.** Le 19 misure di Piazzi sono quelle stampate nella *Monatliche Correspondenz* di settembre 1801. Dal posto apparente si tolgono nutazione, aberrazione e precessione, e Piazzi sta a Palermo, non al centro della Terra.
 

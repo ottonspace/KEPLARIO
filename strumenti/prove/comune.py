@@ -138,11 +138,14 @@ def osserva(page, url_base, problemi):
 
 
 def fine(risultato, problemi):
-    """Stampa il risultato della prova (JSON) e, se la pagina ha avuto problemi, li elenca ed esce con codice 1."""
+    """Stampa il risultato della prova (JSON) ed esce con codice 1 se la pagina ha avuto problemi o se un controllo non è passato."""
+    no = risultato.get('non passati') or []
     risultato['problemi nella pagina'] = problemi[:20]
     print(json.dumps(risultato, indent=1, ensure_ascii=False))
-    if problemi:
-        print('\nLa pagina ha avuto %d problemi:' % len(problemi), file=sys.stderr)
-        for p in problemi[:20]:
-            print('  ' + p, file=sys.stderr)
+    for titolo, righe in (('La pagina ha avuto %d problemi:', problemi), ('%d controlli non passati:', no)):
+        if righe:
+            print('\n' + titolo % len(righe), file=sys.stderr)
+            for p in righe[:20]:
+                print('  ' + str(p), file=sys.stderr)
+    if problemi or no:
         sys.exit(1)

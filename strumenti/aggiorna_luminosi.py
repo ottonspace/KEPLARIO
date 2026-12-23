@@ -18,6 +18,10 @@ Da dove viene la magnitudine di riferimento:
    satellite e il 60% se è uno stadio (il valore che ridà la magnitudine misurata degli Zenit-2). Può sbagliare di una magnitudine.
 Restano fuori le grandi costellazioni al lavoro (Starlink, OneWeb, Kuiper, Qianfan, Guowang): migliaia di satelliti quasi sempre al limite.
 
+Per «Che cos'era?» (osservazioni.html) il file porta anche la luce stimata di tutti gli altri satelliti sotto i 6000 km, campo «luce»: così un cubo di
+dieci centimetri non passa per il punto luminoso che qualcuno ha visto. Per ogni magnitudine a 1000 km, arrotondata a mezza, i numeri NORAD in ordine,
+scritti come differenze dal precedente.
+
 Uso:   python3 strumenti/aggiorna_luminosi.py [--in-linea INDIRIZZO] [--prova]
 Le due richieste a CelesTrak si fanno al massimo ogni ORE_GRUPPI ore: se il file di prima (o quello del sito in linea) è più giovane, stadi e treni
 si riprendono da lì. Serve solo Python 3. Esce con 0 anche se CelesTrak non risponde: in quel caso stadi e treni restano quelli di prima, finché
@@ -35,6 +39,7 @@ ORE_GRUPPI = 12            # fra due richieste a CelesTrak
 MAX_SATELLITI = 420        # oltre, sono comunque al limite dell'occhio nudo
 LIMITE = 5.0               # magnitudine al passaggio più alto, con il Sole di lato: più deboli non si tengono
 ETA_STADI, ETA_TRENI, ETA_ATTIVI = 14, 3, 20       # giorni: elementi più vecchi non danno un orario
+QUOTA_ALTRI, DEBOLE = 6000, 9                     # gli altri: perigeo massimo (km), magnitudine oltre la quale è inutile distinguere
 MU, RT, J2 = 398600.4418, 6378.137, 1.08262668e-3
 
 # misurate: numero NORAD -> magnitudine a 1000 km con il Sole di lato, nome in italiano e in inglese se cambia
@@ -206,6 +211,20 @@ def scegli(attivi, spenti, misure, stadi, adesso):
     return [v for _, v in scelti[:MAX_SATELLITI]]
 
 
+def luce_degli_altri(terne, misure, scelti):
+    """{magnitudine a 1000 km, arrotondata a mezza: numeri NORAD come differenze} dei satelliti fuori dall'elenco, senza le grandi costellazioni."""
+    visti, gruppi = {v[0] for v in scelti}, {}
+    for nome, l1, l2 in terne:
+        n = fonti.da_alfa5(l1[2:7])
+        g = misure.get(n)
+        area = area_satellite(*g[1:5]) if g else 0
+        if not n or n in visti or not area or FUORI.match(nome) or FUORI.match(g[0]) or elementi(l1, l2)['hp'] > QUOTA_ALTRI:
+            continue
+        visti.add(n)
+        gruppi.setdefault(min(DEBOLE, round(magnitudine(area, 0.2) * 2) / 2), []).append(n)
+    return {'%g' % m: [b - a for a, b in zip([0] + sorted(v), sorted(v))] for m, v in sorted(gruppi.items())}
+
+
 def leggi(testo):
     d = json.loads(testo)
     if d.get('v') != 1 or not isinstance(d.get('sat'), list) or not isinstance(d.get('treni'), list):
@@ -291,9 +310,10 @@ def main(argv=None, prendi=fonti.scarica, adesso=None):
     if not any(v[0] == 25544 for v in sat):
         print('Manca la Stazione spaziale: tengo il file di prima')
         return 1
-    doc = {'v': 1, 'updated': ora(adesso), 'gruppi': gruppi, 'source': 'CelesTrak (elementi GP), GCAT di J. McDowell (dimensioni, CC BY 4.0), Heavens-Above e A. Mallama (magnitudini misurate)', 'sat': sat, 'treni': file_treni}
+    doc = {'v': 1, 'updated': ora(adesso), 'gruppi': gruppi, 'source': 'CelesTrak (elementi GP), GCAT di J. McDowell (dimensioni, CC BY 4.0), Heavens-Above e A. Mallama (magnitudini misurate)', 'sat': sat, 'treni': file_treni,
+           'luce': luce_degli_altri(attivi + spenti, misure, sat)}
     testo = json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + '\n'
-    print('%d satelliti e %d stadi luminosi, %d treni; %d kB' % (sum(v[3] == 's' for v in sat), sum(v[3] == 'r' for v in sat), len(file_treni), len(testo) // 1024))
+    print('%d satelliti e %d stadi luminosi, %d treni; la luce di altri %d satelliti; %d kB' % (sum(v[3] == 's' for v in sat), sum(v[3] == 'r' for v in sat), len(file_treni), sum(map(len, doc['luce'].values())), len(testo) // 1024))
     if not arg.prova:
         f.write_text(testo, encoding='utf-8')
         print('Scritto', f)

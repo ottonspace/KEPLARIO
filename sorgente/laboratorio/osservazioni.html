@@ -691,7 +691,7 @@ const json = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.j
 const luminosi = json('data/luminosi.json').catch(() => ({ sat: [], treni: [] })), rotazione = json('data/eop.json').then(OSS.eopSet, () => {});      // senza la rotazione misurata resta quella media: 20 metri di differenza
 async function daNumero(n) {
   const l = (await luminosi).sat.find(x => x[0] === n); if (l) return { id: n, nome: en && l[2] ? l[2] : l[1], q: OSS.daTle(l[6], l[7]) };
-  const s = (await K.catalog()).find(x => x.norad === n); return s ? { id: n, nome: s.name, q: OSS.daTle(s.l1, s.l2) } : null;
+  const s = await K.satellite(n); return s ? { id: n, nome: s.name, q: OSS.daTle(s.l1, s.l2) } : null;
 }
 let scelto = null;           // quello preso dalla ricerca
 async function satellite1(tipo, quando) {
@@ -893,16 +893,23 @@ function disegnaO(cam) {
    Per ogni satellite del catalogo: il percorso nel cielo del posto nei minuti attorno all'ora detta, e quanto si discosta da quello che il testimone ricorda.
    Si sommano i quadrati degli scarti, ognuno diviso per l'errore che un testimone fa di solito: 9° per le direzioni, il margine scelto per l'ora, una magnitudine per la luce.
    Se la luce non la ricorda, conta che uno luminoso si nota molto più facilmente di uno debole: ogni magnitudine in più dimezza la probabilità */
-const FLOTTE = /^(STARLINK|ONEWEB|KUIPER|QIANFAN|HULIANWANG)/i;       // le grandi costellazioni, quasi sempre al limite dell'occhio
+// le grandi costellazioni al lavoro: magnitudine media misurata, riportata a 1000 km (Mallama e altri, arXiv 2507.00107 e 2601.07708; gli Starlink sotto i 400 km sono più grandi e più luminosi)
+const FLOTTE = [[/^STARLINK/i, 7.2, 6.4], [/^ONEWEB/i, 7.1], [/^KUIPER/i, 6.9], [/^QIANFAN/i, 5.2], [/^HULIANWANG/i, 4.2]], LUCE = new Map();
 const CHE = { giro: 0, tutti: null, R: [], sel: 0, pronto: false, SA: 9 * D2R };
 let STELLE = null, FIG = null;
 function stelleGiu() { if (STELLE) return; STELLE = []; json('data/stars.json').then(a => { for (let k = 0; k + 3 < a.length; k += 4) { const r = a[k] * D2R, d = a[k + 1] * D2R; STELLE.push([Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d), a[k + 2], a[k + 3]]); } STELLE.sort((x, y) => x[3] - y[3]); disegnaV(); disegnaS(); }).catch(() => { STELLE = null; });
   json('data/costellazioni.json').then(d => { const u = (a, b) => [Math.cos(b * D2R) * Math.cos(a * D2R), Math.cos(b * D2R) * Math.sin(a * D2R), Math.sin(b * D2R)]; FIG = { c: d.c.map(x => ({ n: en ? x[2] : x[1], g: x[3], p: u(x[4], x[5]), l: x[6].map(q => { const o = []; for (let k = 0; k + 1 < q.length; k += 2) o.push(u(q[k], q[k + 1])); return o; }) })), s: d.s.map(x => ({ n: en ? x[1] : x[0], p: u(x[2], x[3]) })) }; disegnaV(); disegnaS(); }).catch(() => {}); }
 async function elencoSat() {      // luminosi (con la loro luminosità), poi tutto il resto del catalogo, attivi e spenti
-  if (CHE.tutti) return CHE.tutti; const [L, C, S] = await Promise.all([luminosi, K.catalog(), json('data/spenti.json').catch(() => ({ tle: [] }))]), visti = new Set(), out = [], metti = (id, nome, m, l1, l2, spento) => { if (visti.has(id)) return; visti.add(id); out.push({ id, nome, m, l1, l2, spento }); };
-  for (const x of L.sat) metti(x[0], (en && x[2] ? x[2] : x[1]) + (x[3] === 'r' ? t(', stadio di razzo', ', rocket stage') : ''), x[4], x[6], x[7]);
+  if (CHE.tutti) return CHE.tutti; const [L, C, S] = await Promise.all([luminosi, K.catalog(), json('data/spenti.json').catch(() => ({ tle: [] }))]), visti = new Set(), out = [], metti = (id, nome, m, l1, l2, spento, razzo) => { if (visti.has(id)) return; visti.add(id); out.push({ id, nome, m, l1, l2, spento, razzo }); };
+  for (const k in L.luce || {}) { let n = 0; for (const d of L.luce[k]) LUCE.set(n += d, +k); }
+  for (const x of L.sat) metti(x[0], (en && x[2] ? x[2] : x[1]) + (x[3] === 'r' ? t(', stadio di razzo', ', rocket stage') : ''), x[4], x[6], x[7], false, x[3] === 'r');
   for (const g of L.treni || []) for (const r of g[4]) metti(K.decodeNorad(r[0].slice(2, 7)), t('Starlink appena lanciato', 'newly launched Starlink'), g[3], r[0], r[1]);
   for (const s of C) metti(s.norad, s.name, null, s.l1, s.l2); const T = S.tle || []; for (let k = 0; k + 1 < T.length; k += 2) metti(K.decodeNorad(T[k].slice(2, 7)), '', null, T[k], T[k + 1], true); return CHE.tutti = out;
+}
+// una volta per satellite: quota del perigeo e luce a 1000 km con il Sole di lato, misurata o stimata dalle dimensioni; di chi non ha né l'una né l'altra una via di mezzo, con più incertezza
+function luceDi(o) {
+  const n = +o.l2.slice(52, 63) * TAU / 86400; o.hp = Math.cbrt(398600.4418 / (n * n)) * (1 - +('0.' + o.l2.slice(26, 33))) - 6378.137;
+  const f = o.m == null && FLOTTE.find(x => x[0].test(o.nome)), m = o.m != null ? o.m : f ? (o.hp < 400 && f[2]) || f[1] : LUCE.get(o.id); o.mg = m == null ? 5.5 : m; o.sm = m == null ? 1.8 : 1.1;
 }
 // il cielo del posto: direzione (azimut e altezza in radianti), distanza, luce
 function cielo1(rec, ep, x, P, S) {
@@ -915,21 +922,21 @@ async function identifica(D, io) {        // D: { ms, a1, h1, a2, h2 (radianti; 
   const buio = OSS.dot(OSS.posto(LU, D.ms).u, OSS.sole(D.ms)), out = []; let t0 = performance.now();
   for (const o of E) {
     if (performance.now() - t0 > 24) { await new Promise(r => setTimeout(r)); if (io != null && io !== CHE.giro) return null; t0 = performance.now(); }
-    if (+o.l2.slice(52, 63) < 6) continue;        // oltre 6000 km di quota nessuno si vede a occhio nudo
+    if (o.hp === undefined) luceDi(o); if (!(o.hp < 6000)) continue;        // chi resta oltre 6000 km non si vede mai a occhio nudo
     if (!o.rec) { o.rec = satellite.twoline2satrec(o.l1, o.l2); o.ep = (o.rec.jdsatepoch + (o.rec.jdsatepochF || 0) - 2440587.5) * GIORNO; }
     let alto = false; for (const c of TT) { const p = satellite.sgp4(o.rec, (c.x - o.ep) / MINUTO), q = p && p.position; if (!q || !Number.isFinite(q.x)) break; const v = [q.x - c.P.R[0], q.y - c.P.R[1], q.z - c.P.R[2]]; if (OSS.dot(v, c.P.u) > -0.12 * OSS.mod(v)) { alto = true; break; } } if (!alto) continue;
     const L = [], pa = 10000; for (let x = D.ms - W - 4 * MINUTO; x <= D.ms + W + 6 * MINUTO; x += pa) { const s = cielo1(o.rec, o.ep, x, OSS.posto(LU, x), TT[Math.max(0, Math.min(n5, Math.round((x - D.ms + W) / (2 * W) * n5)))].S); if (!s) break; L.push(s); } if (!L.some(s => s.h > 0.05)) continue;
-    let m = null; const mg = o.m != null ? o.m : FLOTTE.test(o.nome) ? 6.5 : 5.5, sm = o.m == null ? 1.8 : 1.1;
+    let m = null; const { mg, sm } = o;       // più è debole meno si nota (la metà a ogni magnitudine), e oltre la 4,5, il limite dell'occhio dove abita quasi tutti, si vede di rado
     for (let j = 0; j < L.length; j++) {
       const s = L[j]; if (s.h < 0) continue; const e1 = arco(s.a, s.h, D.a1, D.h1) / CHE.SA, et = (s.x - D.ms) / st, base = e1 * e1 + et * et; if (base > (m ? m.c : 30)) continue; let c = base, k2 = j;
       if (D.a2 != null) { let b = 1e9; for (let k = j + 1; k < L.length && L[k].x - s.x < 8 * MINUTO; k++) { if (L[k].h < -0.02) break; const e = arco(L[k].a, L[k].h, D.a2, D.h2) / CHE.SA, z = e * e; if (z < b) { b = z; k2 = k; } } c += b; }
-      let luce = 0, mm = 99; for (let k = j; k <= k2; k++) if (L[k].lit) { luce++; mm = Math.min(mm, mg + L[k].dm); } const quota = luce / (k2 - j + 1); if (!quota) c += 25; else { c += 6 * (1 - quota); c += D.mag != null ? Math.min(12, Math.pow((mm - D.mag) / sm, 2)) : 1.4 * Math.max(0, mm + 1); c += Math.pow(Math.max(0, mm - 4.5), 2); }
+      let luce = 0, mm = 99; for (let k = j; k <= k2; k++) if (L[k].lit) { luce++; mm = Math.min(mm, mg + L[k].dm); } const quota = luce / (k2 - j + 1); if (!quota) c += 25; else { c += 6 * (1 - quota); c += D.mag != null ? Math.min(12, Math.pow((mm - D.mag) / sm, 2)) : 1.4 * Math.max(0, mm + 1); c += 1.25 * Math.pow(Math.max(0, mm - 3.6), 2); }
       if (!m || c < m.c) m = { c, j, k2, mag: mm };
     }
     if (m && m.c < 24) out.push({ o, c: m.c, L, j: m.j, k2: m.k2, mag: m.mag, scarto: (L[m.j].x - D.ms) / 1000 });
   }
   // quelli attaccati fra loro (i moduli e le navi di una stazione) contano come uno solo, quello con il nome più conosciuto
-  out.sort((a, b) => a.c - b.c); const soli = []; for (const x of out) { const g = soli.find(y => [y.j, y.k2].every(k => x.L[k] && arco(x.L[k].a, x.L[k].h, y.L[k].a, y.L[k].h) < 0.012 && Math.abs(x.L[k].d - y.L[k].d) < 12)); if (!g) soli.push(x); } return { L: soli.slice(0, 40), chiaro: buio > -0.07, quanti: E.length };
+  out.sort((a, b) => a.c - b.c); const soli = []; for (const x of out) { const g = soli.find(y => [y.j, y.k2].every(k => x.L[k] && arco(x.L[k].a, x.L[k].h, y.L[k].a, y.L[k].h) < 0.012 && Math.abs(x.L[k].d - y.L[k].d) < 12)); if (!g) soli.push(x); else (g.con = g.con || []).push(x.o.id); } return { L: soli.slice(0, 40), chiaro: buio > -0.07, quanti: E.length };
 }
 function domandaV() {
   const g = $('vd').value.split('-').map(Number), o = $('vt').value.split(':').map(Number), q = ['a1', 'h1', 'a2', 'h2'].map(num); if (g.length !== 3 || !g.every(Number.isFinite) || o.length < 2 || !o.every(Number.isFinite)) return { errore: t('Scegli il giorno e l\'ora.', 'Choose the day and the time.') };
@@ -956,7 +963,7 @@ function elencoV() {
   $('chiT').hidden = R.length < 2; $('chi').innerHTML = R.slice(1).map((x, k) => '<li><button type="button" data-k="' + (k + 1) + '" aria-pressed="false"><span class="n">' + esc(nomeV(x)) + '</span><span class="p">' + (x.p < 0.01 ? '&lt; 1' : fmt(x.p * 100, 0)) + '%</span><span class="d">' + raccontoV(x) + '</span></button></li>').join(''); guardaV(0);
 }
 function guardaV(k) {         // la mappa e il tasto seguono quello scelto; premuto di nuovo si torna al primo
-  CHE.sel = k; const m = CHE.R[k]; document.querySelectorAll('#chi button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === k))); $('linV').hidden = !m; $('capV').textContent = m ? nomeV(m) : t('nessun satellite', 'no satellite'); if (!m) return;
+  CHE.sel = k; const m = CHE.R[k]; document.querySelectorAll('#chi button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === k))); $('linV').hidden = !m || m.o.razzo; $('capV').textContent = m ? nomeV(m) : t('nessun satellite', 'no satellite'); if (!m) return;
   $('linV').innerHTML = '<a class="btn" href="' + K.sky() + '#sat-' + m.o.id + '-t' + Math.round((m.L[m.j].x + m.L[m.k2].x) / 2000) + '">' + t('Guardalo in 3D a quell\'ora', 'See it in 3D at that time') + '</a>';
 }
 // la mappa del cielo di «Stasera»: il centro è lo zenit, il bordo l'orizzonte; nord in alto ed est a destra, come una bussola
@@ -1104,7 +1111,7 @@ async function selfTest() {
 
 /* ---------- partenza ---------- */
 { const o = salvato(); if (o) mettiLuogo({ lat: +o.lat, lon: +o.lon, h: Number.isFinite(o.h) ? +o.h : 0, place: o.place || '', tz: o.tz || (o.place === 'Roma, IT' ? 'Europe/Rome' : '') }); else mettiLuogo({}); if (!LU.tz) citta().then(L => { const v = vicina(L, LU.lat, LU.lon); if (fusoOk(v.c.z)) { LU.tz = v.c.z; if (fatto.tro && X.R) mostraO(); } }, () => {}); }
-const st = K.keep(IDS), sp = new URLSearchParams(location.search); if (sp.has('sat') || sp.has('orb')) $('og').value = 'alt';
+const st = K.keep(IDS), sp = new URLSearchParams(location.search); if (sp.has('sat') || sp.has('orb') && (sp.get('c') || 'earth') === 'earth') $('og').value = 'alt';
 if (st && IDV.every(k => st.has(k))) { for (const k of IDV) $(k).value = st.get(k); CHE.mio = true; }
 if ($('og').value === 'alt' && st && st.get('s')) daNumero(+st.get('s')).then(s => { if (s) { scelto = s; const q = $('sat').querySelector('input'); if (q) q.value = s.nome; if (fatto.tro) runO(); } }, () => {});
 if (st && st.get('m')) tabs.set(st.get('m')); else mostra('tro');
