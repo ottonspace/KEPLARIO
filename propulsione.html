@@ -535,7 +535,7 @@ const K = (() => {
     document.documentElement.lang = lang;
     if (!en) return;
     (root || document).querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-en'); });
-    for (const a of ['title', 'aria-label', 'placeholder', 'content', 'alt'])
+    for (const a of ['title', 'aria-label', 'placeholder', 'content', 'alt', 'label'])
       (root || document).querySelectorAll('[data-en-' + a + ']').forEach(el => el.setAttribute(a, el.getAttribute('data-en-' + a)));
   }
 

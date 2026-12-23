@@ -30,7 +30,7 @@ jobs:
       - name: Prove automatiche del motore (Node)
         run: node strumenti/prove/prova_motore.js
 
-      - name: Prove degli strumenti dei dati (catalogo dei satelliti, satelliti spenti, satelliti visibili a occhio nudo, catalogo storico, attività solare, sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi, pianeti; senza rete)
+      - name: Prove degli strumenti dei dati (catalogo dei satelliti, satelliti spenti, satelliti visibili a occhio nudo, catalogo storico, attività solare, sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi, pianeti, schemi di Walker; senza rete)
         run: |
           python3 strumenti/prove/prova_catalogo.py
           python3 strumenti/prove/prova_spenti.py
@@ -45,6 +45,7 @@ jobs:
           python3 strumenti/aggiorna_eop.py --prova
           python3 strumenti/aggiorna_asteroidi.py --prova
           python3 strumenti/aggiorna_pianeti.py --prova
+          python3 strumenti/walker/tabella.py --prova 25
 
       - name: Installa le librerie del riferimento indipendente
         run: |
@@ -133,6 +134,9 @@ jobs:
             argomenti: . /tmp/schermate
           - nome: Osservazioni (orbite da misure contro un secondo calcolo, Cerere)
             prova: prova_osservazioni
+            argomenti: . /tmp/schermate
+          - nome: Costellazioni (satelliti veri contro python-sgp4, schemi di Walker)
+            prova: prova_costellazioni
             argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
