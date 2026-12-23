@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="What do you want to work out? · Keplario">Che cosa vuoi calcolare? · Keplario</title>
+<meta name="description" content="Tutti gli strumenti di Keplario per nome, con la ricerca: orbite, manovre, assetto, propulsione, strutture, radio, GPS, energia, temperatura e massa." data-en-content="All of Keplario's tools by name, with a search: orbits, manoeuvres, attitude, propulsion, structures, radio, GPS, power, temperature and mass.">
+<link rel="canonical" href="https://ottonspace.github.io/KEPLARIO/laboratorio.html">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Che cosa vuoi calcolare? · Keplario","url":"https://ottonspace.github.io/KEPLARIO/laboratorio.html","inLanguage":["it","en"],"isPartOf":{"@type":"WebSite","name":"Keplario","url":"https://ottonspace.github.io/KEPLARIO/"}}</script>
+<!--KIT:CSS-->
+<style>
+/* solo per questa pagina: l'indice degli strumenti */
+.cerca{max-width:620px;margin:0 0 22px}
+.cerca input{width:100%;min-height:44px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:8px 14px;font:inherit;font-size:15px}
+.cerca input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
+.cerca input::placeholder{color:var(--tx3);opacity:1}
+.cerca p{font-size:13px;color:var(--tx3);margin:8px 0 0;min-height:1.5em}
+.cerca p b{color:var(--tx);font-weight:400}
+.mats{columns:3 330px;column-gap:26px}
+.mat{margin:0 0 26px;break-inside:avoid}
+.mat.cielo{margin-top:26px}
+.mat.cielo ul{columns:3 330px;column-gap:26px}
+.trova .mats,.trova .mat.cielo ul{columns:1;max-width:620px}
+.trova .mat.cielo{max-width:620px}
+.mat h2{font-size:15px;font-weight:700;margin:0;padding:0 0 7px;border-bottom:1px solid var(--ln2);break-after:avoid}
+.mat h2 a{color:var(--tx);text-decoration:none}
+.mat .nota{font-size:12px;color:var(--tx3);margin:7px 0 2px;break-after:avoid}
+.mat ul{list-style:none;margin:0;padding:0}
+.mat li{break-inside:avoid;border-bottom:1px solid var(--ln)}
+.mat li a{display:flex;flex-direction:column;gap:1px;padding:8px 0;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mat li b{font-size:13px;font-weight:400;color:var(--cy);line-height:1.4}
+.mat li span{font-size:12px;color:var(--tx3);line-height:1.4}
+.mat li.primo b{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy);align-self:flex-start}
+@media (hover:hover){.mat h2 a:hover{color:var(--cy)}.mat li a:hover b{color:var(--tx)}}
+@media (max-width:760px){.mats{columns:1}.mat h2 a{display:flex;align-items:center;min-height:36px}.mat li a{min-height:44px;justify-content:center}.cerca{position:sticky;top:0;z-index:5;background:#000;margin:0 -18px 14px;padding:8px 18px 6px;max-width:none;border-bottom:1px solid var(--ln)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="ph">
+    <div>
+      <h1 data-en="What do you want to work out?">Che cosa vuoi calcolare?</h1>
+      <p class="lead" data-en="All the tools by name. Each one starts from numbers of yours or from a real satellite.">Tutti gli strumenti per nome. Ognuno parte da numeri tuoi oppure da un satellite vero.</p>
+    </div>
+  </div>
+  <form class="cerca" id="fq" role="search" novalidate autocomplete="off">
+    <label class="vh" for="q" data-en="Search for a tool">Cerca uno strumento</label>
+    <input id="q" type="search" enterkeyhint="go" spellcheck="false" placeholder="Per esempio: Hohmann, batteria, GPS" data-en-placeholder="For example: Hohmann, battery, GPS">
+    <p id="esito" role="status"></p>
+  </form>
+  <div class="mats">
+    <section class="mat">
+      <h2><a href="orbite.html" data-en="Orbits and manoeuvres">Orbite e manovre</a></h2>
+      <ul>
+        <li data-k="elementi orbitali kepleriani perigeo apogeo pericentro apocentro energia vis-viva parametro anomalia orbital elements keplerian perigee apogee periapsis energy semi-major axis"><a href="orbite.html#m=orb"><b data-en="Orbit from two numbers">Orbita da due numeri</b><span data-en="Semi-major axis, altitudes, eccentricity, period, speed: give two and get the rest.">Semiasse, quote, eccentricità, periodo, velocità: ne dai due e trovi il resto.</span></a></li>
+        <li data-k="j2 sso precessione deriva nodo raan molniya precession drift node critical inclination"><a href="orbite.html#m=orb"><b data-en="Oblateness and Sun-synchronous orbit">Schiacciamento della Terra e orbita eliosincrona</b><span data-en="How fast node and perigee turn because of J₂, and which inclination makes the node follow the Sun.">Quanto girano nodo e perigeo per J₂, e con quale inclinazione il nodo segue il Sole.</span></a></li>
+        <li data-k="mappa longitudine latitudine map longitude latitude"><a href="orbite.html#m=orb&amp;v=gt"><b data-en="Ground track">Traccia a terra</b><span data-en="The satellite's path on the map, lap after lap.">Il percorso del satellite sulla mappa, giro dopo giro.</span></a></li>
+        <li data-k="ripetizione rivisitazione landsat sentinel repeat cycle revisit"><a href="orbite.html#m=orb&amp;v=gt&amp;vai=frg"><b data-en="Repeating ground track">Traccia che si ripete</b><span data-en="The altitude to fly over the same points after k laps in m days.">La quota per ripassare sugli stessi punti dopo k giri in m giorni.</span></a></li>
+        <li data-k="trasferimento delta-v dv geo gto alzare orbita transfer raise orbit"><a href="orbite.html#m=man&amp;mv=hoh"><b data-en="Hohmann">Hohmann</b><span data-en="The two-burn transfer between two circular orbits.">Il trasferimento a due accensioni fra due orbite circolari.</span></a></li>
+        <li data-k="trasferimento delta-v dv transfer three burns"><a href="orbite.html#m=man&amp;mv=bie"><b data-en="Bi-elliptic">Bi-ellittica</b><span data-en="Three burns through a far point: better when the radii are very different.">Tre accensioni passando lontano: conviene quando i raggi sono molto diversi.</span></a></li>
+        <li data-k="inclinazione delta-v dv inclination"><a href="orbite.html#m=man&amp;mv=pla"><b data-en="Plane change">Cambio di piano</b><span data-en="The Δv it takes to change inclination.">Quanto Δv serve per cambiare inclinazione.</span></a></li>
+        <li data-k="inclinazione gto geo ottimo delta-v dv inclination optimum"><a href="orbite.html#m=man&amp;mv=cpl"><b data-en="Combined plane change">Cambio di piano combinato</b><span data-en="The best split of the inclination between two burns.">La ripartizione migliore dell'inclinazione fra due accensioni.</span></a></li>
+        <li data-k="rendezvous longitudine attesa phasing slot longitude"><a href="orbite.html#m=man&amp;mv=pha"><b data-en="Phasing">Fasatura</b><span data-en="Reach or leave a point of the same orbit.">Raggiungere o lasciare un punto della stessa orbita.</span></a></li>
+        <li data-k="iperbole c3 velocità di fuga infinito hyperbola escape velocity"><a href="orbite.html#m=man&amp;mv=esc"><b data-en="Escape">Fuga dalla Terra</b><span data-en="The Δv to leave a planet with the speed you want at infinity.">Il Δv per lasciare un pianeta con la velocità che vuoi all'infinito.</span></a></li>
+        <li data-k="accensione prograda radiale normale burn prograde radial normal"><a href="orbite.html#m=man&amp;mv=imp"><b data-en="One impulse at a point">Un impulso in un punto</b><span data-en="How the orbit changes with a kick in any direction.">Come cambia l'orbita con una spinta in una direzione qualsiasi.</span></a></li>
+        <li data-k="intersezione intersection"><a href="orbite.html#m=man&amp;mv=crs"><b data-en="Between crossing orbits">Fra orbite che si incrociano</b><span data-en="The kick to go from one to the other at the common point.">La spinta per passare dall'una all'altra nel punto in comune.</span></a></li>
+        <li data-k="coassiali linea degli apsidi coaxial apse line"><a href="orbite.html#m=man&amp;mv=cax"><b data-en="Between orbits with a common apse line">Fra orbite con gli apsidi allineati</b><span data-en="The kick when the two ellipses share the same axis.">La spinta quando le due ellissi hanno lo stesso asse.</span></a></li>
+        <li data-k="problema di lambert tempo di volo time of flight boundary value"><a href="orbite.html#m=man&amp;mv=lam"><b data-en="Lambert: from one point to another">Lambert: da un punto a un altro</b><span data-en="The orbit that joins two positions in the time you choose.">L'orbita che unisce due posizioni nel tempo che dici tu.</span></a></li>
+        <li data-k="porkchop intercettazione rendezvous intercept transfer"><a href="orbite.html#m=man&amp;mv=tra"><b data-en="Between two orbits, choosing when to leave">Fra due orbite, scegliendo quando partire</b><span data-en="The Δv map for every departure and duration.">La mappa del Δv per ogni partenza e durata.</span></a></li>
+        <li data-k="marte venere giove interplanetario porkchop c3 arrivo mars venus jupiter interplanetary arrival"><a href="orbite.html#m=man&amp;mv=ipl"><b data-en="Launch windows between planets">Finestre di lancio fra i pianeti</b><span data-en="The best dates to go from one planet to another, with the porkchop map.">Le date migliori per andare da un pianeta a un altro, con la mappa porkchop.</span></a></li>
+        <li data-k="fionda gravitazionale gravity assist swingby iperbole hyperbola piano b b-plane"><a href="orbite.html#m=man&amp;mv=fly"><b data-en="Planetary flyby">Sorvolo di un pianeta</b><span data-en="How much a close pass bends and speeds up the spacecraft.">Quanto piega e quanto accelera la sonda passando vicino.</span></a></li>
+        <li data-k="galileo cassini voyager grand tour fionda gravitazionale gravity assist mga asteroidi asteroids"><a href="orbite.html#m=man&amp;mv=mga"><b data-en="Mission with several flybys">Missione con più sorvoli</b><span data-en="Planets and asteroids in a row, with the JPL ephemerides.">Pianeti e asteroidi in fila, con le effemeridi JPL.</span></a></li>
+        <li data-k="jd mjd mjd2000 gmst utc greenwich calendario date calendar"><a href="orbite.html#m=tim"><b data-en="Julian day and sidereal time">Giorno giuliano e tempo siderale</b><span data-en="From a date to the day counts and the Greenwich angle, and back.">Da una data ai conteggi dei giorni e all'angolo di Greenwich, e ritorno.</span></a></li>
+        <li data-k="coordinate celesti stella sole eclittica osservatore celestial coordinates star sun ecliptic observer"><a href="orbite.html#m=tim"><b data-en="Where to look: azimuth and elevation">Dove guardare: azimut ed elevazione</b><span data-en="From right ascension and declination to a direction in your sky, and back.">Da ascensione retta e declinazione alla direzione nel tuo cielo, e ritorno.</span></a></li>
+        <li data-k="allineamento opposizione marte synodic alignment opposition mars"><a href="orbite.html#m=tim&amp;vai=fsy"><b data-en="Synodic period">Periodo sinodico</b><span data-en="How often two orbits return to the same relative position.">Ogni quanto due orbite tornano nella stessa posizione relativa.</span></a></li>
+      </ul>
+    </section>
+    <section class="mat">
+      <h2><a href="assetto.html" data-en="Attitude and control">Assetto e controllo</a></h2>
+      <ul>
+        <li data-k="eulero dzhanibekov racchetta da tennis polodia nutazione precessione inerzia euler tennis racket polhode nutation precession inertia"><a href="assetto.html#m=free"><b data-en="Free rotation">Rotazione libera</b><span data-en="How a rigid body turns when left alone, even when it flips over.">Come gira un corpo rigido lasciato a sé, anche quando si capovolge.</span></a></li>
+        <li data-k="gradiente di gravità spin doppio rotore pitch bias gravity gradient dual-spin"><a href="assetto.html#m=stab"><b data-en="Stability in orbit">Stabilità in orbita</b><span data-en="Whether the satellite stays put by itself, with the gravity gradient or by spinning.">Se il satellite resta fermo da solo, con il gradiente di gravità o girando.</span></a></li>
+        <li data-k="drag pressione di radiazione magnetico coppia torque solar pressure magnetic"><a href="assetto.html#m=dist"><b data-en="Disturbance torques">Coppie di disturbo</b><span data-en="Gravity, Sun, air and magnetic field: how hard they push on the attitude.">Gravità, Sole, aria e campo magnetico: quanto spingono sull'assetto.</span></a></li>
+        <li data-k="triad quest davenport wahba sensori star tracker sensors"><a href="assetto.html#m=det"><b data-en="Attitude determination">Determinazione dell'assetto</b><span data-en="The orientation from measured directions: Sun, stars, magnetic field.">L'orientamento da direzioni misurate: Sole, stelle, campo magnetico.</span></a></li>
+        <li data-k="attuatori dimensionamento ruote di reazione scarico momento actuators sizing reaction wheels momentum dumping"><a href="assetto.html#m=ctl"><b data-en="Wheels, magnetorquers and thrusters">Ruote, magnetotorquer e propulsori</b><span data-en="The first estimate of the torque, momentum and propellant you need.">La prima stima di coppia, momento e propellente che servono.</span></a></li>
+        <li data-k="piramide giroscopi singolarità pyramid gyroscopes singularity envelope"><a href="assetto.html#m=ctl&amp;cm=arr"><b data-en="Wheel and CMG arrays">Configurazioni di ruote e CMG</b><span data-en="How much momentum an array gives, in every direction, and if a wheel fails.">Quanto momento dà una schiera, in ogni direzione, e se una ruota si guasta.</span></a></li>
+        <li data-k="despin rotazione cavo tether spin"><a href="assetto.html#m=ctl&amp;cm=yoyo"><b data-en="Despin with a yo-yo">Fermare la rotazione con uno yo-yo</b><span data-en="Two weights on a cord that unwinds.">Due pesi legati a un filo che si srotola.</span></a></li>
+        <li data-k="smorzatore passivo viscoso passive damper viscous"><a href="assetto.html#m=ctl&amp;cm=damp"><b data-en="Nutation damping">Smorzamento della nutazione</b><span data-en="A ring of fluid that uses up the wobble.">Un anello di fluido che consuma l'oscillazione.</span></a></li>
+        <li data-k="pid pd b-dot simulazione feedback quaternione montecarlo simulation"><a href="assetto.html#m=ctl&amp;cm=cc"><b data-en="Closed-loop control">Controllo in anello chiuso</b><span data-en="Detumbling, acquisition and pointing with wheels and magnetorquers, sensors included.">Detumbling, acquisizione e puntamento con ruote e magnetotorquer, sensori compresi.</span></a></li>
+        <li data-k="schmitt trigger pwpf bang-bang piano delle fasi phase plane limit cycle"><a href="assetto.html#m=ctl&amp;cm=thr"><b data-en="On/off thrusters">Propulsori on/off</b><span data-en="The limit cycle in the phase plane and the propellant it uses.">Il ciclo limite nel piano delle fasi e quanto propellente consuma.</span></a></li>
+        <li data-k="dcm rodrigues gibbs rotazione conversione rotation conversion rollio beccheggio imbardata roll pitch yaw"><a href="assetto.html#m=rep"><b data-en="Quaternions, Euler angles and matrices">Quaternioni, angoli di Eulero e matrici</b><span data-en="Go from one description of the attitude to the others.">Passa da una rappresentazione dell'assetto alle altre.</span></a></li>
+      </ul>
+    </section>
+    <section class="mat">
+      <h2><a href="propulsione.html" data-en="Propulsion and launchers">Propulsione e lanciatori</a></h2>
+      <ul>
+        <li data-k="tsiolkovsky isp spinta portata accensione thrust mass flow burn time"><a href="propulsione.html#m=razzo"><b data-en="Rocket equation">Equazione del razzo</b><span data-en="Δv, propellant, specific impulse and mass: give what you know.">Δv, propellente, impulso specifico e massa: dai quello che sai.</span></a></li>
+        <li data-k="lanciatore ottimo carico utile launcher optimal payload"><a href="propulsione.html#m=stadi"><b data-en="Staging">Stadi</b><span data-en="How to split a launcher into stages to lift more.">Come dividere un lanciatore in stadi per portare di più.</span></a></li>
+        <li data-k="mach espansione camera di combustione coefficiente di spinta expansion chamber thrust coefficient"><a href="propulsione.html#m=ugello"><b data-en="Nozzle">Ugello</b><span data-en="Pressures, temperature and thrust along throat and bell.">Pressioni, temperatura e spinta lungo la gola e la campana.</span></a></li>
+      </ul>
+    </section>
+    <section class="mat">
+      <h2><a href="strutture.html" data-en="Structures and materials">Strutture e materiali</a></h2>
+      <ul>
+        <li data-k="accelerazione g sforzo tensione margine sicurezza acceleration stress margin"><a href="strutture.html#m=car"><b data-en="Launch loads">Carichi di lancio</b><span data-en="Stresses and margins of safety of the central tube while the rocket climbs.">Sforzi e margini di sicurezza del tubo centrale mentre il razzo sale.</span></a></li>
+        <li data-k="modi vibrazione rigidezza assiale flessione modes vibration stiffness bending"><a href="strutture.html#m=fre"><b data-en="Natural frequencies">Frequenze proprie</b><span data-en="Whether the structure vibrates away from the launcher's frequencies.">Se la struttura vibra lontano dalle frequenze del lanciatore.</span></a></li>
+        <li data-k="eulero colonna guscio nasa sp-8007 critico column shell critical"><a href="strutture.html#m=ins"><b data-en="Buckling">Instabilità</b><span data-en="How much load it takes before it folds, as a column and as a shell.">Quanto carico regge prima di piegarsi, come colonna e come guscio.</span></a></li>
+        <li data-k="modulo elastico densità resistenza young density strength"><a href="strutture.html#m=mat"><b data-en="Materials and thermal expansion">Materiali e dilatazione termica</b><span data-en="Aluminium, titanium, composites compared, and how much they stretch with heat.">Alluminio, titanio, compositi a confronto, e quanto si allungano con il caldo.</span></a></li>
+      </ul>
+    </section>
+    <section class="mat">
+      <h2><a href="comunicazioni.html" data-en="Communications and navigation">Comunicazioni e navigazione</a></h2>
+      <ul>
+        <li data-k="link budget eirp g/t eb/n0 antenna decibel guadagno rumore gain noise"><a href="comunicazioni.html#m=link"><b data-en="Radio link budget">Bilancio del collegamento radio</b><span data-en="Whether the signal arrives strong enough, from transmitter to bit.">Se il segnale arriva abbastanza forte, dal trasmettitore al bit.</span></a></li>
+        <li data-k="impronta elevazione visibilità cono footprint elevation visibility"><a href="comunicazioni.html#m=cov"><b data-en="Coverage">Copertura</b><span data-en="How much of the Earth a satellite sees and how long a pass lasts.">Quanta Terra vede un satellite e quanto dura un passaggio.</span></a></li>
+        <li data-k="galileo gnss posizione orologio trilateration position clock"><a href="comunicazioni.html#m=nav"><b data-en="How GPS finds you">Come il GPS ti trova</b><span data-en="Trilateration, and why it takes four satellites.">La trilaterazione, e perché servono quattro satelliti.</span></a></li>
+        <li data-k="relatività einstein frequenza relativity frequency"><a href="comunicazioni.html#m=nav&amp;vai=fn2"><b data-en="Clocks in orbit and Doppler">Orologi in orbita e Doppler</b><span data-en="How fast a clock runs up there and how far the frequency shifts.">Quanto corre un orologio lassù e quanto si sposta la frequenza.</span></a></li>
+      </ul>
+    </section>
+    <section class="mat">
+      <h2><a href="sistemi.html" data-en="Systems and mission">Sistemi e missione</a></h2>
+      <ul>
+        <li data-k="ombra sole beta shadow sun"><a href="sistemi.html#m=pow"><b data-en="Eclipse and β angle">Eclissi e angolo β</b><span data-en="How long the satellite spends in shadow on every lap.">Quanto tempo il satellite passa in ombra a ogni giro.</span></a></li>
+        <li data-k="potenza celle degrado power cells degradation"><a href="sistemi.html#m=pow"><b data-en="Solar arrays">Pannelli solari</b><span data-en="The area you need at the beginning and at the end of life.">L'area che serve a inizio e a fine vita.</span></a></li>
+        <li data-k="accumulatori profondità di scarica ioni di litio depth of discharge lithium-ion"><a href="sistemi.html#m=pow"><b data-en="Battery">Batteria</b><span data-en="The capacity to get through the eclipses.">La capacità per attraversare le eclissi.</span></a></li>
+        <li data-k="termica equilibrio radiatore assorbanza emissività thermal equilibrium radiator absorptance emissivity"><a href="sistemi.html#m=th"><b data-en="Satellite temperature">Temperatura del satellite</b><span data-en="How hot it gets in the Sun and how cold in the shadow.">Quanto si scalda al Sole e quanto si raffredda in ombra.</span></a></li>
+        <li data-k="margini esa sottosistemi lanciatore margins subsystems launcher"><a href="sistemi.html#m=bud"><b data-en="Mass budget">Bilancio di massa</b><span data-en="Subsystems, maturity margins and system margin.">Sottosistemi, margini di maturità e margine di sistema.</span></a></li>
+        <li data-k="delta-v dv mantenimento isp station keeping"><a href="sistemi.html#m=bud"><b data-en="Mission Δv and propellant">Δv della missione e propellente</b><span data-en="The manoeuvres in a row, with their margins, and the kilos they cost.">Le manovre in fila, con i loro margini, e i chili che costano.</span></a></li>
+        <li data-k="consumi watt consumption"><a href="sistemi.html#m=bud"><b data-en="Power by unit">Potenza per apparato</b><span data-en="What is on in sunlight and in eclipse.">Che cosa è acceso alla luce e in eclissi.</span></a></li>
+      </ul>
+    </section>
+  </div>
+  <section class="mat cielo">
+    <h2><span data-en="In the Sky, on a real satellite">Nel Cielo, su un satellite vero</span></h2>
+    <p class="nota" data-en="They open on the Space Station: from there you can pick any satellite.">Si aprono sulla Stazione Spaziale: da lì scegli il satellite che vuoi.</p>
+    <ul>
+      <li data-k="visibile iss orario città visible time city"><a href="./#sat-25544-passaggi"><b data-en="Passes over you">Passaggi sopra di te</b><span data-en="When the satellite passes and whether the naked eye sees it.">Quando il satellite passa e se si vede a occhio nudo.</span></a></li>
+      <li data-k="posizione position r v eci"><a href="./#sat-25544-stato"><b data-en="Where it is now">Dov'è adesso</b><span data-en="Altitude, speed, latitude, longitude and state vector.">Quota, velocità, latitudine, longitudine e vettore di stato.</span></a></li>
+      <li data-k="tle sgp4"><a href="./#sat-25544-orbita"><b data-en="Osculating and mean elements">Elementi osculanti e medi</b><span data-en="The true orbit of this instant and the mean one of the TLE.">L'orbita vera di questo istante e quella media del TLE.</span></a></li>
+      <li data-k="decadimento rientro vita orbitale decay re-entry lifetime drag"><a href="./#sat-25544-evoluzione"><b data-en="When it will come down">Quando rientrerà</b><span data-en="How the orbit sinks over months and years, with the air and the solar cycle.">Come scende l'orbita nei mesi e negli anni, con l'aria e il ciclo solare.</span></a></li>
+      <li data-k="relativo rsw lvlh relative"><a href="./#sat-25544-relativo"><b data-en="Distance from another object">Distanza da un altro oggetto</b><span data-en="Relative position and velocity in LVLH axes.">Posizione e velocità relative in assi LVLH.</span></a></li>
+      <li data-k="quaternione puntamento pointing quaternion"><a href="./#sat-25544-assetto"><b data-en="Live attitude">Assetto dal vivo</b><span data-en="Nadir, inertial, free rotation, PD or B-dot, with the real disturbances.">Nadir, inerziale, rotazione libera, PD o B-dot, con i disturbi veri.</span></a></li>
+      <li data-k="coppie torques drag"><a href="./#sat-25544-disturbi"><b data-en="Disturbances on the satellite">Disturbi sul satellite</b><span data-en="The four torques along the lap, computed on its shape.">Le quattro coppie lungo il giro, calcolate sulla sua forma.</span></a></li>
+      <li data-k="dimensioni size"><a href="./#sat-25544-veicolo"><b data-en="Mass, inertia and surfaces">Massa, inerzia e superfici</b><span data-en="The vehicle's data, yours to change.">I dati del veicolo, da cambiare come vuoi.</span></a></li>
+      <li data-k="dop853 cowell perturbazioni precisione gmat orekit perturbations precision"><a href="./#sat-25544-ing_prop"><b data-en="Numerical propagator">Propagatore numerico</b><span data-en="The orbit with gravity, Moon, Sun, air and light, to the metre.">L'orbita con gravità, Luna, Sole, aria e luce, al metro.</span></a></li>
+      <li data-k="lambert impulso finita burn finite"><a href="./#sat-25544-ing_man"><b data-en="Manoeuvres with real thrust">Manovre con spinta vera</b><span data-en="Finite burns inside the propagator.">Accensioni finite dentro il propagatore.</span></a></li>
+      <li data-k="sso frozen ora locale nodo local time node"><a href="./#sat-25544-ing_orb"><b data-en="Orbit design">Progetto dell'orbita</b><span data-en="Sun-synchronous, frozen, repeating: the right altitude and inclination.">Eliosincrone, congelate, ripetitive: la quota e l'inclinazione giuste.</span></a></li>
+      <li data-k="collisione distanza minima collision miss distance"><a href="./#sat-25544-ing_cong"><b data-en="Conjunctions">Congiunzioni</b><span data-en="Close approaches with the other satellites, with the collision probability.">Gli avvicinamenti con gli altri satelliti, con la probabilità di urto.</span></a></li>
+      <li data-k="kalman mekf errore error"><a href="./#sat-25544-ing_sens"><b data-en="Sensors and pointing">Sensori e puntamento</b><span data-en="Star tracker, gyros and filter: how well you know where you are looking.">Star tracker, giroscopi e filtro: con quale errore sai dove guardi.</span></a></li>
+      <li data-k="batteria temperatura stazione battery temperature station"><a href="./#sat-25544-ing_pot"><b data-en="Power, thermal and links of the satellite">Potenza, termica e collegamenti del satellite</b><span data-en="Along its real orbit, with its shadows.">Lungo la sua orbita vera, con le sue ombre.</span></a></li>
+      <li data-k="voyager cassini juno traiettoria trajectory"><a href="./#sonda-JUNO-percorso"><b data-en="Real path of a probe">Percorso vero di una sonda</b><span data-en="From JPL Horizons, flyby by flyby.">Da JPL Horizons, sorvolo per sorvolo.</span></a></li>
+      <li data-k="satellite progetto adcs design"><a href="./#missioni"><b data-en="Design a mission">Progetta una missione</b><span data-en="Your orbit, purpose and vehicle, with suggested sensors and actuators.">Orbita, scopo e veicolo tuoi, con sensori e attuatori proposti.</span></a></li>
+    </ul>
+  </section>
+</main>
+<!--KIT:JS-->
+<script>
+'use strict';
+document.querySelectorAll('.mat [data-en]').forEach(e => { e.dataset.it = e.textContent; });   // la ricerca vale nelle due lingue, qualunque sia quella della pagina
+K.init('laboratorio');
+const { $, t } = K, q = $('q'), esito = $('esito');
+const flat = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/₂/g, '2').toLowerCase();
+// i parametri del satellite scelto nel Cielo passano allo strumento; senza, gli strumenti del Cielo si aprono sulla Stazione Spaziale
+const sat = new URLSearchParams(location.search).get('sat'), norad = sat && K.decodeNorad(sat);
+document.querySelectorAll('.mat a').forEach(a => {
+  const [p, h] = a.getAttribute('href').split('#');
+  a.href = p === './' ? K.sky() + '#' + (norad > 0 ? h.replace('sat-25544', 'sat-' + norad) : h) : p + K.passo() + (h ? '#' + h : '');
+});
+if (norad > 0 && norad !== 25544) document.querySelector('.mat .nota').textContent = t('Si aprono sul satellite che avevi scelto nel Cielo.', 'They open on the satellite you had chosen in the Sky.');
+
+const voci = [...document.querySelectorAll('.mat li')].map(li => {
+  const b = li.querySelector('b'), s = li.querySelector('span');
+  return { li, nome: flat(b.textContent), parole: flat([b.dataset.it, b.dataset.en, s.dataset.it, s.dataset.en, li.dataset.k, li.closest('.mat').querySelector('h2').textContent].join(' ')).split(/[^a-z0-9βδ₂]+/).filter(Boolean) };
+});
+// la parola scritta vale come inizio di parola; senza le vocali in fondo, così «orbite» trova «orbita» e «batterie» trova «batteria»
+const radice = w => w.length >= 5 ? w.replace(/[aeiou]+$/, '') : w;
+const VUOTE = new Set(['di', 'il', 'lo', 'la', 'le', 'gli', 'del', 'della', 'dei', 'un', 'una', 'per', 'con', 'e', 'a', 'in', 'da', 'come', 'the', 'of', 'to', 'an', 'and', 'for', 'how', 'calcolare', 'calcola']);
+let primo = null;
+function cerca() {
+  const w = flat(q.value).split(/[^a-z0-9]+/).filter(x => x && !VUOTE.has(x)).map(radice), tutto = !w.length;
+  let n = 0, best = 0; primo = null;
+  voci.forEach(v => {
+    v.li.classList.remove('primo');
+    const ok = tutto || w.every(x => v.parole.some(p => p.startsWith(x)));
+    v.li.hidden = !ok; if (!ok) return; n++;
+    if (tutto) return;
+    const nw = v.nome.split(/[^a-z0-9]+/), pt = 1 + w.filter(x => nw.some(p => p.startsWith(x))).length * 10 + (nw[0].startsWith(w[0]) ? 5 : 0);
+    if (pt > best) { best = pt; primo = v; }
+  });
+  document.querySelector('main').classList.toggle('trova', !tutto);   // con una ricerca i risultati stanno in una colonna sola, sotto il campo
+  document.querySelectorAll('.mat').forEach(m => { m.hidden = !m.querySelector('li:not([hidden])'); });
+  if (primo) primo.li.classList.add('primo');
+  const nome = primo && primo.li.querySelector('b').textContent;
+  if (tutto) esito.textContent = t(n + ' strumenti', n + ' tools');
+  else if (!n) esito.textContent = t('Nessuno strumento con questo nome. Prova con una parola sola, per esempio «orbita», «razzo» o «calore».', 'No tool with this name. Try a single word, for example “orbit”, “rocket” or “heat”.');
+  else { esito.innerHTML = t(n === 1 ? 'Uno strumento' : n + ' strumenti', n === 1 ? 'One tool' : n + ' tools') + t(': Invio apre ', ': Enter opens ') + '<b>' + K.esc(nome) + '</b>'; }
+  K.save();
+}
+$('fq').addEventListener('submit', e => { e.preventDefault(); if (primo) location.href = primo.li.querySelector('a').href; });
+K.keep(['q']);
+q.addEventListener('input', cerca);
+cerca();
+if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
+
+/* prova interna (?test): ogni ricerca deve mettere per primo lo strumento giusto, ogni collegamento deve portare a una scheda che c'è */
+function selfTest() {
+  const casi = [['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'passaggi'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['zzz', null]];
+  const ko = casi.filter(([s, u]) => { q.value = s; cerca(); return u === null ? primo !== null : !(primo && primo.li.querySelector('a').href.includes(u)); }).map(c => c[0] + ' → ' + (primo && primo.nome));
+  q.value = ''; cerca();
+  console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK (' + casi.length + ' ricerche, ' + voci.length + ' strumenti)');
+}
+if (/[?&]test\b/.test(location.search)) selfTest();
+</script>
+</body>
+</html>

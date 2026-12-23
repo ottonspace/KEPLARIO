@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prova del Laboratorio in un browser reale: ogni scheda delle sei pagine, sul computer (1440 × 900) e sul telefono (390 × 844).
+"""Prova del Laboratorio in un browser reale: ogni scheda di ogni pagina, sul computer (1440 × 900) e sul telefono (390 × 844).
 Esce con errore se c'è un errore JavaScript, se una pagina scorre di lato, se sul telefono la vista non resta in cima mentre si
 scorrono i dati, se la riga in fondo non mostra il risultato principale, se un comando è più basso di 44 px o se nell'app installata su
 iPhone la cima verrebbe sfocata. Sui telefoni (390, 360 e 320 px
@@ -15,8 +15,8 @@ OUT = pathlib.Path(sys.argv[2]).resolve(); OUT.mkdir(parents=True, exist_ok=True
 PARTE = sys.argv[3] if len(sys.argv) > 3 else ''
 PORT, srv = avvia_server(SITO, 8785)
 URL = f'http://localhost:{PORT}/'
-PAGINE = ('orbite', 'assetto', 'propulsione', 'strutture', 'comunicazioni', 'sistemi')
-SENZA_VISTA = {('sistemi', 'bud')}      # i bilanci sono tabelle: niente vista da tenere ferma
+PAGINE = sorted(p.stem for p in (SITO / 'sorgente' / 'laboratorio').glob('[a-z]*.html'))   # tutte quelle che hanno una sorgente
+SENZA_VISTA = {('sistemi', 'bud'), ('laboratorio', '')}      # i bilanci sono tabelle e l'elenco degli strumenti non ha schede: niente vista da tenere ferma
 GRANDEZZE = [12, 13, 15, 19, 26]        # px, uguali nel Cielo e nel Laboratorio (kit.css e pagina-sorgente.html)
 
 # elementi visibili con testo proprio e grandezza fuori dalla scala, o con gli angoli tondi (sono tondi apposta i pallini delle legende e
@@ -51,10 +51,12 @@ SCORRI = '''()=>{const l=[...document.querySelectorAll('.lab')].find(e=>e.firstE
 
 
 def schede(page):
-    return page.evaluate('[...document.querySelectorAll(".seg [data-m]")].map(b=>b.dataset.m)')
+    return page.evaluate('[...document.querySelectorAll(".seg [data-m]")].map(b=>b.dataset.m)') or ['']   # '' = la pagina intera, senza schede
 
 
 def apri_scheda(page, m):
+    if not m:
+        return
     page.evaluate('m=>document.querySelector(`.seg [data-m="${m}"]`).click()', m)
     page.wait_for_function('m=>document.querySelector(`.seg [data-m="${m}"]`).getAttribute("aria-selected")==="true"', arg=m, timeout=TEMPO_MAX_MS)
     page.wait_for_timeout(400)

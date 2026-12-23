@@ -129,7 +129,7 @@ $('ex').onclick = () => { K.fill({ h: '550', v: '', T: '' }); run(); };
 $('clr').onclick = () => { K.wipe('f'); run(); };
 const st = K.keep(['h', 'v', 'T']);
 if (st && st.get('m')) tabs.set(st.get('m'));
-if (!st) K.fill({ h: '420' });
+if (!st || st.vuoto) K.fill({ h: '420' });   // vuoto: l'indirizzo dice solo quale scheda aprire
 run();
 </script>
 </body>

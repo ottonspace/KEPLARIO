@@ -78,7 +78,8 @@ Il sito pubblicato (o `localhost`) si installa come un'app, con la sua icona e l
 - **Android, Chrome:** pulsante **Installa**, oppure menu ⋮ → «Aggiungi a schermata Home».
 - **iPhone e iPad, Safari:** Condividi → «Aggiungi alla schermata Home». L'aspetto della striscia con l'ora e la batteria iOS lo legge
   solo in questo momento: se l'icona è di prima del 22 dicembre 2026 e la barra in alto si vede sfocata, toglila, apri il sito in una scheda
-  nuova e aggiungila di nuovo. Le missioni salvate nell'app stanno con quell'icona: prima di toglierla segnatene i dati.
+  nuova e aggiungila di nuovo. Le missioni salvate nell'app stanno con quell'icona: prima di toglierla
+  salvale in un file (Missioni → «Salva in un file») e poi riaprilo.
 - **Mac, Safari:** File → «Aggiungi al Dock».
 
 Dopo la prima apertura l'app parte anche senza rete, con gli ultimi dati scaricati. Le missioni
@@ -302,7 +303,12 @@ Per le sonde con un file in `data/traiettorie/` (vedi «Traiettorie reali») il 
 - Il service worker tratta `data/traiettorie/*.json`, `indice.json` e `sonde_storie.json` come dati variabili (prima la rete,
   copia locale se manca) e li copia all'installazione (circa 2,7 MB; i file oltre 300 KB la prima volta che servono).
 
-Il pulsante «Missioni» nella barra in alto apre il pannello con le tue missioni e le finestre di lancio.
+Il pulsante «Missioni» nella barra in alto apre il pannello con le tue missioni e le finestre di lancio. Le missioni stanno nel browser del
+dispositivo; per portarle altrove ci sono due strade, e tutte e due tengono orbita, epoca, scopo, requisiti e veicolo:
+
+- **Link** (nella scheda di una missione): un indirizzo `#des-…` che la riapre su un altro dispositivo.
+- **Salva in un file** e **Apri un file** (nel pannello, o trascinando il file sulla vista 3D): tutte le missioni in un file JSON con le unità di
+  misura nei nomi dei campi. All'apertura si aggiungono a quelle che ci sono, senza raddoppiarle; quelle con valori impossibili si saltano e la pagina lo dice.
 
 ## Forme reali dei veicoli
 
@@ -394,11 +400,12 @@ motore (metodo numerico a inviluppo); il vecchio metodo a elementi medi resta co
 
 ## Laboratorio
 
-Il sito ha due posti. Il **Cielo** (`index.html`) mostra i satelliti veri. Il **Laboratorio** sono sei pagine di calcolo,
-una per materia, che partono dai numeri che hai oppure da un satellite reale del catalogo:
+Il sito ha due posti. Il **Cielo** (`index.html`) mostra i satelliti veri. Il **Laboratorio** sono le pagine di calcolo,
+una per materia, che partono dai numeri che hai oppure da un satellite reale del catalogo, più l'elenco di tutti gli strumenti:
 
 | pagina | materia |
 |---|---|
+| `laboratorio.html` | Che cosa vuoi calcolare? (tutti gli strumenti per nome, anche quelli del Cielo, con la ricerca in italiano e in inglese) |
 | `orbite.html` | Orbite e manovre (forma dell'orbita e traccia a terra con J2, traccia che si ripete; Hohmann, bi-ellittica, cambio di piano, fasatura, fuga; impulso in un punto, orbite che si incrociano, linea degli apsidi comune, cambio di piano combinato; Lambert, tra due orbite, tra pianeti con partenza e arrivo; sorvolo di un pianeta; missione con più sorvoli; tempo e riferimenti) |
 | `assetto.html` | Assetto e controllo (rotazione libera con gli ellissoidi della polodia, stabilità a gradiente di gravità e di rotazione, coppie di disturbo, determinazione dell'assetto (TRIAD, q-method, QUEST, SVD, prova statistica), dimensionamento di ruote, magnetotorquer e propulsori, configurazioni di ruote e CMG (inviluppo del momento, pseudo-inversa, guasti, superfici singolari), propulsori on/off (trigger di Schmitt, PWPF, ciclo limite), controllo in anello chiuso (B-dot, manovra, puntamento con PD, poli o LQR, scarico delle ruote, analisi statistica), despin con yo-yo, smorzamento della nutazione, quaternioni, 12 sequenze di Eulero, Gibbs e Rodrigues modificati) |
 | `propulsione.html` | Propulsione e lanciatori (equazione del razzo, stadi, ugello) |
@@ -436,7 +443,7 @@ Gli oggetti importati restano finché la pagina è aperta.
 
 ```
 index.html              la pagina del sito (generata)
-orbite.html, assetto.html, …  le sei pagine del laboratorio (generate da sorgente/laboratorio/)
+laboratorio.html, orbite.html, …  l'elenco degli strumenti e le pagine del laboratorio (generate da sorgente/laboratorio/)
 en/index.html           la stessa pagina in inglese, per i motori di ricerca (generata)
 manifest.webmanifest    nome, icone e colori dell'app installata
 sw.js                   tiene una copia del sito sul dispositivo per l'uso senza rete

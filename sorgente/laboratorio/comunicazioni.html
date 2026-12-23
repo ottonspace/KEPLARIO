@@ -1216,7 +1216,7 @@ $('q4').addEventListener('change', () => { lastEst = null; if (TV.built) runTri(
 $('rsT').onclick = () => { TXs = TX0.map(p => p.slice()); RXp = RX0.slice(); $('dt').value = 0; $('q4').checked = false; lastEst = null; if (TV.built) { runTri(); } saveAll(); };
 
 const st = K.keep(IDS);
-if (st) {
+if (st && !st.vuoto) {
   if (st.get('dir') === 'up') dir = 'up';
   const p = (st.get('p') || '').split('~').map(s => s.split('_').map(Number));
   if (p.length === 5 && p.every(q => q.length === 2 && q.every(Number.isFinite))) { TXs = p.slice(0, 4); RXp = p[4]; }

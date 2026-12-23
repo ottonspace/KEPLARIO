@@ -37,7 +37,7 @@ a{color:var(--cy)}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* barra in alto, uguale a quella del Cielo: a sinistra Keplario, a destra i comandi come testo e per ultima la lingua; in mezzo le sei materie */
+/* barra in alto, uguale a quella del Cielo: a sinistra Keplario, a destra i comandi come testo e per ultima la lingua; in mezzo le pagine del Laboratorio (SUBJ in kit.js) */
 /* app installata su iPhone: senza un elemento fermo in cima iOS sfoca la zona dell'ora e la prima parte della pagina. Questa striscia dichiara il colore
    della barra e non disegna niente; il perché è scritto accanto a .cima in pagina-sorgente.html */
 .kb-cima{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--pn);-webkit-background-clip:text;background-clip:text}
@@ -503,7 +503,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 
 <script>
 /* Keplario · laboratorio: funzioni comuni a tutte le pagine di calcolo.
-   K.bar(...)       barra in alto con Cielo, le sei materie e la lingua
+   K.bar(...)       barra in alto con l'indice degli strumenti, le materie, Cielo e la lingua (K.passo(): i parametri che passano da una pagina all'altra)
    K.en, K.t(it,en) lingua (stessa scelta dell'app: #en/#it, ?lang=, localStorage «atlante-lingua», lingua del browser)
    K.num(id)        legge un campo: null se vuoto, NaN se non è un numero (accetta virgola, spazi, 1e-3, −)
    K.fmt, K.sig     numeri all'italiana o all'inglese (spazio per le migliaia)
@@ -537,24 +537,30 @@ const K = (() => {
   }
 
   /* ---------- barra in alto ---------- */
+  // pagina, nome nella barra e nome per esteso (it, en): nella barra stanno i nomi brevi, così se ne vedono di più anche sul telefono
   const SUBJ = [
-    ['orbite', 'Orbite e manovre', 'Orbits and manoeuvres'],
-    ['assetto', 'Assetto e controllo', 'Attitude and control'],
-    ['propulsione', 'Propulsione e lanciatori', 'Propulsion and launchers'],
-    ['strutture', 'Strutture e materiali', 'Structures and materials'],
-    ['comunicazioni', 'Comunicazioni e navigazione', 'Communications and navigation'],
-    ['sistemi', 'Sistemi e missione', 'Systems and mission'],
+    ['laboratorio', 'Strumenti', 'Tools', 'Che cosa vuoi calcolare?', 'What do you want to work out?'],
+    ['orbite', 'Orbite', 'Orbits', 'Orbite e manovre', 'Orbits and manoeuvres'],
+    ['assetto', 'Assetto', 'Attitude', 'Assetto e controllo', 'Attitude and control'],
+    ['propulsione', 'Propulsione', 'Propulsion', 'Propulsione e lanciatori', 'Propulsion and launchers'],
+    ['strutture', 'Strutture', 'Structures', 'Strutture e materiali', 'Structures and materials'],
+    ['comunicazioni', 'Comunicazioni', 'Communications', 'Comunicazioni e navigazione', 'Communications and navigation'],
+    ['sistemi', 'Sistemi', 'Systems', 'Sistemi e missione', 'Systems and mission'],
   ];
-  const sky = () => en ? 'en/' : './';
-  function bar(cur) {
+  // quello che arriva dal Cielo (satellite, orbita, massa, nome) e la lingua passano da una pagina all'altra
+  function passo() {
     const curQ = new URLSearchParams(location.search), qp = new URLSearchParams();
     for (const k of ['sat', 'orb', 'c', 'm', 'nm']) if (curQ.has(k)) qp.set(k, curQ.get(k));
     if (en) qp.set('lang', 'en');
-    const q = qp.toString() ? '?' + qp.toString() : '';
+    return qp.toString() ? '?' + qp.toString() : '';
+  }
+  const sky = () => en ? 'en/' : './';
+  function bar(cur) {
+    const q = passo();
     const h = document.createElement('header'); h.className = 'kb';
     h.innerHTML = '<div class="kb-in"><a class="kb-home" href="' + sky() + '">Keplario</a>' +
       '<nav class="kb-nav" aria-label="' + t('Laboratorio', 'Lab') + '">' +
-      SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') +
+      SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '" title="' + (en ? s[4] : s[3]) + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') +
       '</nav><div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
       '<button class="kb-link" type="button" title="' + t('Copia il link con i parametri attuali', 'Copy link with current parameters') + '">Link</button>' +
       '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
@@ -785,6 +791,9 @@ const K = (() => {
     if (h && h.includes('=')) {
       const p = new URLSearchParams(h);
       ids.forEach(id => { const el = $(id); if (!el || !p.has(id)) return; if (el.type === 'checkbox') el.checked = p.get(id) === '1'; else el.value = p.get(id); });
+      const v = /^[\w-]+$/.test(p.get('vai') || '') && $(p.get('vai'));   // «vai=id»: la pagina si apre già su quel riquadro (lo usa l'indice degli strumenti)
+      if (v) setTimeout(() => v.scrollIntoView({ block: 'start' }), document.readyState === 'complete' ? 0 : 400);
+      p.vuoto = [...p.keys()].every(k => k === 'm' || k === 'cm' || k === 'vai');   // l'indirizzo dice solo quale scheda aprire: la pagina mette i suoi esempi, come senza indirizzo
       return p;
     }
     return null;
@@ -1070,6 +1079,7 @@ const K = (() => {
   function tabs(host, onChange) {     // <div class="seg" role="tablist"><button role="tab" data-m="..." aria-controls="...">
     host = $(host); const bs = [...host.querySelectorAll('[role=tab]')];
     const set = m => {
+      if (!bs.some(b => b.dataset.m === m)) return;   // una scheda che non c'è (un collegamento vecchio): resta quella di adesso, non una pagina vuota
       const old = bs.find(b => b.getAttribute('aria-selected') === 'true'), now = bs.find(b => b.dataset.m === m);
       bs.forEach(b => { const on = b === now; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; });
       // la riga ciano scorre dalla scheda di prima a questa
@@ -1081,7 +1091,7 @@ const K = (() => {
     return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };
   }
 
-  return { $, lang, en, t, init, applyLang, SUBJ, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
+  return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
     MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
 })();
 </script>

@@ -190,7 +190,7 @@ try:
             vai(page, 'Traiettoria')
             vai(page, 'Passaggi')
             page.wait_for_function("document.querySelectorAll('#oList .pass').length>0", timeout=TEMPO_MAX_MS)
-            for riga, visibile in page.evaluate("[...document.querySelectorAll('#oList .pass')].map(e=>[e.innerText,e.classList.contains('vis')])"):
+            for riga, visibile in page.evaluate("[...document.querySelectorAll('#oList .pass')].map(e=>[e.innerText,e.classList.contains('nudo')])"):
                 mag = [float(x.replace('−', '-').replace(',', '.')) for x in re.findall(r'magnitudine stimata (−?\d+(?:,\d+)?)', riga)]
                 if visibile:
                     visti += 1

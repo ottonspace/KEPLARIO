@@ -914,7 +914,7 @@ if (sskyBtn) sskyBtn.onclick = () => {
   K.openInSky({ c: 'earth', a: K.RE + h, e: 1e-5, i: inc, raan: 0, argp: 0, nu: 0, nm: K.t('Missione da Sistemi', 'Systems Mission') });
 };
 const st0 = K.keep(IDS);
-if (st0) {
+if (st0 && !st0.vuoto) {
   const ld = (k, f, kk, ok) => { const v = st0.get(k); const a = v ? des(v, f) : [blank(kk)]; a.forEach(r => { if (ok && !ok.includes(r.k)) r.k = ok[ok.length === 3 && ok[0] === '5' && ok[1] === '10' ? 2 : 0]; }); return a; };
   MASS = ld('mb', FM, 'mass', MAT); DV = ld('dv', FD, 'dv', DVM); PW = ld('pw', FP, 'pw');
 } else { exPow(); exTh(); exBud(); }
