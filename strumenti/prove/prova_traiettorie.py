@@ -839,6 +839,9 @@ limite_kb = int(re.search(r'const TRJ_KB=(\d+);', pagina).group(1))
 modelli = {p['id']: p for p in json.loads((SITO / 'data' / 'probes.json').read_text(encoding='utf-8'))['probes']}
 pesanti = [k for k, x in json.loads((cartella / 'indice.json').read_text(encoding='utf-8'))['sonde'].items() if x['kb'] > limite_kb]
 for sigla in pesanti:
+    if modelli[sigla]['type'] == 'fit':                      # Juno: il modello è solo l'orbita di oggi; appena la data se ne allontana la pagina carica il percorso (trjPast)
+        assert sigla in S.FINO_ALLA_FINE and 'function trjPast()' in pagina, sigla
+        continue
     fine = 0.0
     for f in json.loads((cartella / (sigla + '.json')).read_text(encoding='utf-8'))['fasi']:
         if fine and abs(f['da'] - fine) > 1e-6:

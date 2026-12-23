@@ -73,8 +73,8 @@ SONDE_FISSE = [
     dict(id='GALILEO', cmd='-77', tipo='kep', nome=r'Galileo', cattura='jupiter', storica=True, fine='2003-09-21T18:57'),  # ingresso nell'atmosfera di Giove
     dict(id='MESSENGER', cmd='-236', tipo='fit', c='mercury', nome=r'MESSENGER', storica=True),
     dict(id='VEX', cmd='-248', tipo='fit', c='venus', nome=r'Venus Express|VEX', storica=True),
-    dict(id='ROSETTA', cmd='-226', tipo='kep', nome=r'Rosetta', storica=True),
-    dict(id='DAWN', cmd='-203', tipo='kep', nome=r'Dawn', storica=True),
+    dict(id='ROSETTA', cmd='-226', tipo='kep', nome=r'Rosetta', storica=True, fine='2016-09-30'),
+    dict(id='DAWN', cmd='-203', tipo='kep', nome=r'Dawn', storica=True, fine='2018-11-01'),
     dict(id='ULYSSES', cmd='-55', tipo='kep', nome=r'Ulysses', storica=True, fine='2009-07-01'),
     dict(id='PIO10', cmd='-23', tipo='kep', nome=r'Pioneer 10', storica=True, fine='2003-01-24'),
     dict(id='PIO11', cmd='-24', tipo='kep', nome=r'Pioneer 11', storica=True, fine='1995-10-01'),
@@ -122,6 +122,7 @@ SONDE_FISSE = [
     dict(id='DART', cmd='-135', tipo='kep', nome=r'DART', storica=True, fine='2022-09-27'),
     dict(id='CAPSTONE', cmd='-1176', tipo='kep', nome=r'CAPSTONE', cattura='moon', storica=True, fine='2026-08-14'),
     dict(id='ARTEMIS1', cmd='-1023', tipo='kep', nome=r'Artemis 1|Orion', cattura='moon', storica=True, fine='2022-12-11'),
+    dict(id='ARTEMIS2', cmd='-1024', tipo='kep', c='earth', nome=r'Artemis II\b', storica=True, fine='2026-04-11T00:07'),   # ammaraggio; ritorno libero: la Luna la devia ma non la cattura
     dict(id='CH3', cmd='-158', tipo='kep', nome=r'Chandrayaan-3', cattura='moon', storica=True, fine='2023-08-23'),
     dict(id='SLIM', cmd='-240', tipo='kep', nome=r'SLIM', cattura='moon', storica=True, fine='2024-01-19T15:20'),   # allunaggio
     dict(id='ESCAPADEB', cmd='-9', tipo='kep', nome=r'ESCAPADE-Blue'),
@@ -136,8 +137,9 @@ SONDE_FISSE = [
 # all'ultimo dato della missione. Un modello a elementi non le segue: accensioni e sorvoli delle lune cambiano l'orbita di continuo (Cassini attorno a
 # Saturno, Galileo attorno a Giove), il Sole la deforma (Akatsuki, Mangalyaan). Il valore è il raggio (km) entro cui la sonda conta come legata, None =
 # la sfera d'influenza. CAPSTONE sta attorno alla Luna su un'orbita quasi rettilinea (NRHO) che arriva a 71 300 km, oltre la sfera d'influenza di
-# Laplace: legata lo è lo stesso, l'energia rispetto alla Luna resta negativa per anni.
-FINO_ALLA_FINE = {'CAPSTONE': 8.5e4, 'SLIM': None, 'CASSINI': None, 'GALILEO': None, 'AKATSUKI': None, 'MOM': None}
+# Laplace: legata lo è lo stesso, l'energia rispetto alla Luna resta negativa per anni. Juno è ancora in volo: il suo percorso arriva fin dove arrivano
+# le previsioni di Horizons, e si rifà ogni settimana come quello delle altre missioni in corso.
+FINO_ALLA_FINE = {'CAPSTONE': 8.5e4, 'SLIM': None, 'CASSINI': None, 'GALILEO': None, 'AKATSUKI': None, 'MOM': None, 'JUNO': None}
 
 
 def carica_scoperte(percorso=RADICE / 'data' / 'sonde_scoperte.json'):

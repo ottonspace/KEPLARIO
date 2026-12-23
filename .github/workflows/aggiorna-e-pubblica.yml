@@ -70,6 +70,23 @@ jobs:
         continue-on-error: true
         run: python3 -u strumenti/aggiorna_traiettorie.py ${{ github.event_name == 'push' && '--solo-ripresa' || '--minuti 16' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Traiettorie delle sonde non aggiornate, restano i dati di prima"
 
+      # Dove stavano davvero ieri e negli anni passati (data/storici/): ISS, Mir, Hubble e un'ottantina di altri satelliti che Horizons conosce, e le sonde
+      # attorno a Luna, Mercurio, Venere e Marte. Una volta alla settimana per ognuno si aggiungono gli ultimi giorni; a ogni push si riprendono solo i file già in linea.
+      - name: Aggiorna le orbite degli anni passati (JPL Horizons)
+        timeout-minutes: 20
+        continue-on-error: true
+        env:
+          SITO: ${{ steps.pagine.outputs.base_url }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 -u strumenti/aggiorna_storici.py --solo-ripresa --in-linea "$SITO" || echo "::warning::Orbite storiche dei satelliti non riprese, restano quelle del repository"
+            python3 -u strumenti/aggiorna_orbiter.py --solo-ripresa --in-linea "$SITO" || echo "::warning::Orbite storiche delle sonde non riprese, restano quelle del repository"
+          else
+            python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --quiet numpy sgp4 pyerfa
+            /tmp/venv/bin/python -u strumenti/aggiorna_storici.py --minuti 9 --in-linea "$SITO" || echo "::warning::Orbite storiche dei satelliti non aggiornate, restano quelle di prima"
+            /tmp/venv/bin/python -u strumenti/aggiorna_orbiter.py --minuti 6 --in-linea "$SITO" || echo "::warning::Orbite storiche delle sonde non aggiornate, restano quelle di prima"
+          fi
+
       - name: Aggiorna l'attività solare e geomagnetica (F10.7 e Ap da CelesTrak, per l'atmosfera NRLMSISE-00)
         run: python3 strumenti/aggiorna_meteo_spaziale.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Indici di attività solare non aggiornati, restano quelli di prima"
 

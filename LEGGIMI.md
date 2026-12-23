@@ -96,6 +96,10 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Tipo di missione dei satelliti | `data/missioni.json` | gruppi GP di CelesTrak, più i nomi delle costellazioni | `strumenti/aggiorna_missioni.py`, ogni giorno |
 | Sonde oltre l'orbita terrestre | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno; quelle del passato solo a mano, con `--solo` |
 | Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni, al giro di ogni giorno, finché la missione è in corso; quando cambia solo il sito restano i file già in linea |
+| Orbite degli anni passati: un'ottantina di satelliti (ISS, Mir, Hubble, Tiangong, geostazionari storici) | `data/storici/<NORAD>.json`, `data/storici/indice.json` | JPL Horizons, che le ricava dai TLE pubblicati allora | `strumenti/aggiorna_storici.py`, ogni settimana si aggiungono gli ultimi giorni |
+| Orbite degli anni passati: sonde attorno a Luna, Mercurio, Venere e Marte | `data/storici/sonde.json` | JPL Horizons | `strumenti/aggiorna_orbiter.py`, ogni settimana si aggiungono gli ultimi giorni |
+| Attività solare dal 1° ottobre 1957 al 1999 | `data/meteo_passato.json` | CelesTrak («Space Weather Data») | fisso (`strumenti/aggiorna_meteo_spaziale.py --passato`) |
+| Campo magnetico terrestre dal 1900 | `data/igrf.json` | IGRF-14 | fisso (`strumenti/genera_igrf.py`), fino alla prossima edizione |
 | Orientamento della Terra (UT1 − UTC, polo) | `data/eop.json` | IERS: serie C04 (Osservatorio di Parigi) e Bollettino A (USNO) | `strumenti/aggiorna_eop.py`, ogni giorno |
 | Asteroidi del laboratorio (sorvoli multipli) | `data/asteroidi/<ID>.json`, `data/asteroidi/indice.json` | JPL Horizons | `strumenti/aggiorna_asteroidi.py`, un file si rifà quando JPL pubblica una soluzione nuova dell'orbita (controllo settimanale) |
 | Pianeti del laboratorio (Tra pianeti, sorvoli) | `data/pianeti/<pianeta>_<anno>.json`, `data/pianeti/indice.json` | JPL DE440 | `strumenti/aggiorna_pianeti.py`, a mano: DE440 non cambia |
@@ -124,6 +128,8 @@ python3 strumenti/prove/prova_missioni.py      # prova senza rete
 python3 strumenti/aggiorna_traiettorie.py --solo BEPI,VGR1 --prova    # una sonda, senza scrivere
 python3 strumenti/aggiorna_traiettorie.py --forza --cache tmp/horizons  # tutte, salvando le risposte
 python3 strumenti/prove/prova_traiettorie.py   # prova senza rete
+python3 strumenti/aggiorna_storici.py --solo 25544,16609   # orbite passate di un satellite (servono numpy, sgp4 e pyerfa); --prova controlla senza rete
+python3 strumenti/aggiorna_orbiter.py --solo MRO           # orbite passate di una sonda (serve numpy); --prova controlla senza rete
 python3 strumenti/aggiorna_eop.py              # UT1 − UTC e polo dall'IERS; con --prova controlla il file senza rete
 python3 strumenti/aggiorna_asteroidi.py --solo 143506 --forza   # un asteroide, rifatto da capo
 python3 strumenti/aggiorna_asteroidi.py --prova  # prova senza rete: adattamento e controllo dei file in data/asteroidi/
@@ -136,7 +142,12 @@ python3 strumenti/aggiorna_pianeti.py --prova    # prova senza rete: adattamento
 Dei satelliti che non lavorano più CelesTrak non tiene un elenco: `strumenti/aggiorna_spenti.py` li ricava dal SATCAT (carichi utili ancora in
 orbita, non attivi, con elementi pubblici) e ne chiede gli elementi un gruppo alla volta. Finché non arrivano, o se elementi pubblici non ce ne sono, la
 pagina mostra il satellite con un punto più scuro e dice che la posizione è indicativa: quota, velocità e inclinazione sono quelle del catalogo, il punto
-lungo l'orbita no, quindi niente latitudine, longitudine e passaggi. Lo stesso vale per ogni satellite a più di un anno dall'epoca dei suoi elementi.
+lungo l'orbita no, quindi niente latitudine, longitudine e passaggi. Lo stesso vale per ogni satellite quando la data è troppo lontana dall'epoca dei suoi
+elementi: oltre 45 giorni se vola sotto i 500 km, 90 sotto i 700, 180 sotto i 1 000, un anno più in alto (il perché, con le misure, in `VALIDAZIONE.md` § 32).
+
+Per un'ottantina di satelliti il passato c'è: JPL Horizons ne conserva le posizioni di tutta la vita, ricavate dai TLE di allora, e
+`strumenti/aggiorna_storici.py` le trasforma di nuovo in elementi per SGP4, un gruppo per ogni tratto di giorni in cui bastano. La pagina li scarica solo
+quando la data va indietro. Per le sonde attorno alla Luna e ai pianeti `strumenti/aggiorna_orbiter.py` fa lo stesso con elementi medi.
 
 Le sonde nuove si aggiungono da sole: ogni giorno `strumenti/scopri_sonde.py` incrocia il SATCAT di CelesTrak (ogni oggetto
 lanciato, con stato e centro dell'orbita) con l'elenco dei veicoli di JPL Horizons, e ogni carico utile operativo fuori
@@ -340,6 +351,7 @@ python3 strumenti/prove/prova_sonde.py                 # formule e strumento del
 python3 strumenti/prove/prova_sito.py . /tmp/schermate # il sito in un browser, con e senza rete (serve Playwright)
 python3 strumenti/prove/prova_migliorie.py . /tmp/schermate # pagina Percorso, controllo PD e B-dot, margini ADCS (serve Playwright)
 python3 strumenti/prove/prova_disturbi.py . /tmp/schermate  # disturbi ricalcolati a parte, IGRF, ombra, lancio reale (servono anche numpy e ppigrf)
+python3 strumenti/prove/prova_passato.py . /tmp/schermate   # orbite di allora contro JPL Horizons, attività solare e campo magnetico del passato, Artemis II (servono anche numpy, sgp4 e ppigrf)
 python3 strumenti/prove/prova_forme.py . /tmp/schermate     # forme reali: camera vicina a più veicoli (serve Playwright)
 python3 strumenti/prove/prova_elementi.py                   # elementi orbitali, posizione a terra e rotazione della Terra (UT1, polo) contro python-sgp4 e un calcolo da capo (servono Playwright e sgp4)
 python3 strumenti/prove/prova_laboratorio.py . /tmp/schermate # ogni scheda del Laboratorio su computer e telefono, stile comune (serve Playwright)

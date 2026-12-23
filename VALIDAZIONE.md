@@ -629,3 +629,90 @@ altre con un generatore a radioisotopi o con le celle sul corpo) non le hanno pi
 **Ricerca**: 38 parole di prova in italiano e in inglese (nomi, soprannomi, trattini, numeri romani, NORAD, COSPAR), ognuna con l'oggetto giusto al primo posto.
 
 Prove: `prova_satelliti.py` nel browser, `prova_gcat.py` e `prova_spenti.py` senza rete.
+
+## 32. Il passato: orbite di allora, attività solare, campo magnetico, Artemis II (23 dic 2026)
+
+Gli elementi orbitali pubblicati oggi descrivono i giorni vicini. Portando la data indietro la pagina continuava a usarli, e il satellite si vedeva sull'orbita
+giusta ma in un punto a caso. Quanto a lungo valgono si misura con le serie di elementi di Mir e di Hubble, propagando ogni gruppo oltre i suoi giorni e
+confrontandolo con quello buono (scarto mediano, in km):
+
+| Giorni | 3 | 7 | 14 | 30 | 45 | 60 | 90 | 180 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Mir, 350–400 km | meno di 1 | 60 | 459 | 2 834 | 5 953 | 7 588 | 9 588 | 9 522 |
+| Hubble, 540–610 km | meno di 1 | meno di 1 | 10 | 131 | 281 | 563 | 1 532 | 7 152 |
+
+Verso i 9 000 km il satellite può essere ovunque lungo l'orbita. Per questo la pagina ora dichiara indicativa la posizione oltre 45 giorni dagli elementi per
+chi ha il perigeo sotto i 500 km, 90 sotto i 700, 180 sotto i 1 000 e 365 più in alto (prima: 365 per tutti).
+
+**Satelliti con le orbite di allora.** JPL Horizons conserva le posizioni di 105 satelliti spesso per tutta la loro vita, ricavate dai TLE pubblicati
+giorno per giorno. `strumenti/aggiorna_storici.py` le riporta in elementi per SGP4: campioni ogni 0,72 giri (ogni 4 ore per chi impiega più di 30 ore a fare un giro), terna TEME (precessione IAU 1976, nutazione IAU
+1980), minimi quadrati su tratti lunghi finché ogni campione resta entro 8 km o mezzo millesimo della distanza. Scarti da Horizons in circa 6 000 istanti a
+caso per satellite, che non sono serviti a trovare gli elementi:
+
+| Satellite | Periodo | Gruppi | Mediana | 99 su 100 |
+| --- | --- | --- | --- | --- |
+| ISS | nov 1998 – dic 2026 | 1 422 | 1,7 km | 7,4 km |
+| Mir | feb 1986 – mar 2001 | 1 358 | 1,8 km | 8,0 km |
+| Hubble | apr 1990 – dic 2026 | 430 | 2,2 km | 6,7 km |
+| Tiangong-1 | set 2011 – apr 2018 | 362 | 1,9 km | 7,6 km |
+| Tiangong | apr 2021 – dic 2026 | 403 | 1,6 km | 7,5 km |
+| LAGEOS-1 | giu 1976 – dic 2026 | 408 | 1,0 km | 4,5 km |
+| LCS-1 | mag 1965 – dic 2026 | 408 | 1,7 km | 6,5 km |
+| Terra | dic 1999 – dic 2026 | 327 | 1,2 km | 6,5 km |
+| Aqua | mag 2002 – dic 2026 | 352 | 1,2 km | 6,6 km |
+| Aura | lug 2004 – dic 2026 | 311 | 1,2 km | 6,6 km |
+| NuSTAR | giu 2012 – dic 2026 | 205 | 2,3 km | 7,0 km |
+| SMAP | gen 2015 – dic 2026 | 139 | 1,3 km | 5,7 km |
+| NISAR | lug 2025 – dic 2026 | 17 | 1,2 km | 4,6 km |
+| Jason-3 | gen 2016 – dic 2026 | 108 | 1,9 km | 6,7 km |
+| GOES-1 | mar 1978 – dic 2026 | 606 | 5,5 km | 30 km |
+| GOES-16 | dic 2016 – dic 2026 | 223 | 8,1 km | 27 km |
+| GPS (NAVSTAR 68) | mag 2013 – dic 2026 | 70 | 3,5 km | 12,2 km |
+| Chandra | ago 1999 – dic 2026 | 3 946 | 11,4 km | 42 km |
+| XMM-Newton | dic 1999 – dic 2026 | 2 842 | 8,8 km | 40 km |
+| INTEGRAL | ott 2002 – dic 2026 | 3 299 | 11,1 km | 56 km |
+| MMS-3 | mar 2015 – dic 2026 | 1 880 | 12,2 km | 72 km |
+| altri 84 satelliti | dal 1965 a oggi | | da 0,9 a 16 km, in genere 6 | da 4 a 103 km, in genere 25 |
+
+I massimi, da decine di km a qualche migliaio, cadono dove Horizons passa da un TLE al successivo e i due non vanno d'accordo. Dove cinque campioni di fila non stanno
+su nessuna orbita il file dichiara un buco e la pagina la posizione indicativa: per Mir sono 58 giorni, quasi tutti fra giugno e agosto 1986. Questi elementi non
+sono i TLE originali e la pagina lo scrive.
+
+**Sonde attorno alla Luna e ai pianeti.** `strumenti/aggiorna_orbiter.py` riassume gli anni passati in orbita in elementi medi a pezzi (semiasse, eccentricità e
+inclinazione costanti, nodo e pericentro lineari, argomento di latitudine quadratico), ogni campione entro il 2 % della distanza dal centro del corpo:
+
+| Sonda | Attorno a | Periodo | Pezzi | Mediana | 99 su 100 |
+| --- | --- | --- | --- | --- | --- |
+| MRO | Marte | mar 2006 – dic 2026 | 179 | 12 km | 160 km |
+| Mars Odyssey | Marte | ott 2001 – dic 2026 | 142 | 16 km | 65 km |
+| Mars Express | Marte | gen 2004 – dic 2026 | 172 | 11 km | 75 km |
+| Trace Gas Orbiter | Marte | ott 2016 – dic 2026 | 141 | 12 km | 375 km |
+| Hope | Marte | feb 2021 – dic 2026 | 18 | 35 km | 335 km |
+| LRO | Luna | giu 2009 – dic 2026 | 690 | 14 km | 35 km |
+| Chandrayaan-2 | Luna | ago 2019 – dic 2026 | 291 | 14 km | 35 km |
+| Danuri | Luna | dic 2022 – dic 2026 | 129 | 15 km | 35 km |
+| GRAIL A | Luna | feb 2012 – dic 2012 | 40 | 14 km | 35 km |
+| GRAIL B | Luna | feb 2012 – dic 2012 | 39 | 14 km | 35 km |
+| LADEE | Luna | ott 2013 – apr 2014 | 38 | 9 km | 35 km |
+| Lunar Prospector | Luna | gen 1998 – gen 1998 | 3 | 5 km | 20 km |
+| ARTEMIS P1 | Luna | giu 2011 – dic 2026 | 1 193 | 154 km | 735 km |
+| ARTEMIS P2 | Luna | lug 2011 – dic 2026 | 1 548 | 264 km | 1 110 km |
+| Venus Express | Venere | apr 2006 – nov 2014 | 63 | 56 km | 955 km |
+| MESSENGER | Mercurio | mar 2011 – apr 2015 | 51 | 25 km | 110 km |
+
+Il grosso dello scarto sono le oscillazioni di breve periodo dovute allo schiacciamento (circa 9 km per un'orbita bassa di Marte) e, alla Luna, le
+concentrazioni di massa: gli elementi medi non le contengono. Prima, per queste date, valeva l'orbita di oggi portata indietro, e il punto era a caso.
+**Juno** ha invece il percorso intero, come Cassini e Galileo: 4 830 punti attorno a Giove dal 5 luglio 2016 al settembre 2028 (dopo oggi sono previsioni),
+entro un decimillesimo della distanza.
+
+**Attività solare.** F10.7 e Ap misurati dal 1° ottobre 1957 (15 432 giorni in `data/meteo_passato.json`) invece di un valore medio. La differenza conta: con gli
+indici veri, il 13 marzo 1989 (Ap 246, F10.7 240) l'aria a 400 km è molto più densa che in un giorno medio.
+
+**Campo magnetico.** I coefficienti IGRF-14 di ogni quinquennio dal 1900, interpolati, uguali alla libreria ppigrf entro 1 parte su 100 000. Prima il campo del
+passato si ricavava dalla variazione di oggi estesa all'indietro: nel 1961 sbagliava del 5 % (errore quadratico medio).
+
+**Artemis II.** Percorso vero da Horizons (−1024), dalla separazione dallo stadio superiore al rientro: il 6 aprile 2026 alle 23:01 UTC la pagina dà 8 282 km dal
+centro della Luna e 413 132 dal centro della Terra; JPL scrive 8 282 e, alle 23:05, il massimo di 413 146.
+
+Prove: `prova_passato.py` nel browser (dieci posizioni di satelliti e otto di sonde scritte nella prova, prese da Horizons), `aggiorna_storici.py --prova` e
+`aggiorna_orbiter.py --prova` senza rete.

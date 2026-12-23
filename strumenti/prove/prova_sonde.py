@@ -171,7 +171,7 @@ assert S.fine_missione(dict(fine='2015-04-30')) == S.jd_di(2015, 5, 1) and abs(S
 # le ore esatte sono le stesse nella pagina (PEND): se si toccano da una parte vanno toccate dall'altra
 fini = pagina[pagina.index('const PEND={'):pagina.index("'};", pagina.index('const PEND={')) + 1]
 ore = {s['id']: s['fine'] for s in S.SONDE if 'T' in s.get('fine', '')}
-assert len(ore) == len(re.findall(r"T\d\d:\d\d'", fini)) == 3 and all("%s:'%s'" % x in fini for x in ore.items()), ore
+assert len(ore) == len(re.findall(r"T\d\d:\d\d'", fini)) == 4 and all("%s:'%s'" % x in fini for x in ore.items()), ore
 
 # 5b. SLIM: tolte le righe impossibili e lo stato della Luna di troppo; le altre righe, e quelle delle altre sonde, restano come sono
 def luna_finta(righe):
@@ -221,7 +221,7 @@ for s in S.SONDE:
         catturate.append(s['id'])
         assert set(centri[centri.index(s['cattura']):]) == {s['cattura']}, (s['id'], centri)
         assert not (s['id'] in S.FINO_ALLA_FINE or s.get('medi')) or p['until'] > S.fine_missione(s) - 2, (s['id'], S.testo_data(p['until']))
-assert set(S.FINO_ALLA_FINE) | {'MAVEN', 'CLEM', 'OUNA'} <= set(catturate) and per_id['MOM']['seg'][0]['c'] == per_id['CAPSTONE']['seg'][0]['c'] == 'earth', catturate
+assert (set(S.FINO_ALLA_FINE) - {'JUNO'}) | {'MAVEN', 'CLEM', 'OUNA'} <= set(catturate) and per_id['MOM']['seg'][0]['c'] == per_id['CAPSTONE']['seg'][0]['c'] == 'earth', catturate
 
 # 5e. la copia in linea più recente vale per le sonde di oggi; quelle del passato restano quelle del repository, e quelle perse tornano
 linea = copy.deepcopy(dati)

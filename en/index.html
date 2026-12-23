@@ -3175,6 +3175,7 @@ const PINFO={
  M2020:['Perseverance (Mars 2020)','NASA','30 lug 2020','Rover atterrato nel cratere Jezero il 18 febbraio 2021 insieme all\'elicottero Ingenuity.'],
  DART:['DART','NASA','24 nov 2021','Prima dimostrazione di difesa planetaria: impattò l\'asteroide Dimorphos il 26 settembre 2022 deviandone l\'orbita.'],
  CAPSTONE:['CAPSTONE','NASA','28 giu 2022','CubeSat che ha verificato l\'orbita lunare NRHO (Near-Rectilinear Halo Orbit) prevista per il Gateway.'],
+ ARTEMIS2:['Artemis II (Orion)','NASA, ESA e CSA','1 apr 2026','Primo equipaggio verso la Luna dopo il 1972: Wiseman, Glover, Koch e Hansen girano dietro la Luna su una traiettoria di ritorno libero e ammarano dopo nove giorni.'],
  ARTEMIS1:['Artemis I (Orion)','NASA ed ESA','16 nov 2022','Primo volo senza equipaggio di SLS e capsula Orion in orbita lunare retrograda distante (nov–dic 2022).'],
  CH3:['Chandrayaan-3','ISRO','14 lug 2023','Prima missione a compiere un allunaggio morbido vicino al polo sud lunare (23 agosto 2023).'],
  SLIM:['SLIM','JAXA','6 set 2023','Dimostratore di allunaggio di precisione giapponese, posatosi sul cratere Shioli il 19 gennaio 2024.'],
@@ -3494,11 +3495,13 @@ let SPENTI=new Map(), spentiAt='';
 function setSpenti(d){ if(!d||d.v!==1||!Array.isArray(d.tle)) return; const m=new Map();
   for(let i=0;i+1<d.tle.length;i+=2){ const a=String(d.tle[i]), b=String(d.tle[i+1]); if(a.length>=68&&b.length>=68&&a.startsWith('1 ')&&b.startsWith('2 ')) m.set(decodeNorad(a.substring(2,7)),[a,b]); }
   SPENTI=m; spentiAt=m.size?String(d.updated||''):''; }
+let satCol=()=>{};
 function rebuildSatBuffers(){ satKeysFor=null;
   N=sats.length; byNorad=new Map(); for(let i=0;i<N;i++) if(sats[i].norad>0&&!byNorad.has(sats[i].norad)) byNorad.set(sats[i].norad,i);
   p0=new Float64Array(N*3); v0=new Float64Array(N*3); tp=new Float64Array(N); alive=new Uint8Array(N); vis=new Uint8Array(N).fill(1);
   pos=new Float32Array(N*3); sizes=new Float32Array(N); const col=new Float32Array(N*3);
-  for(let i=0;i<N;i++){ const c=REG[sats[i].regime].rgb, f=sats[i].hist&&sats[i].dMs==null?0.42:1; col[3*i]=c[0]*f;col[3*i+1]=c[1]*f;col[3*i+2]=c[2]*f; }   // darker: only the orbit is known, not where the satellite is on it
+  satCol=i=>{ const c=REG[sats[i].regime].rgb, f=sats[i].hist&&sats[i].dMs==null?0.42:1; col[3*i]=c[0]*f;col[3*i+1]=c[1]*f;col[3*i+2]=c[2]*f; };   // darker: only the orbit is known, not where the satellite is on it
+  for(let i=0;i<N;i++) satCol(i);
   if(satPoints){ earthAnchor.remove(satPoints); satPoints.geometry.dispose(); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.setAttribute('size',new THREE.BufferAttribute(sizes,1));
   satPoints=new THREE.Points(g,satMat); satPoints.frustumCulled=false; satPoints.renderOrder=5; earthAnchor.add(satPoints);
@@ -3556,15 +3559,48 @@ function buildCatalog(text,updatedIso,manualLoad){
   return n;
 }
 const _hr=[0,0,0], _hv=[0,0,0];
-/* When only the orbit is known, not where the satellite is on it: no public elements at all (s.hist), or an instant more than a year away from
-   the epoch of the elements, too far for SGP4. Height, speed and inclination are those of the catalogue; node, position along the orbit and
+/* Real orbits of the past (data/storici/, made by strumenti/aggiorna_storici.py). For about ninety satellites of the Earth JPL Horizons keeps the positions
+   of their whole life: the ISS, Mir, Hubble, the Tiangong stations, the first weather satellites. Each file holds them as SGP4 elements, one set for every
+   stretch of days in which one set is enough. When the simulated date is far from the elements of the catalogue, the set of that day takes their place;
+   the index is loaded the first time the date goes to the past, a file when its satellite is chosen (the stations and Hubble always). */
+const STC={ix:null,by:{},giorni:3}, STC_SEMPRE=[25544,16609,20580,48274,37820];   // giorni: closer than this to its epoch, the set of the catalogue is better
+const stoIndex=()=>STC.ix?null:lazy('data/storici/indice.json',d=>{ if(!d||d.v!==1||!d.sat) throw new Error('storici'); STC.ix=d.sat; stoSync(); });
+const stoHas=(n,jd)=>{ const v=STC.ix&&STC.ix[n]; return v&&jd>=v[1]&&jd<=v[2]?v:null; };
+function stoWant(n,jd){ if(STC.by[n]||!stoHas(n,jd)||!byNorad.has(n)) return; lazy('data/storici/'+n+'.json',d=>{ if(!d||d.v!==1||d.norad!==n||!Array.isArray(d.el)||!d.el.length) throw new Error('storico'); d.rec=[]; STC.by[n]=d; stoSync(); }); }
+const stoOn=s=>s.stoK>=0?STC.by[s.norad]:null;   // the file in use for this satellite at the simulated date
+function stoIdx(q,jd,k){ const el=q.el, x=jd-2400000, n=el.length; if(jd<q.da||jd>q.a) return -1; if(k>=0&&k<n&&x>=el[k][0]&&(k+1>=n||x<el[k+1][0])) return k;
+  let a=0, b=n; while(b-a>1){ const m=(a+b)>>1; if(el[m][0]<=x) a=m; else b=m; } return a; }
+// The k-th set of elements as a satellite of the catalogue, with its two lines.
+function stoSat(q,k){ if(q.rec[k]!==undefined) return q.rec[k]; const r=q.el[k], s=sats[byNorad.get(q.norad)];
+  const t=(ommToTle({OBJECT_NAME:q.nome,OBJECT_ID:s?s.cospar:'',NORAD_CAT_ID:q.norad,EPOCH:new Date(Math.round((r[1]+2400000-2440587.5)*864e5)).toISOString().replace('Z',''),MEAN_MOTION:r[2],ECCENTRICITY:r[3],INCLINATION:r[4],RA_OF_ASC_NODE:r[5],ARG_OF_PERICENTER:r[6],MEAN_ANOMALY:r[7],BSTAR:r[8]})||'').split('\n');
+  return q.rec[k]=t.length===3?satFromTle(q.nome,t[1],t[2]):null; }
+function stoRec(s,jd){ const q=stoOn(s); if(!q) return s.rec; const k=stoIdx(q,jd,s.stoK); if(k<0) return s.rec; const o=stoSat(q,k); return o?o.rec:s.rec; }
+const STC_CAMPI=['rec','l1','l2','hist','nRev','sma','e','inc','hp','ha'];
+function stoUse(q,jd){ const i=byNorad.get(q.norad); if(i==null) return; const s=sats[i], B=s.sto0||s; let k=B.hist||Math.abs(jd-B.rec.jdsatepoch)>STC.giorni?stoIdx(q,jd,s.stoK):-1; const o=k>=0?stoSat(q,k):null; if(!o) k=-1;
+  if(k===(s.stoK==null?-1:s.stoK)) return; const h=s.hist;
+  if(!s.sto0){ s.sto0={}; for(const c of STC_CAMPI) s.sto0[c]=s[c]; }
+  if(o){ for(const c of STC_CAMPI) s[c]=o[c]; s.hist=false; s.rec._s=s; } else for(const c of STC_CAMPI) s[c]=s.sto0[c];
+  s.stoK=k; if(h!==s.hist&&satPoints){ satCol(i); satPoints.geometry.attributes.color.needsUpdate=true; }
+  propOne(i,jd,simMs); if(sel&&sel.t==='sat'&&sel.i===i){ lastOrb=0; prof=null; adcsAt=0; if(!!h!==!!s.hist||tab==='dati') renderDetail(); } }
+function stoSync(){ if(!N) return; const jd=jdOf(simMs); if(!STC.ix){ if(isFinite(catTleMs)&&simMs<catTleMs-STC.giorni*864e5) stoIndex(); return; }
+  for(const n of STC_SEMPRE) stoWant(n,jd); if(sel&&sel.t==='sat') stoWant(sats[sel.i].norad,jd); for(const n in STC.by) stoUse(STC.by[n],jd); }
+/* When only the orbit is known, not where the satellite is on it: no public elements at all (s.hist), or an instant too far from the epoch of the
+   elements for SGP4. How far depends on the air: with the sets of Mir and Hubble compared with each other, half of the times the point along the orbit
+   is wrong by more than 3 000 km after a month at 350–400 km, and by more than 1 500 km after three months at 600 km (VALIDAZIONE.md). Height, speed and inclination are those of the catalogue; node, position along the orbit and
    everything that follows from them (ground track, light, passes) are only an example, and the page says so. */
-const satInd=(s,jd)=>!!s.hist||Math.abs(jd-s.rec.jdsatepoch)>365;
+const stoSrc=s=>{ const d=STC.by[s.norad].scarto, f=x=>fmt(x,x<10?1:0); return L2('Elementi di quei giorni, ricavati dalle posizioni di JPL Horizons, che vengono dai TLE pubblicati allora: scarto mediano '+f(d[0])+' km, sotto '+f(d[1])+' km in 99 istanti su 100. Non è un TLE originale.',
+  'Elements of those days, derived from the positions of JPL Horizons, which come from the TLEs published then: median difference '+f(d[0])+' km, below '+f(d[1])+' km in 99 instants out of 100. This is not an original TLE.'); };
+// Days in which the elements published then are too few, or disagree with each other: nobody knows where the satellite really was.
+const stoGap=(q,jd)=>!!q&&!!q.vuoti&&q.vuoti.some(v=>jd-2400000>v[0]&&jd-2400000<v[1]);
+const satLim=s=>s.hp<500?45:s.hp<700?90:s.hp<1000?180:365;   // days
+const satInd=(s,jd)=>!!s.hist||stoGap(stoOn(s),jd)||Math.abs(jd-s.rec.jdsatepoch)>satLim(s);
 function histOrb(s){ const g=s.gcat, a=g?RE+(g.hp+g.ha)/2:s.sma, e=Math.min(0.98,Math.max(1e-5,g?(g.ha-g.hp)/(2*a):s.e)); return {a,e,i:g?g.inc:s.inc,hp:a*(1-e)-RE,ha:a*(1+e)-RE}; }
 const indMsg=s=>s.hist?L2('Posizione indicativa: per questo satellite non ci sono elementi orbitali pubblici. Quota, velocità e inclinazione sono quelle del catalogo; il punto lungo l\'orbita no, quindi anche la traccia al suolo e la luce sono solo un esempio.',
     'Indicative position: there are no public orbital elements for this satellite. Altitude, speed and inclination come from the catalogue; the point along the orbit does not, so the ground track and the lighting are only an example.')
-  :L2('Posizione indicativa: gli elementi orbitali sono del '+fmtDate.format(new Date(msOfJd(s.rec.jdsatepoch)))+', a più di un anno dall\'istante simulato. Quota, velocità e inclinazione sono quelle del catalogo; il punto lungo l\'orbita no.',
-    'Indicative position: the orbital elements are of '+fmtDate.format(new Date(msOfJd(s.rec.jdsatepoch)))+', more than a year away from the simulated instant. Altitude, speed and inclination come from the catalogue; the point along the orbit does not.');
+  :stoOn(s)?L2('Posizione indicativa: in questi giorni gli elementi pubblicati allora sono pochi e non vanno d\'accordo fra loro. Quota, velocità e inclinazione sono quelle del catalogo; il punto lungo l\'orbita no.',
+    'Indicative position: in these days the elements published then are few and disagree with each other. Altitude, speed and inclination come from the catalogue; the point along the orbit does not.')
+  :L2('Posizione indicativa: gli elementi orbitali sono del '+fmtDate.format(new Date(msOfJd(s.rec.jdsatepoch)))+', troppo lontani dall\'istante simulato per sapere a che punto dell\'orbita è il satellite. Quota, velocità e inclinazione sono quelle del catalogo.',
+    'Indicative position: the orbital elements are of '+fmtDate.format(new Date(msOfJd(s.rec.jdsatepoch)))+', too far from the simulated instant to know where the satellite is along its orbit. Altitude, speed and inclination come from the catalogue.');
 function histPv(s,jd){
   const r=s.rec, ts=(jd-r.jdsatepoch)*1440, a=s.gcat?RE+(s.gcat.hp+s.gcat.ha)/2:s.sma, e=Math.min(0.98,Math.max(1e-5,s.gcat?(s.gcat.ha-s.gcat.hp)/(2*a):s.e));
   const inc=s.gcat?s.gcat.inc*D2R:r.inclo, Om=r.nodeo+r.nodedot*ts, w=r.argpo+r.argpdot*ts, M=r.mo+r.mdot*ts;
@@ -3574,8 +3610,8 @@ function histPv(s,jd){
   return {position:{x:_hr[0],y:_hr[1],z:_hr[2]},velocity:{x:_hv[0],y:_hv[1],z:_hv[2]}};
 }
 function satPv(s,jd){
-  const rec=s.rec; if(!rec) return null;
-  if(satInd(s,jd)) return histPv(s,jd);
+  const rec=stoRec(s,jd); if(!rec) return null;
+  if(!stoOn(s)&&satInd(s,jd)) return histPv(s,jd);
   try{ const pv=satellite.sgp4(rec,(jd-rec.jdsatepoch)*1440);
     if(pv&&pv.position&&pv.velocity&&isFinite(pv.position.x)&&isFinite(pv.velocity.x)){
       const r=Math.hypot(pv.position.x,pv.position.y,pv.position.z); if(r>RE+60&&r<1e6) return pv; } }catch(e){}
@@ -3587,9 +3623,9 @@ function propOne(i,jd,ms){
   if(!p||!v||!isFinite(p.x)||!isFinite(v.x)){ alive[i]=0; return false; }
   const k=3*i; p0[k]=p.x;p0[k+1]=p.y;p0[k+2]=p.z; v0[k]=v.x;v0[k+1]=v.y;v0[k+2]=v.z; tp[i]=ms; alive[i]=1; return true;
 }
-function propagateAll(){ const jd=jdOf(simMs); for(let i=0;i<N;i++) propOne(i,jd,simMs); refreshSizes(); }
+function propagateAll(){ stoSync(); const jd=jdOf(simMs); for(let i=0;i<N;i++) propOne(i,jd,simMs); refreshSizes(); }
 let cursor=0;
-function propagateSome(budgetMs){ if(!N) return; const jd=jdOf(simMs), t0=performance.now(); let n=0;
+function propagateSome(budgetMs){ if(!N) return; stoSync(); const jd=jdOf(simMs), t0=performance.now(); let n=0;
   while(n<N){ for(let j=0;j<160&&n<N;j++,n++){ propOne(cursor,jd,simMs); cursor=(cursor+1)%N; } if(performance.now()-t0>budgetMs) break; } }
 function extrapolate(){ // second-order two-body coast between SGP4 refreshes; positions relative to the selected satellite (precision, see fatLine)
   let ox=0, oy=0, oz=0; if(sel&&sel.t==='sat'){ const k=3*sel.i; ox=p0[k]*KM; oy=p0[k+2]*KM; oz=-p0[k+1]*KM; } satPoints.position.set(ox,oy,oz);
@@ -3829,6 +3865,11 @@ function kFromState(r,v,c,K){ const f=elementsFull(r,v,BODY[c].gm), e=f.e; K.c=c
   if(e<1){ const E=2*Math.atan2(Math.sqrt(1-e)*Math.sin(f.nu/2),Math.sqrt(1+e)*Math.cos(f.nu/2)); K.M=E-e*Math.sin(E); } else { const H=2*Math.atanh(Math.sqrt((e-1)/(e+1))*Math.tan(f.nu/2)); K.M=e*Math.sinh(H)-H; } K.mu=BODY[c].gm; K.fr=null; return K; }
 /* Mean elements in pieces, for an orbiter followed for years (MAVEN, 25,000 turns around Mars: too many for a file of its path). A piece is [start, a, e, i, Ω, Ω', ω, ω', u, u', u"/2]:
    km, degrees and days (TDB), equator of the body, like the model «fit»; it lasts as long as it follows the ephemerides, up to 120 days (medi_a_pezzi in strumenti/aggiorna_sonde.py). */
+const MED={by:null};   // data/storici/sonde.json (strumenti/aggiorna_orbiter.py): the same pieces for the probes around the Moon, Mercury, Venus and Mars, from their arrival to a few days ago or to the end of the mission; asked for when the date goes back
+const needMED=()=>MED.by?null:lazy('data/storici/sonde.json',d=>{ if(!(d&&d.v===1&&d.sonde)) throw new Error('orbiter'); MED.by=d.sonde; lastOrb=0; navSig=''; updateProbes(jdOf(simMs)); if(sel&&sel.t==='probe'){ renderDetail(); computeSel(); } });
+const medPast=(p,jt)=>{ const m=MED.by&&!TRJ.off&&MED.by[p.id]; return m&&BODY[m.c]&&jt>=m.da&&jt<=m.a?m:null; };
+const medNow=(p,jt)=>p.medi?(jt>=p.medi.pezzi[0][0]-0.1&&jt<=p.until+1?p.medi:null):medPast(p,jt);   // the pieces in charge at jt, where no real trajectory is
+const medGap=(m,jt)=>!!m.vuoti&&m.vuoti.some(v=>jt>v[0]&&jt<v[1]);
 function medOsc(m,jt,K){ const P=m.pezzi, b=BODY[m.c]; let lo=0, hi=P.length; while(hi-lo>1){ const q=(lo+hi)>>1; if(P[q][0]<=jt) lo=q; else hi=q; }
   const g=P[lo], tau=jt-g[0], w=(g[6]+g[7]*tau)*D2R, u=(g[8]+g[9]*tau+g[10]*tau*tau)*D2R;
   K.c=m.c; K.q=g[1]*(1-g[2]); K.e=g[2]; K.i=g[3]*D2R; K.O=(g[4]+g[5]*tau)*D2R; K.w=w; K.M=u-w; K.mu=b.gm; K.fr=b.basis; return K; }
@@ -3838,10 +3879,11 @@ function probeOsc(p,jt,segFix,K){ K=K||KO;
   if(p.type==='des'){ const b=BODY[p.c], dt=(jt-p.t0)*86400, a=p.a, e=p.e, n=Math.sqrt(b.gm/(a*a*a)), pp=a*(1-e*e), k=1.5*J2[p.c]*(b.R/pp)*(b.R/pp)*n, si=Math.sin(p.i), ci=Math.cos(p.i);
     K.c=p.c; K.q=a*(1-e); K.e=e; K.i=p.i; K.O=p.Om-k*ci*dt; K.w=p.w+k*(2-2.5*si*si)*dt; K.M=p.M0+(n+k*Math.sqrt(1-e*e)*(1-1.5*si*si))*dt; K.mu=b.gm;
     K.fr=p.c==='earth'?'eqj':p.c==='sun'?ECL_BASIS:b.basis; return K; }
+  const mp=medPast(p,jt); if(mp&&p.type==='fit') return medOsc(mp,jt,K);
   if(p.type==='fit'){ const c=p.fc, tau=jt-p.t0, w=(p.w[0]+p.w[1]*tau)*D2R, u=(p.u[0]+p.u[1]*tau+p.u[2]*tau*tau)*D2R;
     K.c=c; K.q=p.a*(1-p.e); K.e=p.e; K.i=p.i*D2R; K.O=(p.om[0]+p.om[1]*tau)*D2R; K.w=w; K.M=u-w; K.mu=BODY[c].gm; K.fr=BODY[c].basis; return K; }
   let s=segFix; if(!s){ s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; } }
-  if(p.medi&&s.c===p.medi.c) return medOsc(p.medi,jt,K);
+  if(p.medi&&s.c===p.medi.c) return medOsc(p.medi,jt,K); if(mp&&s.c===mp.c) return medOsc(mp,jt,K);
   const k=s.k, a=Math.abs(k[0]/(1-k[1])), mu=BODY[s.c].gm;
   K.c=s.c; K.q=k[0]; K.e=k[1]; K.i=k[2]*D2R; K.O=k[3]*D2R; K.w=k[4]*D2R; K.M=Math.sqrt(mu/(a*a*a))*(jt-k[5])*86400; K.mu=mu; K.fr=null; return K;
 }
@@ -3911,7 +3953,7 @@ const PEND={ODY:'2026-12-07',CASSINI:'2017-09-15T10:32',GALILEO:'2003-09-21T18:5
   DS1:'2001-12-18',STARDUST:'2011-03-24',WMAP:'2010-10-01',GENESIS:'2004-09-08',HAYABUSA:'2010-06-13',SPIRIT:'2004-01-04',OPPORTUNITY:'2004-01-25',SPITZER:'2020-01-30',EPOXI:'2013-08-08',
   STB:'2018-10-17',PHOENIX:'2008-05-25',OUNA:'2009-06-29',CH1:'2009-08-29',KEPLER:'2018-11-15',HERSCHEL:'2013-06-17',PLANCK:'2013-10-23',LCROSS:'2009-10-09',AKATSUKI:'2024-05-31',
   GRAILA:'2012-12-17',GRAILB:'2012-12-17',MSL:'2012-08-06',LADEE:'2014-04-18',MOM:'2022-10-02',MAVEN:'2026-03-01',GAIA:'2025-03-27',LPF:'2017-07-18',INSIGHT:'2018-11-26',
-  MARCOA:'2019-01-05',TIANWEN1:'2021-02-11',M2020:'2021-02-18',DART:'2022-09-27',CAPSTONE:'2026-08-14',ARTEMIS1:'2022-12-11',CH3:'2023-08-23',SLIM:'2024-01-19T15:20'};
+  MARCOA:'2019-01-05',TIANWEN1:'2021-02-11',M2020:'2021-02-18',DART:'2022-09-27',CAPSTONE:'2026-08-14',ARTEMIS1:'2022-12-11',ARTEMIS2:'2026-04-11T00:07',CH3:'2023-08-23',SLIM:'2024-01-19T15:20'};
 /* Arrival at a Sun-Earth L1/L2 point: the orbit insertion that ends the transfer, UTC, as the mission or JPL Horizons gives it (date and time
    when given, otherwise the date; Wind only the month, and then the green path runs to the end of that month). The green real path stops
    here and the violet loop (the orbit about the point) starts.
@@ -3946,7 +3988,7 @@ function notYet(p,jt){ const l=launchJt(p); return l!==null&&jt<l; }
 function ended(p,jt){ const e=endJt(p); return e!==null&&jt>e; }
 function probeAlive(p,jt){ return !notYet(p,jt)&&!ended(p,jt); }
 const selPre=()=>!!sel&&sel.t==='probe'&&!!(sel.p.pre||sel.p.ended);
-function updateProbes(jd){ const jt=jtOf(jd); let ch=false;
+function updateProbes(jd){ const jt=jtOf(jd); let ch=false; if(jt<probesFrom-2){ if(!MED.by) needMED(); trjPast(); } else if(jt>probesFrom+60) trjPast();
   for(let i=0;i<probes.length;i++){ const p=probes[i]; p.c=probeRel(p,jd,p.rel); toEqd(p.rel[0],p.rel[1],p.rel[2],tA); const h=helio[p.c], w=p.world;
     w[0]=h[0]+tA[0]; w[1]=h[1]+tA[1]; w[2]=h[2]+tA[2];
     const pre=notYet(p,jt), end=ended(p,jt), dead=pre||end; p.pre=pre; p.ended=end; p.dead=dead;
@@ -3971,7 +4013,7 @@ function probeState(p,jd){
 /* ================= real trajectories: JPL Horizons files, data/traiettorie/<ID>.json =================
    Each file holds phases {centro, da, a, n, dati}: dati is the base64 of n × 7 little-endian float64 [JD (TDB), x, y, z, vx, vy, vz], in km and km/s,
    ICRF axes, relative to the phase centre: the Sun, the Earth, or the body that holds the probe (the Moon for Clementine, Ouna, CAPSTONE and SLIM; Saturn for Cassini,
-   Jupiter for Galileo, Venus for Akatsuki, Mars for Mangalyaan, each from its arrival to the end of the mission).
+   Jupiter for Galileo and Juno, Venus for Akatsuki, Mars for Mangalyaan, each from its arrival to the end of the mission; for Juno, as far as the predictions go).
    The files were thinned so that the cubic Hermite curve through the points stays within 1 km of the full ephemeris, or within 1/10,000 of the distance
    from the centre where that is more: between two points the position is that curve. Where a file covers the simulated instant, the probe takes its position,
    velocity and osculating conic from it; elsewhere the earlier models (JPL elements, fits, Lagrange geometry) stay in charge. */
@@ -4040,6 +4082,8 @@ function trjStart(){
 const STO={by:null,p:null};   // data/sonde_storie.json: why each real path is not the ideal one
 function storieLoad(){ if(STO.p) return; STO.p=fetch('data/sonde_storie.json').then(r=>{ if(!r.ok) throw new Error('storie'); return r.json(); }).then(j=>{ STO.by=j&&j.sonde&&typeof j.sonde==='object'?j.sonde:{}; trAt=0; }).catch(()=>{ STO.by={}; }); }
 function hasStory(p){ const e=TRJ.by[p.id], S=STO.by&&STO.by[p.id], t=S&&S[LANG==='en'?'en':'it']; return !!(e&&e.st===1&&t&&t.percorso); }
+/* Away from today a probe whose model is only today's orbit (type «fit», now Juno around Jupiter) needs its path even if the file is a big one: before the arrival it was not there. */
+function trjPast(){ if(TRJ.big) for(const id of TRJ.big){ if(!TRJ.by[id]&&probeById[id]&&probeById[id].type==='fit') trjLoad(id); } }
 function trjWant(p){ if(p&&p.type!=='des'&&p.type!=='eph'&&TRJ.ids&&TRJ.ids.has(p.id)) trjLoad(p.id); }
 // Flybys, captures and the departure, each with its position relative to the phase centre (ICRF, km)
 function trjEvents(e){ if(e.evs) return e.evs; const out=[], last=e.ph[e.ph.length-1].a;
@@ -4163,7 +4207,7 @@ function rpLabels(on){ const hi=on?evList.filter(x=>x.hi):[];
 /* ---- Percorso page: what the real path was, how it compares with the ideal one, and why they differ ---- */
 // the planet or the Moon each mission was aimed at, for the Hohmann comparison (missions to asteroids, the Sun or a Lagrange point have no such target)
 const TGT={MRO:'mars',ODY:'mars',MEX:'mars',TGO:'mars',HOPE:'mars',JUNO:'jupiter',CLIPPER:'jupiter',JUICE:'jupiter',BEPI:'mercury',LRO:'moon',CH2:'moon',KPLO:'moon',ARTP1:'moon',ARTP2:'moon',CASSINI:'saturn',GALILEO:'jupiter',MESSENGER:'mercury',VEX:'venus',
-  MARINER2:'venus',CLEM:'moon',LP:'moon',OUNA:'moon',CH1:'moon',LCROSS:'moon',GRAILA:'moon',GRAILB:'moon',LADEE:'moon',CAPSTONE:'moon',ARTEMIS1:'moon',CH3:'moon',SLIM:'moon',
+  MARINER2:'venus',CLEM:'moon',LP:'moon',OUNA:'moon',CH1:'moon',LCROSS:'moon',GRAILA:'moon',GRAILB:'moon',LADEE:'moon',CAPSTONE:'moon',ARTEMIS1:'moon',ARTEMIS2:'moon',CH3:'moon',SLIM:'moon',
   AKATSUKI:'venus',MPF:'mars',SPIRIT:'mars',OPPORTUNITY:'mars',PHOENIX:'mars',MSL:'mars',MOM:'mars',MAVEN:'mars',INSIGHT:'mars',TIANWEN1:'mars',M2020:'mars'};
 /* Known defects of the source data, corrected in the file (LUNA_DI_TROPPO in strumenti/aggiorna_sonde.py). */
 const TRJ_NOTE={SLIM:['Dal 26 dicembre 2023 all\'8 gennaio 2024 Horizons dà per errore posizioni rispetto alla Terra come se fossero rispetto alla Luna: qui l\'errore è tolto. In quei giorni sono previsioni della JAXA, non misure.',
@@ -4293,13 +4337,17 @@ function scModel(o){ const id=scId(o), e=SC_EDIT[id], key=id+'|'+(o.t==='probe'&
 
 /* ================= environment at the spacecraft ================= */
 /* IGRF-14 main field to degree and order 13: Schmidt quasi-normalised coefficients, nT, at 2025.0 and 2030.0 (the second set is 2025 plus five years of
-   the predicted secular variation). Order of the values: n = 1…13, and for each n: g(n,0), g(n,1), h(n,1), g(n,2), h(n,2) … */
+   the predicted secular variation). Order of the values: n = 1…13, and for each n: g(n,0), g(n,1), h(n,1), g(n,2), h(n,2) …
+   The sets from 1900 to 2020, one every five years, are in data/igrf.json and are loaded when the simulated date is before 2025. */
 const IGRF_A=[-29350,-1410.3,4545.5,-2556.2,2950.9,-3133.6,1648.7,-814.2,1360.9,-2404.2,-56.9,1243.8,237.6,453.4,-549.6,894.7,799.6,278.6,55.8,-134,-281.1,212,12,-375.4,-232.9,369,45.3,187.2,220,-138.7,-122.9,-141.9,42.9,20.9,106.2,64.3,63.8,-18.4,76.7,16.8,-115.7,48.9,-40.9,-59.8,14.9,10.9,-60.8,72.8,79.6,-76.9,-48.9,-8.8,-14.4,59.3,-1,15.8,23.5,2.5,-7.4,-11.2,-25.1,14.3,-2.2,23.1,10.9,7.2,-17.5,-12.6,2,11.5,-21.8,-9.7,16.9,12.7,14.9,0.7,-16.8,-5.2,1,3.9,4.7,8,-24.8,3,12.1,-0.2,8.3,-2.5,-3.4,-13.1,-5.3,2.4,7.2,8.6,-0.6,-8.7,0.8,-12.8,9.8,-1.3,-6.4,3.3,0.2,0.1,2,2.5,-1,5.4,-0.5,-9,-0.9,0.4,1.5,-4.2,0.9,-3.8,-2.6,0.9,-3.9,-9,3,-1.4,0,-2.5,2.8,2.4,-0.6,-0.6,0.1,0,0.5,-0.6,-0.3,-0.1,-1.2,1.1,-1.7,-1,-2.9,-0.1,-1.8,2.6,-2.3,-2,-0.1,-1.2,0.4,0.6,1.2,1,-1.2,-1.5,0.6,0,0.5,0.6,0.5,-0.2,-0.1,0.8,-0.5,0.1,-0.2,-0.9,-1.2,0.1,-0.7,0.2,0.2,-0.9,-0.9,0.6,0.7,0.7,1.2,-0.2,-0.3,0.5,-1.3,0.1,-0.1,0.7,0.2,0,-0.2,0.3,0.5,0.2,0.6,0.4,-0.6,-0.5,-0.3,-0.4,-0.5];
 const IGRF_B=[-29287,-1360.3,4438,-2612.2,2924.4,-3270.1,1607.2,-869.7,1353.4,-2426.2,-37.9,1245.8,236.6,375.4,-569.1,886.2,788.1,272.1,26.8,-113.5,-254.1,220,-22,-395.9,-229.9,375.5,42.8,187.2,230.5,-135.2,-120.4,-130.4,51.4,25.9,115.7,63.3,62.3,-16.9,80.7,8.8,-109.7,46.9,-44.9,-55.8,16.9,14.4,-56.3,77.3,79.1,-77.4,-45.9,-9.3,-11.9,61.8,-4.5,15.3,23.5,-1.5,-11.9,-15.2,-22.6,18.8,-3.7,22.6,11.9,5.7,-17.5,-10.6,4,10,-22.3,-7.7,18.4,10.2,15.4,-2.3,-16.8,-3.7,2.5,4.9,4.7,8,-24.8,3,12.1,-0.2,8.3,-2.5,-3.4,-13.1,-5.3,2.4,7.2,8.6,-0.6,-8.7,0.8,-12.8,9.8,-1.3,-6.4,3.3,0.2,0.1,2,2.5,-1,5.4,-0.5,-9,-0.9,0.4,1.5,-4.2,0.9,-3.8,-2.6,0.9,-3.9,-9,3,-1.4,0,-2.5,2.8,2.4,-0.6,-0.6,0.1,0,0.5,-0.6,-0.3,-0.1,-1.2,1.1,-1.7,-1,-2.9,-0.1,-1.8,2.6,-2.3,-2,-0.1,-1.2,0.4,0.6,1.2,1,-1.2,-1.5,0.6,0,0.5,0.6,0.5,-0.2,-0.1,0.8,-0.5,0.1,-0.2,-0.9,-1.2,0.1,-0.7,0.2,0.2,-0.9,-0.9,0.6,0.7,0.7,1.2,-0.2,-0.3,0.5,-1.3,0.1,-0.1,0.7,0.2,0,-0.2,0.3,0.5,0.2,0.6,0.4,-0.6,-0.5,-0.3,-0.4,-0.5];
-const IG_N=13, R_MAG=6371.2, igG=[], igH=[], igP=new Float64Array(105), igD=new Float64Array(105); let igYear=0;
-function igrfSet(year){ const f=(year-2025)/5; let k=0;
+const IG_N=13, R_MAG=6371.2, igG=[], igH=[], igP=new Float64Array(105), igD=new Float64Array(105); let igYear=0, IGH=null;
+const needIGRF=()=>IGH?null:lazy('data/igrf.json',d=>{ if(!(Array.isArray(d.anni)&&Array.isArray(d.c)&&d.c.length===d.anni.length)) throw new Error('igrf'); IGH=d; igYear=0; prof=null; adcsAt=0; });
+function igrfSet(year){ let A=IGRF_A, B=IGRF_B, f=(year-2025)/5, k=0;   // linear between two sets, as the IGRF prescribes
+  if(year<2025){ if(IGH){ const q=IGH.anni, y=Math.max(q[0],year); let i=q.length-2; while(i>0&&y<q[i]) i--; A=IGH.c[i]; B=IGH.c[i+1]; f=(y-q[i])/(q[i+1]-q[i]); } else needIGRF(); }
+  const c=j=>{ const a=A[j]||0; return a+((B[j]||0)-a)*f; };   // up to 1995 the sets stop at degree 10: the rest is zero
   for(let n=1;n<=IG_N;n++){ const g=igG[n]||(igG[n]=new Float64Array(n+1)), h=igH[n]||(igH[n]=new Float64Array(n+1));
-    for(let m=0;m<=n;m++){ g[m]=IGRF_A[k]+(IGRF_B[k]-IGRF_A[k])*f; k++; if(m>0){ h[m]=IGRF_A[k]+(IGRF_B[k]-IGRF_A[k])*f; k++; } } }
+    for(let m=0;m<=n;m++){ g[m]=c(k++); if(m>0) h[m]=c(k++); } }
   igYear=year; }
 // Geomagnetic field B = −∇V at the position r (TEME, km); result in TEME, tesla. V is the spherical-harmonic series of the IGRF.
 function bField(r,gmst,jd,out){
@@ -4322,14 +4370,26 @@ function density(h){ if(h<0) h=0; let i=ATM_H.length-1; while(i>0&&h<ATM_H[i]) i
 /* NRLMSISE-00: in the engine script (id="motore") above, shared with the Web Worker. */
 /* Solar and geomagnetic activity for NRLMSISE-00: CelesTrak space weather (data/meteo_spaziale.json).
    Daily F10.7 of the previous day, 81-day centred mean and daily Ap: measured, then NOAA/SWPC daily
-   (45 days) and monthly forecasts, then a mean solar-cycle value. */
+   (45 days) and monthly forecasts, then a mean solar-cycle value. The measurements from October 1957 to 1999 are in
+   data/meteo_passato.json, loaded when the simulated date is before 2000 and joined to the others. */
+// A file the page asks for only when it needs it: one request at a time, and after a failure a new attempt no sooner than 30 seconds later.
+const lazyReq={};
+function lazy(file,ok){ const q=lazyReq[file]; if(q) return q==='ko'?null:q;
+  return lazyReq[file]=fetch(file).then(r=>{ if(!r.ok) throw new Error(file); return r.json(); }).then(ok).catch(()=>{ lazyReq[file]='ko'; setTimeout(()=>{ delete lazyReq[file]; },30000); }); }
+const SW_A=2436112.5, SW_B=2451545.5;   // 1 October 1957, 2 January 2000 (the first day needs the flux of the day before)
+let SWP=null; const swPast=jd=>jd>=SW_A+1&&jd<SW_B;
+function swJoin(){ if(!SW||!SWP||SW.jd0!==SWP.jd0+SWP.f107.length) return; const n=SWP.f107.length;
+  SW=Object.assign({},SW,{jd0:SWP.jd0,osservati:SW.osservati+n,f107:SWP.f107.concat(SW.f107),f107c81:SWP.f107c81.concat(SW.f107c81),ap:SWP.ap.concat(SW.ap)}); prof=null; adcsAt=0; }
+const needSWP=()=>SWP?null:lazy('data/meteo_passato.json',d=>{ if(!(d.f107&&d.ap&&d.f107c81&&d.jd0===SW_A)) throw new Error('meteo passato'); SWP=d; swJoin(); });
 let SW=null, swReq=null;
-function needSW(){ if(SW||swReq) return; swReq=fetch('data/meteo_spaziale.json',{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('meteo spaziale'); return r.json(); })
-  .then(d=>{ if(!(d.f107&&d.f107.length>2&&d.ap&&d.f107c81)) throw new Error('meteo spaziale'); SW=d; prof=null; adcsAt=0; }).catch(()=>{ setTimeout(()=>{ swReq=null; },30000); }); }
+function needSW(){ if(SW||swReq) return swReq; swReq=fetch('data/meteo_spaziale.json',{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('meteo spaziale'); return r.json(); })
+  .then(d=>{ if(!(d.f107&&d.f107.length>2&&d.ap&&d.f107c81)) throw new Error('meteo spaziale'); SW=d; prof=null; adcsAt=0; swJoin(); }).catch(()=>{ setTimeout(()=>{ swReq=null; },30000); }); return swReq; }
+// What a calculation that starts at jd has to wait for: a promise, or null when the indices are there (or cannot be had).
+const swWait=jd=>swPast(jd)&&!SWP?needSWP():null;
 const SW_MEAN={f107:130,f107a:130,ap:12,kind:'valori medi di un ciclo solare'};
 // Beyond the forecasts: a mean 11-year cycle, minimum in December 2019 (start of cycle 25), F10.7 from 70 to 190.
 function swCycle(jd){ const ph=Math.sin(Math.PI*((jd-2458818.5)/365.25)/11), F=70+120*ph*ph; return {f107:F,f107a:F,ap:12,kind:'ciclo solare medio di 11 anni'}; }
-function swAt(jd){ const d=SW; if(!d) return jd>2461041.5?swCycle(jd):SW_MEAN; const i=Math.floor(jd-d.jd0), n=d.f107.length;
+function swAt(jd){ if(swPast(jd)&&!SWP) needSWP(); const d=SW; if(!d) return jd>2461041.5?swCycle(jd):SW_MEAN; const i=Math.floor(jd-d.jd0), n=d.f107.length;
   if(i>=1&&i<n) return {f107:d.f107[i-1],f107a:d.f107c81[i],ap:d.ap[i],kind:i<d.osservati?'misurati':'previsioni giornaliere'};
   const M=d.mensili; if(i>=n&&M&&M.length>1&&jd<=M[M.length-1][0]+15){ let k=0; while(k<M.length-2&&jd>M[k+1][0]) k++; const t=Math.max(0,Math.min(1,(jd-M[k][0])/(M[k+1][0]-M[k][0])));
     return {f107:M[k][1]+t*(M[k+1][1]-M[k][1]),f107a:M[k][2]+t*(M[k+1][2]-M[k][2]),ap:SW_MEAN.ap,kind:'previsioni mensili'}; }
@@ -4782,7 +4842,7 @@ function select(o,quiet){ if(o&&o.t==='probe') o.p.pre=notYet(o.p,jtOf(jdOf(simM
   if(!has){ $('map2').hidden=true; if(follow) setFollow(false); if(!quiet) setHash(''); if(N) refreshSizes(); att.ready=false; triG.visible=false; relLine.visible=false; trPark.line.visible=trArc.line.visible=false; $('inset').classList.add('off'); ['tagLx','tagLy','tagLz'].forEach(i=>$(i).hidden=true); return; }
   const rs=realShape(o); if(rs) loadShape(rs[1]);
   $('hint').hidden=true; $('tagSel').textContent=selName(); lastOrb=0; rpKey=''; if(o.t==='probe') trjWant(o.p);
-  if(o.t==='sat'){ vis[o.i]=1; refreshSizes(); propOne(o.i,jdOf(simMs),simMs); if(!quiet) setHash('sat-'+sats[o.i].norad); }
+  if(o.t==='sat'){ vis[o.i]=1; refreshSizes(); stoSync(); propOne(o.i,jdOf(simMs),simMs); if(!quiet) setHash('sat-'+sats[o.i].norad); }
   else if(!quiet) setHash('sonda-'+o.p.id);
   const nav=o.t==='sat'?'earth':probeNav(o.p); let moved=false; if(nav!==centre){ setCentre(nav,true); moved=true; }
   if(probes.length) updateProbes(jdOf(simMs));
@@ -4926,19 +4986,19 @@ function updateSelState(){
         set('eNote',L2('Dimensione, forma e inclinazione dell\'orbita vengono dal catalogo SATCAT/GCAT. Nodo, pericentro e posizione lungo l\'orbita non sono noti.','Size, shape and inclination of the orbit come from the SATCAT/GCAT catalogue. Node, perigee and position along the orbit are not known.')); } }
     const a=$('tleAge'); if(a){ if(s.hist){ a.className='note'; a.textContent=L2('Dall\'archivio SATCAT/GCAT: perigeo, apogeo e inclinazione. Nella vista l\'orbita è kepleriana con la deriva secolare di J₂; nodo e punto lungo l\'orbita sono indicativi.','From the SATCAT/GCAT archive: perigee, apogee and inclination. In the view the orbit is Keplerian with the secular J₂ drift; node and position along the orbit are indicative.'); }
       else { const ep=msOfJd(s.rec.jdsatepoch), age=(simMs-ep)/86400000, far=Math.abs(age)>14; a.className='note'+(far?' warn':'');
-        a.textContent='Epoca '+fmtDT.format(new Date(ep))+' UTC, '+(Math.abs(age)<0.05?'adesso':fmt(Math.abs(age),1)+' giorni '+(age>=0?'prima':'dopo')+' dell\'istante simulato')+'.'+(ind?'':far?' '+(s.ha<2000?L2('Così lontano dall\'epoca la resistenza dell\'aria rende incerto il punto lungo l\'orbita: in orbita bassa anche centinaia di km dopo due settimane.','This far from the epoch air drag makes the point along the orbit uncertain: in low orbit even hundreds of km after two weeks.'):L2('Più ci si allontana dall\'epoca, più la posizione è incerta.','The farther from the epoch, the more uncertain the position.')):'')+(s.off?' '+L2('Satellite non più attivo, elementi di CelesTrak.','Satellite no longer active, CelesTrak elements.'):''); } }
+        a.textContent='Epoca '+fmtDT.format(new Date(ep))+' UTC, '+(Math.abs(age)<0.05?'adesso':L2(fmt(Math.abs(age),1)+' giorni '+(age>=0?'prima dell\'istante simulato':'dopo l\'istante simulato'),fmt(Math.abs(age),1)+' days '+(age>=0?'before':'after')+' the simulated instant'))+'.'+(ind?'':far?' '+(s.ha<2000?L2('Così lontano dall\'epoca la resistenza dell\'aria rende incerto il punto lungo l\'orbita: in orbita bassa anche centinaia di km dopo due settimane.','This far from the epoch air drag makes the point along the orbit uncertain: in low orbit even hundreds of km after two weeks.'):L2('Più ci si allontana dall\'epoca, più la posizione è incerta.','The farther from the epoch, the more uncertain the position.')):'')+(stoOn(s)?' '+stoSrc(s):s.off?' '+L2('Satellite non più attivo, elementi di CelesTrak.','Satellite no longer active, CelesTrak elements.'):''); } }
   } else {
     const p=sel.p, st=probeState(p,jd), b=BODY[st.c], el=st.el, helioc=st.c==='sun', dd=el.rm<1e6?1:0;
     selVelFromProbe(st);
     set('sCn',LANG==='en'?'above '+ap('',b):ap('su',b)); set('sAlt',fmt(el.rm-b.R,dd)); set('sV',fmt(el.vm,4)); set('sR',fmt(el.rm,dd)); set('sFpa',deg(el.fpa,3));
     set('sFrame',helioc?'Eclittica J2000':'Equat. '+b.name); set('rx',fmt(st.r[0],dd)); set('ry',fmt(st.r[1],dd)); set('rz',fmt(st.r[2],dd)); set('vx',fmt(st.v[0],4)); set('vy',fmt(st.v[1],4)); set('vz',fmt(st.v[2],4));
-    const jt=jtOf(jd), re=!!realAt(p,jt), med=!re&&!!p.medi&&jt>=p.medi.pezzi[0][0]-0.1&&jt<=p.until+1, stale=!re&&!med&&!!p.until&&(jt>p.until+2||jt<probesFrom-30), note=$('sNote');
-    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Le linee sono nel riferimento che ruota con il Sole e la Terra, con l\'origine nel centro della Terra: il Sole resta sempre dalla stessa parte e ogni punto è alla sua vera distanza dalla Terra. ','Position from JPL Horizons ephemerides. The lines are in the frame that turns with the Sun and the Earth, with its origin at the centre of the Earth: the Sun always stays on the same side and every point is at its true distance from the Earth. ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):LARR_NO[p.id]?L2('Linea verde chiaro: tutto il percorso dei dati. '+LARR_NO[p.id][0]+', quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. '+LARR_NO[p.id][1]+', so journey and orbit are not told apart.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Per questa data le effemeridi JPL Horizons caricate non ci sono: la sonda è segnata nel punto L'+p.point+' Sole-Terra, senza la sua orbita attorno al punto (posizione indicativa, l\'orbita vera è larga centinaia di migliaia di km).','The loaded JPL Horizons ephemerides do not cover this date: the probe is marked on the Sun-Earth L'+p.point+' point itself, without its orbit around it (indicative position; the real orbit is hundreds of thousands of km wide).'):med?L2('Posizione da elementi orbitali medi, adattati alle effemeridi JPL Horizons: scarto mediano '+p.medi.scarto_km[0]+' km, sotto '+p.medi.scarto_km[1]+' km in 99 istanti su 100.','Position from mean orbital elements fitted to the JPL Horizons ephemerides: median error '+p.medi.scarto_km[0]+' km, below '+p.medi.scarto_km[1]+' km at 99 instants out of 100.'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
+    const jt=jtOf(jd), re=!!realAt(p,jt), mq=re||p.type==='L'?null:medNow(p,jt), gap=!!mq&&medGap(mq,jt), med=!!mq&&!gap, stale=!re&&!med&&!!p.until&&(jt>p.until+2||jt<probesFrom-30), note=$('sNote');
+    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Le linee sono nel riferimento che ruota con il Sole e la Terra, con l\'origine nel centro della Terra: il Sole resta sempre dalla stessa parte e ogni punto è alla sua vera distanza dalla Terra. ','Position from JPL Horizons ephemerides. The lines are in the frame that turns with the Sun and the Earth, with its origin at the centre of the Earth: the Sun always stays on the same side and every point is at its true distance from the Earth. ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):LARR_NO[p.id]?L2('Linea verde chiaro: tutto il percorso dei dati. '+LARR_NO[p.id][0]+', quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. '+LARR_NO[p.id][1]+', so journey and orbit are not told apart.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Per questa data le effemeridi JPL Horizons caricate non ci sono: la sonda è segnata nel punto L'+p.point+' Sole-Terra, senza la sua orbita attorno al punto (posizione indicativa, l\'orbita vera è larga centinaia di migliaia di km).','The loaded JPL Horizons ephemerides do not cover this date: the probe is marked on the Sun-Earth L'+p.point+' point itself, without its orbit around it (indicative position; the real orbit is hundreds of thousands of km wide).'):med?L2('Posizione da elementi orbitali medi, adattati alle effemeridi JPL Horizons: scarto mediano '+mq.scarto_km[0]+' km, sotto '+mq.scarto_km[1]+' km in 99 istanti su 100.','Position from mean orbital elements fitted to the JPL Horizons ephemerides: median error '+mq.scarto_km[0]+' km, below '+mq.scarto_km[1]+' km at 99 instants out of 100.'):gap?L2('In questi giorni i dati di JPL Horizons non descrivono un\'orbita sola (una manovra, o due archi che non combaciano): posizione indicativa.','On these days the JPL Horizons data do not describe a single orbit (a manoeuvre, or two arcs that do not match): indicative position.'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
     if(note){ if(note.textContent!==msg) note.textContent=msg; note.className='note'+(stale?' warn':''); }
     if(tab==='orbita'){ set('eFrame',(p.type==='L'?L2('Attorno a un punto di Lagrange il moto è a tre corpi (Sole-Terra): la conica osculante a due corpi è solo indicativa. ','Around a Lagrange point the motion is three-body (Sun-Earth): the two-body osculating conic is indicative only. '):'')+'Elementi osculanti rispetto '+ap('a',b)+', piano di riferimento: '+st.frame+'.'); fillElements(el,b.R); }
     if(tab==='dati'&&p.type==='eph') ephSource(p,jd);
-    else if(tab==='dati'){ set('srcTxt',realSrc(p,jd)+(p.type==='L'?(realAt(p,jtOf(jd))?L2('il punto L'+p.point+' Sole-Terra stesso (posizione indicativa).','the Sun-Earth L'+p.point+' point itself (indicative position).'):L2('Posizione indicativa: il punto L'+p.point+' Sole-Terra stesso.','Indicative position: the Sun-Earth L'+p.point+' point itself.')):'Elementi orbitali da JPL Horizons, generati il '+fmtDate.format(new Date(probesGen+'T00:00:00Z'))+(p.type==='fit'?'; modello con precessione lineare di nodo e pericentro, adattato alle effemeridi previste.':'; propagazione kepleriana a tratti.')+(p.medi?L2(' Attorno '+ap('a',BODY[p.medi.c])+': elementi medi con precessione lineare di nodo e pericentro, rifatti ogni volta che l\'orbita cambia.',' Around '+bnm(p.medi.c)+': mean elements with linear precession of node and pericentre, fitted anew each time the orbit changes.'):'')));
-      const v=$('srcVal'); if(v){ const t=p.until?('Effemeridi valide fino al '+fmtDate.format(new Date(msOfJd(Math.max(p.until,trjEnd(p)))))+'.'+(stale?' Oltre questa data la posizione è indicativa.':'')):''; if(v.textContent!==t) v.textContent=t; v.className='note'+(stale?' warn':''); } }
+    else if(tab==='dati'){ set('srcTxt',realSrc(p,jd)+(p.type==='L'?(realAt(p,jtOf(jd))?L2('il punto L'+p.point+' Sole-Terra stesso (posizione indicativa).','the Sun-Earth L'+p.point+' point itself (indicative position).'):L2('Posizione indicativa: il punto L'+p.point+' Sole-Terra stesso.','Indicative position: the Sun-Earth L'+p.point+' point itself.')):'Elementi orbitali da JPL Horizons, generati il '+fmtDate.format(new Date(probesGen+'T00:00:00Z'))+(p.type==='fit'?'; modello con precessione lineare di nodo e pericentro, adattato alle effemeridi previste.':'; propagazione kepleriana a tratti.')+(p.medi?L2(' Attorno '+ap('a',BODY[p.medi.c])+': elementi medi con precessione lineare di nodo e pericentro, rifatti ogni volta che l\'orbita cambia.',' Around '+bnm(p.medi.c)+': mean elements with linear precession of node and pericentre, fitted anew each time the orbit changes.'):mq?L2(' Per questa data: elementi medi ricavati dalle effemeridi JPL Horizons di quei giorni, '+fmt(mq.pezzi.length)+' gruppi dal '+fmtDate.format(new Date(utcMsOfJt(mq.da)))+' al '+fmtDate.format(new Date(utcMsOfJt(mq.a)))+', uno nuovo ogni volta che l\'orbita cambia.',' For this date: mean elements derived from the JPL Horizons ephemerides of those days, '+fmt(mq.pezzi.length)+' sets from '+fmtDate.format(new Date(utcMsOfJt(mq.da)))+' to '+fmtDate.format(new Date(utcMsOfJt(mq.a)))+', a new one each time the orbit changes.'):'')));
+      const v=$('srcVal'); if(v){ const t=p.until?('Effemeridi valide fino al '+fmtDate.format(new Date(msOfJd(Math.max(p.until,trjEnd(p),mq?mq.a:0))))+'.'+(stale?' Oltre questa data la posizione è indicativa.':'')):''; if(v.textContent!==t) v.textContent=t; v.className='note'+(stale?' warn':''); } }
   }
 }
 function ephSource(p,jd){ const n=p.segs.reduce((a,s)=>a+s.t.length,0), s0=p.segs[0], ms=msOfJd(jd), out=ms<p.t0||ms>p.t1;
@@ -5577,10 +5637,10 @@ function shapeSheet(){ const sc=scModel(sel), r=realShape(sel), e=sc.shape&&supT
 function envSheet(c){ const b=BODY[c], M=MAGM[c], R=RAD[c], j2=J2[c], third=c==='sun'?'dei pianeti e della Luna':c==='earth'?'del Sole e della Luna':c==='moon'?'del Sole e della Terra':c==='jupiter'?'del Sole e dei satelliti galileiani':'del Sole';
   let s='<p><b>Gradiente di gravità</b> M<sub>i</sub> = ε<sub>ijk</sub> (Γ J)<sub>jk</sub>, con J il tensore d\'inerzia completo e Γ = ∂a/∂r il tensore del gradiente di gravità in assi corpo. Per una massa puntiforme Γ = (μ/R³)(3 ĉ ĉᵀ − 1) e si ritrova M = (3μ/R³) ĉ × (J ĉ). Qui Γ comprende '+ap('',b)+(j2?' con lo schiacciamento (J₂ = '+sci(j2,3)+')':'')+' e le maree '+third+'.</p>';
   s+='<p><b>Resistenza atmosferica</b> F<sub>i</sub> = −½ ρ C<sub>D</sub> A<sub>i</sub> (n̂<sub>i</sub>·v̂) v² v̂ sulle facce con n̂<sub>i</sub>·v̂ &gt; 0, M = Σ r<sub>i</sub> × F<sub>i</sub>, con v relativa all\'atmosfera che ruota con il corpo. '+
-    (c==='earth'?'ρ dal modello NRLMSISE-00 (Picone et al. 2002) nel punto geodetico del veicolo (WGS-84), che dipende da quota, latitudine, ora locale (rigonfiamento diurno, massimo verso le 14), stagione e attività: flusso solare F10.7 del giorno prima, sua media su 81 giorni e indice geomagnetico Ap del giorno, da CelesTrak (NOAA/SWPC, GFZ, NRCan). '+(SW?'Indici misurati fino al '+swLast()+', poi previsioni giornaliere e mensili di NOAA/SWPC; oltre, un ciclo solare medio di 11 anni (F10.7 da 70 a 190, Ap = 12).':'Indici non disponibili: ciclo solare medio di 11 anni (F10.7 da 70 a 190, Ap = 12).')+' Fra il minimo e il massimo del ciclo solare la densità a 400 km cambia di un fattore 5–10; una tempesta geomagnetica la raddoppia in poche ore.':c==='mars'?'ρ dalla COSPAR Mars Reference Atmosphere fino a 150 km; più in alto CO₂ e ossigeno atomico in equilibrio diffusivo a 270 K (MAVEN: la densità cambia di un fattore 10 tra giorno e notte e con il ciclo solare).':c==='venus'?'ρ dalla Venus International Reference Atmosphere (VIRA) fino a 150 km; più in alto CO₂ e ossigeno atomico in equilibrio diffusivo a 250 K (media tra il giorno, circa 300 K, e la notte, circa 120 K).':GIANT[c]?'ρ da un profilo idrostatico medio dal livello di 1 bar (quota zero), con la temperatura misurata dalle sonde e la termosfera calda in alto: valori indicativi.':c==='sun'?'Nessuna atmosfera: la pressione dinamica del vento solare (circa 1 nPa a 1 UA) è circa diecimila volte più debole della radiazione ed è trascurata.':'Esosfera con densità sotto 10⁻¹⁴ kg/m³: resistenza trascurabile, posta a zero.')+'</p>';
+    (c==='earth'?'ρ dal modello NRLMSISE-00 (Picone et al. 2002) nel punto geodetico del veicolo (WGS-84), che dipende da quota, latitudine, ora locale (rigonfiamento diurno, massimo verso le 14), stagione e attività: flusso solare F10.7 del giorno prima, sua media su 81 giorni e indice geomagnetico Ap del giorno, da CelesTrak (NOAA/SWPC, GFZ, NRCan). '+(SW?L2('Indici misurati dal 1° ottobre 1957 al ','Indices measured from 1 October 1957 to ')+swLast()+', poi previsioni giornaliere e mensili di NOAA/SWPC; oltre, un ciclo solare medio di 11 anni (F10.7 da 70 a 190, Ap = 12).':'Indici non disponibili: ciclo solare medio di 11 anni (F10.7 da 70 a 190, Ap = 12).')+' Fra il minimo e il massimo del ciclo solare la densità a 400 km cambia di un fattore 5–10; una tempesta geomagnetica la raddoppia in poche ore.':c==='mars'?'ρ dalla COSPAR Mars Reference Atmosphere fino a 150 km; più in alto CO₂ e ossigeno atomico in equilibrio diffusivo a 270 K (MAVEN: la densità cambia di un fattore 10 tra giorno e notte e con il ciclo solare).':c==='venus'?'ρ dalla Venus International Reference Atmosphere (VIRA) fino a 150 km; più in alto CO₂ e ossigeno atomico in equilibrio diffusivo a 250 K (media tra il giorno, circa 300 K, e la notte, circa 120 K).':GIANT[c]?'ρ da un profilo idrostatico medio dal livello di 1 bar (quota zero), con la temperatura misurata dalle sonde e la termosfera calda in alto: valori indicativi.':c==='sun'?'Nessuna atmosfera: la pressione dinamica del vento solare (circa 1 nPa a 1 UA) è circa diecimila volte più debole della radiazione ed è trascurata.':'Esosfera con densità sotto 10⁻¹⁴ kg/m³: resistenza trascurabile, posta a zero.')+'</p>';
   s+='<p><b>Radiazione</b> F<sub>i</sub> = −P A<sub>i</sub> cos θ [(1 − ρ<sub>s</sub>) ŝ + (2ρ<sub>s</sub> cos θ + ⅔ρ<sub>d</sub>) n̂<sub>i</sub>], M = Σ r<sub>i</sub> × F<sub>i</sub>. Il Sole: P = (1361 W/m²)/c · (1 UA/d)² per la frazione di disco solare visibile, con ombra e penombra.'+
     (R?' Dal nadir arrivano la luce riflessa, albedo di Bond '+fmt(R.A,R.A<0.1?3:2)+' · S · (R/r)² · cos ψ, e il calore emesso, '+(R.F!=null?fmt(R.F,R.F<1?3:R.F<10?2:0)+' W/m² · (R/r)²':R.eq?'(1 − A) S/4 · (R/r)² (equilibrio radiativo dell\'intero pianeta)':'(1 − A) S cos ψ · (R/r)² sotto il veicolo, con un minimo notturno pari a σT⁴ a '+R.night+' K')+', diviso per c; ψ è l\'angolo fra veicolo e Sole visti dal centro del corpo.':'')+'</p>';
-  s+='<p><b>Coppia magnetica</b> M = m × B, con m il dipolo residuo. B: '+(c==='earth'?'IGRF-14 in armoniche sferiche fino al grado 13 con la variazione secolare dentro la magnetopausa (forma di Shue et al. 1998); oltre 15 raggi terrestri sul lato notte i lobi della coda (circa 10 nT a 60 raggi, ARTEMIS); fuori dalla magnetosfera il campo interplanetario.':
+  s+='<p><b>Coppia magnetica</b> M = m × B, con m il dipolo residuo. B: '+(c==='earth'?'IGRF-14 in armoniche sferiche fino al grado 13 con la variazione secolare dentro la magnetopausa (forma di Shue et al. 1998); oltre 15 raggi terrestri sul lato notte i lobi della coda (circa 10 nT a 60 raggi, ARTEMIS); fuori dalla magnetosfera il campo interplanetario.'+L2(' Coefficienti dal 1900 al 2030, uno ogni cinque anni.',' Coefficients from 1900 to 2030, one set every five years.'):
     c==='moon'?'la Luna non ha un campo globale (le anomalie crostali, pochi nT in orbita, sono trascurate): campo interplanetario, oppure i lobi della coda magnetica terrestre quando la Luna ci passa dentro, circa 4–6 giorni al mese.':
     c==='venus'?'Venere non ha un campo proprio: campo interplanetario (sotto la ionopausa, a circa 250 km di giorno, il campo reale è schermato e indotto).':
     c==='sun'?'spirale di Parker, componente radiale di 3 nT a 1 UA, vento solare a 400 km/s, polarità del ciclo 25 dopo l\'inversione del 2024 (verso il Sole a nord dello strato di corrente); dopo lo shock di terminazione campo compresso, oltre l\'eliopausa il campo interstellare misurato dai Voyager.':
@@ -6224,6 +6284,7 @@ const PLAUNCH={
  M2020:['AFETR','Atlas V 541','Trasferimento diretto di sette mesi fino all\'atterraggio nel cratere Jezero il 18 febbraio 2021.'],
  DART:['WTR','Falcon 9','Crociera eliocentrica di dieci mesi fino all\'impatto cinetico su Dimorphos il 26 settembre 2022.'],
  CAPSTONE:['MAHIA','Electron / Photon','Trasferimento balistico a bassa energia di quattro mesi e mezzo fino all\'orbita lunare NRHO nel novembre 2022.'],
+ ARTEMIS2:['AFETR','SLS Block 1','Un giorno in un\'orbita terrestre molto ellittica (fino a 70 400 km), accensione verso la Luna il 2 aprile 2026, passaggio a 6 545 km dal suolo lunare il 6 aprile e rientro senza altre grandi accensioni.'],
  ARTEMIS1:['AFETR','SLS Block 1','Iniezione translunare, sorvolo lunare, inserimento in orbita retrograda distante (DRO) e rientro l\'11 dicembre 2022.'],
  CH3:['SRILR','LVM3-M4','Cinque manovre terrestri, cattura lunare il 5 agosto 2023 e allunaggio morbido il 23 agosto 2023.'],
  SLIM:['TNSC','H-IIA 202','Trasferimento balistico a bassa energia di tre mesi e mezzo, cattura il 25 dicembre 2023 e allunaggio il 19 gennaio 2024.'],
@@ -6340,6 +6401,7 @@ if(LANG==='en'){
   M2020:['Mars rover that landed in Jezero crater on 18 February 2021 together with the Ingenuity helicopter.'],
   DART:['First planetary-defence test: impacted asteroid Dimorphos on 26 September 2022, altering its orbit.'],
   CAPSTONE:['CubeSat verifying the lunar Near-Rectilinear Halo Orbit (NRHO) planned for Gateway.'],
+  ARTEMIS2:['NASA, ESA and CSA','First crew towards the Moon since 1972: Wiseman, Glover, Koch and Hansen fly around its far side on a free-return trajectory and splash down after nine days.'],
   ARTEMIS1:['NASA and ESA','First uncrewed flight of SLS and Orion into lunar distant retrograde orbit (Nov–Dec 2022).'],
   CH3:['First mission to achieve a soft landing near the lunar south pole (23 August 2023).'],
   SLIM:['Japanese precision lunar lander that touched down at Shioli crater on 19 January 2024.'],
@@ -6450,6 +6512,7 @@ if(LANG==='en'){
   M2020:'Seven-month direct transfer to Jezero crater landing on 18 February 2021.',
   DART:'Ten-month heliocentric cruise to kinetic impact on Dimorphos on 26 September 2022.',
   CAPSTONE:'Four-and-a-half-month ballistic low-energy transfer to lunar NRHO in November 2022.',
+  ARTEMIS2:'One day in a very elongated Earth orbit (up to 70,400 km), burn towards the Moon on 2 April 2026, pass 6,545 km above the lunar surface on 6 April and return with no other large burn.',
   ARTEMIS1:'Trans-lunar injection, lunar flyby, distant retrograde orbit (DRO) and splashdown on 11 December 2022.',
   CH3:'Five Earth burns, lunar capture on 5 August 2023 and soft landing on 23 August 2023.',
   SLIM:'Three-and-a-half-month ballistic transfer, lunar capture on 25 December 2023 and landing on 19 January 2024.',
@@ -7325,7 +7388,7 @@ function forceJob(c,ms,durS,o){ const sc=scModel(sel), F=fieldNow(c), Nmax=F?F.N
   if(J.drag.on&&c==='earth') J.drag.sw=SW; if(J.field) J.field={gm:F.gm,R:F.R,N:F.N,C:F.C,S:F.S}; return J; }
 function numStart(){ numRead(); const s=startState(sel,simMs); if(!s){ set('nStat','Stato iniziale non disponibile.'); return; } const c=s.c;
   if(GFILE[c]&&!fieldNow(c)){ set('nStat','Carico il campo di gravità…'); needField(c).then(()=>{ if($('nRun')) numStart(); }); return; }
-  if(c==='earth'&&!SW) needSW();
+  if(c==='earth'){ if(!SW) needSW(); const w=swWait(jdOf(simMs)); if(w){ set('nStat',L2('Carico l\'attività solare di quegli anni…','Loading the solar activity of those years…')); w.then(()=>{ if($('nRun')) numStart(); }); return; } }
   const dur=NUM.dur*86400, J=forceJob(c,simMs,dur,NUM), job={force:J,y0:s.y,t1:dur,rtol:NUM.rtol,atol:NUM.rtol*1e3*1e-3,out:NUM.out,stopAlt:c==='earth'?100:c==='sun'?null:0,maxSteps:2e6};
   NUM.key=scId(sel); NUM.res=null; NUM.c=c; NUM.ms=simMs; NUM.src=s.src; NUM.obj=selName(); NUM.sel=sel; $('nRun').disabled=true; $('nStop').hidden=false; $('nCsv').hidden=$('nOem').hidden=true; set('nStat','Calcolo… 0 %');
   const t0=performance.now(), run=NUM.run=motRun('prop',job,f=>{ if(NUM.run===run&&$('nStat')) set('nStat','Calcolo… '+fmt(f*100,0)+' %'); });
@@ -7477,7 +7540,7 @@ function evoSheetNum(c){ const b=BODY[c], F=fieldNow(c);
     'Aree: '+(EVO.am==='track'?'area lungo la direzione di volo con il veicolo nell\'assetto nominale':'media su tutte le direzioni')+' per la resistenza, forza media lungo il Sole per la radiazione (pagina Disturbi). '+evoPmNote()+'L\'incertezza maggiore resta l\'attività solare futura.'; }
 function evoNum(){ const s=startState(sel,simMs); if(!s) return; const c=s.c;
   if(GFILE[c]&&!fieldNow(c)){ set('vStat','Carico il campo di gravità…'); needField(c).then(()=>{ if($('vRun')) evoNum(); }); return; }
-  if(c==='earth'&&!SW) needSW();
+  if(c==='earth'){ if(!SW) needSW(); const w=swWait(jdOf(simMs)); if(w){ set('vStat',L2('Carico l\'attività solare di quegli anni…','Loading the solar activity of those years…')); w.then(()=>{ if($('vRun')) evoNum(); }); return; } }
   const sc=scModel(sel), yrs=Math.max(0.05,Math.min(200,parseFloat($('vYrs').value)||25)); EVO.yrs=yrs; EVO.am=$('vAm').value==='track'?'track':'mean'; const dur=yrs*365.25*86400, ar=evoAreas(sc,EVO.am==='track'?'nadir':'free',selIncE()), F=fieldNow(c);
   const hasAtm=airNear(c);
   const J=Motore.build(A,{c,epochMs:simMs,durS:dur,bodies:bodiesTab(),field:F,N:F?8:0,M:0,zonal:F?null:(J2[c]?{R:J2R[c]||BODY[c].R,J:[J2[c]]}:null),third:c==='earth'?['sun','moon']:undefined,
@@ -7653,7 +7716,8 @@ function manLife(){ const s=startState(sel,simMs); if(!s) return; const c=s.c, b
   // state right after the burn at the next apoapsis: two-body coast to the apoapsis, then the new ellipse
   const n=Math.sqrt(b.gm/Math.pow(K.a,3)), E=2*Math.atan(Math.sqrt((1-K.e)/(1+K.e))*Math.tan(K.nu/2)), Mn=((E-K.e*Math.sin(E))%TAU+TAU)%TAU, dt=((Math.PI-Mn)%TAU+TAU)%TAU/n, y=Motore.kepProp(b.gm,s.y.slice(0,3),s.y.slice(3),dt);
   const ra=Math.hypot(y[0],y[1],y[2]), aN=(ra+b.R+MAN.hp)/2, vN=Math.sqrt(b.gm*Math.max(0,2/ra-1/aN)), vm=Math.hypot(y[3],y[4],y[5]), y0=[y[0],y[1],y[2],y[3]*vN/vm,y[4]*vN/vm,y[5]*vN/vm], ms=simMs+dt*1000;
-  if(!fieldNow(c)&&GFILE[c]){ needField(c).then(manLife); return; } const F=fieldNow(c), sc=scModel(sel), ar=evoAreas(sc,'free',selIncE()), hasAtm=c==='earth'||!!(ATMO[c]||GIANT[c]);
+  if(!fieldNow(c)&&GFILE[c]){ needField(c).then(manLife); return; } if(c==='earth'){ const w=swWait(jdOf(ms)); if(w){ w.then(()=>{ if($('mLife')) manLife(); }); return; } }
+  const F=fieldNow(c), sc=scModel(sel), ar=evoAreas(sc,'free',selIncE()), hasAtm=c==='earth'||!!(ATMO[c]||GIANT[c]);
   const J=Motore.build(A,{c,epochMs:ms,durS:30*365.25*86400,bodies:bodiesTab(),field:F,N:F?8:0,M:0,third:c==='earth'?['sun','moon']:undefined,srp:{on:true,mode:'ball',CrAm:ar.rad/sc.m},drag:hasAtm?{on:true,mode:'ball',A:ar.drag,m:sc.m,cd:sc.cd}:{on:false},alb:{on:false},atm:atmTab(c),spin:c==='earth'?WE:0,moonStep:21600});
   if(J.drag.on&&c==='earth') J.drag.sw=SW; if(J.field) J.field={gm:F.gm,R:F.R,N:F.N,C:F.C,S:F.S};
   set('mLifeS','Calcolo della vita residua (metodo numerico)… 0 %'); if(MAN.life) MAN.life.cancel();
@@ -8110,7 +8174,7 @@ ING_PAGES.cong={html:htmlCong,wire:wireCong};
 const ING_API={planetFlux,orbitSamples,betaOf,lnkBudget,lookFrom,STATIONS,powCos,startState,temeToEqj,eqjToTeme,forceJob,motRun,needField,fieldNow};
 /* ================= fine strumenti di ingegneria ================= */
 
-window.atlante={introPick,terra:{gst,temeToItrs,eoq:EOQ},trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,bodyShine,sup:{Motore,supTab,evoAreas,selIncE,forceJob,motRun,startState,mulA,newTQ,scJoints,get sel(){return sel;},get simMs(){return simMs;}},get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,satPv,cerca,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
+window.atlante={introPick,STC,MED,swAt,satInd,get IGH(){return IGH;},terra:{gst,temeToItrs,eoq:EOQ},trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,bodyShine,sup:{Motore,supTab,evoAreas,selIncE,forceJob,motRun,startState,mulA,newTQ,scJoints,get sel(){return sel;},get simMs(){return simMs;}},get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,satPv,cerca,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
   state:()=>({simMs,N,follow,centre,sel:sel?(sel.t==='sat'?sats[sel.i].norad:sel.p.id):null,pr:renderer.getPixelRatio(),cam:camera.position.length(),P:probes.length}),setTime:ms=>{ simMs=ms; liveLock=false; },
   /* inside of the catalogue filters, for the tests */ filtri:{QK,RG,tr,calcDyn,applyFilter,propagateAll,select:i=>select(i===null?null:{t:'sat',i}),setSim:ms=>{ simMs=ms; },get simMs(){return simMs;},get N(){return N;},get alive(){return alive;},get vis(){return vis;},get sizes(){return sizes;},get ssoA(){return ssoA;},get satCat(){return satCat;},get tdepOn(){return tdepOn;},get ACT(){return ACT;},get p0(){return p0;},get v0(){return v0;},get MISF(){return MISF;},get byNorad(){return byNorad;}}};
 })();
