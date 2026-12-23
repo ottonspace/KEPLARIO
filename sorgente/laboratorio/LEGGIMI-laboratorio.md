@@ -5,6 +5,8 @@ Keplario ha due posti:
 - **Cielo** (`index.html`, `en/index.html`): i satelliti veri, in 3D, in tempo reale.
 - **Laboratorio**: l'elenco di tutti gli strumenti con la ricerca (`laboratorio.html`, «Che cosa vuoi calcolare?») e una pagina di calcolo per
   materia. Ognuna parte dai numeri dell'utente oppure da un satellite reale.
+- **Stasera sopra di te** (`stasera.html`): i satelliti che si vedono a occhio nudo da un luogo. È costruita con lo stesso kit, ma non è una materia:
+  non sta in `SUBJ`, non ha schede e la sua barra porta solo a Cielo e Laboratorio (`K.init('stasera', {nav: false})`).
 
 | file | materia (it / en) |
 |---|---|
@@ -15,6 +17,7 @@ Keplario ha due posti:
 | `strutture.html` | Strutture e materiali / Structures and materials |
 | `comunicazioni.html` | Comunicazioni e navigazione / Communications and navigation |
 | `sistemi.html` | Sistemi e missione / Systems and mission |
+| `stasera.html` | Stasera sopra di te / Tonight above you |
 
 ## File
 

@@ -134,8 +134,9 @@
   </div>
   <section class="mat cielo">
     <h2><span data-en="In the Sky, on a real satellite">Nel Cielo, su un satellite vero</span></h2>
-    <p class="nota" data-en="They open on the Space Station: from there you can pick any satellite.">Si aprono sulla Stazione Spaziale: da lì scegli il satellite che vuoi.</p>
+    <p class="nota" data-en="The first is for tonight. The others open on the Space Station: from there you can pick any satellite.">Il primo è per la sera stessa. Gli altri si aprono sulla Stazione Spaziale: da lì scegli il satellite che vuoi.</p>
     <ul>
+      <li data-k="stasera stanotte occhio nudo iss starlink orario città mappa stelle costellazioni pianeti tonight naked eye time city star map constellations planets"><a href="stasera.html"><b data-en="Tonight above you">Stasera sopra di te</b><span data-en="Every satellite you can see tonight from your town, with a map of the sky.">Tutti i satelliti che si vedono stanotte dalla tua città, con la mappa del cielo.</span></a></li>
       <li data-k="visibile iss orario città visible time city"><a href="./#sat-25544-passaggi"><b data-en="Passes over you">Passaggi sopra di te</b><span data-en="When the satellite passes and whether the naked eye sees it.">Quando il satellite passa e se si vede a occhio nudo.</span></a></li>
       <li data-k="posizione position r v eci"><a href="./#sat-25544-stato"><b data-en="Where it is now">Dov'è adesso</b><span data-en="Altitude, speed, latitude, longitude and state vector.">Quota, velocità, latitudine, longitudine e vettore di stato.</span></a></li>
       <li data-k="tle sgp4"><a href="./#sat-25544-orbita"><b data-en="Osculating and mean elements">Elementi osculanti e medi</b><span data-en="The true orbit of this instant and the mean one of the TLE.">L'orbita vera di questo istante e quella media del TLE.</span></a></li>
@@ -206,8 +207,8 @@ if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
 
 /* prova interna (?test): ogni ricerca deve mettere per primo lo strumento giusto, ogni collegamento deve portare a una scheda che c'è */
 function selfTest() {
-  const casi = [['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'passaggi'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['zzz', null]];
-  const ko = casi.filter(([s, u]) => { q.value = s; cerca(); return u === null ? primo !== null : !(primo && primo.li.querySelector('a').href.includes(u)); }).map(c => c[0] + ' → ' + (primo && primo.nome));
+  const casi = [['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'stasera'], ['passaggi', 'passaggi'], ['starlink', 'stasera'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['zzz', null]];
+  const ko = casi.map(([s, u]) => { q.value = s; cerca(); return (u === null ? !primo : primo && primo.li.querySelector('a').href.includes(u)) ? '' : s + ' → ' + (primo && primo.nome); }).filter(Boolean);
   q.value = ''; cerca();
   console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK (' + casi.length + ' ricerche, ' + voci.length + ' strumenti)');
 }

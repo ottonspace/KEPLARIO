@@ -52,6 +52,12 @@ jobs:
         timeout-minutes: 15
         run: python3 -u strumenti/aggiorna_spenti.py ${{ github.event_name == 'push' && '--solo-ripresa' || '' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Satelliti spenti non aggiornati, restano i dati di prima"
 
+      # Per «Stasera sopra di te»: i satelliti più luminosi del catalogo, gli stadi di razzo e i treni di Starlink appena lanciati.
+      # Due richieste a CelesTrak al massimo ogni 12 ore.
+      - name: Aggiorna i satelliti visibili a occhio nudo (CelesTrak)
+        timeout-minutes: 5
+        run: python3 -u strumenti/aggiorna_luminosi.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Satelliti visibili a occhio nudo non aggiornati, restano i dati di prima"
+
       # Ogni giorno: i carichi utili operativi fuori dall'orbita terrestre (o in orbita alta senza TLE) del SATCAT di CelesTrak
       # che JPL Horizons segue diventano sonde del sito da soli (data/sonde_scoperte.json). Così un veicolo appena lanciato,
       # come Nancy Grace Roman, compare senza aggiungerlo a mano. Il riepilogo del flusso elenca anche quelli che non si possono mostrare.

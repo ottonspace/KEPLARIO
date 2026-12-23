@@ -182,9 +182,10 @@ def missioni(browser, base):
 def strumenti(browser, base):
     # una pagina nuova deve entrare anche nell'elenco, nella copia per l'uso senza rete e nella sitemap
     pagine = sorted(p.stem for p in (SITO / 'sorgente' / 'laboratorio').glob('[a-z]*.html'))
-    dove = {'sw.js': "'%s.html'", 'sitemap.xml': '/%s.html</loc>', 'index.html': "['%s',", 'laboratorio.html': 'href="%s.html'}
+    dove = {'sw.js': lambda p: "'%s.html'" % p, 'sitemap.xml': lambda p: '/%s.html</loc>' % p, 'laboratorio.html': lambda p: 'href="%s.html' % p,
+            'index.html': lambda p: ('href="%s.html' if p in ('laboratorio', 'stasera') else "['%s',") % p}
     testo = {f: (SITO / f).read_text(encoding='utf-8') for f in dove}
-    manca = [(f, p) for f, t in dove.items() for p in pagine if t % p not in testo[f] and not (p == 'laboratorio' and f in ('index.html', 'laboratorio.html'))]
+    manca = [(f, p) for f in dove for p in pagine if dove[f](p) not in testo[f] and not (p == 'laboratorio' and f == 'laboratorio.html')]
     vedi('%d pagine del Laboratorio in tutti gli elenchi' % len(pagine), len(pagine) > 6 and not manca, manca)
     ctx = contesto(browser, base, **PC)
     ctx.add_init_script(LENTO)
@@ -195,7 +196,7 @@ def strumenti(browser, base):
     page.wait_for_timeout(200)
     vedi('ricerca degli strumenti', any('ALL OK' in t for t in note), note)
     link = page.evaluate("[...document.querySelectorAll('.mat li a')].map(a=>[a.querySelector('b').textContent,a.href])")
-    lab = [x for x in link if '.html' in x[1]]
+    lab = [x for x in link if '.html#' in x[1]]
     male, ultimo = [], ''
     for nome, href in lab:
         page.goto('about:blank')

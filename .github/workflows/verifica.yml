@@ -30,10 +30,11 @@ jobs:
       - name: Prove automatiche del motore (Node)
         run: node strumenti/prove/prova_motore.js
 
-      - name: Prove degli strumenti dei dati (catalogo dei satelliti, satelliti spenti, catalogo storico, attività solare, sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi, pianeti; senza rete)
+      - name: Prove degli strumenti dei dati (catalogo dei satelliti, satelliti spenti, satelliti visibili a occhio nudo, catalogo storico, attività solare, sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi, pianeti; senza rete)
         run: |
           python3 strumenti/prove/prova_catalogo.py
           python3 strumenti/prove/prova_spenti.py
+          python3 strumenti/prove/prova_luminosi.py
           python3 strumenti/prove/prova_gcat.py
           python3 strumenti/prove/prova_meteo.py
           python3 strumenti/prove/prova_sonde.py
@@ -113,6 +114,9 @@ jobs:
             argomenti: . /tmp/schermate
           - nome: Sezioni, indice degli strumenti, missioni nel link e in un file
             prova: prova_sezioni
+            argomenti: . /tmp/schermate
+          - nome: Stasera sopra di te (passaggi contro python-sgp4, mappa del cielo)
+            prova: prova_stasera
             argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository

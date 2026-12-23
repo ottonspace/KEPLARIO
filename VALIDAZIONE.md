@@ -716,3 +716,34 @@ centro della Luna e 413 132 dal centro della Terra; JPL scrive 8 282 e, alle 23:
 
 Prove: `prova_passato.py` nel browser (dieci posizioni di satelliti e otto di sonde scritte nella prova, prese da Horizons), `aggiorna_storici.py --prova` e
 `aggiorna_orbiter.py --prova` senza rete.
+
+## 33. Stasera sopra di te: i passaggi visibili a occhio nudo (23 dic 2026)
+
+`stasera.html` calcola nel browser i passaggi con SGP4, il Sole e la Luna con Astronomy Engine, l'ombra della Terra come cono di piena luce e penombra
+sull'ellissoide WGS-84. Un satellite si vede quando sta sopra 10°, è illuminato e il Sole è almeno 6° sotto l'orizzonte.
+
+`prova_stasera.py` rifà tutto da capo in Python, senza una riga in comune con la pagina (python-sgp4, Sole con le formule di Meeus, cono d'ombra calcolato
+sui raggi), per ogni satellite dell'elenco e da quattro luoghi, emisfero sud e notte polare compresi. In una notte di dicembre 32 passaggi: nessuno manca,
+nessuno è in più.
+
+| | Scarto massimo |
+| --- | --- |
+| Orari di inizio, massimo e fine | 0,6 s |
+| Direzione e altezza | meno di 0,001° |
+| Magnitudine | 0,04 |
+| Inizio e fine del buio (Sole a −6°) | 0,007° sull'altezza del Sole |
+| Posto delle stelle sulla mappa (Sirio, Polare) | 0,002° |
+| Stesso passaggio nella scheda Passaggi del Cielo | 0,3 s, 0,06 magnitudini |
+
+**Magnitudine.** Il riferimento è a 1 000 km con il Sole di lato (fase 90°); da lì la pagina la porta alla distanza e alla fase del passaggio con la legge
+di una sfera diffondente e toglie l'assorbimento dell'aria. Il riferimento è misurato per la Stazione spaziale (−1,8), Tiangong (0,0), Hubble (2,2), Envisat (3,7) e
+gli stadi Zenit-2 (2,7), da Heavens-Above; per i BlueBird (3,8 i primi cinque, 2,5 i seguenti) e per gli Starlink appena lanciati (4,6 sotto i 357 km), da
+Mallama e altri (arXiv 2505.05820 e 2405.12007). Per tutti gli altri è stimato dalle dimensioni: una sfera con la stessa area media che riflette il 20 % della luce, o il
+60 % se è uno stadio di razzo (il valore che ridà i 2,7 misurati degli Zenit-2). Con lo stesso metodo Hubble ed Envisat tornano entro 1,5 magnitudini dalle
+misure, quindi la pagina scrive che la luminosità è una stima. I lampi di un pannello che riflette il Sole come uno specchio non si prevedono.
+
+**Quanto valgono gli orari.** La tabella confronta due calcoli con gli stessi elementi. Contro il cielo vero conta l'età degli elementi: con le misure del § 32,
+a 350–400 km di quota lo scarto mediano è di 60 km dopo sette giorni, cioè 8 secondi, e di un minuto dopo due settimane; a 550 km poco più di un secondo dopo due
+settimane. Una manovra fatta nel frattempo può contare di più. Per questo la pagina si ferma a sette notti.
+
+Prove: `prova_stasera.py` nel browser, `prova_luminosi.py` senza rete.

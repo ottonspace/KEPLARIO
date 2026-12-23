@@ -110,6 +110,14 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    seguono Stephenson, F.R., Morrison, L.V., Hohenkerk, C.Y. 2016, Proc. R. Soc. A 472, 20160404, con l'aggiunta del 2020 (Morrison et al. 2021).
  - Stelle (data/stars.json): catalogo Hipparcos, ESA 1997, «The Hipparcos and Tycho Catalogues», ESA SP-1200
    (Perryman, M.A.C., et al. 1997, A&A 323, L49), limitato alla magnitudine 6.
+ - Costellazioni (data/costellazioni.json, pagina «Stasera sopra di te»): linee, posizione dei nomi e nomi italiani dai dati di d3-celestial
+   0.7.35 (Olaf Frohn, https://github.com/ofrohn/d3-celestial), licenza BSD a 3 clausole, testo alla sezione 11. Modifiche: solo i campi che
+   servono, coordinate arrotondate al centesimo di grado, nomi delle stelle più luminose aggiunti (strumenti/genera_costellazioni.py).
+ - Satelliti visibili a occhio nudo (data/luminosi.json): elementi orbitali da CelesTrak, dimensioni dal GCAT di J. McDowell (CC BY 4.0).
+   Magnitudini misurate: stazioni, Hubble, Envisat e stadi Zenit-2 da Heavens-Above (https://www.heavens-above.com); BlueBird, Starlink e
+   le altre costellazioni da Mallama e altri (arXiv 2405.12007, 2505.05820, 2507.00107, 2601.07708). Dimensioni degli stadi di razzo da
+   Anselmo e Pardini 2016, «Ranking upper stages in low Earth orbit for active removal», Acta Astronautica 122, 19. Sono dati di fatto,
+   citati con la loro fonte; il metodo è in strumenti/aggiorna_luminosi.py.
  - Campo geomagnetico: coefficienti IGRF-14 (International Geomagnetic Reference Field, quattordicesima generazione),
    International Association of Geomagnetism and Aeronomy, gruppo di lavoro V-MOD, https://www.ngdc.noaa.gov/IAGA/vmod/igrf.html.
    Fino al grado 13: le epoche 2025 e 2030 sono nella pagina, quelle dal 1900 al 2020 in data/igrf.json. Sono dati scientifici pubblicati
@@ -140,10 +148,10 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    Marte GMM-2B (NASA Goddard; Lemoine et al. 2001, J. Geophys. Res. 106, 23359), Venere MGNP180U (NASA JPL; Konopliv, Banerdt e Sjogren
    1999, Icarus 139, 3): prodotti del Planetary Data System della NASA, opere del governo degli Stati Uniti, nelle copie distribuite con
    GMAT (NASA Goddard, https://github.com/nasa/GMAT). Conversione: strumenti/gravita/converti_campi.py.
- - Luoghi per la pagina Passaggi (data/citta.txt): GeoNames (https://www.geonames.org), tabella «cities15000», licenza Creative
+ - Luoghi per la pagina Passaggi e per «Stasera sopra di te» (data/citta.txt): GeoNames (https://www.geonames.org), tabella «cities15000», licenza Creative
    Commons Attribution 4.0 (sezione 13), letta attraverso il pacchetto Python geonamescache (Y. Gregorius, licenza MIT; usato solo per
    generare il file, non distribuito). Modifiche: tenute le città con più di 30 000 abitanti e quelle italiane oltre 15 000, tolte le
-   suddivisioni amministrative, coordinate arrotondate al millesimo di grado, aggiunti i nomi italiani di alcune città straniere
+   suddivisioni amministrative, coordinate arrotondate al millesimo di grado, fuso orario di ogni luogo, aggiunti i nomi italiani di alcune città straniere
    (strumenti/citta/genera_citta.py). GeoNames non approva né sostiene questo progetto.
  - Secondi intercalari (importazione CCSDS): tabella TAI−UTC pubblicata dall'IERS (Bulletin C), un dato di fatto.
  - Stazioni di terra (pagina Collegamenti): coordinate arrotondate a circa 100 m dalle descrizioni pubbliche delle reti ESA ESTRACK,
@@ -344,6 +352,22 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+data/costellazioni.json
+d3-celestial 0.7.35 — https://github.com/ofrohn/d3-celestial
+
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
 12. LICENZA DEL CARATTERE (SIL OPEN FONT LICENSE 1.1)

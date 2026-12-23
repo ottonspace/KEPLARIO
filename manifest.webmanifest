@@ -15,6 +15,15 @@
     "education",
     "utilities"
   ],
+  "shortcuts": [
+    {
+      "name": "Stasera sopra di te",
+      "short_name": "Stasera",
+      "description": "I satelliti che si vedono a occhio nudo dalla tua città",
+      "url": "./stasera.html",
+      "icons": [{ "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "icons": [
     {
       "src": "icone/icona-192.png",

@@ -935,13 +935,15 @@ const K = (() => {
     return qp.toString() ? '?' + qp.toString() : '';
   }
   const sky = () => en ? 'en/' : './';
-  function bar(cur) {
-    const q = passo();
+  // opt.nav === false: una pagina che non è una materia (Stasera sopra di te) ha solo i comandi, con «Laboratorio» accanto a «Cielo»
+  function bar(cur, opt) {
+    const q = passo(), materie = !(opt && opt.nav === false);
     const h = document.createElement('header'); h.className = 'kb';
     h.innerHTML = '<div class="kb-in"><a class="kb-home" href="' + sky() + '">Keplario</a>' +
-      '<nav class="kb-nav" aria-label="' + t('Laboratorio', 'Lab') + '">' +
-      SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '" title="' + (en ? s[4] : s[3]) + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') +
-      '</nav><div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
+      (materie ? '<nav class="kb-nav" aria-label="' + t('Laboratorio', 'Lab') + '">' +
+        SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '" title="' + (en ? s[4] : s[3]) + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') + '</nav>' : '') +
+      '<div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
+      (materie ? '' : '<a href="laboratorio.html' + q + '">' + t('Laboratorio', 'Lab') + '</a>') +
       '<button class="kb-link" type="button" title="' + t('Copia il link con i parametri attuali', 'Copy link with current parameters') + '">Link</button>' +
       '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
     const c = document.createElement('div'); c.className = 'kb-cima'; c.setAttribute('aria-hidden', 'true');
@@ -976,7 +978,7 @@ const K = (() => {
     // le materie non stanno in una riga (inglese, finestre medie): la barra va su due righe come sul telefono
     const nav = h.querySelector('.kb-nav');
     const fit = () => { h.classList.remove('kb-two'); if (innerWidth <= 760 || nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
-    fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    if (nav) { fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); }
     watchScroll(nav);
     const cn = h.querySelector('[aria-current=page]'); if (cn && cn.scrollIntoView) setTimeout(() => cn.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
     const f = document.createElement('footer'); f.className = 'foot';
@@ -1087,8 +1089,8 @@ const K = (() => {
       b.animate([{ backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--giu').trim() }, {}], { duration: 450, easing: 'ease-out' });
     });
   }
-  function init(cur) {
-    applyLang(); bar(cur); press();
+  function init(cur, opt) {
+    applyLang(); bar(cur, opt); press();
     document.querySelectorAll('.seg').forEach(watchScroll);
     noAutoZoom(); liveView();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { setTimeout(() => { navigator.serviceWorker.register('sw.js').catch(() => {}); }, 3500); });
