@@ -1,9 +1,9 @@
-"""Prova dell'importazione CCSDS: effemeridi OEM della ISS scritte da qui in EME2000, TEME e ITRF (python-sgp4 + ERFA, indipendenti dalla
-pagina), caricate nella pagina; posizioni interpolate dalla pagina in istanti fuori griglia confrontate con la verità calcolata qui.
+"""Prova dell'importazione CCSDS: effemeridi OEM della ISS scritte da qui in EME2000, GCRF, TEME e ITRF (python-sgp4 + ERFA e i parametri IERS
+di data/eop.json, indipendenti dalla pagina), caricate nella pagina; posizioni interpolate dalla pagina in istanti fuori griglia confrontate con la verità calcolata qui.
 Poi AEM (quaternioni, versione 1 FIRST/A2B e B2A, versione 2 LAST, angoli di Eulero ZYX) e OMM (KVN, JSON, CSV) ricostruito dai TLE."""
 import sys, math, json, numpy as np, erfa
 sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parent))
-from shot import serve
+from shot import serve, BASE
 from playwright.sync_api import sync_playwright
 from sgp4.api import Satrec, WGS72
 L1='1 25544U 98067A   26317.54875000  .00012000  00000+0  21000-3 0  9990'
@@ -21,13 +21,23 @@ def teme(jd):
     return np.array(r),np.array(v)
 def gmst82(jd):
     t=(jd-2451545.0)/36525; g=67310.54841+(876600*3600+8640184.812866)*t+0.093104*t*t-6.2e-6*t**3; return math.radians((g%86400)/240)
+BIAS=erfa.bp06(2451545.0,0.0)[0]      # GCRF → EME2000
+EOP=json.load(open(__import__('pathlib').Path(__file__).resolve().parents[2]/'data/eop.json')); EU,EX,EY=(np.cumsum(np.array(EOP[k],float))*EOP[s] for k,s in (('u','su'),('x','sp'),('y','sp')))
+def eop(jd):
+    # UT1 − UTC (s) and pole (rad): 4-point Lagrange on the daily values (no leap second near 2026)
+    d=jd-2400000.5-EOP['mjd0']; i=int(math.floor(d)); p=d-i; w=[-p*(p-1)*(p-2)/6,(p+1)*(p-1)*(p-2)/2,-(p+1)*p*(p-2)/2,(p+1)*p*(p-1)/6]
+    u,x,y=(sum(w[k]*q[i-1+k] for k in range(4)) for q in (EU,EX,EY)); return u,x*math.pi/648000,y*math.pi/648000
+def tempi(jd): u,x,y=eop(jd); return 2400000.5,jd-2400000.5+u/86400,jd-2400000.5+(37+32.184)/86400,x,y
+def teme_to_tod(jd,r,v):
+    # the x axis of TEME is the mean equinox of the 1982 sidereal time: TEME → TOD turns by apparent (IAU 2006/2000A) minus mean (1982) sidereal time.
+    # As SGP4 wants, the 1982 formula is given UTC here and in the page
+    j,u,tt,_,_=tempi(jd); q=erfa.gst06a(j,jd-j,j,tt)-gmst82(jd); c,s=math.cos(q),math.sin(q); Rz=np.array([[c,-s,0],[s,c,0],[0,0,1]]); return Rz@r,Rz@v
 def teme_to_j2000(jd,r,v):
-    # TEME → TOD: rotation by the equation of the equinoxes (IAU 1994 in ERFA's 2000B nutation: use ee00b); TOD → J2000 with the NPB matrix (2000B)
-    tt=jd+(37+32.184)/86400; ee=erfa.ee00b(2400000.5,tt-2400000.5); c,s=math.cos(ee),math.sin(ee)
-    Rz=np.array([[c,-s,0],[s,c,0],[0,0,1]])   # TOD = Rz(-ee)·TEME? TEME x axis is the mean equinox: TOD components = R3(-ee) r
-    rt,vt=Rz@r,Rz@v; N=erfa.pnm00b(2400000.5,tt-2400000.5); return N.T@rt,N.T@vt
+    j,u,tt,_,_=tempi(jd); r,v=teme_to_tod(jd,r,v); N=erfa.pnm06a(j,tt)@BIAS.T; return N.T@r,N.T@v
+def teme_to_gcrf(jd,r,v):
+    r,v=teme_to_j2000(jd,r,v); return BIAS.T@r,BIAS.T@v
 def teme_to_itrf(jd,r,v):
-    th=gmst82(jd); c,s=math.cos(th),math.sin(th); R=np.array([[c,s,0],[-s,c,0],[0,0,1]]); w=np.array([0,0,7.2921158553e-5]); rp=R@r; return rp,R@v-np.cross(w,rp)
+    j,u,tt,x,y=tempi(jd); r,v=teme_to_tod(jd,r,v); R=erfa.rz(erfa.gst06a(j,u,j,tt),np.eye(3)); W=erfa.pom00(x,y,erfa.sp00(j,tt)); w=np.array([0,0,7.2921158553e-5]); rp=R@r; return W@rp,W@(R@v-np.cross(w,rp))
 def iso(jd):
     return erfa.d2dtf('UTC',6,jd,0.0)
 def fmt_ep(jd):
@@ -40,10 +50,10 @@ def oem(frame,conv,step=60,n=360,interp='HERMITE',deg=5):
     for k in range(n):
         ms=T0MS+k*step*1000; r,v=teme(ms); r,v=conv(JD(ms),r,v); out.append(fmt_ep(ms)+' '+' '.join('%.9f'%x for x in list(r)+list(v)))
     return '\n'.join(out)+'\n'
-cases=[('EME2000',teme_to_j2000),('TEME',lambda jd,r,v:(r,v)),('ITRF2014',teme_to_itrf)]
+cases=[('EME2000',teme_to_j2000),('GCRF',teme_to_gcrf),('TEME',lambda jd,r,v:(r,v)),('ITRF2014',teme_to_itrf)]
 serve()
 with sync_playwright() as pw:
-    br=pw.chromium.launch(args=['--use-gl=swiftshader']); pg=br.new_page(); pg.goto('http://127.0.0.1:8765/index.html#it'); pg.wait_for_function('window.atlante && !!atlante.ephAt && atlante.sats.length>1000',timeout=90000)
+    br=pw.chromium.launch(args=['--use-gl=swiftshader']); pg=br.new_page(); pg.goto(BASE+'index.html#it'); pg.wait_for_function('window.atlante && !!atlante.ephAt && atlante.sats.length>1000',timeout=90000)
     rng=np.random.default_rng(1)
     for frame,conv in cases:
         txt=oem(frame,conv); pg.evaluate('([t,n])=>atlante.loadCcsds(t,n,"OEM")',[txt,'iss_'+frame+'.oem']); worst=0

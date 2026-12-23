@@ -23,6 +23,7 @@ vm.runInContext(html.slice(a + '<script id="motore">'.length, b) + ';this.Motore
 vm.runInContext(fs.readFileSync(path.join(RADICE, 'vendor/astronomy.browser.min.js'), 'utf8'), ctx);
 const M = ctx.Motore, A = ctx.window.Astronomy || ctx.Astronomy;
 M.deltaT(A);   // come la pagina: TT − UTC esatto invece del ΔT estrapolato di Astronomy Engine
+M.nutation(A); // … e la nutazione quasi intera invece dei suoi cinque termini
 M.eopSet(JSON.parse(fs.readFileSync(path.join(RADICE, 'data/eop.json'), 'utf8')));   // come la pagina: UT1 − UTC e moto del polo dai dati IERS
 const BODIES = { sun: { gm: 132712440041.279, R: 695700, ab: 'Sun' }, mercury: { gm: 22031.8686, R: 2439.7, ab: 'Mercury' }, venus: { gm: 324858.592, R: 6051.8, ab: 'Venus' }, earth: { gm: 398600.4418, R: 6378.137, ab: 'Earth' },
   moon: { gm: 4902.800118, R: 1737.4, ab: 'Moon' }, mars: { gm: 42828.374857, R: 3396.19, ab: 'Mars' }, jupiter: { gm: 126686531.9, R: 71492, ab: 'Jupiter' }, saturn: { gm: 37931206.2, R: 60268, ab: 'Saturn' } };
@@ -40,18 +41,30 @@ const hyp = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
     peg = Math.max(peg, hyp(o[0] - p.acc_kms2[0], o[1] - p.acc_kms2[1], o[2] - p.acc_kms2[2]) / hyp(...p.acc_kms2)); }
   prova('gravità: EGM2008, GRGM900C, GMM-2B, MGNP180U contro SHTOOLS (40 punti)', peg, 1e-11, 'relat.'); }
 
-// ---- 2. propagatore contro il riferimento indipendente (stessi casi di strumenti/validazione/propagatore/casi.json)
-{ const casi = JSON.parse(fs.readFileSync(path.join(VAL, 'casi.json'), 'utf8')), rif = JSON.parse(fs.readFileSync(fileRif, 'utf8')), tab = JSON.parse(fs.readFileSync(path.join(VAL, 'tab.json'), 'utf8')), F = campo('terra');
-  for (const c of casi) for (const src of ['de421', 'app']) { const R = rif[c.nome]; if (!R) continue;
-    const J = M.build(A, { c: 'earth', epochMs: Date.parse(c.epoca), durS: c.durata_s, bodies: BODIES, field: F, N: c.N, M: c.N, third: c.terzi, rel: c.rel, tide: c.maree,
+// ---- 2. propagatore contro tre calcoli indipendenti degli stessi casi (strumenti/validazione/propagatore/casi.json):
+//   il riferimento in Python (rif_propagatore.py), Orekit 14.0 (orekit/Confronto.java) e GMAT R2026a della NASA (gmat/rif_gmat.py)
+{ const leggi = f => JSON.parse(fs.readFileSync(path.join(VAL, f), 'utf8')), casi = leggi('casi.json'), rif = JSON.parse(fs.readFileSync(fileRif, 'utf8')), tab = leggi('tab.json'), ore = leggi('orekit.json').casi, gm = leggi('gmat.json'), F = campo('terra');
+  const serie = s => Object.assign({}, s, { d: Float64Array.from(s.d) });
+  // esatti: Sole, Luna, pianeti (DE421) e rotazione della Terra (ERFA) campionati dal riferimento, invece di quelli della pagina
+  const corri = (c, esatti, cambia) => { const J = M.build(A, { c: 'earth', epochMs: Date.parse(c.epoca), durS: c.durata_s, bodies: BODIES, field: F, N: c.N, M: c.N, third: c.terzi, rel: c.rel, tide: c.maree,
       srp: c.srp ? { on: true, mode: 'ball', CrAm: c.srp.CrAm } : { on: false }, drag: c.drag ? { on: true, mode: 'ball', A: c.drag.CdAm / 2.2 * 100, m: 100, cd: 2.2 } : { on: false }, alb: { on: false } });
     if (c.drag) J.drag.swConst = { f107: c.drag.f107, f107a: c.drag.f107a, ap: c.drag.ap };
-    if (src === 'de421') { const T = tab[c.nome]; for (const th of J.third) { const s = T.terzi[th.k]; th.tab = { t0: s.t0, h: s.h, n: s.n, m: 3, d: Float64Array.from(s.d) }; }
-      J.occ = [{ tab: null, R: 6378.137 }]; const mo = J.third.find(x => x.k === 'moon'); if (mo) J.occ.push({ tab: mo.tab, R: 1737.4 });
-      J.rot = { kind: 'earth', pn: Object.assign({}, T.pn, { d: Float64Array.from(T.pn.d) }), th: Object.assign({}, T.th, { d: Float64Array.from(T.th.d) }) }; }
-    const P = M.newProp({ force: J, y0: c.y0, t1: c.durata_s, rtol: 1e-13, atol: 1e-10, out: c.passo_uscita_s }); M.runProp(P, 1e9);
-    let mx = 0; for (let i = 0; i < R.t.length; i++) { const y = P.out.y[i], z = R.y[i]; mx = Math.max(mx, hyp(y[0] - z[0], y[1] - z[1], y[2] - z[2]) * 1000); }
-    prova('orbita ' + c.nome + (src === 'de421' ? ', stessi dati d\'ingresso' : ', effemeridi della pagina'), mx, src === 'de421' ? 3 : 5, 'm', c.durata_s / 86400 + ' giorni'); } }
+    if (esatti) { const T = tab[c.nome]; for (const th of J.third) th.tab = serie(T.terzi[th.k]);
+      J.occ = [{ tab: null, R: 6378.137 }]; const mo = J.third.find(x => x.k === 'moon'); if (mo) J.occ.push({ tab: mo.tab, R: 1737.4 }); J.rot = { kind: 'earth', pn: serie(T.pn), th: serie(T.th) }; }
+    if (cambia) cambia(J);
+    const P = M.newProp({ force: J, y0: c.y0, t1: c.durata_s, rtol: 1e-13, atol: 1e-10, out: c.passo_uscita_s }); M.runProp(P, 1e9); return P.out.y; };
+  const scarto = (Y, Z) => { let mx = Y.length === Z.length ? 0 : NaN; Z.forEach((z, i) => { mx = Math.max(mx, hyp(Y[i][0] - z[0], Y[i][1] - z[1], Y[i][2] - z[2]) * 1000); }); return mx; };
+  const LIM = { LEO_400km_70x70: [0.005, 0.03], LEO_400km_120x120_tutto: [0.005, 0.03], LEO_300km_drag_srp: [0.8, 0.8], GPS_2giorni_srp: [0.01, 0.5], GEO_3giorni: [0.005, 1.5] };
+  for (const c of casi) { const g = ' in ' + c.durata_s / 86400 + (c.durata_s > 86400 ? ' giorni' : ' giorno'), L = LIM[c.nome];
+    prova('orbita ' + c.nome + ', stessi dati d\'ingresso', scarto(corri(c, true), rif[c.nome].y), L[0], 'm', g);
+    prova('orbita ' + c.nome + ', effemeridi della pagina', scarto(corri(c, false), rif[c.nome].y), L[1], 'm', g);
+    // Orekit: senza de Sitter e con il polo medio del 2010 (vedi Confronto.java)
+    const anni = (Date.parse(c.epoca) / 1000 + c.durata_s / 2) / 31557600 - 30;
+    prova('orbita ' + c.nome + ', Orekit 14.0', scarto(corri(c, true, J => { J.hS = null; if (J.sp) J.sp = [0.023513 + 0.0076141 * anni, 0.358891 - 0.0006287 * anni]; }), ore[c.nome].y), c.drag ? 0.05 : 0.003, 'm', g);
+    // GMAT: senza maree e con i suoi assi terrestri (1980). Conta il tempo a passi di qualche microsecondo, che sono centimetri lungo la traccia: si guarda quel ritardo e lo scarto che resta di traverso
+    let rit = 0, tra = 0; corri(Object.assign({}, c, { maree: false }), true, J => { J.rot = { kind: 'earth', pn: serie(gm.assi.pn), th: serie(gm.assi.th) }; }).forEach((y, i) => { const z = gm.casi[c.nome].y[i], d = [0, 1, 2].map(k => (y[k] - z[k]) * 1000), v = [3, 4, 5].map(k => z[k] * 1000), dt = (d[0] * v[0] + d[1] * v[1] + d[2] * v[2]) / (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+      rit = Math.max(rit, Math.abs(dt)); tra = Math.max(tra, hyp(d[0] - dt * v[0], d[1] - dt * v[1], d[2] - dt * v[2])); });
+    prova('orbita ' + c.nome + ', GMAT R2026a', rit > 6e-6 ? NaN : tra, 0.005, 'm', g + ', di traverso; lungo la traccia ' + (rit * 1e6).toFixed(1) + ' µs (limite 6)'); } }
 
 // ---- 3. Lambert (Izzo) richiuso con la propagazione a due corpi, ed esempio 5.2 di Curtis
 { let seed = 7, peg = 0, n = 0; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, mu = 398600.4418;
@@ -99,7 +112,7 @@ const hyp = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
   const dT = ms => { const t = A.MakeTime((ms - 946728000000) / 864e5); return (t.tt - t.ut) * 86400; };
   prova('scale di tempo: TT − UTC il 1° gennaio 2026 (atteso 69,184 s)', Math.abs(dT(Date.UTC(2026, 0, 1)) - 69.184), 1e-6, 's');
   prova('scale di tempo: TT − UTC il 27 agosto 1962 (atteso 32,184 + 2,1131796 s di eraDat)', Math.abs(dT(Date.UTC(1962, 7, 27)) - (32.184 + 2.1131796)), 1e-6, 's');
-  const R = JSON.parse(fs.readFileSync(path.join(RADICE, 'strumenti/validazione/rotazione_terra.json'), 'utf8')).casi, AS = Math.PI / 648000;
+  const RIF = JSON.parse(fs.readFileSync(path.join(RADICE, 'strumenti/validazione/rotazione_terra.json'), 'utf8')), R = RIF.casi, AS = Math.PI / 648000;
   // angolo di rotazione (″) della matrice P·Qᵀ (P e Q di 9 numeri per righe), dalla parte antisimmetrica: con l'arcocoseno della traccia
   // la risoluzione in doppia precisione sarebbe di qualche mas
   const ang = (P, Q) => { const D = mul(P, tr(Q)); return Math.asin(Math.min(1, Math.hypot(D[5] - D[7], D[6] - D[2], D[1] - D[3]) / 2)) / AS; };
@@ -113,10 +126,16 @@ const hyp = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
     // rotazione dovuta ai soli parametri di orientamento: pagina B·B0ᵀ, ERFA C·C0ᵀ (le due matrici portano dal riferimento inerziale all'ITRS)
     const dP = mul(B, tr(B0)), dE = mul(c.c2t, tr(c.c2t_senza)); pInc = Math.max(pInc, ang(dP, dE)); incMax = Math.max(incMax, ang(dE, [1, 0, 0, 0, 1, 0, 0, 0, 1]));
     pAss = Math.max(pAss, ang(B, c.c2t)); pSenza = Math.max(pSenza, ang(B0, c.c2t)); }
-  prova('Terra: UT1 − UTC interpolato contro il calcolo a parte (9 istanti, 1962–2023)', pU * 1e6, 0.01, 'µs');
+  prova('Terra: UT1 − UTC interpolato contro il calcolo a parte (' + R.length + ' istanti, 1962–2025)', pU * 1e6, 0.01, 'µs');
   prova('Terra: coordinate del polo interpolate contro il calcolo a parte', pP * 1e6, 0.01, 'µas');
   prova('Terra: rotazione dovuta a UT1 − UTC e polo contro ERFA (fino a ' + incMax.toFixed(1) + '″)', pInc * 1000, 0.1, 'mas');
-  prova('Terra: matrice inerziale → ITRS contro ERFA c2t06a (senza parametri: ' + pSenza.toFixed(1) + '″)', pAss * 1000, 100, 'mas', 'Astronomy Engine usa solo i 5 termini più grandi della nutazione IAU 2000B: fino a 0,08″ dalla serie intera');
+  prova('Terra: matrice J2000 → ITRS contro ERFA c2t06a (senza parametri: ' + pSenza.toFixed(1) + '″)', pAss * 1000, 0.3, 'mas', '0,3 mas sono 1 cm al suolo');
+  // nutazione: 206 termini della pagina contro la serie intera IAU 2000A (1365 termini), dal 1957 al 2060; i cinque di Astronomy Engine arrivavano a 80 mas
+  let pN = 0, pE = 0; const nq = [0, 0];
+  for (const [T, dp, de, ee] of RIF.nutazione) { M.nut00(T, nq); pN = Math.max(pN, Math.hypot((nq[0] * 1000 - dp) * Math.sin(0.409), nq[1] * 1000 - de)); pE = Math.max(pE, Math.abs(M.eect(T) * 1000 - ee)); }
+  prova('Terra: nutazione contro la serie intera IAU 2000A (60 istanti, 1957–2060)', pN, 0.25, 'mas');
+  prova('Terra: termini complementari dell\'equazione degli equinozi contro ERFA', pE, 0.005, 'mas');
+  prova('Terra: rotazione da ICRF (GCRF) a J2000 contro ERFA bp06', Math.max(...RIF.gcrs_j2000.map((x, i) => Math.abs(x - M.BIAS[i]))), 1e-14, 'rad');
   // il file del sito: si legge, copre gli anni del catalogo, valori nei limiti fisici
   const E = JSON.parse(fs.readFileSync(path.join(RADICE, 'data/eop.json'), 'utf8')), n = M.eopSet(E); let peg = 0;
   for (let ms = Date.UTC(1962, 0, 1); ms < Date.UTC(2027, 6, 1); ms += 7.3 * 864e5) { const e = M.eopAt(ms); if (!(Math.abs(e.dut1) < 0.95 + (ms < Date.UTC(1972, 0, 1) ? 0.1 : 0) && Math.abs(e.xp / AS) < 1.5 && Math.abs(e.yp / AS) < 1.5)) peg++; }
