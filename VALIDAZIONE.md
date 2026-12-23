@@ -739,6 +739,12 @@ nessuno è in più.
 | Inizio e fine del buio (Sole a −6°) | 0,007° sull'altezza del Sole |
 | Posto delle stelle sulla mappa (Sirio, Polare) | 0,002° |
 | Stesso passaggio nella scheda Passaggi del Cielo | 0,3 s, 0,06 magnitudini |
+| Dal nord magnetico al nord vero (otto posti, contro la libreria ppigrf) | 0,001° |
+
+**Come è girata la mappa.** Si legge come una bussola: in cima la direzione verso cui si guarda, a destra quello che sta a destra. È il cielo riflesso in uno
+specchio posato a terra, quindi le costellazioni sono specchiate rispetto a una carta celeste stampata, che ha l'est a sinistra perché si tiene sopra la testa.
+La bussola del telefono segna il nord magnetico (WebKit passa `magneticHeading`): la pagina aggiunge la declinazione del luogo e del giorno, da IGRF-14
+(a Roma 4,1° a est nel dicembre 2026). Resta l'errore del sensore, di parecchi gradi vicino ai metalli.
 
 **Magnitudine.** Il riferimento è a 1 000 km con il Sole di lato (fase 90°); da lì la pagina la porta alla distanza e alla fase del passaggio con la legge
 di una sfera diffondente e toglie l'assorbimento dell'aria. Il riferimento è misurato per la Stazione spaziale (−1,8), Tiangong (0,0), Hubble (2,2), Envisat (3,7) e
