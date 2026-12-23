@@ -4,8 +4,10 @@
 CelesTrak chiede di scaricare ogni file una volta per aggiornamento, compresso e in CSV, e di fermarsi al primo errore HTTP
 (https://celestrak.org/usage-policy.php). Il SATCAT (circa 7 MB) serve a tre strumenti dello stesso flusso: il primo che lo scarica
 lo lascia in una cartella temporanea e gli altri lo leggono da lì, se ha meno di sei ore.
+
+C'è anche la lettura dei file del sito già pubblicato (in_linea), da cui parte ogni strumento.
 """
-import csv, gzip, io, os, pathlib, tempfile, time, urllib.request
+import csv, gzip, io, os, pathlib, tempfile, time, urllib.error, urllib.request
 
 AGENTE = 'keplario/1.0 (aggiornamento dei dati)'
 FONTI_SATCAT = [
@@ -21,9 +23,37 @@ def scarica(url, attesa=120, agente=AGENTE):
     rich = urllib.request.Request(url, headers={'User-Agent': agente, 'Accept-Encoding': 'gzip'})
     with urllib.request.urlopen(rich, timeout=attesa) as r:
         dati = r.read()
-        if (r.headers.get('Content-Encoding') or '').lower() == 'gzip' or dati[:2] == b'\x1f\x8b':
-            dati = gzip.decompress(dati)
+    if dati[:2] == b'\x1f\x8b':                                     # compresso: lo dicono i primi due byte
+        dati = gzip.decompress(dati)
     return dati.decode('utf-8', 'replace')
+
+
+_sito_muto = False
+
+
+def in_linea(base, percorso, attesa=60, tentativi=5, prendi=None, dorme=time.sleep):
+    """Un file del sito già pubblicato, per esempio in_linea(indirizzo, 'data/gcat.json').
+    Se il server dà un errore dei suoi (5xx) o la rete cade si riprova, in tutto per circa un minuto: il 23 dicembre 2026 un solo 503 aveva
+    rimesso in linea il catalogo storico di due settimane prima, quello del repository, senza le masse. Un file che non c'è (404) si sa subito.
+    Se il sito resta muto per tutti i tentativi, ai file dopo se ne fa uno solo."""
+    global _sito_muto
+    url, ultimo = base.rstrip('/') + '/' + percorso.lstrip('/'), None
+    volte = 1 if _sito_muto else tentativi
+    for n in range(volte):
+        try:
+            testo = prendi(url) if prendi else scarica(url, attesa)
+            _sito_muto = False
+            return testo
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:
+                raise
+            ultimo = e
+        except Exception as e:                                      # rete assente, lenta o interrotta a metà
+            ultimo = e
+        if n < volte - 1:
+            dorme(4 * 2 ** n)
+    _sito_muto = True
+    raise ultimo
 
 
 def satcat(prendi=None, log=print):

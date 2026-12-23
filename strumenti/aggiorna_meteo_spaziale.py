@@ -126,7 +126,7 @@ if __name__ == '__main__':
         aggiorna([pathlib.Path(f).read_text(encoding='utf-8') for f in nomi], {}, ', '.join(pathlib.Path(f).name for f in nomi))
     else:
         vecchi = {}
-        for prendi in (lambda: FILE.read_text(encoding='utf-8'), lambda: fonti.scarica(sys.argv[sys.argv.index('--in-linea') + 1].rstrip('/') + '/data/meteo_spaziale.json')):
+        for prendi in (lambda: FILE.read_text(encoding='utf-8'), lambda: fonti.in_linea(sys.argv[sys.argv.index('--in-linea') + 1], 'data/meteo_spaziale.json')):
             try: vecchi = vecchi or gia_scritti(json.loads(prendi()))
             except Exception: pass
         url = URL_RECENTI if vecchi else URL_TUTTO

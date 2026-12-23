@@ -239,7 +239,7 @@ def main(argv=None, prendi=fonti.scarica, adesso=None):
         pass
     if arg.in_linea:
         try:
-            linea = leggi(prendi(arg.in_linea.rstrip('/') + '/data/luminosi.json'))
+            linea = leggi(fonti.in_linea(arg.in_linea, 'data/luminosi.json', prendi=None if prendi is fonti.scarica else prendi))
             if linea.get('gruppi', '') > prima.get('gruppi', ''):
                 prima = linea
                 print('Stadi e treni del sito in linea, del %s' % linea['gruppi'])

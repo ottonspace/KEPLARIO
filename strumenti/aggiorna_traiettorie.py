@@ -51,6 +51,7 @@ import argparse, base64, bisect, datetime, hashlib, json, math, pathlib, re, str
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import aggiorna_sonde as S
+import fonti
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 AGENTE = 'keplario/1.0 (aggiornamento settimanale delle traiettorie)'
@@ -1380,19 +1381,14 @@ def scrivi_indice(cartella, adesso):
 
 def riprendi(base, cartella, ids):
     """Copia nella cartella i file del sito in linea più recenti di quelli locali (e validi)."""
-    base_url = base.rstrip('/') + '/data/traiettorie/'
     try:
-        rich_ind = urllib.request.Request(base_url + 'indice.json', headers={'User-Agent': AGENTE})
-        with urllib.request.urlopen(rich_ind, timeout=90) as r:
-            json.loads(r.read().decode('utf-8'))
+        json.loads(fonti.in_linea(base, 'data/traiettorie/indice.json', 90))
     except Exception as e:
         print('Sito in linea: indice traiettorie non disponibile (%s)' % e)
         return
     for i in ids:
         try:
-            rich = urllib.request.Request(base_url + '%s.json' % i, headers={'User-Agent': AGENTE})
-            with urllib.request.urlopen(rich, timeout=90) as r:
-                doc = json.loads(r.read().decode('utf-8'))
+            doc = json.loads(fonti.in_linea(base, 'data/traiettorie/%s.json' % i, 90))
             locale = leggi_file(cartella / (i + '.json'))
             if (locale and str(doc.get('generato', '')) <= str(locale.get('generato', ''))) or controlla_documento(doc) or doc.get('id') != i:
                 continue

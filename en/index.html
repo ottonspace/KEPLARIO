@@ -6961,7 +6961,8 @@ function cerca(text,max,opt){ opt=opt||{}; const raw=String(text).trim(), q=nrmQ
     if(sc>2&&fam.some(f=>f.test(s.name))){ sc=2; w=0.1; }
     if(sc>8) continue; const now=satExisted(i,simMs);
     if(now){ if(cnt[sc]++>=120&&nk===undefined) continue; add({t:'sat',i},sc,w+(s.off?0.15:0),s.name+(NOME_NOTO[s.norad]?' · '+NOME_NOTO[s.norad]:''),s.norad+(s.off&&nOrbitAct&&isFinite(catTleMs)&&simMs>=catTleMs-2*864e5?L2(' · non attivo',' · not active'):''),'var('+REG[s.regime].css+')'); }
-    else if(!opt.now&&s.lMs!=null&&(nk!==undefined||past<200)){ past++; const l=s.lMs, d=s.dMs, a=yr(l), b=d!=null?yr(d):null; add({t:'sat',i},sc,w,s.name,b==null?L2('dal ','from ')+a:a===b?String(a):a+'–'+b,'var(--tx3)',l+Math.min(864e5,d!=null?(d-l)/2:864e5)); } }
+    // an object of the past everybody knows (Mir, Skylab) comes before a small satellite of today that shares its name as a nickname
+    else if(!opt.now&&s.lMs!=null&&(nk!==undefined||past<200)){ past++; const l=s.lMs, d=s.dMs, a=yr(l), b=d!=null?yr(d):null; add({t:'sat',i},sc,w-(nk!==undefined&&nk[0]===0?2.2:0),s.name,b==null?L2('dal ','from ')+a:a===b?String(a):a+'–'+b,'var(--tx3)',l+Math.min(864e5,d!=null?(d-l)/2:864e5)); } }
   const coll=cerca.coll||(cerca.coll=new Intl.Collator('it',{numeric:true}));
   return out.sort((a,b)=>a.sc-b.sc||coll.compare(a.name,b.name)).slice(0,max); }
 let trovati=[];

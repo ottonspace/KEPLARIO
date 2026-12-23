@@ -118,11 +118,15 @@ dei TLE, nome della sonda restituito da Horizons, scarto del modello dalle effem
 fonte non risponde, il sito resta con i dati di prima. Se il catalogo pubblicato ha più di 36 ore,
 la pagina chiede i TLE direttamente a CelesTrak dal browser di chi la apre.
 
+Ogni strumento parte dai file già in linea, più freschi di quelli del repository (che si salvano il lunedì). Se il server del sito
+dà un errore passeggero riprova per circa un minuto: `in_linea` in `strumenti/fonti.py`.
+
 Gli strumenti si possono lanciare anche a mano, dalla cartella del sito:
 
 ```
 python3 strumenti/aggiorna_tle.py
 python3 strumenti/prove/prova_catalogo.py      # prova senza rete
+python3 strumenti/prove/prova_fonti.py         # prova senza rete: la ripresa dei file dal sito in linea
 python3 strumenti/aggiorna_missioni.py         # serve data/active.txt; con --prova non scrive nulla
 python3 strumenti/aggiorna_gcat.py             # catalogo storico, masse e misure; rifà il file se ha più di una settimana, o con --forza
 python3 strumenti/aggiorna_spenti.py           # elementi dei satelliti spenti; con --prova stampa il piano delle richieste e non scrive

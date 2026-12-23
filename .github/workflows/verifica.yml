@@ -32,6 +32,7 @@ jobs:
 
       - name: Prove degli strumenti dei dati (catalogo dei satelliti, satelliti spenti, satelliti visibili a occhio nudo, catalogo storico, attività solare, sonde, tipi di missione, traiettorie, sonde scoperte, orientamento della Terra, asteroidi, pianeti, schemi di Walker; senza rete)
         run: |
+          python3 strumenti/prove/prova_fonti.py
           python3 strumenti/prove/prova_catalogo.py
           python3 strumenti/prove/prova_spenti.py
           python3 strumenti/prove/prova_luminosi.py

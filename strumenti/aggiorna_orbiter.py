@@ -21,11 +21,12 @@ Uso:   python3 strumenti/aggiorna_orbiter.py                       (dalla cartel
        python3 strumenti/aggiorna_orbiter.py --prova                (prove senza rete)
 Serve numpy: se manca non cambia nulla. Esce con 0 se il file è valido, con 1 altrimenti.
 """
-import argparse, datetime, json, math, pathlib, random, sys, time, urllib.request
+import argparse, datetime, json, math, pathlib, random, sys, time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import aggiorna_sonde as S
 import aggiorna_traiettorie as T
+import fonti
 
 FILE = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'storici' / 'sonde.json'
 TAU = 2 * math.pi
@@ -447,8 +448,7 @@ def main():
     sonde = leggi(FILE.read_text(encoding='utf-8')) if FILE.exists() else {}
     if o.in_linea:
         try:
-            with urllib.request.urlopen(urllib.request.Request(o.in_linea.rstrip('/') + '/data/storici/sonde.json', headers={'User-Agent': T.AGENTE}), timeout=60) as r:
-                linea = leggi(r.read().decode('utf-8'))
+            linea = leggi(fonti.in_linea(o.in_linea, 'data/storici/sonde.json'))
             riprese = [k for k, d in linea.items() if k not in sonde or d['a'] > sonde[k]['a'] + 1e-3]
             sonde.update({k: linea[k] for k in riprese})
             print('%d sonde riprese dal sito in linea' % len(riprese))

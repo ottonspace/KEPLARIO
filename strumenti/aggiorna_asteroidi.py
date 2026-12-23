@@ -29,6 +29,9 @@ Esce con 0 se almeno un file è valido, con 1 se non ne risulta nessuno.
 """
 import argparse, datetime, hashlib, json, math, pathlib, re, sys, time, urllib.parse, urllib.request, bisect
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import fonti
+
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 ELENCO = RADICE / 'strumenti' / 'asteroidi.json'
 CARTELLA = RADICE / 'data' / 'asteroidi'
@@ -563,10 +566,8 @@ def scrivi(cartella, doc):
 
 def riprendi(base, cartella, ids):
     """Copia nella cartella i file del sito in linea più recenti di quelli locali (e validi)."""
-    url = base.rstrip('/') + '/data/asteroidi/'
     try:
-        with urllib.request.urlopen(urllib.request.Request(url + 'indice.json', headers={'User-Agent': AGENTE}), timeout=90) as r:
-            ind = json.loads(r.read().decode('utf-8'))
+        ind = json.loads(fonti.in_linea(base, 'data/asteroidi/indice.json', 90))
     except Exception as e:
         print('Sito in linea: indice degli asteroidi non disponibile (%s)' % e)
         return
@@ -576,8 +577,7 @@ def riprendi(base, cartella, ids):
         if not voce or (locale and str(voce.get('generato', '')) <= str(locale.get('generato', ''))):
             continue
         try:
-            with urllib.request.urlopen(urllib.request.Request(url + i + '.json', headers={'User-Agent': AGENTE}), timeout=90) as r:
-                doc = json.loads(r.read().decode('utf-8'))
+            doc = json.loads(fonti.in_linea(base, 'data/asteroidi/%s.json' % i, 90))
             if doc.get('id') != i or controlla_documento(doc):
                 continue
             scrivi(cartella, doc)
