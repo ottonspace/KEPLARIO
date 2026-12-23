@@ -100,6 +100,7 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni, al giro di ogni giorno, finché la missione è in corso; quando cambia solo il sito restano i file già in linea |
 | Orbite degli anni passati: un'ottantina di satelliti (ISS, Mir, Hubble, Tiangong, geostazionari storici) | `data/storici/<NORAD>.json`, `data/storici/indice.json` | JPL Horizons, che le ricava dai TLE pubblicati allora | `strumenti/aggiorna_storici.py`, ogni settimana si aggiungono gli ultimi giorni |
 | Orbite degli anni passati: sonde attorno a Luna, Mercurio, Venere e Marte | `data/storici/sonde.json` | JPL Horizons | `strumenti/aggiorna_orbiter.py`, ogni settimana si aggiungono gli ultimi giorni |
+| Spinta vera dei motori elettrici (Dawn, Deep Space 1, Hayabusa 2, BepiColombo, Psyche), giorno per giorno | `data/spinta.json` | posizioni e velocità di JPL Horizons, meno la gravità | `strumenti/aggiorna_spinta.py`, una missione in corso si rifà ogni 14 giorni |
 | Attività solare dal 1° ottobre 1957 al 1999 | `data/meteo_passato.json` | CelesTrak («Space Weather Data») | fisso (`strumenti/aggiorna_meteo_spaziale.py --passato`) |
 | Campo magnetico terrestre dal 1900 | `data/igrf.json` | IGRF-14 | fisso (`strumenti/genera_igrf.py`), fino alla prossima edizione |
 | Orientamento della Terra (UT1 − UTC, polo) | `data/eop.json` | IERS: serie C04 (Osservatorio di Parigi) e Bollettino A (USNO) | `strumenti/aggiorna_eop.py`, ogni giorno |
@@ -136,6 +137,7 @@ python3 strumenti/aggiorna_traiettorie.py --forza --cache tmp/horizons  # tutte,
 python3 strumenti/prove/prova_traiettorie.py   # prova senza rete
 python3 strumenti/aggiorna_storici.py --solo 25544,16609   # orbite passate di un satellite (servono numpy, sgp4 e pyerfa); --prova controlla senza rete
 python3 strumenti/aggiorna_orbiter.py --solo MRO           # orbite passate di una sonda (serve numpy); --prova controlla senza rete
+python3 strumenti/aggiorna_spinta.py --solo PSYCHE         # spinta misurata di una sonda con motori elettrici (serve numpy); --prova controlla senza rete
 python3 strumenti/aggiorna_eop.py              # UT1 − UTC e polo dall'IERS; con --prova controlla il file senza rete
 python3 strumenti/aggiorna_asteroidi.py --solo 143506 --forza   # un asteroide, rifatto da capo
 python3 strumenti/aggiorna_asteroidi.py --prova  # prova senza rete: adattamento e controllo dei file in data/asteroidi/
@@ -369,6 +371,7 @@ python3 strumenti/prove/prova_laboratorio.py . /tmp/schermate # ogni scheda del 
 python3 strumenti/prove/prova_stasera.py . /tmp/schermate   # passaggi visibili contro un calcolo indipendente, mappa del cielo, telefono (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_lagrange.py . /tmp/schermate   # tre corpi: punti, orbite halo, sonde vere e traiettorie contro un calcolo indipendente (servono Playwright e numpy)
 python3 strumenti/prove/prova_volo.py . /tmp/schermate       # avvicinamento alla Stazione e rientro contro un calcolo indipendente e contro i voli veri (servono Playwright e numpy)
+python3 strumenti/prove/prova_spinta.py . /tmp/schermate     # spirale con il motore elettrico e spinta vera delle sonde contro un calcolo indipendente e contro i percorsi di JPL (serve Playwright)
 python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
 ```
@@ -414,7 +417,7 @@ una per materia, che partono dai numeri che hai oppure da un satellite reale del
 | pagina | materia |
 |---|---|
 | `laboratorio.html` | Che cosa vuoi calcolare? (tutti gli strumenti per nome, anche quelli del Cielo, con la ricerca in italiano e in inglese) |
-| `orbite.html` | Orbite e manovre (forma dell'orbita e traccia a terra con J2, traccia che si ripete; Hohmann, bi-ellittica, cambio di piano, fasatura, fuga; impulso in un punto, orbite che si incrociano, linea degli apsidi comune, cambio di piano combinato; Lambert, tra due orbite, tra pianeti con partenza e arrivo; sorvolo di un pianeta; missione con più sorvoli; tempo e riferimenti) |
+| `orbite.html` | Orbite e manovre (forma dell'orbita e traccia a terra con J2, traccia che si ripete; Hohmann, bi-ellittica, cambio di piano, fasatura, fuga; impulso in un punto, orbite che si incrociano, linea degli apsidi comune, cambio di piano combinato; spirale con un motore elettrico, quanto hanno spinto le sonde vere; Lambert, tra due orbite, tra pianeti con partenza e arrivo; sorvolo di un pianeta; missione con più sorvoli; tempo e riferimenti) |
 | `assetto.html` | Assetto e controllo (rotazione libera con gli ellissoidi della polodia, stabilità a gradiente di gravità e di rotazione, coppie di disturbo, determinazione dell'assetto (TRIAD, q-method, QUEST, SVD, prova statistica), dimensionamento di ruote, magnetotorquer e propulsori, configurazioni di ruote e CMG (inviluppo del momento, pseudo-inversa, guasti, superfici singolari), propulsori on/off (trigger di Schmitt, PWPF, ciclo limite), controllo in anello chiuso (B-dot, manovra, puntamento con PD, poli o LQR, scarico delle ruote, analisi statistica), despin con yo-yo, smorzamento della nutazione, quaternioni, 12 sequenze di Eulero, Gibbs e Rodrigues modificati) |
 | `propulsione.html` | Propulsione e lanciatori (equazione del razzo, stadi, ugello) |
 | `strutture.html` | Strutture e materiali (carichi del lancio, frequenze proprie, instabilità, materiali) |

@@ -93,6 +93,21 @@ jobs:
             /tmp/venv/bin/python -u strumenti/aggiorna_orbiter.py --minuti 6 --in-linea "$SITO" || echo "::warning::Orbite storiche delle sonde non aggiornate, restano quelle di prima"
           fi
 
+      # Quanto hanno spinto i motori a ioni di Dawn, Psyche, BepiColombo, Hayabusa 2 e Deep Space 1 (data/spinta.json, laboratorio, Orbite e manovre): le
+      # missioni in corso si rifanno ogni due settimane, le altre sono già finite. A ogni push si riprende solo il file già in linea.
+      - name: Aggiorna la spinta delle sonde elettriche (JPL Horizons)
+        timeout-minutes: 8
+        continue-on-error: true
+        env:
+          SITO: ${{ steps.pagine.outputs.base_url }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 -u strumenti/aggiorna_spinta.py --solo-ripresa --in-linea "$SITO" || echo "::warning::Spinta delle sonde non ripresa, resta quella del repository"
+          else
+            [ -x /tmp/venv/bin/python ] || { python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --quiet numpy; }
+            /tmp/venv/bin/python -u strumenti/aggiorna_spinta.py --minuti 4 --in-linea "$SITO" || echo "::warning::Spinta delle sonde non aggiornata, resta quella di prima"
+          fi
+
       - name: Aggiorna l'attività solare e geomagnetica (F10.7 e Ap da CelesTrak, per l'atmosfera NRLMSISE-00)
         run: python3 strumenti/aggiorna_meteo_spaziale.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Indici di attività solare non aggiornati, restano quelli di prima"
 

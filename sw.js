@@ -35,8 +35,8 @@ const FISSI = [
 ];
 const VARIABILI = ['data/meta.json', 'data/active.txt', 'data/missioni.json', 'data/probes.json', 'data/lanci.json', 'data/meteo_spaziale.json',
   'data/sonde_storie.json', 'data/gcat.json', 'data/spenti.json', 'data/luminosi.json', 'data/eop.json', 'data/traiettorie/indice.json', 'data/storici/indice.json', 'modelli/indice.json', 'data/asteroidi/indice.json'];
-// Le traiettorie reali delle sonde (data/traiettorie/<ID>.json) e le orbite passate (data/storici/) si rigenerano ogni tanto: anche loro prima la rete.
-const eVariabile = rel => VARIABILI.includes(rel) || /^data\/(traiettorie|storici|asteroidi)\/[A-Za-z0-9_-]+\.json$/.test(rel);
+// Le traiettorie reali delle sonde (data/traiettorie/<ID>.json), le orbite passate (data/storici/) e la spinta delle sonde (data/spinta.json) si rigenerano ogni tanto: anche loro prima la rete.
+const eVariabile = rel => VARIABILI.includes(rel) || rel === 'data/spinta.json' || /^data\/(traiettorie|storici|asteroidi)\/[A-Za-z0-9_-]+\.json$/.test(rel);
 
 const chiave = url => { const u = new URL(url); return u.origin + u.pathname; };   // senza ?query e #frammento
 

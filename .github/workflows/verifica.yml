@@ -51,10 +51,11 @@ jobs:
           python3 -m venv /tmp/venv
           /tmp/venv/bin/pip install --quiet numpy scipy pyshtools pyerfa jplephem pymsis sgp4
 
-      - name: Prove delle orbite degli anni passati (elementi SGP4 dei satelliti, elementi medi delle sonde; senza rete)
+      - name: Prove delle orbite degli anni passati e della spinta delle sonde (elementi SGP4 dei satelliti, elementi medi, motori a ioni; senza rete)
         run: |
           /tmp/venv/bin/python strumenti/aggiorna_storici.py --prova
           /tmp/venv/bin/python strumenti/aggiorna_orbiter.py --prova
+          /tmp/venv/bin/python strumenti/aggiorna_spinta.py --prova
 
       - name: Scarica le effemeridi JPL DE421
         run: curl -sSfL -o /tmp/de421.bsp https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/a_old_versions/de421.bsp
@@ -123,6 +124,9 @@ jobs:
             argomenti: . /tmp/schermate
           - nome: Avvicinamento e rientro (attracco, voli veri)
             prova: prova_volo
+            argomenti: . /tmp/schermate
+          - nome: Spinta elettrica (spirale di Edelbaum, motori a ioni veri)
+            prova: prova_spinta
             argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
