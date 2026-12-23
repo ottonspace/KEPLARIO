@@ -1,7 +1,7 @@
 # Independent check of the limb search: brute-force ray casting on the WGS84 ellipsoid (+h) on a fine grid of directions near the limb,
 # minimum angle between a boresight and the directions that hit; compared with the page's limbOf (180 azimuths, bisection).
 import sys, json, math, numpy as np; sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parent))
-from shot import serve
+from shot import serve, BASE
 from playwright.sync_api import sync_playwright
 RE=6378.137; F=1/298.257223563; RP=RE*(1-F)
 cases=[([7000,0,0],[0,0,1],100),([0,-4000,5800],[0.3,0.8,0.52],100),([3000,3000,6000],[-0.2,0.9,0.1],40),([42164,0,0],[-0.98,0.17,0.05],0),([5000,-5000,1000],[0,0,-1],100)]
@@ -16,7 +16,7 @@ def brute(r,b,h):
     return float(ang[hit].min()) if not bh else -1
 serve()
 with sync_playwright() as pw:
-    br=pw.chromium.launch(args=['--use-gl=swiftshader']); pg=br.new_page(); pg.goto('http://127.0.0.1:8765/index.html#it'); pg.wait_for_function('window.atlante && !!atlante.limbOf && atlante.sats.length>1000',timeout=90000)
+    br=pw.chromium.launch(args=['--use-gl=swiftshader']); pg=br.new_page(); pg.goto(BASE+'index.html#it'); pg.wait_for_function('window.atlante && !!atlante.limbOf && atlante.sats.length>1000',timeout=90000)
     for r,b,h in cases:
         js=pg.evaluate("([r,b,h])=>{ const L=atlante.limbOf('earth',r,h,[1,0,0]); const l=Math.hypot(...b), u=b.map(x=>x/l); let m=1e9; for(const q of L.limb){ const c=q.d[0]*u[0]+q.d[1]*u[1]+q.d[2]*u[2]; m=Math.min(m,Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI); } return L.hit(u)?-1:m; }",[r,b,h])
         ref=brute(r,b,h); print(r,b,h,'pagina %.4f°  forza bruta %.4f°  scarto %.4f°'%(js,ref,js-ref))

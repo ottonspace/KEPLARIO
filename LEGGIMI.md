@@ -378,7 +378,10 @@ node strumenti/prove/prova_motore.js                        # motore di calcolo:
 
 Il flusso **Verifica dei modelli** (`.github/workflows/verifica.yml`) esegue `prova_motore.js` a ogni modifica e ogni lunedì,
 e in più ricalcola il riferimento indipendente in Python (SHTOOLS, ERFA, effemeridi JPL DE421, SciPy) per confrontarlo con
-il motore della pagina. Nello stesso flusso, in parallelo, le prove nel browser qui sopra aprono il sito in Chromium:
+il motore della pagina. Il motore si confronta anche con **Orekit** e con **GMAT** della NASA, sugli stessi cinque casi: i loro risultati sono già in
+`strumenti/validazione/propagatore/` (`orekit.json`, `gmat.json`) e la prova li legge, quindi non serve installarli. Per rifarli, solo quando cambiano i casi o le
+forze: `strumenti/validazione/orekit/Confronto.java` (Java 21) e `strumenti/validazione/gmat/rif_gmat.py`, con le istruzioni in cima a ciascun file.
+Nello stesso flusso, in parallelo, le prove nel browser qui sopra aprono il sito in Chromium:
 falliscono anche quando la pagina ha un errore JavaScript, quando un file del sito manca o quando senza rete manca qualcosa
 (`osserva` e `fine` in `strumenti/prove/comune.py`); se qualcosa non va, il flusso conserva le schermate per 14 giorni.
 Il flusso **Prova su iPhone** (`.github/workflows/iphone.yml`, da avviare a mano nella scheda Actions, circa venti minuti; parte da solo

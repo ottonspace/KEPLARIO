@@ -119,17 +119,23 @@ Il propagatore della scheda Ingegneria integra le equazioni del moto di Cowell i
 
 **Gravità.** Coefficienti completamente normalizzati: EGM2008 (NGA) fino a 120, GRGM900C (GRAIL) fino a 100, GMM-2B (Marte) fino a 80, MGNP180U (Venere) fino a 70, nei file `data/gravita_*.json` (`strumenti/gravita/converti_campi.py`). Ricorrenza di Legendre per colonne su P̄/cos φ, senza singolarità ai poli. Confronto con `MakeGravGridPoint` di SHTOOLS su 40 punti a caso dei quattro corpi e gradi fra 8 e 120: scarto massimo 7·10⁻¹⁵ relativo. Vicino ai poli (oltre 89,99°) è SHTOOLS a perdere cifre (divisione per sin θ); la pagina resta continua fino al polo.
 
-**Orbite.** Il riferimento è scritto da capo con librerie diverse (`rif_propagatore.py`): gravità con SHTOOLS, rotazione terrestre IAU 2006/2000A con ERFA (`c2t06a`) e UT1 − UTC e polo di `data/eop.json` (dall'11 dicembre 2026, vedi la sezione 27), effemeridi JPL DE421 con `jplephem`, densità con `pymsis`, integratore DOP853 di SciPy con tolleranza 10⁻¹³; relatività, maree solide (IERS 2010, eq. 6.6) e ombra conica riscritte dalle formule pubblicate. Casi in `strumenti/validazione/propagatore/casi.json`, partenza 14 novembre 2026:
+**Orbite.** Gli stessi cinque casi (`strumenti/validazione/propagatore/casi.json`, partenza 14 novembre 2026) sono calcolati anche da tre programmi che non hanno niente in comune con la pagina, se non i coefficienti di EGM2008 e i parametri IERS di `data/eop.json`:
 
-| Caso | Durata | Stessi dati d'ingresso | Effemeridi e rotazione della pagina |
-|---|---|---|---|
-| Orbita bassa 400 km, 51,6°, EGM2008 70×70, Sole, Luna, relatività, maree | 1 giorno | 0,09 m | 0,16 m |
-| Orbita bassa 400 km, EGM2008 120×120, Sole, Luna, Venere, Marte, Giove, Saturno | 1 giorno | 0,09 m | 0,85 m |
-| Orbita bassa 300 km eliosincrona, 20×20, resistenza NRLMSISE-00 e radiazione con ombra | 1 giorno | 0,90 m | 0,28 m |
-| GPS, 26 560 km, 12×12, Sole, Luna, Giove, radiazione | 2 giorni | 0,43 m | 0,40 m |
-| Geostazionaria, 8×8, Sole, Luna, radiazione | 3 giorni | 0,7 mm | 1,06 m |
+- **Orekit 14.0**, la libreria di CS GROUP (`orekit/Confronto.java`): tutti i modelli sono i suoi, compresi rotazione IERS 2010, effemeridi JPL DE440 e maree;
+- **GMAT R2026a**, il programma della NASA (`gmat/rif_gmat.py`): senza maree, che tratta con un altro modello, e con gli assi terrestri del 1980 (sezione 37);
+- un riferimento scritto da capo in Python (`rif_propagatore.py`): gravità con SHTOOLS, rotazione IAU 2006/2000A con ERFA (`c2t06a`), effemeridi JPL DE421 con `jplephem`, densità con `pymsis`, integratore DOP853 di SciPy con tolleranza 10⁻¹³; relatività, maree e ombra conica riscritte dalle formule pubblicate.
 
-«Stessi dati d'ingresso»: il motore della pagina riceve le effemeridi DE421 e la rotazione ERFA campionate dal riferimento, così resta solo la differenza di implementazione. Nel caso con resistenza il metro di scarto viene dalla differenza fra la traduzione in JavaScript di NRLMSISE-00 e pymsis (5·10⁻⁵ sulla densità, su un decadimento di circa 150 km lungo la traccia in un giorno). Con le effemeridi e la rotazione della pagina (Astronomy Engine) lo scarto resta attorno al metro dopo uno–tre giorni: il Sole e la Luna di Astronomy Engine distano da DE421 circa 600 km e 12 km. Il caso GPS attraversa l'ombra della Terra (5 istanti d'uscita su 97 in ombra o penombra): l'integratore passa sul bordo della penombra senza fermarsi lì, e il risultato cambia di qualche decimetro (fino a 1,4 m con tolleranza 10⁻¹²) secondo la tolleranza; senza radiazione lo stesso caso non cambia al millimetro.
+| Caso | Durata | Orekit | GMAT | Python | Con Sole e Luna della pagina |
+|---|---|---|---|---|---|
+| Orbita bassa 400 km, 51,6°, EGM2008 70×70, Sole, Luna, relatività, maree | 1 giorno | 0,1 mm | 2,7 mm | 0,2 mm | 7,6 mm |
+| Orbita bassa 400 km, EGM2008 120×120, Sole, Luna, Venere, Marte, Giove, Saturno, relatività, maree | 1 giorno | 0,05 mm | 2,6 mm | 0,04 mm | 4,8 mm |
+| Orbita bassa 300 km eliosincrona, 20×20, resistenza NRLMSISE-00 e radiazione con ombra | 1 giorno | 3,4 cm | 1,4 mm | 0,49 m | 0,49 m |
+| GPS, 26 560 km, 12×12, Sole, Luna, Giove, relatività, maree, radiazione con ombra | 2 giorni | 0,4 mm | 0,5 mm | 3,1 mm | 0,20 m |
+| Geostazionaria, 8×8, Sole, Luna, relatività, radiazione | 3 giorni | 0,7 mm | 1,0 mm | 0,7 mm | 1,05 m |
+
+Sono gli scarti massimi di posizione. Nelle prime tre colonne il motore della pagina riceve le effemeridi JPL e la rotazione ERFA campionate dal riferimento, così resta solo la differenza fra i programmi. Per GMAT conta lo scarto di traverso: lungo la traccia ci sono fino a 5 µs di ritardo (3,7 cm in orbita bassa), perché GMAT conta il tempo a passi di qualche microsecondo, come avverte il suo manuale. Nel caso con resistenza il mezzo metro del Python è tutto di `pymsis`, che lavora in precisione semplice (5·10⁻⁵ sulla densità, su un decadimento di circa 150 km lungo la traccia in un giorno). L'ultima colonna è la pagina com'è, contro il riferimento in Python: il Sole e la Luna di Astronomy Engine distano da DE421 circa 600 km e 12 km, e in orbita alta questo pesa più di tutto il resto.
+
+`prova_motore.js` ripete i confronti a ogni modifica con i risultati salvati nel repository, quindi senza Java, GMAT o Python.
 
 **Stato iniziale dei satelliti.** SGP4 dà la posizione in TEME; la pagina la porta al vero equatore della data con l'equazione degli equinozi (tempo siderale apparente meno quello medio) e poi a J2000 con precessione e nutazione. L'incertezza del TLE (da centinaia di metri a qualche chilometro) resta: per la ISS il propagatore numerico e SGP4 si allontanano di circa 5 km in 6 ore, che è la differenza fra i due modelli, non un errore del calcolo.
 
@@ -423,7 +429,7 @@ anni '60); prima del 1960 resta la formula.
 | TT − UTC il 1° gennaio 2026 e il 27 agosto 1962 | 69,184 s e 32,184 + 2,1131796 s (eraDat) | 6·10⁻⁸ s |
 | UT1 − UTC e polo interpolati, 9 istanti dal 1962 al 2023 (anche attorno ai secondi intercalari del 1972 e del 2016) | calcolo a parte in Python | 7·10⁻⁹ µs, 9·10⁻⁹ µas |
 | Rotazione dovuta ai soli parametri (fino a 9,6″) | ERFA `c2t06a` con e senza parametri | 0,013 mas |
-| Matrice intera dal riferimento inerziale all'ITRS | ERFA `c2t06a` (IAU 2006/2000A) | 82 mas |
+| Matrice intera dagli assi J2000 all'ITRS | ERFA `c2t06a` (IAU 2006/2000A) | 0,13 mas (82 mas fino al 22 dicembre 2026, vedi la sezione 37) |
 | Tempo siderale e posizione ITRS nella pagina, 8 istanti dal 1961 a oltre la fine del file | GMST 1982 e polo calcolati da capo | 2,3·10⁻⁶″, 0,08 mm |
 | Latitudine, longitudine e quota della pagina Stato (ISS, GOES 16, POLAR) | python-sgp4 + rotazione qui sopra + WGS 84 | entro l'ultima cifra mostrata |
 
@@ -431,8 +437,7 @@ L'effetto dei parametri su un punto a 6 800 km dal centro va da 22 a 293 m negli
 giorno sposta la posizione da 2,3 a 3,1 m (GPS in due giorni 0,2 m, geostazionaria in tre 5 mm). Il riferimento del propagatore ora usa gli stessi dati, così i
 confronti della sezione 6 restano alla pari: con i parametri nel riferimento e non nel motore, lo scarto saliva fino a 2,8 m.
 
-Limite rimasto: Astronomy Engine usa solo i 5 termini più grandi della nutazione IAU 2000B, che si scostano dalla serie intera fino a
-0,08″, cioè circa 2,5 m sulla superficie. È la parte più grande degli 82 mas della matrice intera.
+Il limite rimasto, i soli 5 termini di nutazione di Astronomy Engine (fino a 0,08″, circa 2,5 m sulla superficie), è tolto dal 23 dicembre 2026: sezione 37.
 
 ## 28. Asteroidi nella missione con più sorvoli (19 dic 2026)
 
@@ -864,3 +869,53 @@ giorno prende il valore dei vicini oppure resta spento. Vicino a un pianeta la s
 **Prove.** `prova_spinta.py` integra la spirale in assi fermi con un'altra formula per l'angolo della spinta (semiasse entro 50 m, giri entro lo 0,3 %, propellente entro 60 g), controlla che
 il Δv stia fra Hohmann e la spirale ad angolo fisso, i dati del motore ricavati l'uno dall'altro, gli avvisi, 120 combinazioni a caso e la tabella qui sopra. `aggiorna_spinta.py --prova`
 ritrova senza rete una spinta nota messa su una sonda finta (entro 0,02 µm/s² su 60) e toglie salti e giorni impossibili. Con `?test` la pagina controlla i numeri pubblicati.
+
+## 37. Nutazione intera, bordi dell'ombra, maree e relatività complete, confronti con Orekit e GMAT (23 dic 2026)
+
+**Nutazione.** Astronomy Engine usa i 5 termini più grandi della nutazione. Il motore ora ne ha 206, tutti quelli della serie IAU 2000A sopra 0,01 mas
+(165 lunisolari e 41 planetari, coefficienti da ERFA), con le correzioni dell'IAU 2006, e i termini complementari dell'equazione degli equinozi.
+La funzione `Motore.nutation(A)` li mette al posto dei valori di Astronomy Engine, così li usa tutto il sito: posizioni a terra, passaggi, mappa, propagatore, stelle.
+
+| Cosa | Riferimento | Prima | Adesso |
+|---|---|---|---|
+| Nutazione, 60 istanti dal 1957 al 2060 | ERFA `nut00a` | 95 mas | 0,14 mas |
+| Termini complementari | ERFA `eect00` | assenti (fino a 2,6 mas) | 0,003 mas |
+| Matrice da J2000 all'ITRS | ERFA `c2t06a` | 82 mas (2,5 m al suolo) | 0,13 mas (4 mm) |
+
+Restano fuori gli scarti osservati del polo celeste, circa 0,3 mas (1 cm).
+
+**ICRF e J2000.** Gli assi della pagina attorno alla Terra sono l'equatore e l'equinozio medi del 2000 (EME2000), che dall'ICRF distano 23 mas: 4,7 m a 42 000 km. Prima i file CCSDS
+in ICRF o GCRF erano letti come J2000; ora passano per la matrice dell'IAU 2006 (uguale a `bp06` di ERFA entro 6·10⁻¹⁵). I file esportati attorno agli altri corpi dichiarano ICRF,
+la terna in cui l'IAU dà i loro poli. `importazione_ccsds.py`: la stessa effemeride scritta in EME2000, GCRF, TEME e ITRF torna in tutti e quattro i casi entro 0,3–0,5 m, il limite dell'interpolazione
+sulla velocità di SGP4.
+
+**Bordi dell'ombra.** La radiazione solare si spegne in una decina di secondi (orbita bassa) o un paio di minuti (GPS), e la forza ha uno spigolo all'ingresso e all'uscita della penombra e dell'ombra.
+Un integratore di ordine 8 che ci passa sopra perde precisione, e quanto ne perde dipende da dove cadono i suoi passi. Ora il motore cerca l'istante di ogni bordo sull'uscita densa,
+rifà il passo fino a lì e riparte. Lo stesso per l'inizio e la fine delle accensioni e per i cambi di attività solare ogni 6 ore. Quanto cambia il risultato fra la tolleranza indicata e 10⁻¹³:
+
+| Caso | Tolleranza | Prima | Adesso |
+|---|---|---|---|
+| GPS, 2 giorni | 10⁻¹¹ | 1,21 m | 1,3 cm |
+| GPS, 2 giorni | 10⁻⁹ | 24 m | 0,43 m |
+| Orbita bassa con resistenza e radiazione, 1 giorno | 10⁻¹¹ | 0,33 m | 1,9 cm |
+
+**Passo con i campi di grado alto.** A 400 km i termini di grado 70–120 si ripetono ogni minuto, e la stima dell'errore di un passo lungo non li vede. Con tolleranza 10⁻¹¹ un giorno a 70×70 finiva a 2,9 m
+dal risultato giusto, a 120×120 a 7 m; con 10⁻⁹ a 810 m e 331 m. Ora il passo non supera sette decimi della lunghezza d'onda del grado più alto che a quella quota conta ancora: gli stessi casi stanno sotto il millimetro
+con 10⁻¹¹, in circa il doppio del tempo (0,7 s per un giorno a 70×70 con Node).
+
+**Maree.** Prima c'era solo la risposta di grado 2 alla Luna e al Sole. Ora il motore segue tutto il capitolo 6.2 delle convenzioni IERS 2010: gradi 2 e 3 e il grado 4 che ne nasce (tabella 6.3), i 71 termini che correggono
+la risposta secondo la frequenza (tabelle 6.5a, b, c) e la marea polare solida attorno al polo secolare. In un giorno a 400 km correzioni in frequenza e marea polare spostano la posizione di 0,7 e 1,4 m nei due casi della sezione 6, su un GPS in due giorni di 6 cm (tutte le maree insieme: 6 m, 33 m e 0,65 m).
+I coefficienti istantanei tornano con quelli di Orekit entro 5·10⁻¹⁴, quando i più grandi valgono 5·10⁻⁹. Le maree degli oceani, circa un decimo di quelle solide, restano fuori.
+
+**Relatività.** Al termine di Schwarzschild si aggiungono attorno alla Terra il trascinamento dovuto alla sua rotazione (Lense-Thirring, 9,8·10⁸ m²/s) e quello geodetico del moto attorno al Sole (de Sitter): 2 cm al giorno a 400 km,
+4 cm in due giorni su un GPS, 12 cm in tre giorni in orbita geostazionaria.
+
+**Orekit e GMAT.** I risultati sono nella sezione 6. Dove i programmi seguono convenzioni diverse, `prova_motore.js` porta la pagina sulla loro prima di confrontare:
+
+- GMAT orienta la Terra con la teoria del 1976/1980 e non usa le correzioni dψ, dε del suo file: i suoi assi terrestri sono inclinati di 34 mas rispetto all'IAU 2006/2000A. Rifatti con ERFA tornano con quelli che GMAT stampa entro 0,001 mas.
+  Con gli assi della pagina invece dei suoi, lo scarto in orbita bassa sale a 10–13 cm in un giorno: è l'errore di GMAT su questa parte, non del sito;
+- il termine di de Sitter si confronta con GMAT e non con Orekit: `DeSitterRelativity` della versione 14.0 prende la velocità della Terra negli assi dell'equatore solare e la moltiplica per quella del satellite in EME2000
+  (1,7 cm in tre giorni in orbita geostazionaria);
+- la marea polare di Orekit è attorno al polo medio delle convenzioni del 2010, quella della pagina attorno al polo secolare adottato dall'IERS nel 2018 (0,3 m in un giorno a 400 km).
+
+Per rifare i confronti: `orekit/Confronto.java` (Java 21, le istruzioni sono in cima al file, 15 secondi), `gmat/rif_gmat.py` (6 secondi), `rif_propagatore.py` (due minuti).

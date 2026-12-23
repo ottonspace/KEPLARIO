@@ -90,6 +90,15 @@ def terra(pg):
         if not dr<=1.0: problemi.append('%s: posizione ITRS della pagina diversa di %.3g mm'%(nome,dr))
     out['massimi']={'GMST (″)':float('%.2g'%gmax),'ITRS (mm)':float('%.2g'%rmax)}
     print('terra: massimi GMST %.2g″, ITRS %.2g mm'%(gmax,rmax),file=sys.stderr)
+STORICI=json.loads((pathlib.Path(__file__).resolve().parents[2]/'data'/'storici'/'indice.json').read_text(encoding='utf-8'))['sat']
+def scegli(pg,nid):
+    """Sceglie il satellite e, se a T0 vale l'orbita di allora (data/storici/, oltre 3 giorni dall'epoca del catalogo), aspetta che sia arrivata:
+    altrimenti si leggerebbero le due righe di oggi e poi gli elementi di allora. Falso se il satellite non è nel catalogo."""
+    if not pg.evaluate('n=>{atlante.select(n); return atlante.state().sel===n}',nid): return False
+    v=STORICI.get(str(nid)); jd=T0/864e5+2440587.5
+    if v and v[1]<=jd<=v[2]:
+        pg.wait_for_function('([n,jd])=>{const s=atlante.sats.find(s=>s.norad===n), r=(s.sto0||s).rec; return Math.abs(jd-r.jdsatepoch)<=3||s.stoK>=0}',arg=[nid,jd],timeout=60000)
+    return True
 def stato(pg,nid,tle):
     """Latitudine, longitudine e quota della pagina Stato contro python-sgp4 + rotazione qui sopra + WGS 84."""
     pg.evaluate("atlante.setTab('stato')"); pg.wait_for_timeout(250)
@@ -118,8 +127,7 @@ def main():
     for mode in MODI:
       R[mode]={}
       for nid in IDS:
-        ok=pg.evaluate('n=>{atlante.select(n); return atlante.state().sel===n}',nid)
-        if not ok: print(nid,'not in catalog'); R[mode][nid]='non nel catalogo'; continue
+        if not scegli(pg,nid): print(nid,'not in catalog'); R[mode][nid]='non nel catalogo'; continue
         pg.evaluate("atlante.setTab('dati')"); pg.wait_for_timeout(250); tle=pg.inner_text('#tleTxt').split('\n')
         pg.evaluate("atlante.setTab('orbita')"); pg.wait_for_timeout(250)
         if mode=='mean': pg.click('#segMean'); pg.wait_for_timeout(300)
@@ -149,7 +157,7 @@ def main():
         print(mode,nid,tle[0].strip(),'|',d['eAnomL'],'\n   ',' '.join(out),file=sys.stderr)
     if not any(isinstance(x,dict) for m in R.values() for x in m.values()): problemi.append('nessun satellite trovato nel catalogo')
     for nid in IDS:
-      if pg.evaluate('n=>{atlante.select(n); return atlante.state().sel===n}',nid):
+      if scegli(pg,nid):
         pg.evaluate("atlante.setTab('dati')"); pg.wait_for_timeout(250); stato(pg,nid,pg.inner_text('#tleTxt').split('\n'))
     terra(pg)
     b.close()
