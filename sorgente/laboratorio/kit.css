@@ -17,7 +17,7 @@
   --num:"B612","DejaVu Sans",Verdana,sans-serif;  /* numeri: B612 ha cifre di larghezza uguale e una virgola stretta (in B612 Mono la virgola sembra uno spazio) */
   --r:0;color-scheme:dark}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:57px}   /* la barra ferma in alto (45 px) non copre il riquadro a cui si salta */
 html,body{margin:0;background:var(--bk)}
 body{color:var(--tx);font:15px/1.5 var(--ui);min-height:100vh}
 a{color:var(--cy)}
@@ -209,6 +209,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
    kit.js (liveView) marca la vista della scheda aperta (.kb-live), i comandi del tempo che la seguono (.kb-tm) e i contenitori da togliere di mezzo (.kb-ct) */
 .kb-dock{display:none}
 @media (max-width:900px){
+  html{scroll-padding-top:12px}
   .kb{position:static}
   .lab{display:flex;flex-direction:column;align-items:stretch;gap:0}
   .lab > :first-child{margin-bottom:22px}

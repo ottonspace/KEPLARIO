@@ -121,8 +121,10 @@ def visibili(sat, m, lu, a, b):
                     x0 = xm
             return x1
         v0, v1 = soglia(t[i - 1], t[i]), soglia(t[j], t[j - 1])
-        q = stato(sat, m, lu, np.arange(v0, v1, 2.0) if v1 - v0 > 2 else [v0])
-        out.append((v0, v1, float(np.nanmin(q[5])), float(np.nanmax(q[0]))))
+        q = stato(sat, m, lu, np.append(np.arange(v0, v1, 2.0), v1))
+        tm = v0 + 2.0 * int(np.nanargmin(q[5]))                  # attorno al momento più luminoso, dieci istanti al secondo
+        lampo = stato(sat, m, lu, np.clip(np.arange(tm - 3, tm + 3, 0.1), v0, v1))[5]
+        out.append((v0, v1, float(min(np.nanmin(q[5]), np.nanmin(lampo))), float(np.nanmax(q[0]))))
     return out
 
 

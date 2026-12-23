@@ -288,7 +288,11 @@ function passaggio(O, t0, t1, limite) {
   if (v1 - v0 < 10000) return null;
   // il punto più alto della parte visibile, al secondo
   let a = Math.max(v0, meglio.th - 6000), b = Math.min(v1, meglio.th + 6000); const alt = x => guarda(O, x, v) ? v.el : -1; while (b - a > 400) { const c = a + (b - a) / 3, d = b - (b - a) / 3; if (alt(c) < alt(d)) a = c; else b = d; }
-  const p = { O, t0, t1, v0, v1, th: (a + b) / 2, mag: meglio.mag, tm: meglio.tm, parte: meglio.da == null ? 'basso' : 'luce', arriva: meglio.fino == null ? 'basso' : 'ombra' };
+  // e il momento in cui brilla di più: all'uscita dall'ombra la luce raddoppia in pochi secondi, i campioni ogni cinque non bastano
+  let c0 = Math.max(v0, meglio.tm - (t1 - t0) / n), c1 = Math.min(v1, meglio.tm + (t1 - t0) / n), tm = meglio.tm, mag = meglio.mag;
+  const brillio = x => { if (!guarda(O, x, v)) return 99; const m = luce(O, x, v).mag; if (m < mag) { mag = m; tm = x; } return m === m ? m : 99; };
+  brillio(c0); brillio(c1); while (c1 - c0 > 300) { const c = c0 + (c1 - c0) / 3, d = c1 - (c1 - c0) / 3; if (brillio(c) > brillio(d)) c0 = c; else c1 = d; }
+  const p = { O, t0, t1, v0, v1, th: (a + b) / 2, mag, tm, parte: meglio.da == null ? 'basso' : 'luce', arriva: meglio.fino == null ? 'basso' : 'ombra' };
   const punto = x => { guarda(O, x, v); return [v.az * R2D, v.el * R2D, v.d]; };
   p.p0 = punto(v0); p.ph = punto(p.th); p.p1 = punto(v1);
   if (p.parte === 'luce') { guarda(O, meglio.da, v); if (luce(O, meglio.da, v).lit > 0.5) p.parte = 'chiaro'; }         // prima il cielo era ancora chiaro

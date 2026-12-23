@@ -25,6 +25,9 @@ Esce con 0 se almeno una sonda è stata aggiornata, con 1 se Horizons non ha dat
 """
 import argparse, bisect, datetime, json, math, pathlib, re, sys, time, urllib.parse, urllib.request
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import fonti
+
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
 AGENTE = 'keplario/1.0 (aggiornamento giornaliero delle sonde)'
@@ -729,9 +732,7 @@ def main():
     locali = {p['id']: p for p in doc.get('probes', []) if isinstance(p, dict) and 'id' in p}
     if arg.in_linea:
         try:
-            rich = urllib.request.Request(arg.in_linea.rstrip('/') + '/data/probes.json', headers={'User-Agent': AGENTE})
-            with urllib.request.urlopen(rich, timeout=60) as r:
-                linea = json.loads(r.read().decode('utf-8'))
+            linea = json.loads(fonti.in_linea(arg.in_linea, 'data/probes.json'))
             # Le sonde storiche non si ricalcolano ogni giorno, cambiano solo con una modifica al repository: valgono sempre quelle del repository, anche se
             # la copia in linea ne ha perse (il 10 dicembre 2026 il sito era rimasto con 40 sonde su 89 e Cassini, Apollo 10 e le altre non si trovavano).
             if isinstance(linea.get('probes'), list) and str(linea.get('generated', '')) > str(doc.get('generated', '')):

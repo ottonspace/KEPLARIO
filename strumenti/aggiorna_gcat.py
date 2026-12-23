@@ -350,7 +350,7 @@ def main():
     prima = leggi(out_path)
     if arg.in_linea:
         try:
-            testo = fonti.scarica(arg.in_linea.rstrip('/') + '/data/gcat.json', 90)
+            testo = fonti.in_linea(arg.in_linea, 'data/gcat.json', 90)
             linea = json.loads(testo)
             if len(linea.get('rows', [])) > 15000 and (linea.get('v', 1), str(linea.get('updated', ''))) > (prima.get('v', 1), str(prima.get('updated', ''))):
                 prima = linea

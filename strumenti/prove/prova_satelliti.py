@@ -62,7 +62,7 @@ CERCA_IT = [('iss', 'ISS (ZARYA)'), ('stazione spaziale', 'ISS (ZARYA)'), ('hubb
             ('1998 067a', 'ISS (ZARYA)'), ('25544', 'ISS (ZARYA)'), ('27386', 'Envisat'), ('fermi', 'FGRST'), ('sputnik', 'Sputnik 1'), ('mir', 'Mir'), ('skylab', 'Skylab'), ('webb', 'James Webb'),
             ('titano', 'Cassini'), ('cerere', 'Dawn'), ('apophis', 'OSIRIS-APEX'), ('bennu', 'OSIRIS-APEX'), ('europa', 'Europa'), ('plutone', 'New Horizons'), ('voyager 2', 'Voyager 2'),
             ('artemis 1', 'Artemis I'), ('goes 16', 'GOES 16'), ('tess', 'TESS')]
-CERCA_EN = [('space station', 'ISS (ZARYA)'), ('moon', 'Moon'), ('ceres', 'Dawn'), ('jupiter', 'Jupiter'), ('ganymede', 'Ganymede'), ('pluto', 'New Horizons')]
+CERCA_EN = [('space station', 'ISS (ZARYA)'), ('moon', 'Moon'), ('vesta', 'Dawn'), ('jupiter', 'Jupiter'), ('ganymede', 'Ganymede'), ('pluto', 'New Horizons')]
 
 
 def primo(page, testo):
@@ -220,6 +220,10 @@ try:
         p2.wait_for_function('atlante.sats.some(s=>s.off)', timeout=TEMPO_MAX_MS)
         sbagliate = [(q, a, t) for q, a in CERCA_EN for t in [primo(p2, q)] if not t.startswith(a)]
         assert not sbagliate, ('search, the first result is another one', sbagliate)
+        # «ceres» è anche il nome di tre satelliti francesi in orbita: vengono prima loro, ma la sonda che ha visitato Cerere resta fra i primi
+        primo(p2, 'ceres')
+        nomi = p2.evaluate("[...document.querySelectorAll('#results .nm')].slice(0,6).map(b=>b.textContent)")
+        assert 'Dawn' in nomi, ('ceres', nomi)
         p2.fill('#q', '')
         p2.evaluate('n=>atlante.select(n)', senza['geo'])
         p2.wait_for_timeout(700)

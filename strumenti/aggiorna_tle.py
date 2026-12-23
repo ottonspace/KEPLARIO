@@ -161,10 +161,10 @@ def leggi_meta(f_meta):
 def riprendi(base, f_tle, f_meta):
     """Se il sito in linea ha un catalogo valido e più recente di quello locale, lo copia nella cartella."""
     try:
-        meta = json.loads(scarica(base.rstrip('/') + '/data/meta.json', 1))
+        meta = json.loads(fonti.in_linea(base, 'data/meta.json'))
         if not str(meta.get('updated', '')) > str(leggi_meta(f_meta).get('updated', '')):
             return
-        testo, n, scartati = controlla(scarica(base.rstrip('/') + '/data/active.txt', 1))
+        testo, n, scartati = controlla(fonti.in_linea(base, 'data/active.txt', 90))
         if n < MINIMO or scartati > 0.02 * n:
             return
         f_tle.write_text(testo, encoding='utf-8')

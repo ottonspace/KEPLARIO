@@ -303,7 +303,12 @@ const K = (() => {
       ids.forEach(id => { const el = $(id); if (!el || !p.has(id)) return; if (el.type === 'checkbox') el.checked = p.get(id) === '1'; else el.value = p.get(id); });
       const v = /^[\w-]+$/.test(p.get('vai') || '') && $(p.get('vai'));   // «vai=id»: la pagina si apre già su quel riquadro (lo usa l'indice degli strumenti)
       if (v) {     // finché la pagina si compone (risultati e grafici arrivano dopo) il riquadro resta in cima; appena tocchi o scorri comandi tu
-        const va = () => v.scrollIntoView({ block: 'start' }), segni = ['wheel', 'touchstart', 'pointerdown', 'keydown']; let ro = null, finito = false;
+        // sul telefono la vista ferma in cima copre solo i riquadri della sua scheda: davanti agli altri lo spazio non serve
+        const fermo = e => !!e && getComputedStyle(e).position === 'sticky', barra = document.querySelector('.kb');
+        const va = () => {
+          const c = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, lab = v.closest('.lab'), viva = lab && lab.querySelector('.kb-live');
+          v.style.scrollMarginTop = (fermo(viva) && !v.contains(viva) ? viva.offsetHeight + 12 : fermo(barra) ? c : 12) - c + 'px'; v.scrollIntoView({ block: 'start' });
+        }, segni = ['wheel', 'touchstart', 'pointerdown', 'keydown']; let ro = null, finito = false;
         const basta = () => { finito = true; if (ro) ro.disconnect(); segni.forEach(k => removeEventListener(k, basta, true)); }; segni.forEach(k => addEventListener(k, basta, true));
         const parti = () => { if (finito) return; va(); if (window.ResizeObserver) { ro = new ResizeObserver(va); ro.observe(document.body); } setTimeout(basta, 6000); };
         if (document.readyState === 'complete') setTimeout(parti, 0); else addEventListener('load', () => setTimeout(parti, 0));

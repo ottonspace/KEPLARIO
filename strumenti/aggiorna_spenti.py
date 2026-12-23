@@ -171,7 +171,7 @@ def main():
         pass
     if arg.in_linea:
         try:
-            testo = fonti.scarica(arg.in_linea.rstrip('/') + '/data/spenti.json', 60)
+            testo = fonti.in_linea(arg.in_linea, 'data/spenti.json')
             linea, el = leggi(testo)
             if linea['updated'] > prima.get('updated', ''):
                 prima, vecchi = linea, el

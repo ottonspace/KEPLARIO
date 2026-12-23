@@ -27,6 +27,9 @@ con un'attesa piena per ognuno, il sito resterebbe da pubblicare per ore.
 """
 import argparse, csv, datetime, gzip, io, json, pathlib, re, sys, time, urllib.error, urllib.request
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import fonti
+
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 AGENTE = 'keplario/1.0 (aggiornamento giornaliero delle categorie di missione)'
 URL_GRUPPO = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=%s&FORMAT=csv'
@@ -166,14 +169,14 @@ class _SenzaReindirizzamenti(urllib.request.HTTPRedirectHandler):
 _APRI_CELESTRAK = urllib.request.build_opener(_SenzaReindirizzamenti)
 
 
-def scarica(url, tentativi=2, rigido=True):
-    """Scarica un testo. rigido=True (CelesTrak): niente reindirizzamenti, un codice diverso da 200 ferma tutto senza riprovare.
+def scarica(url, tentativi=2):
+    """Scarica un testo da CelesTrak: niente reindirizzamenti, un codice diverso da 200 ferma tutto senza riprovare.
     Si riprova solo se la rete stessa non risponde (timeout, DNS)."""
     ultimo = None
     for n in range(tentativi):
         try:
             rich = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': 'text/csv,text/plain,*/*', 'Accept-Encoding': 'gzip'})
-            with (_APRI_CELESTRAK if rigido else urllib.request.build_opener()).open(rich, timeout=ATTESA) as r:
+            with _APRI_CELESTRAK.open(rich, timeout=ATTESA) as r:
                 if r.status != 200:
                     raise ErroreHttp(r.status)
                 dati = r.read()
@@ -330,7 +333,7 @@ def scrivi(f, doc):
 def riprendi(base, f):
     """Se il sito in linea ha un file valido e più recente di quello locale, lo copia nella cartella."""
     try:
-        testo = scarica(base.rstrip('/') + '/data/missioni.json', 1, rigido=False)
+        testo = fonti.in_linea(base, 'data/missioni.json')
         doc = json.loads(testo)
         locale = leggi_file(f)
         if locale and not str(doc.get('aggiornato', '')) > str(locale.get('aggiornato', '')):

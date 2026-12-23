@@ -32,6 +32,7 @@ import argparse, datetime, json, math, pathlib, random, re, sys, time, urllib.re
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import aggiorna_sonde as S
 import aggiorna_traiettorie as T
+import fonti
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 CARTELLA = RADICE / 'data' / 'storici'
@@ -410,9 +411,7 @@ def leggi(norad):
 
 def riprendi(base, log=print):
     """Copia dal sito in linea i file più recenti di quelli della cartella."""
-    def prendi(nome):
-        with urllib.request.urlopen(urllib.request.Request(base.rstrip('/') + '/data/storici/' + nome, headers={'User-Agent': T.AGENTE}), timeout=60) as r:
-            return json.loads(r.read().decode('utf-8'))
+    prendi = lambda nome: json.loads(fonti.in_linea(base, 'data/storici/' + nome))
     try:
         ind = prendi('indice.json')
     except Exception as e:
