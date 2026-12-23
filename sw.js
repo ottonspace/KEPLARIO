@@ -21,7 +21,7 @@ const INDICE = new URL('index.html', BASE).href, INDICE_EN = new URL('en/index.h
 
 const FISSI = [
   'index.html', 'en/index.html', 'stasera.html',
-  'laboratorio.html', 'orbite.html', 'assetto.html', 'propulsione.html', 'strutture.html', 'comunicazioni.html', 'sistemi.html', 'calcolatore.html',
+  'laboratorio.html', 'orbite.html', 'assetto.html', 'propulsione.html', 'strutture.html', 'comunicazioni.html', 'sistemi.html', 'lagrange.html', 'calcolatore.html',
   'manifest.webmanifest', 'LICENZE.txt',
   'vendor/three.min.js', 'vendor/OrbitControls.js', 'vendor/LineSegmentsGeometry.js', 'vendor/LineGeometry.js',
   'vendor/LineMaterial.js', 'vendor/LineSegments2.js', 'vendor/Line2.js', 'vendor/GLTFLoader.js', 'vendor/satellite.min.js', 'vendor/astronomy.browser.min.js',

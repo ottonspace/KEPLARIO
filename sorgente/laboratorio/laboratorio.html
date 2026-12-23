@@ -131,6 +131,17 @@
         <li data-k="consumi watt consumption"><a href="sistemi.html#m=bud"><b data-en="Power by unit">Potenza per apparato</b><span data-en="What is on in sunlight and in eclipse.">Che cosa è acceso alla luce e in eclissi.</span></a></li>
       </ul>
     </section>
+    <section class="mat">
+      <h2><a href="lagrange.html" data-en="Three bodies and Lagrange points">Tre corpi e punti di Lagrange</a></h2>
+      <ul>
+        <li data-k="lagrange l1 l2 l3 l4 l5 librazione jacobi hill curve velocità zero zone vietate energia libration zero-velocity forbidden region energy"><a href="lagrange.html#m=pun"><b data-en="The five Lagrange points">I cinque punti di Lagrange</b><span data-en="Where they are and how much Δv it takes to get there.">Dove sono e quanto Δv serve per arrivarci.</span></a></li>
+        <li data-k="lissajous l1 l2 nrho gateway capstone jwst webb soho ace gaia euclid sole-terra sun-earth"><a href="lagrange.html#m=hal"><b data-en="Halo orbits">Orbite halo</b><span data-en="The computed orbit next to the real path of Webb, SOHO and the others.">L'orbita calcolata accanto al percorso vero di Webb, SOHO e delle altre.</span></a></li>
+        <li data-k="varietà invariante stabile trasferimento manifold transfer stable"><a href="lagrange.html#m=hal&amp;vie=1"><b data-en="Free ways to L1 and L2">Vie d'arrivo gratuite in L1 e L2</b><span data-en="The paths that fall onto the orbit by themselves, without braking.">I percorsi che cadono sull'orbita da soli, senza frenare.</span></a></li>
+        <li data-k="ritorno libero luna apollo 8 13 artemis free return moon"><a href="lagrange.html#m=tra"><b data-en="Around the Moon and back">Attorno alla Luna e ritorno</b><span data-en="The path that brings you home without engines.">Il percorso che riporta a casa senza motori.</span></a></li>
+        <li data-k="dro orbita retrograda lontana orion artemis distant retrograde orbit"><a href="lagrange.html#m=tra&amp;ca=dro"><b data-en="Distant retrograde orbit">Orbita retrograda lontana</b><span data-en="The one Orion used around the Moon.">Quella usata da Orion attorno alla Luna.</span></a></li>
+        <li data-k="asteroidi l4 l5 lucy giove ferro di cavallo coorbitale girino asteroids jupiter horseshoe co-orbital tadpole"><a href="lagrange.html#m=tra&amp;ca=tro"><b data-en="Trojans and horseshoe orbits">Troiani e orbite a ferro di cavallo</b><span data-en="Asteroids that share the orbit of a planet.">Asteroidi che dividono l'orbita con un pianeta.</span></a></li>
+      </ul>
+    </section>
   </div>
   <section class="mat cielo">
     <h2><span data-en="In the Sky, on a real satellite">Nel Cielo, su un satellite vero</span></h2>
@@ -207,7 +218,7 @@ if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
 
 /* prova interna (?test): ogni ricerca deve mettere per primo lo strumento giusto, ogni collegamento deve portare a una scheda che c'è */
 function selfTest() {
-  const casi = [['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'stasera'], ['passaggi', 'passaggi'], ['starlink', 'stasera'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['zzz', null]];
+  const casi = [['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'stasera'], ['lagrange', 'm=pun'], ['webb', 'm=hal'], ['apollo 13', 'lagrange.html#m=tra'], ['troiani', 'ca=tro'], ['passaggi', 'passaggi'], ['starlink', 'stasera'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['zzz', null]];
   const ko = casi.map(([s, u]) => { q.value = s; cerca(); return (u === null ? !primo : primo && primo.li.querySelector('a').href.includes(u)) ? '' : s + ' → ' + (primo && primo.nome); }).filter(Boolean);
   q.value = ''; cerca();
   console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK (' + casi.length + ' ricerche, ' + voci.length + ' strumenti)');

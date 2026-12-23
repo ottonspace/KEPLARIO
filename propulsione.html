@@ -546,6 +546,7 @@ const K = (() => {
     ['strutture', 'Strutture', 'Structures', 'Strutture e materiali', 'Structures and materials'],
     ['comunicazioni', 'Comunicazioni', 'Communications', 'Comunicazioni e navigazione', 'Communications and navigation'],
     ['sistemi', 'Sistemi', 'Systems', 'Sistemi e missione', 'Systems and mission'],
+    ['lagrange', 'Tre corpi', 'Three bodies', 'Tre corpi e punti di Lagrange', 'Three bodies and Lagrange points'],
   ];
   // quello che arriva dal Cielo (satellite, orbita, massa, nome) e la lingua passano da una pagina all'altra
   function passo() {
@@ -973,7 +974,9 @@ const K = (() => {
     scene.add(new THREE.AmbientLight(0x8a8a9a, opt.ambient == null ? 0.9 : opt.ambient));
     const light = new THREE.DirectionalLight(0xfff1e0, 1.5); light.position.set(5, 2.5, 4); scene.add(light);
     let controls = null;
-    if (THREE.OrbitControls && opt.controls !== false) { host.style.touchAction = 'none'; controls = new THREE.OrbitControls(camera, host); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; }
+    if (THREE.OrbitControls && opt.controls !== false) { host.style.touchAction = 'none'; controls = new THREE.OrbitControls(camera, host); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
+      // OrbitControls ferma ogni tocco sulla vista per girare la scena: senza questa riga con il dito i tasti sopra la vista non scattano e la legenda non scorre
+      host.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.tl,.cap,button,a,input,select')) e.stopImmediatePropagation(); }, { capture: true, passive: true }); }
     const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; camera.aspect = w / h; camera.updateProjectionMatrix(); if (GL.owner === host && (GL.w !== w || GL.h !== h)) { renderer.setSize(w, h, false); GL.w = w; GL.h = h; } };
     if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(size)).observe(host); else addEventListener('resize', size);
     size();
