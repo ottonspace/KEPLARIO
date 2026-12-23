@@ -97,6 +97,13 @@ try:
                     errori.append(f'{nome}/{m}: sul telefono la vista non resta in cima, o in fondo manca il risultato: {page.evaluate(FERMA)}'); break
                 esito[f'{nome}/{m}'] = page.evaluate(FERMA)
                 page.screenshot(path=str(OUT / f'telefono-{nome}-{m}.png'))
+                # i tasti sopra le viste rispondono al dito: OrbitControls, che gira la scena, ferma il tocco e il clic può non arrivare
+                page.evaluate("window.__clic||(window.__clic=[],document.addEventListener('click',e=>__clic.push(e.target.closest('button')),true));scrollTo(0,0)")
+                for b in page.query_selector_all('.view .tl button'):
+                    if not b.is_visible() or b.is_disabled(): continue
+                    page.evaluate('__clic.length=0')
+                    b.tap(); page.wait_for_timeout(60)
+                    if not page.evaluate('b=>__clic.includes(b)', b): errori.append(f'{nome}/{m}: il tasto «{b.evaluate("b=>b.id||b.textContent.trim()")}» sopra la vista non risponde al dito')
                 page.evaluate('scrollTo({top:0,behavior:"instant"})')
             page.close()
         # testi tagliati: gli stessi controlli su telefoni sempre più stretti, nelle due lingue; la pagina si apre una volta e si restringe

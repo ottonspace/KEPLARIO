@@ -747,3 +747,30 @@ a 350–400 km di quota lo scarto mediano è di 60 km dopo sette giorni, cioè 8
 settimane. Una manovra fatta nel frattempo può contare di più. Per questo la pagina si ferma a sette notti.
 
 Prove: `prova_stasera.py` nel browser, `prova_luminosi.py` senza rete.
+
+## 34. Tre corpi e punti di Lagrange (23 dic 2026)
+
+`lagrange.html` usa il problema dei tre corpi ristretto circolare: due corpi su cerchi esatti e una sonda senza massa, integrata con Dormand-Prince 5(4) e
+tolleranza 10⁻¹¹. Masse e distanze da JPL. Con il Sole, «Terra» è il baricentro di Terra e Luna; per l'orbita di partenza conta il GM della sola Terra.
+
+| Che cosa | Pagina | Pubblicato |
+| --- | --- | --- |
+| L1, L2, L3 Terra-Luna, distanze dal baricentro | 0,836915, 1,155682, −1,005063 | uguali (Szebehely; Koon e altri) |
+| Costanti della soluzione di Richardson per ISEE-3 (c₂, λ, k, s₁, l₁…) | 4,06107, 2,08645, 3,22927, −0,82466, −15,9656 | uguali alla quinta cifra (Richardson 1980) |
+| Mezzo periodo di tre orbite halo con μ = 0,04 | 1,30018, 1,21125, 0,97864 | entro 3·10⁻⁵ (Howell 1984, tabella I) |
+| Orbita halo quasi rettilinea 9:2 di Gateway: distanza minima dalla Luna con periodo 6,56 giorni | 3 250 km | 3 200–3 400 km (NASA) |
+
+**Contro le sonde vere.** Alla pagina si dà solo l'ampiezza fuori dal piano (per le Lissajous anche quella nel piano). Il resto viene dal calcolo e si confronta con
+il percorso di JPL Horizons, girato in assi che seguono il Sole, o la Luna, vero giorno per giorno.
+
+| Sonda | Periodo vero e calcolato, giorni | Di lato, mila km |
+| --- | --- | --- |
+| SOHO (L1) | 180,3 e 177,9 | 669 e 669 |
+| James Webb (L2) | 181,5 e 180,0 | 806 e 753 |
+| CAPSTONE (Luna) | 6,55 e 6,56 | 18 e 16 |
+| ACE (L1, Lissajous) | 175,8 e 184,2 nel piano e fuori; calcolati 175,1 e 181,3 | si danno |
+
+Lo scarto che resta è quello che al modello manca: l'orbita della Terra non è un cerchio, ci sono la Luna e la pressione della luce, e le sonde si correggono la rotta.
+
+**Prove.** La costante di Jacobi cambia meno di 10⁻¹⁰ lungo il ritorno libero e l'orbita retrograda. Le famiglie di orbite sono chiuse entro 5 km su 670 000. Con
+`?test` la pagina controlla da sola i valori della prima tabella. Un passaggio aperto dice che l'energia basta, non che il percorso esiste in poco tempo: la pagina lo scrive.

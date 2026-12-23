@@ -17,6 +17,7 @@ Keplario ha due posti:
 | `strutture.html` | Strutture e materiali / Structures and materials |
 | `comunicazioni.html` | Comunicazioni e navigazione / Communications and navigation |
 | `sistemi.html` | Sistemi e missione / Systems and mission |
+| `lagrange.html` | Tre corpi e punti di Lagrange / Three bodies and Lagrange points |
 | `stasera.html` | Stasera sopra di te / Tonight above you |
 
 ## File

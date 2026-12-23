@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Lagrange points and three bodies · Keplario">Punti di Lagrange e tre corpi · Keplario</title>
+<meta name="description" content="Dove sono i cinque punti di Lagrange, quanta energia serve per arrivarci, le orbite halo delle sonde vere e il ritorno libero dalla Luna." data-en-content="Where the five Lagrange points are, how much energy it takes to reach them, the halo orbits of real probes and the free return from the Moon.">
+<link rel="canonical" href="https://ottonspace.github.io/KEPLARIO/lagrange.html">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Punti di Lagrange e tre corpi · Keplario","description":"Dove sono i cinque punti di Lagrange, quanta energia serve per arrivarci, le orbite halo delle sonde vere e il ritorno libero dalla Luna.","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"https://ottonspace.github.io/KEPLARIO/lagrange.html","inLanguage":["it","en"],"isPartOf":{"@type":"WebSite","name":"Keplario","url":"https://ottonspace.github.io/KEPLARIO/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<style>
+/* Keplario · laboratorio: stile comune delle pagine di calcolo.
+   Stesso stile dell'app (cruscotto scuro, B612, angoli vivi), senza maiuscole forzate, sfumature o bagliori.
+   Cinque grandezze di testo, come nel Cielo: 12 note e unità, 13 dati e comandi, 15 titoli e testi da leggere, 19 numeri principali e
+   sottotitoli, 26 titolo della pagina. Scelto o acceso = testo bianco con una riga ciano sotto; pieno di ciano solo il pulsante principale;
+   --giu è il fondo di un tasto mentre lo premi, lo stesso del Cielo.
+   Regola dei colori: ciano = cose che si toccano e la prima serie dei grafici; verde = valori calcolati;
+   ambra = avvisi. Niente rosso o magenta. */
+@font-face{font-family:'B612';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/b612-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'B612';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/b612-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/b612-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/b612-mono-latin-700-normal.woff2) format('woff2')}
+:root{
+  --bk:#000;--pn:#080a0d;--pn2:#10141a;--pn3:#171c24;--ln:#252b33;--ln2:#414b57;
+  --tx:#e6eaee;--tx2:#9aa5b1;--tx3:#85919d;
+  --cy:#35d4f2;--cy2:#1aa9c7;--giu:#205e6e;--gr:#58e07f;--vi:#a995ff;--ic:#cfe3f5;--am:#ffb224;
+  --ui:"B612","DejaVu Sans",Verdana,sans-serif;--mono:"B612 Mono","DejaVu Sans Mono",Consolas,monospace;
+  --num:"B612","DejaVu Sans",Verdana,sans-serif;  /* numeri: B612 ha cifre di larghezza uguale e una virgola stretta (in B612 Mono la virgola sembra uno spazio) */
+  --r:0;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bk)}
+body{color:var(--tx);font:15px/1.5 var(--ui);min-height:100vh}
+a{color:var(--cy)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* barra in alto, uguale a quella del Cielo: a sinistra Keplario, a destra i comandi come testo e per ultima la lingua; in mezzo le pagine del Laboratorio (SUBJ in kit.js) */
+/* app installata su iPhone: senza un elemento fermo in cima iOS sfoca la zona dell'ora e la prima parte della pagina. Questa striscia dichiara il colore
+   della barra e non disegna niente; il perché è scritto accanto a .cima in pagina-sorgente.html */
+.kb-cima{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--pn);-webkit-background-clip:text;background-clip:text}
+.kb{position:sticky;top:0;z-index:20;background:var(--pn);border-bottom:1px solid var(--ln2)}
+.kb-in{display:flex;align-items:center;min-height:44px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.kb-home{display:flex;align-items:center;align-self:stretch;font-weight:700;color:var(--tx);text-decoration:none;font-size:15px;white-space:nowrap;margin-right:8px;padding-right:18px;border-right:1px solid var(--ln)}
+.kb-nav{display:flex;align-self:stretch;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.kb-nav::-webkit-scrollbar{display:none}
+.kb-nav a{display:flex;align-items:center;color:var(--tx2);text-decoration:none;font-size:13px;padding:2px 10px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.kb-nav a[aria-current=page]{color:var(--tx);border-bottom-color:var(--cy)}
+.kb-cmd{display:flex;align-items:center;flex:none;margin:0 -10px 0 auto;padding-left:8px}
+.kb-cmd a,.kb-cmd button{display:flex;align-items:center;min-height:30px;padding:0 10px;background:none;border:0;color:var(--cy);font:inherit;font-size:13px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.kb-cmd{position:relative}
+.kb-link svg{display:block;margin:auto}
+.kb-msg{position:absolute;right:0;top:100%;z-index:1;margin:1px 10px 0 0;padding:7px 12px;background:var(--pn2);border:1px solid var(--ln2);color:var(--tx);font-size:13px;line-height:1.2;white-space:nowrap}
+@media (hover:hover){
+  .kb-home:hover{color:var(--cy)}
+  .kb-nav a:not([aria-current]):hover{color:var(--tx)}
+  .kb-cmd a:hover,.kb-cmd button:hover{background:var(--pn2);color:var(--tx)}
+}
+/* su due righe: sul telefono, e quando le materie non stanno in una riga sola (kit.js aggiunge .kb-two) */
+.kb-two .kb-in{flex-wrap:wrap}
+.kb-two .kb-home{min-height:42px;border-right:0}
+.kb-two .kb-nav{order:5;flex-basis:100%;margin:0 -16px;padding:0 6px;border-top:1px solid var(--ln)}
+.kb-two .kb-nav a{min-height:38px}
+@media (max-width:760px){
+  .kb-in{padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px))}
+  .kb-two .kb-nav{margin:0 -10px;padding:0 3px}
+  .kb-cmd{margin-right:-7px}
+  .kb-cmd a,.kb-cmd button{padding:0 7px}
+}
+
+main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-bottom:20px}
+.ph h1{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:-.005em}
+.ph .lead{color:var(--tx2);margin:0;max-width:70ch}
+
+/* bottoni */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:var(--r);border:1px solid var(--ln2);background:var(--bk);color:var(--cy);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;text-decoration:none}
+.btn[aria-pressed=true]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--cy);border-color:var(--cy);color:#00141a;font-weight:700}
+@media (hover:hover){
+  .btn:hover:not(:disabled){border-color:var(--cy)}
+  .btn.pri:hover:not(:disabled){background:#62e0f7;border-color:#62e0f7}
+}
+.btn.sm{min-height:30px;padding:5px 10px}
+.btn.icon{width:32px;padding:0}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+
+/* schede di modo (orbita, manovre, ...) */
+.seg{display:flex;gap:0;border:0 solid transparent;border-width:0 2px 1px;border-bottom-color:var(--ln);margin:0 -2px 18px;overflow-x:auto;scrollbar-width:none}   /* il posto per il filo laterale (.sc-l, .sc-r) c'è già: quando compare le schede non si spostano */
+.seg::-webkit-scrollbar{display:none}
+.seg button{position:relative;background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;padding:9px 12px 10px;cursor:pointer;white-space:nowrap}
+.seg button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--cy);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}   /* il segno della scelta scorre dalla vecchia scheda alla nuova (kit.js, tabs) */
+.seg button[aria-selected=true]{color:var(--tx)}
+.seg button[aria-selected=true]::after{transform:none}
+@media (hover:hover){.seg button:hover{color:var(--tx)}}
+
+/* si vede quando premi, come nel Cielo: con il dito giù il tasto si accende subito e si stringe un poco; quando lo lasci la luce si spegne piano.
+   La classe «giu» la mette kit.js, così funziona allo stesso modo con il dito, con il mouse e su iPhone */
+.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .35s ease-out,border-color .16s ease,color .16s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.btn.giu,.seg button.giu,.kb-nav a.giu,.kb-cmd a.giu,.kb-cmd button.giu,.kb-home.giu,.kb-dock button.giu,.sat li.giu{background-color:var(--giu)!important;color:#fff!important;transition-duration:0s,0s,0s,.07s}
+.btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:scale(.95)}
+/* mentre è stretto il tasto risponde ancora fin dove arrivava, così premuto sul bordo non sfugge da sotto il dito: «tocco» resta finché è tornato largo */
+.btn.tocco,.seg button.tocco,.kb-cmd a.tocco,.kb-cmd button.tocco{will-change:transform}
+.btn.tocco::before,.seg button.tocco::before,.kb-cmd a.tocco::before,.kb-cmd button.tocco::before{content:"";position:absolute;inset:calc(-2.7% - 1px)}
+.kb-dock button.giu *,.sat li.giu *{color:inherit!important}
+.btn.pri.giu{background-color:#1f9db6!important;border-color:#1f9db6;color:#00141a!important}
+@media (prefers-reduced-motion:reduce){.btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:none}.tocco::before{content:none!important}}
+
+/* griglia: dati a sinistra, vista e risultati a destra */
+.lab{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px;align-items:start}
+.lab > *{min-width:0}
+@media (max-width:900px){.lab{grid-template-columns:1fr}}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.pnl{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px 16px}
+.pnl > h2,.pnl > h3{font-size:13px;font-weight:700;color:var(--tx);margin:0 0 4px}
+.pnl > .why{font-size:13px;color:var(--tx3);margin:0 0 10px}
+.pnl + .acts{margin-top:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* campi: etichetta a sinistra, numero a destra. Un campo vuoto mostra in verde il valore ricavato. */
+.f{display:grid;grid-template-columns:minmax(0,1fr) 116px 54px;gap:8px;align-items:center;margin:6px 0}
+.f > .u{font-size:13px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f > label,.f > .lb{font-size:13px;color:var(--tx2);line-height:1.3}
+.f input,.f select{width:100%;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 9px;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.f select{font-family:var(--ui);text-align:left;padding-right:4px}
+.f input:hover,.f select:hover{border-color:var(--tx3)}
+.f input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
+.f input::placeholder{color:var(--tx3);opacity:1}
+.f input.der::placeholder{color:var(--gr)}
+.f input.bad{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
+.f.wide{grid-template-columns:1fr}
+.f.nou{grid-template-columns:minmax(0,1fr) 178px}
+@media (max-width:420px){.f{grid-template-columns:minmax(0,1fr) clamp(100px,30vw,114px) 44px}.f.nou{grid-template-columns:minmax(0,1fr) clamp(150px,43vw,166px)}main input:not([type=range]):not([type=checkbox]):not([type=radio]){padding-left:6px;padding-right:6px}}
+.f.wide input{text-align:left}
+.ck{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--tx2);margin:8px 0;cursor:pointer}
+.ck input{width:17px;height:17px;accent-color:var(--cy);margin:0}
+.hint{font-size:13px;color:var(--tx3);margin:8px 0 0}
+.hint b{color:var(--tx2);font-weight:400}
+
+/* partire da un satellite reale */
+.sat{position:relative}
+.sat input{width:100%;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 10px;font:inherit;font-size:13px}
+.sat input:focus{border-color:var(--cy);outline:none}
+.sat ul{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--pn2);border:1px solid var(--ln2);border-radius:var(--r);max-height:280px;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.sat li{padding:7px 9px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.sat li small{color:var(--tx3);font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px}
+.sat li[aria-selected=true]{background:var(--pn3);color:var(--cy)}
+@media (hover:hover){.sat li:hover{background:var(--pn3);color:var(--cy)}}
+.satnote{font-size:13px;color:var(--tx3);margin:6px 0 0}
+.satnote a{color:var(--cy)}
+
+/* messaggi */
+.msg{border-left:2px solid var(--am);background:rgba(255,178,36,.06);color:#ffd27a;padding:8px 12px;font-size:13px;margin:0 0 12px}
+.msg.info{border-left-color:var(--cy);background:rgba(53,212,242,.06);color:var(--tx)}
+.msg:empty{display:none}
+
+/* vista 2D/3D */
+.view{position:relative;width:100%;background:#000;border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;aspect-ratio:16/11}
+@media (max-width:600px){.view{aspect-ratio:1/1}}
+.view.sq{aspect-ratio:1/1}
+.view > canvas,.view > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view .cap{position:absolute;left:12px;bottom:10px;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--tx2);pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:5px 10px}
+.view .cap:empty{display:none}
+.view .cap i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.view .cap i.dot{width:8px;height:8px;border-radius:50%}
+.view .tl{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.view .tl .btn{background:var(--pn)}
+.view .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--tx3);font-size:13px}
+.bar{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.bar input[type=range]{flex:1;min-width:150px;accent-color:var(--cy)}
+.bar .t{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;color:var(--gr);min-width:140px;text-align:right}
+
+/* risultati */
+.out{margin-top:16px}
+.out h3{font-size:13px;font-weight:700;color:var(--tx2);margin:18px 0 4px}
+.out h3:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.row > span:first-child{color:var(--tx2)}
+.row .v{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--gr);text-align:right;white-space:nowrap}
+.row .v small{color:var(--tx3);font-size:12px;margin-left:6px}
+.row .n{grid-column:1/-1;font-size:12px;color:var(--tx3);margin-top:-2px}
+.row.key .v{font-size:19px}
+.row.warn .v{color:var(--am)}
+.note{font-size:13px;color:var(--tx3);margin:12px 0 0;max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 26px}
+
+/* grafici */
+.chart{position:relative;margin-top:14px;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:8px 8px 4px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ttl{font-size:13px;color:var(--tx2);margin:2px 4px 6px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.chart .ttl b{color:var(--tx);font-weight:700;margin-right:6px}
+.chart .ttl i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.chart .tip{position:absolute;pointer-events:none;background:var(--pn2);border:1px solid var(--ln2);padding:5px 8px;font-size:12px;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap;z-index:5}
+.chart .tip span{display:block}
+.chart text{font-family:var(--num);font-size:12px;fill:var(--tx3)}
+.chart .ax{stroke:var(--ln2);stroke-width:1}
+.chart .gd{stroke:var(--ln);stroke-width:1}
+
+/* tabelle di dati */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.tbl th{text-align:left;font-weight:400;color:var(--tx3);border-bottom:1px solid var(--ln2);padding:6px 8px 6px 0}
+.tbl td{border-bottom:1px solid var(--ln);padding:6px 8px 6px 0}
+.tbl td.num,.tbl th.num{text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums}
+.tbl td.num{color:var(--gr)}
+
+/* piede */
+.foot{max-width:1240px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid var(--ln);color:var(--tx3);font-size:13px;display:flex;gap:8px 20px;flex-wrap:wrap}
+.foot a{color:var(--tx2)}
+
+/* indicatori di scorrimento orizzontale su barre strette: un filo pieno dal lato dove c'è altro da scorrere */
+.sc-r{border-right:2px solid var(--ln2)}
+.sc-l{border-left:2px solid var(--ln2)}
+.sc-lr{border-left:2px solid var(--ln2);border-right:2px solid var(--ln2)}
+
+/* telefono e tablet in verticale: la vista resta in cima mentre cambi i dati, e in fondo una riga mostra il risultato principale.
+   kit.js (liveView) marca la vista della scheda aperta (.kb-live), i comandi del tempo che la seguono (.kb-tm) e i contenitori da togliere di mezzo (.kb-ct) */
+.kb-dock{display:none}
+@media (max-width:900px){
+  .kb{position:static}
+  .lab{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .lab > :first-child{margin-bottom:22px}
+  .lab .kb-ct{display:contents}
+  .lab .kb-live{order:-1;position:sticky;top:0;z-index:10;margin:0 -18px 14px!important;border-width:1px 0!important}
+  .lab .view.kb-live{width:auto;aspect-ratio:auto!important;height:clamp(200px,36vh,320px)!important;height:clamp(200px,36svh,320px)!important}
+  .kb-live .cap{left:0;right:0;bottom:0;max-width:none;flex-wrap:nowrap;gap:14px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;border-width:1px 0 0;padding:4px 18px;pointer-events:auto;background:rgba(8,10,13,.94)}   /* legenda in una riga sola, che scorre di lato: la vista ferma è bassa */
+  .kb-live .cap::-webkit-scrollbar{display:none}
+  .kb-live .cap > *{flex:none}
+  .lab .kb-tm{order:-1;margin:-4px 0 18px!important}
+  .kb-dock:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--pn);border-top:1px solid var(--ln2);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .kb-dock button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:46px;padding:0 18px;background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+  .kb-dock .k{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
+  .kb-dock .k span{min-width:0;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}   /* i nomi lunghi vanno su due righe */
+  .kb-dock .k b{flex:none;font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:400;color:var(--gr)}
+  .kb-dock .k b small{color:var(--tx3);font-size:12px;margin-left:4px}
+  .kb-dock .k.am span,.kb-dock .k.am b{color:var(--am)}
+  .kb-dock .go{flex:none;color:var(--cy)}
+  .kb-dock button:focus-visible{outline-offset:-2px}
+  .foot{padding-bottom:96px}
+}
+@media (max-width:900px) and (max-height:480px){   /* telefono di traverso: troppo basso per tenere ferma la vista */
+  .lab .kb-live{position:relative}
+  .lab .view.kb-live{height:max(220px,78vh)!important}
+}
+
+/* telefoni stretti: numeri lunghi, unità e nomi dei menu si leggono interi */
+@media (max-width:420px){.f > .u{font-size:12px}}
+@media (max-width:360px){
+  .f input,.f select,.mx input{font-size:12px}
+  .mx{gap:4px}
+  main .f input:not([type=range]):not([type=checkbox]):not([type=radio]){padding-left:4px;padding-right:4px}
+  main .mx input:not([type=range]):not([type=checkbox]):not([type=radio]){padding-left:2px;padding-right:2px}
+  .kb-dock .k span{font-size:12px;line-height:1.25;-webkit-line-clamp:3}
+  .f.nou:has(select){grid-template-columns:minmax(0,1fr);gap:4px}
+  .tbl th,.tbl td{padding-right:5px}
+}
+
+/* sul telefono tutto quello che si tocca è alto almeno 44 px, come nel Cielo */
+@media (max-width:760px){
+  .btn,.btn.sm,main details:not([hidden])>summary:not([hidden]),main select:not([multiple]),main input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]){min-height:44px!important}
+  .btn.sm{min-width:44px}
+  .btn.icon{width:44px}
+  .kb .kb-in,.kb .kb-home,.kb .kb-nav a,.kb-cmd a,.kb-cmd button,.sat li{min-height:44px}
+  .sat li{align-items:center}
+  .ck{min-height:44px;margin:0}
+  .seg button{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+/* tre corpi: solo quello che il kit non ha */
+.view.wide{aspect-ratio:16/10}
+.view canvas.due{touch-action:pan-y}
+.l3{position:absolute;left:0;top:0;font-size:12px;line-height:1.2;color:var(--tx2);white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
+.tacche{position:relative;flex:1 0 100%;height:18px;margin-top:-8px;font-size:12px;color:var(--tx3)}
+@media (max-width:900px){#m-tra .bar{gap:8px 10px}#m-tra .bar .t{min-width:78px}#m-tra .bar input[type=range]{min-width:120px}}
+.tacche span{position:absolute;top:0;transform:translateX(-50%)}
+.tacche span::before{content:"";position:absolute;left:50%;top:-7px;height:6px;border-left:1px solid var(--ln2)}
+.quanto{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.quanto .btn{padding:6px 4px}
+.conf td:first-child{color:var(--tx2)} .conf .num{white-space:nowrap}
+.conf + .note{margin-bottom:18px}
+@media (min-width:361px){.f.nou.lg{grid-template-columns:76px minmax(0,1fr)}}
+#m-info{max-width:860px}
+#m-info .pnl p,#m-info .pnl li{max-width:78ch;color:var(--tx2);font-size:15px}
+#m-info .pnl ul{margin:6px 0 0;padding-left:20px}
+#m-info .pnl li{margin:4px 0}
+.eq{font-family:var(--num);color:var(--tx)!important;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:9px 12px;margin:10px 0;line-height:1.9;overflow-x:auto}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="ph">
+    <div>
+      <h1 data-en="Three bodies">Tre corpi</h1>
+      <p class="lead" data-en="Between two bodies that circle each other there are five places where a probe can stay. See where they are, how much energy it takes to get there and which orbits go around them.">Fra due corpi che si girano attorno ci sono cinque posti dove una sonda può restare. Guarda dove sono, quanta energia serve per arrivarci e quali orbite li circondano.</p>
+    </div>
+  </div>
+
+  <div class="seg" role="tablist" id="seg" aria-label="Cosa calcolare" data-en-aria-label="What to calculate">
+    <button role="tab" data-m="pun" aria-controls="m-pun" aria-selected="true" data-en="Points and energy">Punti ed energia</button>
+    <button role="tab" data-m="hal" aria-controls="m-hal" aria-selected="false" data-en="Orbits about L1 and L2">Orbite attorno a L1 e L2</button>
+    <button role="tab" data-m="tra" aria-controls="m-tra" aria-selected="false" data-en="Trajectories">Traiettorie</button>
+    <button role="tab" data-m="info" aria-controls="m-info" aria-selected="false" data-en="How it works">Come funziona</button>
+  </div>
+
+  <!-- ===================== Punti ed energia ===================== -->
+  <section id="m-pun" class="lab">
+    <form class="stack" id="fp" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="The two bodies">I due corpi</h2>
+        <div class="f nou"><label for="sy" data-en="Which ones">Quali</label><select id="sy">
+          <option value="em" data-en="Earth and Moon">Terra e Luna</option>
+          <option value="se" data-en="Sun and Earth">Sole e Terra</option>
+          <option value="sm" data-en="Sun and Mars">Sole e Marte</option>
+          <option value="sj" data-en="Sun and Jupiter">Sole e Giove</option>
+          <option value="je" data-en="Jupiter and Europa">Giove ed Europa</option>
+          <option value="st" data-en="Saturn and Titan">Saturno e Titano</option>
+          <option value="cu" data-en="Two of your own">Due corpi tuoi</option>
+        </select></div>
+        <div id="cust" hidden>
+          <div class="f"><label for="m1" data-en="Larger mass">Massa maggiore</label><input id="m1" inputmode="decimal" value="1,303e22"><span class="u">kg</span></div>
+          <div class="f"><label for="m2" data-en="Smaller mass">Massa minore</label><input id="m2" inputmode="decimal" value="1,586e21"><span class="u">kg</span></div>
+          <div class="f"><label for="ds" data-en="Distance">Distanza</label><input id="ds" inputmode="decimal" value="19596"><span class="u">km</span></div>
+          <p class="hint" data-en="Here are Pluto and Charon.">Qui ci sono Plutone e Caronte.</p>
+        </div>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Where you start from">Da dove parti</h2>
+        <p class="why" data-en="A low circular orbit, then one burn forward. The Δv sets the energy, and the energy sets how far you can get.">Un'orbita circolare bassa, poi un'accensione in avanti. Il Δv decide l'energia, e l'energia decide fin dove puoi arrivare.</p>
+        <div class="f nou"><label for="pb" data-en="Around">Attorno a</label><select id="pb"><option value="1">1</option><option value="2">2</option></select></div>
+        <div class="f"><label for="h0" id="h0L" data-en="Altitude">Quota</label><input id="h0" inputmode="decimal" value="200"><span class="u">km</span></div>
+        <div class="f"><label for="dv">Δv</label><input id="dv" inputmode="decimal"><span class="u">km/s</span></div>
+        <div class="hint" data-en="Just enough to open the way through:">Quanto basta per aprire il passaggio:</div>
+        <div class="quanto" id="quanto">
+          <button class="btn" type="button" data-l="1">L1</button><button class="btn" type="button" data-l="2">L2</button><button class="btn" type="button" data-l="3">L3</button><button class="btn" type="button" data-l="4" data-en="L4 and L5">L4 e L5</button>
+        </div>
+      </div>
+    </form>
+    <div>
+      <div id="msgP"></div>
+      <div class="view wide" id="vP"><canvas class="due" id="cP" role="img" aria-label="Mappa della zona raggiungibile" data-en-aria-label="Map of the reachable region"></canvas>
+        <div class="tl"><button class="btn sm" type="button" id="zv" aria-pressed="false" data-en="Close-up">Da vicino</button></div>
+        <div class="cap"><span style="color:#8f7fd6"><i></i><span data-en="forbidden with this energy">vietato con questa energia</span></span><span style="color:var(--ic)"><i class="dot"></i><span data-en="Lagrange points">punti di Lagrange</span></span></div></div>
+      <div class="bar"><label for="en" class="vh" data-en="Energy">Energia</label><input id="en" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="enT"></span><div class="tacche" id="tac" aria-hidden="true"></div></div>
+      <div class="out" id="outP"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Orbite attorno a L1 e L2 ===================== -->
+  <section id="m-hal" class="lab" hidden>
+    <form class="stack" id="fh" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="Compare with a real probe">Confronta con una sonda vera</h2>
+        <div class="f nou lg"><label for="sv" data-en="Probe">Sonda</label><select id="sv"></select></div>
+        <p class="hint" id="svN"></p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Orbit">Orbita</h2>
+        <div class="f nou"><label for="hs" data-en="Bodies">Corpi</label><select id="hs">
+          <option value="se" data-en="Sun and Earth">Sole e Terra</option>
+          <option value="em" data-en="Earth and Moon">Terra e Luna</option>
+          <option value="sm" data-en="Sun and Mars">Sole e Marte</option>
+          <option value="sj" data-en="Sun and Jupiter">Sole e Giove</option>
+          <option value="je" data-en="Jupiter and Europa">Giove ed Europa</option>
+          <option value="st" data-en="Saturn and Titan">Saturno e Titano</option>
+        </select></div>
+        <div class="f nou"><label for="pt" data-en="Around">Attorno a</label><select id="pt"><option value="1">L1</option><option value="2" selected>L2</option></select></div>
+        <div class="f nou"><label for="ti" data-en="Shape">Forma</label><select id="ti"><option value="h" data-en="Halo (closed)">Halo (chiusa)</option><option value="l" data-en="Lissajous (open)">Lissajous (aperta)</option></select></div>
+        <div class="f nou" id="fns"><label for="ns" data-en="Widest side">Lato più largo</label><select id="ns"><option value="1" data-en="North of the plane">A nord del piano</option><option value="-1" data-en="South of the plane">A sud del piano</option></select></div>
+        <div class="f"><label for="az" data-en="Out-of-plane size">Ampiezza fuori dal piano</label><input id="az" inputmode="decimal" value="430000"><span class="u">km</span></div>
+        <div class="f" id="fay"><label for="ay" data-en="In-plane size">Ampiezza nel piano</label><input id="ay" inputmode="decimal" value="300000"><span class="u">km</span></div>
+        <label class="ck"><input type="checkbox" id="vie"><span data-en="Show the free ways in">Mostra le vie d'arrivo gratuite</span></label>
+      </div>
+    </form>
+    <div>
+      <div id="msgH"></div>
+      <div class="view wide" id="vH"><div class="tl"><button class="btn sm" type="button" id="hv" aria-pressed="false" data-en="Close-up">Da vicino</button></div><div class="cap" id="capH"></div></div>
+      <div class="bar" id="barH"><label for="fa" class="vh" data-en="Along the family">Lungo la famiglia</label><input id="fa" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="faT"></span></div>
+      <div class="out" id="outH"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Traiettorie ===================== -->
+  <section id="m-tra" class="lab" hidden>
+    <form class="stack" id="ft" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="Which one">Quale</h2>
+        <div class="f nou lg"><label for="ca" data-en="Path">Percorso</label><select id="ca">
+          <option value="lib" data-en="Around the Moon and back">Attorno alla Luna e ritorno</option>
+          <option value="dro" data-en="Distant retrograde orbit">Orbita retrograda lontana</option>
+          <option value="tro" data-en="Trojan of Jupiter">Troiano di Giove</option>
+          <option value="fer" data-en="Horseshoe with the Earth">Ferro di cavallo con la Terra</option>
+          <option value="mia" data-en="Your own numbers">Con i tuoi numeri</option>
+        </select></div>
+        <p class="hint" id="caN"></p>
+      </div>
+      <div class="pnl" id="pLib"><h2 data-en="Free return">Ritorno libero</h2>
+        <div class="f"><label for="hq" data-en="Altitude leaving the Earth">Quota di partenza</label><input id="hq" inputmode="decimal" value="185"><span class="u">km</span></div>
+        <div class="f"><label for="hm" data-en="Altitude over the Moon">Quota sulla Luna</label><input id="hm" inputmode="decimal" value="254"><span class="u">km</span></div>
+      </div>
+      <div class="pnl" id="pDro"><h2 data-en="Around the Moon">Attorno alla Luna</h2>
+        <div class="f"><label for="rd" data-en="Distance from the Moon">Distanza dalla Luna</label><input id="rd" inputmode="decimal" value="70000"><span class="u">km</span></div>
+      </div>
+      <div class="pnl" id="pTro"><h2 data-en="Start">Partenza</h2>
+        <div class="f"><label for="sp" data-en="Orbit larger by">Orbita più larga di</label><input id="sp" inputmode="decimal" value="2,5"><span class="u">%</span></div>
+        <p class="hint" id="spN"></p>
+      </div>
+      <div class="pnl" id="pMia"><h2 data-en="Start">Partenza</h2>
+        <p class="why" data-en="In axes that turn with the two bodies: x from the larger to the smaller body, y ahead along its motion. Origin in the larger body.">In assi che ruotano con i due corpi: x dal corpo maggiore al minore, y nel verso in cui si muove. Origine nel corpo maggiore.</p>
+        <div class="f nou"><label for="sm" data-en="Bodies">Corpi</label><select id="sm">
+          <option value="em" data-en="Earth and Moon">Terra e Luna</option><option value="se" data-en="Sun and Earth">Sole e Terra</option><option value="sj" data-en="Sun and Jupiter">Sole e Giove</option><option value="je" data-en="Jupiter and Europa">Giove ed Europa</option><option value="st" data-en="Saturn and Titan">Saturno e Titano</option></select></div>
+        <div class="f"><label for="x0">x</label><input id="x0" inputmode="decimal"><span class="u">km</span></div>
+        <div class="f"><label for="y0">y</label><input id="y0" inputmode="decimal"><span class="u">km</span></div>
+        <div class="f"><label for="vx" data-en="x speed">Velocità x</label><input id="vx" inputmode="decimal"><span class="u">km/s</span></div>
+        <div class="f"><label for="vy" data-en="y speed">Velocità y</label><input id="vy" inputmode="decimal"><span class="u">km/s</span></div>
+        <div class="f"><label for="gg" data-en="Duration">Durata</label><input id="gg" inputmode="decimal"><span class="u" data-en="days">giorni</span></div>
+      </div>
+      <div class="acts"><button class="btn" type="button" id="cop" data-en="Change these numbers">Cambia questi numeri</button></div>
+    </form>
+    <div>
+      <div id="msgT"></div>
+      <div class="view wide" id="vT"><canvas class="due" id="cT" role="img" aria-label="Traiettoria" data-en-aria-label="Trajectory"></canvas>
+        <div class="tl"><button class="btn sm" type="button" id="rF" aria-pressed="false" data-en="Fixed axes">Assi fermi</button></div>
+        <div class="cap" id="capT"></div></div>
+      <div class="bar"><button class="btn sm" type="button" id="play" aria-pressed="false" data-en="Play">Avvia</button><label for="tm" class="vh" data-en="Time">Tempo</label><input id="tm" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="tmT"></span></div>
+      <div class="out" id="outT"></div>
+      <div id="chT"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Come funziona ===================== -->
+  <section id="m-info" hidden>
+    <div class="stack">
+      <div class="pnl">
+        <h2 data-en="Why a probe can stay there">Perché lì una sonda può restare</h2>
+        <p data-en="Look at the two bodies from axes that turn with them, so that both stand still. A probe feels three pulls: the gravity of one, the gravity of the other and the push outwards of the rotation. In five points they cancel out: a probe left there stays there, and goes around the Sun together with the Earth, once a year.">Guarda i due corpi da assi che ruotano con loro, così stanno fermi tutti e due. Una sonda sente tre cose: la gravità di uno, quella dell'altro e la spinta verso l'esterno della rotazione. In cinque punti si annullano: una sonda lasciata lì resta lì, e fa il giro del Sole insieme alla Terra, una volta all'anno.</p>
+        <p data-en="L1, L2 and L3 are like the top of a hill: a small error grows, and between the Sun and the Earth it doubles about every 16 days. That is why nobody sits exactly there: probes go around the point, and every few weeks they fix the course with very little propellant. L4 and L5 instead hold on to what is near them, if the larger body is at least 25 times heavier: Jupiter keeps thousands of asteroids there, the Trojans.">L1, L2 e L3 sono come la cima di una collina: un piccolo errore cresce, e fra il Sole e la Terra raddoppia ogni 16 giorni circa. Per questo nessuno sta proprio lì: le sonde ci girano attorno, e ogni qualche settimana correggono la rotta con pochissimo propellente. L4 e L5 invece trattengono quello che hanno vicino, se il corpo maggiore pesa almeno 25 volte l'altro: Giove ci tiene migliaia di asteroidi, i Troiani.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Why probes go to L1 and L2">Perché le sonde vanno in L1 e L2</h2>
+        <ul>
+          <li data-en="L1, 1.5 million km towards the Sun: the Sun never sets and the solar wind gets there about an hour before it reaches us. SOHO, ACE, Wind, DSCOVR, Aditya-L1, IMAP, SOLAR-1 and Carruthers are there.">L1, 1,5 milioni di km verso il Sole: il Sole non tramonta mai e il vento solare ci passa circa un'ora prima di arrivare da noi. Ci stanno SOHO, ACE, Wind, DSCOVR, Aditya-L1, IMAP, SOLAR-1 e Carruthers.</li>
+          <li data-en="L2, as far on the other side: Sun, Earth and Moon are all behind you, so one shield is enough to keep a telescope cold and in the dark. Webb, Euclid and Roman are there.">L2, altrettanto dalla parte opposta: Sole, Terra e Luna stanno tutti alle spalle, quindi basta uno schermo solo per tenere un telescopio al freddo e al buio. Ci stanno Webb, Euclid e Roman.</li>
+          <li data-en="Around, not inside: in L2 the Earth would cover part of the Sun and the panels would lose power; in L1 the Sun behind the probe would drown out its radio signal.">Attorno, non dentro: in L2 la Terra coprirebbe una parte del Sole e i pannelli perderebbero potenza; in L1 il Sole alle spalle della sonda ne coprirebbe il segnale radio.</li>
+        </ul>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Formulas">Formule</h2>
+        <p data-en="Unit of length: the distance between the two bodies. Unit of time: one lap divided by 2π. μ is the smaller mass over the sum of the two.">Unità di lunghezza: la distanza fra i due corpi. Unità di tempo: un giro diviso 2π. μ è la massa minore divisa per la somma delle due.</p>
+        <p class="eq">ẍ − 2ẏ = x − (1 − μ)(x + μ)/r₁³ − μ(x − 1 + μ)/r₂³<br>ÿ + 2ẋ = y − (1 − μ)y/r₁³ − μy/r₂³<br>z̈ = −(1 − μ)z/r₁³ − μz/r₂³<br>C = x² + y² + 2(1 − μ)/r₁ + 2μ/r₂ − v²</p>
+        <ul>
+          <li data-en="C is the Jacobi constant: it never changes along a path without engines. Where x² + y² + 2(1 − μ)/r₁ + 2μ/r₂ is less than C the speed would be imaginary, so you cannot go there: it is the violet region.">C è la costante di Jacobi: non cambia mai lungo un percorso senza motori. Dove x² + y² + 2(1 − μ)/r₁ + 2μ/r₂ è meno di C la velocità sarebbe immaginaria, quindi lì non si può andare: è la zona viola.</li>
+          <li data-en="An open way is a necessary condition, not a sufficient one: with that energy you can get there, but the path may need months and many laps. It says nothing about the direction to leave in.">Un passaggio aperto è una condizione necessaria, non sufficiente: con quell'energia puoi arrivarci, ma il percorso può chiedere mesi e molti giri. Non dice in che direzione partire.</li>
+          <li data-en="Halo orbits: first guess with Richardson's third-order solution, then correction with the state transition matrix until the orbit closes to better than one part in ten billion; the whole family is followed step by step, from the flat ones to the almost vertical ones that skim the smaller body.">Orbite halo: prima stima con la soluzione al terzo ordine di Richardson, poi correzione con la matrice di transizione finché l'orbita si chiude meglio di una parte su dieci miliardi; si segue tutta la famiglia un passo alla volta, dalle più piatte a quelle quasi verticali che sfiorano il corpo minore.</li>
+          <li data-en="Lissajous orbits: the linear solution. In the plane and out of it the periods are slightly different, so the orbit never closes. It holds for small sizes, up to about a quarter of the distance between the point and the smaller body.">Orbite di Lissajous: la soluzione lineare. Nel piano e fuori dal piano i periodi sono un po' diversi, quindi l'orbita non si chiude mai. Vale per ampiezze piccole, fino a circa un quarto della distanza fra il punto e il corpo minore.</li>
+          <li data-en="Free ways in: the paths that fall by themselves onto the orbit (its stable manifold), computed backwards from it. A probe that leaves the Earth along one of them reaches the orbit without braking: that is how Webb got there.">Vie d'arrivo gratuite: i percorsi che cadono da soli sull'orbita (la sua varietà stabile), calcolati all'indietro partendo da lei. Una sonda che lascia la Terra lungo una di queste arriva sull'orbita senza frenare: così ci è andato Webb.</li>
+        </ul>
+      </div>
+      <div class="pnl">
+        <h2 data-en="What is left out">Che cosa manca</h2>
+        <ul>
+          <li data-en="The two bodies move on exact circles. The real distance between the Sun and the Earth changes by 1.7% during the year, that between the Earth and the Moon by 6%: the points move with it.">I due corpi si muovono su cerchi esatti. La distanza vera fra Sole e Terra cambia dell'1,7% durante l'anno, quella fra Terra e Luna del 6%: i punti si spostano con lei.</li>
+          <li data-en="With the Sun, “Earth” means Earth and Moon together, in their centre of mass. The pull of the Moon by itself, of the other planets and the pressure of light are missing.">Con il Sole, «Terra» vuol dire Terra e Luna insieme, nel loro baricentro. Mancano l'attrazione della Luna da sola, quella degli altri pianeti e la pressione della luce.</li>
+          <li data-en="The paths of the real probes come from JPL Horizons, turned into axes that follow the real Sun day by day: they are the check on all the rest.">I percorsi delle sonde vere vengono da JPL Horizons, girati in assi che seguono il Sole vero giorno per giorno: sono il controllo di tutto il resto.</li>
+        </ul>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Sources">Fonti</h2>
+        <ul>
+          <li>V. Szebehely, <i>Theory of Orbits. The Restricted Problem of Three Bodies</i>, Academic Press, 1967.</li>
+          <li>D. L. Richardson, «Analytic construction of periodic orbits about the collinear points», <i>Celestial Mechanics</i> 22, 1980.</li>
+          <li>K. C. Howell, «Three-dimensional, periodic, ‘halo’ orbits», <i>Celestial Mechanics</i> 32, 1984.</li>
+          <li>W. S. Koon, M. W. Lo, J. E. Marsden, S. D. Ross, <i>Dynamical Systems, the Three-Body Problem and Space Mission Design</i>, 2011.</li>
+          <li data-en="Masses and distances: JPL (DE440 and the satellite ephemerides). Probes: JPL Horizons.">Masse e distanze: JPL (DE440 e le effemeridi dei satelliti). Sonde: JPL Horizons.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+/* Keplario · laboratorio: funzioni comuni a tutte le pagine di calcolo.
+   K.bar(...)       barra in alto con l'indice degli strumenti, le materie, Cielo e la lingua (K.passo(): i parametri che passano da una pagina all'altra)
+   K.en, K.t(it,en) lingua (stessa scelta dell'app: #en/#it, ?lang=, localStorage «atlante-lingua», lingua del browser)
+   K.num(id)        legge un campo: null se vuoto, NaN se non è un numero (accetta virgola, spazi, 1e-3, −)
+   K.fmt, K.sig     numeri all'italiana o all'inglese (spazio per le migliaia)
+   K.der(id, x)     mostra in verde, dentro un campo lasciato vuoto, il valore che la pagina ha ricavato
+   K.rows(el, ...)  righe di risultati; K.msg(el, testo) avvisi
+   K.room(vista)    spazio di bottoni e legenda quando la vista è ferma in cima al telefono (null se non lo è)
+   K.live(el, fn)   ricalcola a ogni modifica; K.keep(ids) ricorda i dati nell'indirizzo (#a=…&e=…)
+   K.sat(el, fn)    «parti da un satellite reale»: cerca nel catalogo data/active.txt e dà gli elementi medi del TLE
+   K.earth(THREE)   Terra realistica (giorno, notte, riflesso del mare, nuvole, atmosfera)
+   K.chart(el, ...) grafico a linee con assi, legenda e lettura al passaggio del puntatore */
+'use strict';
+const K = (() => {
+  const $ = id => typeof id === 'string' ? document.getElementById(id) : id;
+
+  /* ---------- lingua ---------- */
+  const lang = (() => {
+    const h = (location.hash || '').slice(1);
+    if (h === 'en' || h === 'it') return h;
+    const q = (location.search.match(/[?&]lang=(en|it)\b/) || [])[1]; if (q) return q;
+    try { const s = localStorage.getItem('atlante-lingua'); if (s === 'en' || s === 'it') return s; } catch (e) {}
+    return /^it\b/i.test(navigator.language || 'it') ? 'it' : 'en';
+  })();
+  const en = lang === 'en';
+  const t = (it, e) => en ? e : it;
+  function applyLang(root) {
+    document.documentElement.lang = lang;
+    if (!en) return;
+    (root || document).querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-en'); });
+    for (const a of ['title', 'aria-label', 'placeholder', 'content', 'alt'])
+      (root || document).querySelectorAll('[data-en-' + a + ']').forEach(el => el.setAttribute(a, el.getAttribute('data-en-' + a)));
+  }
+
+  /* ---------- barra in alto ---------- */
+  // pagina, nome nella barra e nome per esteso (it, en): nella barra stanno i nomi brevi, così se ne vedono di più anche sul telefono
+  const SUBJ = [
+    ['laboratorio', 'Strumenti', 'Tools', 'Che cosa vuoi calcolare?', 'What do you want to work out?'],
+    ['orbite', 'Orbite', 'Orbits', 'Orbite e manovre', 'Orbits and manoeuvres'],
+    ['assetto', 'Assetto', 'Attitude', 'Assetto e controllo', 'Attitude and control'],
+    ['propulsione', 'Propulsione', 'Propulsion', 'Propulsione e lanciatori', 'Propulsion and launchers'],
+    ['strutture', 'Strutture', 'Structures', 'Strutture e materiali', 'Structures and materials'],
+    ['comunicazioni', 'Comunicazioni', 'Communications', 'Comunicazioni e navigazione', 'Communications and navigation'],
+    ['sistemi', 'Sistemi', 'Systems', 'Sistemi e missione', 'Systems and mission'],
+    ['lagrange', 'Tre corpi', 'Three bodies', 'Tre corpi e punti di Lagrange', 'Three bodies and Lagrange points'],
+  ];
+  // quello che arriva dal Cielo (satellite, orbita, massa, nome) e la lingua passano da una pagina all'altra
+  function passo() {
+    const curQ = new URLSearchParams(location.search), qp = new URLSearchParams();
+    for (const k of ['sat', 'orb', 'c', 'm', 'nm']) if (curQ.has(k)) qp.set(k, curQ.get(k));
+    if (en) qp.set('lang', 'en');
+    return qp.toString() ? '?' + qp.toString() : '';
+  }
+  const sky = () => en ? 'en/' : './';
+  // opt.nav === false: una pagina che non è una materia (Stasera sopra di te) ha solo i comandi, con «Laboratorio» accanto a «Cielo»
+  function bar(cur, opt) {
+    const q = passo(), materie = !(opt && opt.nav === false);
+    const h = document.createElement('header'); h.className = 'kb';
+    h.innerHTML = '<div class="kb-in"><a class="kb-home" href="' + sky() + '">Keplario</a>' +
+      (materie ? '<nav class="kb-nav" aria-label="' + t('Laboratorio', 'Lab') + '">' +
+        SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '" title="' + (en ? s[4] : s[3]) + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') + '</nav>' : '') +
+      '<div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
+      (materie ? '' : '<a href="laboratorio.html' + q + '">' + t('Laboratorio', 'Lab') + '</a>') +
+      '<button class="kb-link" type="button" title="' + t('Copia il link con i parametri attuali', 'Copy link with current parameters') + '">Link</button>' +
+      '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
+    const c = document.createElement('div'); c.className = 'kb-cima'; c.setAttribute('aria-hidden', 'true');
+    document.body.prepend(c, h);
+    const bl = h.querySelector('.kb-link');
+    // la conferma non allarga il tasto: un segno di spunta al posto della parola e il messaggio sotto la barra, così «Cielo» non si sposta
+    let tl = 0;
+    bl.onclick = () => {
+      save();
+      const done = s => {
+        clearTimeout(tl); const old = h.querySelector('.kb-msg'); if (old) old.remove();
+        bl.style.width = getComputedStyle(bl).width;   // non getBoundingClientRect: mentre si preme il tasto è un poco più stretto
+        bl.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5"/></svg>'; bl.setAttribute('aria-label', 'Link');
+        const m = document.createElement('span'); m.className = 'kb-msg'; m.setAttribute('role', 'status'); m.textContent = s; bl.parentElement.append(m);
+        tl = setTimeout(() => { m.remove(); bl.textContent = 'Link'; bl.style.width = ''; bl.removeAttribute('aria-label'); }, 2200);
+      };
+      const no = () => done(t('Link nell\'indirizzo', 'Link in the address bar'));
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => done(t('Link copiato', 'Link copied')), no);
+      else no();
+    };
+    h.querySelector('.kb-lang').onclick = () => {
+      const next = en ? 'it' : 'en';
+      let saved = false;
+      try { localStorage.setItem('atlante-lingua', next); saved = localStorage.getItem('atlante-lingua') === next; } catch (e) {}
+      const u = new URL(location.href);
+      if (saved) u.searchParams.delete('lang'); else u.searchParams.set('lang', next);
+      if (u.hash === '#en' || u.hash === '#it') u.hash = '';
+      // stessa pagina e stessa query: location.replace con il solo #hash cambiato non ricarica, quindi si ricarica a mano
+      if (u.pathname + u.search === location.pathname + location.search) { history.replaceState(null, '', u.href); location.reload(); }
+      else location.replace(u.href);
+    };
+    // le materie non stanno in una riga (inglese, finestre medie): la barra va su due righe come sul telefono
+    const nav = h.querySelector('.kb-nav');
+    const fit = () => { h.classList.remove('kb-two'); if (innerWidth <= 760 || nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
+    if (nav) { fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); }
+    watchScroll(nav);
+    const cn = h.querySelector('[aria-current=page]'); if (cn && cn.scrollIntoView) setTimeout(() => cn.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
+    const f = document.createElement('footer'); f.className = 'foot';
+    f.innerHTML = '<span>' + t('Strumento didattico: non usarlo per operazioni di volo.', 'A learning tool: not for flight operations.') + '</span>' +
+      '<a href="' + sky() + '">' + t('Torna al cielo', 'Back to the sky') + '</a><a href="LICENZE.txt">' + t('Licenze', 'Licences') + '</a>';
+    document.body.append(f);
+  }
+  function watchScroll(el) {
+    if (!el) return;
+    const upd = () => {
+      const ov = el.scrollWidth > el.clientWidth + 2;
+      const l = ov && el.scrollLeft > 4, r = ov && el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      el.classList.toggle('sc-l', l && !r); el.classList.toggle('sc-r', r && !l); el.classList.toggle('sc-lr', l && r);
+    };
+    el.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    upd();
+  }
+  // una colonna sola (telefono, tablet in verticale): la vista resta in cima mentre cambi i dati e in fondo una riga dà il risultato principale.
+  // La vista è la prima visibile con data-live, altrimenti la prima .view, .wf o .chart a destra dei dati; data-live="no" la lascia dov'è.
+  function liveView() {
+    const small = () => innerWidth <= 900, shown = e => !!e && e.getClientRects().length > 0;
+    const dock = document.createElement('div'); dock.className = 'kb-dock'; dock.hidden = true;
+    dock.innerHTML = '<button type="button"><span class="k"></span><span class="go"></span></button>';
+    document.body.append(dock);
+    const btn = dock.firstChild, key = btn.firstChild, go = btn.lastChild;
+    const labs = () => [...document.querySelectorAll('.lab')].filter(l => shown(l) || shown(l.firstElementChild));
+    const redraw = e => { if (e._draw) e._draw(); };
+    const pick = lab => {
+      const form = lab.firstElementChild, ok = e => !form.contains(e) && e.dataset.live !== 'no' && shown(e);
+      const l = [...lab.querySelectorAll('[data-live]')].find(ok) || [...lab.querySelectorAll('.view,.wf,.chart')].find(ok);
+      // una figura con altezza propria resta ferma solo se lascia spazio ai dati
+      return l && (l.matches('.view,[data-live]') || l._draw || l.offsetHeight <= innerHeight * 0.4) ? l : null;
+    };
+    const place = () => {
+      const want = new Map();                                  // elemento → classe
+      if (small()) labs().forEach(lab => {
+        const l = pick(lab); if (!l) return;
+        want.set(l, 'kb-live');
+        const b = l.nextElementSibling; if (b && b.matches('.bar')) want.set(b, 'kb-tm');
+        for (let p = l.parentElement; p && p !== lab; p = p.parentElement) want.set(p, 'kb-ct');
+      });
+      document.querySelectorAll('.kb-live,.kb-tm,.kb-ct').forEach(e => { const c = want.get(e); ['kb-live', 'kb-tm', 'kb-ct'].forEach(k => { if (k !== c && e.classList.contains(k)) { e.classList.remove(k); if (k === 'kb-live') redraw(e); } }); });
+      want.forEach((c, e) => { if (!e.classList.contains(c)) { e.classList.add(c); if (c === 'kb-live') redraw(e); } });
+    };
+    // mentre scrivi la riga in fondo sparisce: con la tastiera aperta lo spazio serve ai campi
+    const typing = () => { const e = document.activeElement; return !!(e && /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|button|range)$/.test(e.type || '')); };
+    let cur = null, res = null, back = false;
+    const results = lab => [...lab.querySelectorAll('.out,.row')].find(e => !lab.firstElementChild.contains(e) && shown(e) && e.textContent.trim());
+    const sync = () => {
+      const L = small() ? labs() : [], live = L.map(l => l.querySelector('.kb-live')).find(Boolean);
+      document.documentElement.style.scrollPaddingTop = live && getComputedStyle(live).position === 'sticky' ? live.offsetHeight + 12 + 'px' : '';
+      document.documentElement.style.scrollPaddingBottom = L.length ? '60px' : '';
+      cur = L.find(l => l.getBoundingClientRect().bottom > innerHeight * 0.6) || L[L.length - 1] || null;
+      const warn = cur && [...cur.querySelectorAll('.msg:not(.info)')].find(e => shown(e) && e.textContent.trim());
+      res = cur && (results(cur) || warn);
+      if (!cur || !res || typing()) { dock.hidden = true; return; }
+      const mine = e => shown(e) && !cur.firstElementChild.contains(e), row = [...cur.querySelectorAll('.row.key')].find(mine) || [...cur.querySelectorAll('.row')].find(mine);
+      const v = row && row.querySelector('.v');
+      key.classList.toggle('am', !!(v ? row.classList.contains('warn') : warn));
+      const h = v ? '<span>' + row.firstElementChild.innerHTML + '</span><b>' + v.innerHTML + '</b>' : warn ? '<span>' + esc(warn.textContent) + '</span>' : '';
+      if (key._h !== h) { key._h = h; key.innerHTML = h; }
+      back = res.getBoundingClientRect().top < innerHeight * 0.7;
+      const g = back ? t('↑ Dati', '↑ Inputs') : res === warn ? t('Leggi ↓', 'Read ↓') : t('Risultati ↓', 'Results ↓'); if (go.textContent !== g) go.textContent = g;
+      dock.hidden = false;
+    };
+    // la legenda della vista ferma scorre di lato: il dito sulla legenda non deve girare anche la vista 3D
+    document.querySelectorAll('.view .cap').forEach(c => c.addEventListener('pointerdown', e => e.stopPropagation()));
+    let raf = 0; const all = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(); sync(); }); };
+    btn.onclick = () => { if (cur) (back ? cur.firstElementChild : res).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+    addEventListener('scroll', () => { if (small()) sync(); }, { passive: true });
+    addEventListener('resize', all);
+    document.addEventListener('focusin', () => { if (small()) sync(); });
+    document.addEventListener('focusout', () => setTimeout(all, 150));
+    // schede, menu e risultati cambiano la vista da tenere ferma e il numero in fondo
+    const main = document.querySelector('main');
+    if (main) {
+      new MutationObserver(all).observe(main, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      const mo = new MutationObserver(all); main.querySelectorAll('.out').forEach(o => mo.observe(o, { subtree: true, childList: true, characterData: true }));
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    place(); sync(); addEventListener('load', all);
+  }
+  // vista ferma in cima (telefono): quanto spazio prendono i bottoni in alto e la legenda in basso, così il disegno sta tutto nel mezzo; null se la vista non è ferma
+  function room(host) {
+    host = $(host); if (!host.classList.contains('kb-live')) return null;
+    const h = host.getBoundingClientRect(), vis = q => [...host.querySelectorAll(q)].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect());
+    return { top: Math.max(0, ...vis('.tl').map(r => r.bottom - h.top)), bottom: Math.max(0, ...vis('.cap').map(r => h.bottom - r.top)) };
+  }
+  // su iPhone e iPad Safari ingrandisce la pagina da solo quando tocchi un campo con testo sotto i 16 px; con maximum-scale=1 non lo fa, e le due dita ingrandiscono ancora
+  function noAutoZoom() {
+    if (!(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) return;
+    const m = document.querySelector('meta[name=viewport]'); if (m && !/maximum-scale/.test(m.content)) m.content += ',maximum-scale=1';
+  }
+  // si vede quando premi (stile: .giu in kit.css). Se il dito esce dal tasto o comincia a far scorrere la pagina la luce si spegne e il tasto non scatta
+  function press() {
+    const KEYS = '.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li';
+    let giu = null, r = null;
+    const su = () => { if (giu) { const b = giu; giu = null; b.classList.remove('giu'); b._tocco = setTimeout(() => b.classList.remove('tocco'), 260); } };
+    const key = e => { const b = e.target && e.target.closest ? e.target.closest(KEYS) : null; return b && !b.disabled ? b : null; };
+    document.addEventListener('pointerdown', e => { su(); const b = e.button ? null : key(e); if (b) { giu = b; r = b.getBoundingClientRect(); clearTimeout(b._tocco); b.classList.add('giu', 'tocco'); } }, true);
+    document.addEventListener('pointermove', e => { if (giu && (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12)) su(); }, { capture: true, passive: true });
+    document.addEventListener('pointerup', su, true); document.addEventListener('pointercancel', su, true); addEventListener('blur', su); addEventListener('pagehide', su);
+    document.addEventListener('click', e => {
+      const b = key(e); if (!b || !b.isConnected || !b.animate || b.classList.contains('pri')) return;
+      b.animate([{ backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--giu').trim() }, {}], { duration: 450, easing: 'ease-out' });
+    });
+  }
+  function init(cur, opt) {
+    applyLang(); bar(cur, opt); press();
+    document.querySelectorAll('.seg').forEach(watchScroll);
+    noAutoZoom(); liveView();
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { setTimeout(() => { navigator.serviceWorker.register('sw.js').catch(() => {}); }, 3500); });
+  }
+
+  /* ---------- numeri ---------- */
+  function num(id) {
+    const el = $(id); if (!el) return null;
+    let v = String(el.value).trim(); if (v === '') return null;
+    v = v.replace(/[\s  ']/g, '').replace(/−/g, '-').replace(/[×x]10\^?/i, 'e');
+    // separatore decimale: con punto e virgola insieme vale l'ultimo dei due (1.234,5 e 1,234.5);
+    // da soli, un punto o una virgola sono decimali (0.366 e 0,366); ripetuti sono migliaia (1.234.567)
+    const dot = v.lastIndexOf('.'), com = v.lastIndexOf(',');
+    if (dot >= 0 && com >= 0) v = dot > com ? v.replace(/,/g, '') : v.replace(/\./g, '').replace(',', '.');
+    else if ((v.match(/\./g) || []).length > 1) v = v.replace(/\./g, '');
+    else if ((v.match(/,/g) || []).length > 1) v = v.replace(/,/g, '');
+    else v = v.replace(',', '.');
+    const x = Number(v); return Number.isFinite(x) ? x : NaN;
+  }
+  const DEC = en ? '.' : ',';
+  function group(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function fmt(x, d) {
+    if (x == null || !Number.isFinite(x)) return '—';
+    d = d == null ? 2 : d;
+    let s = Math.abs(x).toFixed(d); const p = s.split('.');
+    const neg = x < 0 && Number(s) !== 0;
+    return (neg ? '−' : '') + group(p[0]) + (p[1] ? DEC + p[1] : '');
+  }
+  const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  function sig(x, n) {     // n cifre significative; potenze di dieci fuori da 10⁻³…10⁷
+    if (x == null || !Number.isFinite(x)) return '—';
+    n = n || 4; if (x === 0) return '0';
+    const ax = Math.abs(x), e = Math.floor(Math.log10(ax));
+    if (e < -3 || e > 7) {
+      const m = x / Math.pow(10, e);
+      return fmt(m, n - 1).replace(new RegExp('\\' + DEC + '?0+$'), '') + '·10' + String(e).split('').map(c => SUP[c]).join('');
+    }
+    return fmt(x, Math.max(0, n - 1 - e));
+  }
+  const plain = (x, d) => (x == null || !Number.isFinite(x)) ? '' : fmt(x, d).replace(/ /g, ' ');
+
+  /* ---------- campi ricavati e campi in conflitto ---------- */
+  function der(id, x, d) {
+    const el = $(id); if (!el) return;
+    if (el.dataset.ph === undefined) el.dataset.ph = el.placeholder || '';
+    if (el.value.trim() !== '') return;
+    const ok = x != null && Number.isFinite(x);
+    el.placeholder = ok ? (typeof d === 'string' ? d : (d == null ? sig(x, 5) : plain(x, d))) : el.dataset.ph;
+    el.classList.toggle('der', ok);
+  }
+  function clear(scope) {
+    (scope ? $(scope) : document).querySelectorAll('input').forEach(el => {
+      if (el.dataset.ph !== undefined) el.placeholder = el.dataset.ph;
+      el.classList.remove('der', 'bad');
+    });
+  }
+  function bad(id, on) { const el = $(id); if (el) el.classList.toggle('bad', on !== false); }
+  const given = id => { const el = $(id); return !!el && el.value.trim() !== ''; };
+
+  /* ---------- risultati e avvisi ---------- */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // voce: ['#', 'Titolo'] oppure [etichetta, valore, unità, nota, classe]  (valore già formattato)
+  function rows(el, list) {
+    $(el).innerHTML = list.filter(Boolean).map(r => r[0] === '#' ? '<h3>' + r[1] + '</h3>' :
+      '<div class="row' + (r[4] ? ' ' + r[4] : '') + '"><span>' + r[0] + '</span><span class="v">' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span>' +
+      (r[3] ? '<span class="n">' + r[3] + '</span>' : '') + '</div>').join('');
+  }
+  function msg(el, text, kind) { $(el).innerHTML = text ? '<p class="msg' + (kind ? ' ' + kind : '') + '">' + text + '</p>' : ''; }
+
+  /* ---------- ricalcolo e memoria nell'indirizzo ---------- */
+  function live(scope, fn, ms) {
+    let tm = 0; const go = () => { clearTimeout(tm); tm = setTimeout(fn, ms == null ? 160 : ms); };
+    $(scope).addEventListener('input', go); $(scope).addEventListener('change', go); return go;
+  }
+  let keepIds = [], keepExtra = {}, keepDef = {};
+  function keep(ids, extra) {          // salva solo i campi diversi dai valori predefiniti nell'indirizzo
+    keepIds = ids; keepExtra = extra || {}; keepDef = {};
+    ids.forEach(id => { const el = $(id); if (!el) return; keepDef[id] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim(); });
+    const h = (location.hash || '').slice(1);
+    if (h && h.includes('=')) {
+      const p = new URLSearchParams(h);
+      ids.forEach(id => { const el = $(id); if (!el || !p.has(id)) return; if (el.type === 'checkbox') el.checked = p.get(id) === '1'; else el.value = p.get(id); });
+      const v = /^[\w-]+$/.test(p.get('vai') || '') && $(p.get('vai'));   // «vai=id»: la pagina si apre già su quel riquadro (lo usa l'indice degli strumenti)
+      if (v) setTimeout(() => v.scrollIntoView({ block: 'start' }), document.readyState === 'complete' ? 0 : 400);
+      p.vuoto = [...p.keys()].every(k => k === 'm' || k === 'cm' || k === 'vai');   // l'indirizzo dice solo quale scheda aprire: la pagina mette i suoi esempi, come senza indirizzo
+      return p;
+    }
+    return null;
+  }
+  function save(extra) {
+    const p = new URLSearchParams();
+    Object.entries(Object.assign({}, keepExtra, extra || {})).forEach(([k, v]) => { if (v != null && v !== '') p.set(k, v); });
+    keepIds.forEach(id => {
+      const el = $(id); if (!el) return;
+      const cur = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim();
+      if (cur !== (keepDef[id] ?? '')) p.set(id, cur);
+    });
+    const s = p.toString(); try { history.replaceState(null, '', location.pathname + location.search + (s ? '#' + s : '')); } catch (e) {}
+  }
+  function openInSky(o) {
+    if (!o || !(o.a > 0)) return;
+    const c = o.c || 'earth', e = Math.max(1e-5, Math.min(0.99, Number(o.e) || 0));
+    const vals = [c, Number(o.a).toFixed(2), e.toFixed(6), (Number(o.i) || 0).toFixed(3), (Number(o.raan) || 0).toFixed(3), (Number(o.argp) || 0).toFixed(3), (Number(o.nu) || 0).toFixed(3)];
+    const qp = new URLSearchParams(); qp.set('nuova', vals.join(','));
+    if (o.nm) qp.set('nm', String(o.nm).slice(0, 40));
+    if (en) qp.set('lang', 'en');
+    location.href = sky() + '?' + qp.toString() + '#cielo';
+  }
+  function fill(map) { Object.entries(map).forEach(([id, v]) => { const el = $(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; }); }
+  function wipe(scope) { $(scope).querySelectorAll('input:not([type=checkbox]):not([type=range]):not([data-keep])').forEach(el => { el.value = ''; }); clear(scope); }
+
+  /* ---------- costanti e utilità di meccanica orbitale ---------- */
+  const MU = 398600.4418, RE = 6378.137, J2 = 1.08262668e-3, D2R = Math.PI / 180, G0 = 9.80665, OMEGA_E = 7.2921159e-5;
+  function kepler(M, e) { let E = e < 0.8 ? M : Math.PI; for (let k = 0; k < 50; k++) { const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); E -= d; if (Math.abs(d) < 1e-13) break; } return E; }
+  function nuFromM(M, e) { const E = kepler(((M % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), e); return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)); }
+  function gmst(date) {   // tempo siderale medio di Greenwich, rad (IAU 1982)
+    const jd = date.getTime() / 86400000 + 2440587.5, T = (jd - 2451545) / 36525;
+    let s = 67310.54841 + (876600 * 3600 + 8640184.812866) * T + 0.093104 * T * T - 6.2e-6 * T * T * T;
+    return ((s % 86400 + 86400) % 86400) / 86400 * 2 * Math.PI;
+  }
+  // perifocale → inerziale (ECI). Angoli in radianti.
+  function pqw2eci(x, y, i, raan, argp) {
+    const cw = Math.cos(argp), sw = Math.sin(argp), ci = Math.cos(i), si = Math.sin(i), co = Math.cos(raan), so = Math.sin(raan);
+    const x1 = x * cw - y * sw, y1 = x * sw + y * cw, y2 = y1 * ci, z2 = y1 * si;
+    return [x1 * co - y2 * so, x1 * so + y2 * co, z2];
+  }
+
+  /* ---------- satelliti reali dal catalogo dell'app ---------- */
+  let CAT = null;
+  // numero NORAD dal TLE: oltre 99 999 le prime cifre diventano una lettera (Alpha-5: A0000 = 100000, I e O saltate)
+  function decodeNorad(s) {
+    s = String(s || '').trim();
+    const c = s.charCodeAt(0);
+    if (c >= 65 && c <= 90) { let v = c - 55; if (c > 73) v--; if (c > 79) v--; return v * 10000 + parseInt(s.slice(1), 10); }
+    return parseInt(s, 10);
+  }
+  function catalog() {
+    if (CAT) return CAT;
+    CAT = fetch('data/active.txt').then(r => { if (!r.ok) throw new Error('catalogo'); return r.text(); }).then(txt => {
+      const L = txt.split(/\r?\n/), out = [];
+      for (let k = 0; k < L.length - 2; k++) {
+        if (L[k + 1].startsWith('1 ') && L[k + 2].startsWith('2 ') && !L[k].startsWith('1 ') && !L[k].startsWith('2 ')) {
+          out.push({ name: L[k].trim().replace(/^0 /, ''), l1: L[k + 1], l2: L[k + 2], norad: decodeNorad(L[k + 1].slice(2, 7)) }); k += 2;
+        }
+      }
+      return out;
+    });
+    CAT.catch(() => { CAT = null; });
+    return CAT;
+  }
+  function elements(s) {   // elementi medi del TLE (non osculanti): bastano per i calcoli del laboratorio
+    const l1 = s.l1, l2 = s.l2;
+    const i = +l2.slice(8, 16), raan = +l2.slice(17, 25), e = +('0.' + l2.slice(26, 33).trim()), argp = +l2.slice(34, 42), M = +l2.slice(43, 51), nrev = +l2.slice(52, 63);
+    const yy = +l1.slice(18, 20), day = +l1.slice(20, 32), year = yy < 57 ? 2000 + yy : 1900 + yy;
+    const epoch = new Date(Date.UTC(year, 0, 1) + (day - 1) * 86400000);
+    const n = nrev * 2 * Math.PI / 86400, a = Math.cbrt(MU / (n * n));
+    const nu = nuFromM(M * D2R, e) / D2R;
+    return { name: s.name, norad: s.norad, i, raan, e, argp, M, nu: (nu + 360) % 360, a, n, revDay: nrev, epoch, hp: a * (1 - e) - RE, ha: a * (1 + e) - RE, T: 2 * Math.PI / n };
+  }
+  const POP = [25544, 20580, 48274, 40697, 41866, 49260, 43013, 39084];
+  let satN = 0;
+  function sat(host, onPick) {
+    host = $(host); host.classList.add('sat'); const id = 'sat' + (++satN);
+    host.innerHTML = '<label class="vh" for="' + id + 'Q">' + t('Cerca un satellite', 'Search for a satellite') + '</label>' +
+      '<input id="' + id + 'Q" type="search" autocomplete="off" spellcheck="false" placeholder="' + t('Nome o numero NORAD, es. ISS', 'Name or NORAD number, e.g. ISS') + '" role="combobox" aria-expanded="false" aria-controls="' + id + 'L">' +
+      '<ul id="' + id + 'L" role="listbox" hidden></ul><p class="satnote">' + t('Oppure inserisci i tuoi numeri qui sotto.', 'Or type your own numbers below.') + '</p>';
+    const q = host.querySelector('input'), ul = host.querySelector('ul'), note = host.querySelector('.satnote');
+    let list = [], sel = -1;
+    const close = () => { ul.hidden = true; q.setAttribute('aria-expanded', 'false'); sel = -1; };
+    const draw = () => {
+      ul.innerHTML = list.map((s, k) => '<li role="option" id="' + id + 'O' + k + '" aria-selected="' + (k === sel) + '" data-k="' + k + '"><span>' + esc(s.name) + '</span><small>' + s.norad + '</small></li>').join('');
+      ul.hidden = !list.length; q.setAttribute('aria-expanded', String(!!list.length));
+      if (sel >= 0) q.setAttribute('aria-activedescendant', id + 'O' + sel); else q.removeAttribute('aria-activedescendant');
+    };
+    const search = () => catalog().then(cat => {
+      const v = q.value.trim().toLowerCase();
+      if (!v) list = POP.map(n => cat.find(s => s.norad === n)).filter(Boolean);
+      else if (/^\d+$/.test(v)) list = cat.filter(s => String(s.norad).startsWith(v)).slice(0, 12);
+      else { const a = cat.filter(s => s.name.toLowerCase().startsWith(v)), b = cat.filter(s => !s.name.toLowerCase().startsWith(v) && s.name.toLowerCase().includes(v)); list = a.concat(b).slice(0, 12); }
+      sel = -1; draw();
+    }).catch(() => { note.textContent = t('Catalogo non disponibile: inserisci i dati a mano.', 'Catalogue not available: type the data by hand.'); });
+    const pick = s => {
+      close(); q.value = s.name; const el = elements(s);
+      note.innerHTML = t('Elementi medi del TLE del ', 'Mean TLE elements, epoch ') + el.epoch.toISOString().slice(0, 16).replace('T', ' ') + ' UTC · <a href="' + sky() + '#sat-' + s.norad + '">' + t('vedilo nel cielo', 'see it in the sky') + '</a>';
+      onPick(el);
+    };
+    q.addEventListener('focus', search); q.addEventListener('input', search);
+    q.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { if (!list.length) return; sel = Math.min(list.length - 1, sel + 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { if (!list.length) return; sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter') { if (!ul.hidden && list[sel >= 0 ? sel : 0]) { pick(list[sel >= 0 ? sel : 0]); e.preventDefault(); } }
+      else if (e.key === 'Escape') close();
+    });
+    ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(list[+li.dataset.k]); } });
+    q.addEventListener('blur', () => setTimeout(close, 120));
+    // ?sat=25544 o ?orb=a,e,i,raan,argp,nu&c=...&nm=... (arriva dal Cielo 3D)
+    const sp = new URLSearchParams(location.search);
+    const wantM = sp.get('sat'), want = wantM ? decodeNorad(wantM) : 0;
+    const orbM = sp.get('orb');
+    if (want) catalog().then(cat => { const s = cat.find(x => x.norad === want); if (s) pick(s); }).catch(() => {});
+    else if (orbM) {
+      const a6 = orbM.split(',').map(Number);
+      if (a6.length >= 6 && a6.every(Number.isFinite) && a6[0] > 0 && a6[1] >= 0 && a6[1] < 1) {
+        const [a, e, i, raan, argp, nu] = a6, nm = sp.get('nm') || t('Oggetto dal Cielo 3D', 'Object from 3D Sky');
+        const n = Math.sqrt(MU / (a * a * a));
+        q.value = nm;
+        note.innerHTML = t('Dati caricati da «', 'Loaded from “') + esc(nm) + t('» · ', '” · ') +
+          '<a href="' + location.pathname + (en ? '?lang=en' : '') + '">' + t('Ripristina valori d\'esempio', 'Reset example') + '</a>';
+        onPick({ name: nm, norad: 0, a, e, i, raan, argp, nu, M: nu, n, revDay: n * 86400 / (2 * Math.PI), hp: a * (1 - e) - RE, ha: a * (1 + e) - RE, T: 2 * Math.PI / n, fromOrb: true });
+      }
+    }
+    return { pick };
+  }
+
+  /* ---------- Terra realistica (three.js r128) ---------- */
+  function earth(THREE, R, opt) {
+    R = R || 1; opt = opt || {};
+    const TL = new THREE.TextureLoader(), tx = n => { const x = TL.load('tex/' + n + '.jpg'); x.anisotropy = 8; return x; };
+    const sun = (opt.sun || new THREE.Vector3(5, 2.5, 4)).clone().normalize();
+    const g = new THREE.Group();
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { day: { value: tx('day') }, night: { value: tx('night') }, spec: { value: tx('spec') }, sun: { value: sun } },
+      vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
+      fragmentShader: 'uniform sampler2D day,night,spec; uniform vec3 sun; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vec3 n=normalize(vN); vec3 L=normalize((viewMatrix*vec4(sun,0.)).xyz); float d=dot(n,L); float k=smoothstep(-0.12,0.18,d); vec3 dc=texture2D(day,vUv).rgb; vec3 nc=texture2D(night,vUv).rgb*1.4; vec3 c=mix(nc,dc*(0.25+0.95*max(d,0.)),k); float sp=texture2D(spec,vUv).r; vec3 h=normalize(L+vV); c+=sp*pow(max(dot(n,h),0.),48.)*0.45*k; float f=pow(1.-max(dot(n,vV),0.),3.); c+=vec3(.25,.5,1.)*f*0.3*(0.2+k); gl_FragColor=vec4(c,1.); }'
+    });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), mat); g.add(ball);
+    const cm = new THREE.MeshPhongMaterial({ transparent: true, opacity: 0.5, depthWrite: false });
+    TL.load('tex/clouds.jpg', x => { cm.alphaMap = x; cm.needsUpdate = true; });
+    const clouds = new THREE.Mesh(new THREE.SphereGeometry(R * 1.008, 96, 72), cm); g.add(clouds);
+    const atm = new THREE.Mesh(new THREE.SphereGeometry(R * 1.08, 64, 48), new THREE.ShaderMaterial({
+      transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying vec3 vN; void main(){ float i=pow(0.72-dot(vN,vec3(0.,0.,1.)),3.); gl_FragColor=vec4(.3,.55,1.,1.)*i*0.42; }'
+    }));
+    g.add(atm);
+    return { group: g, ball, clouds, setSun(v) { mat.uniforms.sun.value.copy(v).normalize(); } };
+  }
+  function stars(THREE, n, r) {
+    n = n || 1400; r = r || 80;
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) {
+      const u = Math.random() * 2 - 1, a = Math.random() * 6.283, s = Math.sqrt(1 - u * u), rr = r * (1 + Math.random() * 0.4);
+      pos.set([rr * s * Math.cos(a), rr * u, rr * s * Math.sin(a)], k * 3);
+      const b = 0.45 + Math.random() * 0.55; col.set([b, b, b * (0.92 + Math.random() * 0.12)], k * 3);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return new THREE.Points(g, new THREE.PointsMaterial({ size: r * 0.0018, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
+  }
+  // ECI (km) → coordinate three.js con l'asse y in alto e il raggio terrestre come unità
+  const v3 = (THREE, p, unit) => new THREE.Vector3(p[0] / (unit || RE), p[2] / (unit || RE), -p[1] / (unit || RE));
+  // scena pronta: renderer, camera, controlli, ridimensionamento, ciclo di disegno che si ferma fuori dallo schermo
+  // un solo contesto WebGL per pagina: il canvas passa alla vista visibile (i browser ne tengono pochi, e una pagina può avere cinque viste 3D)
+  let GL = null;
+  function scene3(THREE, host, opt) {
+    host = $(host); opt = opt || {};
+    if (!GL) { const c0 = document.createElement('canvas'), r0 = new THREE.WebGLRenderer({ canvas: c0, antialias: true, alpha: true }); r0.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); GL = { cv: c0, renderer: r0, owner: null, w: 0, h: 0 }; }
+    const cv = GL.cv, renderer = GL.renderer;
+    host.prepend(cv); GL.owner = host; GL.w = 0; GL.h = 0;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(opt.fov || 38, 1, 0.01, 2000);
+    scene.add(new THREE.AmbientLight(0x8a8a9a, opt.ambient == null ? 0.9 : opt.ambient));
+    const light = new THREE.DirectionalLight(0xfff1e0, 1.5); light.position.set(5, 2.5, 4); scene.add(light);
+    let controls = null;
+    if (THREE.OrbitControls && opt.controls !== false) { host.style.touchAction = 'none'; controls = new THREE.OrbitControls(camera, host); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
+      // OrbitControls ferma ogni tocco sulla vista per girare la scena: senza questa riga con il dito i tasti sopra la vista non scattano e la legenda non scorre
+      host.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.tl,.cap,button,a,input,select')) e.stopImmediatePropagation(); }, { capture: true, passive: true }); }
+    const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; camera.aspect = w / h; camera.updateProjectionMatrix(); if (GL.owner === host && (GL.w !== w || GL.h !== h)) { renderer.setSize(w, h, false); GL.w = w; GL.h = h; } };
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(size)).observe(host); else addEventListener('resize', size);
+    size();
+    let vis = true, hooks = [];
+    if (window.IntersectionObserver) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(host);
+    let last = performance.now();
+    (function loop(now) {
+      requestAnimationFrame(loop);
+      if (controls) controls.enabled = GL.owner === host;
+      if (!vis || document.hidden) { last = now; return; }
+      const cw = host.clientWidth, ch = host.clientHeight;
+      if (!cw || !ch) { last = now; return; }
+      if (GL.owner !== host) { host.prepend(cv); GL.owner = host; GL.w = 0; GL.h = 0; if (controls) controls.enabled = true; }
+      if (GL.w !== cw || GL.h !== ch) size();
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      hooks.forEach(f => f(dt, now));
+      if (controls) controls.update();
+      renderer.render(scene, camera);
+    })(last);
+    return { THREE, renderer, scene, camera, controls, light, cv, size, onFrame(f) { hooks.push(f); } };
+  }
+  const has3D = () => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } };
+
+  /* ---------- grafici a linee ---------- */
+  const C = { cy: '#35d4f2', gr: '#58e07f', vi: '#a995ff', ic: '#cfe3f5', am: '#ffb224', tx3: '#85919d' };
+  function ticks(lo, hi, n) {
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 1; }
+    if (!(hi > lo)) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / (n || 5), mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+    if (!(step > 0) || !Number.isFinite(step)) return { out: [lo, hi], step: span };
+    // v = (k0 + k)·step e non v += step: con passi molto più piccoli di |v| la somma non avanzerebbe mai (ciclo infinito)
+    for (let k0 = Math.ceil(lo / step), k = 0; k < 200; k++) { const v = (k0 + k) * step; if (v > hi + step * 1e-9) break; out.push(Math.abs(v) < step * 1e-9 ? 0 : v); }
+    return { out, step };
+  }
+  function tickFmt(v, step) { const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? sig(v, 2) : fmt(v, Math.min(d, 6)); }
+  // o = { title, x: [...], series: [{ name, y: [...], color, dash }], xLabel, yLabel, yFmt(v), xFmt(v), marks: [{ x, label }], yMin, yMax, h }
+  function chart(host, o) {
+    host = $(host); host.classList.add('chart');
+    const ser = o.series || [];
+    const draw = () => {
+      const W = Math.max(280, host.clientWidth - 16), H = host.classList.contains('kb-live') ? Math.max(130, Math.min(o.h || 230, Math.round(innerHeight * 0.36) - 66)) : o.h || 230, L = 56, Rm = 14, T = 10, B = 34;
+      const xs = o.x && o.x.length ? o.x : [0, 1];
+      let yMinD = Infinity, yMaxD = -Infinity;
+      ser.forEach(s => (s.y || []).forEach(v => { if (Number.isFinite(v)) { if (v < yMinD) yMinD = v; if (v > yMaxD) yMaxD = v; } }));
+      if (!Number.isFinite(yMinD)) { yMinD = 0; yMaxD = 1; }
+      let y0 = o.yMin != null && Number.isFinite(o.yMin) ? o.yMin : yMinD, y1 = o.yMax != null && Number.isFinite(o.yMax) ? o.yMax : yMaxD;
+      if (y0 === y1) { y0 -= 1; y1 += 1; }
+      const pad = (y1 - y0) * 0.06; if (o.yMin == null) y0 -= pad; if (o.yMax == null) y1 += pad;
+      const x0 = xs[0], x1 = xs[xs.length - 1];
+      const X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - Rm), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+      const ty = ticks(y0, y1, 5), tx = ticks(x0, x1, Math.max(3, Math.floor(W / 110)));
+      let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(o.title || '') + '">';
+      ty.out.forEach(v => { if (v < y0 || v > y1) return; s += '<line class="gd" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (o.yFmt ? o.yFmt(v) : tickFmt(v, ty.step)) + '</text>'; });
+      tx.out.forEach(v => { if (v < x0 || v > x1) return; s += '<line class="gd" y1="' + T + '" y2="' + (H - B) + '" x1="' + X(v) + '" x2="' + X(v) + '" opacity=".6"/><text x="' + X(v) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + (o.xFmt ? o.xFmt(v) : tickFmt(v, tx.step)) + '</text>'; });
+      s += '<line class="ax" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/>';
+      if (o.xLabel) s += '<text x="' + (W - Rm) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(o.xLabel) + '</text>';
+      (o.marks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; s += '<line x1="' + X(m.x) + '" x2="' + X(m.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + (m.color || C.tx3) + '" stroke-dasharray="3 3"/><text x="' + (X(m.x) + 4) + '" y="' + (T + 11) + '" style="fill:' + (m.color || C.tx3) + '">' + esc(m.label || '') + '</text>'; });
+      (o.bands || []).forEach(b => {
+        const bx0 = Math.max(L, Math.min(W - Rm, X(b.x0))), bx1 = Math.max(L, Math.min(W - Rm, X(b.x1)));
+        if (bx1 > bx0) s += '<rect x="' + bx0.toFixed(1) + '" width="' + (bx1 - bx0).toFixed(1) + '" y="' + T + '" height="' + (H - T - B) + '" fill="' + (b.color || C.ic) + '" opacity="' + (b.op || 0.06) + '"/>';
+      });
+      ser.forEach(se => {
+        let d = '', pen = false;
+        (se.y || []).forEach((v, k) => { if (!Number.isFinite(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + X(xs[k]).toFixed(1) + ' ' + Y(Math.max(y0, Math.min(y1, v))).toFixed(1); pen = true; });
+        s += '<path d="' + d + '" fill="none" stroke="' + (se.color || C.cy) + '" stroke-width="2" stroke-linejoin="round"' + (se.dash ? ' stroke-dasharray="5 4"' : '') + '/>';
+      });
+      s += '<line class="hx" y1="' + T + '" y2="' + (H - B) + '" stroke="' + C.ic + '" stroke-opacity=".5" visibility="hidden"/>';
+      ser.forEach((se, k) => { s += '<circle data-k="' + k + '" r="4" fill="' + (se.color || C.cy) + '" stroke="#000" stroke-width="2" visibility="hidden"/>'; });
+      s += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - Rm) + '" height="' + (H - T - B) + '" fill="transparent" style="cursor:crosshair"/></svg>';
+      const head = '<div class="ttl"><b>' + esc(o.title || '') + '</b>' + (o.yLabel ? '<span>' + esc(o.yLabel) + '</span>' : '') +
+        (ser.length > 1 ? ser.map(se => '<span style="color:' + (se.color || C.cy) + '"><i></i><span style="color:var(--tx2)">' + esc(se.name) + '</span></span>').join('') : '') + '</div>';
+      host.innerHTML = head + s + '<div class="tip" hidden></div>';
+      const svg = host.querySelector('svg'), tip = host.querySelector('.tip'), hx = svg.querySelector('.hx'), dots = svg.querySelectorAll('circle'), hit = svg.querySelector('rect:last-of-type');
+      const show = ev => {
+        const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+        const xv = x0 + (px - L) / (W - L - Rm) * (x1 - x0);
+        let k = 0, best = Infinity; xs.forEach((v, j) => { const d = Math.abs(v - xv); if (d < best) { best = d; k = j; } });
+        hx.setAttribute('x1', X(xs[k])); hx.setAttribute('x2', X(xs[k])); hx.setAttribute('visibility', 'visible');
+        let html = '<span style="color:var(--tx2)">' + (o.xName ? esc(o.xName) + ' ' : '') + (o.xFmt ? o.xFmt(xs[k]) : sig(xs[k], 4)) + '</span>';
+        ser.forEach((se, j) => { const v = (se.y || [])[k]; const c = dots[j]; if (Number.isFinite(v)) { c.setAttribute('cx', X(xs[k])); c.setAttribute('cy', Y(Math.max(y0, Math.min(y1, v)))); c.setAttribute('visibility', 'visible'); } else c.setAttribute('visibility', 'hidden');
+          html += '<span style="color:' + (se.color || C.cy) + '">' + (ser.length > 1 ? esc(se.name) + ' ' : '') + (o.yFmt ? o.yFmt(v) : sig(v, 4)) + (o.unit ? ' ' + esc(o.unit) : '') + '</span>'; });
+        tip.innerHTML = html; tip.hidden = false;
+        const hr = host.getBoundingClientRect(), tw = tip.offsetWidth, cx = ev.clientX - hr.left;
+        tip.style.left = Math.min(hr.width - tw - 6, Math.max(6, cx + 12)) + 'px'; tip.style.top = (ev.clientY - hr.top - 46) + 'px';
+      };
+      const hide = () => { tip.hidden = true; hx.setAttribute('visibility', 'hidden'); dots.forEach(c => c.setAttribute('visibility', 'hidden')); };
+      hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', hide);
+    };
+    draw();
+    if (!host._ro && window.ResizeObserver) { let w = host.clientWidth, raf = 0; host._ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (host._draw && Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; host._draw(); } }); }); host._ro.observe(host); }
+    host._draw = draw;
+  }
+
+  function unchart(host) { host = $(host); if (!host) return; host._draw = null; host.innerHTML = ''; }   // toglie un grafico (non si ridisegna più)
+
+  /* ---------- salvare i risultati ---------- */
+  function csv(name, head, data) {
+    const sep = en ? ',' : ';', dec = v => typeof v === 'number' ? (en ? String(v) : String(v).replace('.', ',')) : '"' + String(v).replace(/"/g, '""') + '"';
+    const txt = [head.map(dec).join(sep)].concat(data.map(r => r.map(dec).join(sep))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* ---------- schede di modo ---------- */
+  function tabs(host, onChange) {     // <div class="seg" role="tablist"><button role="tab" data-m="..." aria-controls="...">
+    host = $(host); const bs = [...host.querySelectorAll('[role=tab]')];
+    const set = m => {
+      if (!bs.some(b => b.dataset.m === m)) return;   // una scheda che non c'è (un collegamento vecchio): resta quella di adesso, non una pagina vuota
+      const old = bs.find(b => b.getAttribute('aria-selected') === 'true'), now = bs.find(b => b.dataset.m === m);
+      bs.forEach(b => { const on = b === now; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; });
+      // la riga ciano scorre dalla scheda di prima a questa
+      if (old && now && old !== now && now.animate && now.offsetWidth && !matchMedia('(prefers-reduced-motion:reduce)').matches) now.animate([{ transform: 'translateX(' + (old.offsetLeft - now.offsetLeft) + 'px) scaleX(' + old.offsetWidth / now.offsetWidth + ')' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::after' });
+      onChange && onChange(m);
+    };
+    host.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) set(b.dataset.m); });
+    host.addEventListener('keydown', e => { const k = bs.indexOf(document.activeElement); if (k < 0) return; let j = k; if (e.key === 'ArrowRight') j = (k + 1) % bs.length; else if (e.key === 'ArrowLeft') j = (k - 1 + bs.length) % bs.length; else return; bs[j].focus(); set(bs[j].dataset.m); e.preventDefault(); });
+    return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };
+  }
+
+  return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
+    MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
+})();
+</script>
+<script>
+'use strict';
+K.init('lagrange');
+const { $, t, num, fmt, sig } = K, TAU = 2 * Math.PI;
+
+/* ---------- problema dei tre corpi ristretto circolare: unità = distanza fra i due corpi, somma delle masse, 1/velocità angolare ---------- */
+const T3 = (() => {
+  // Dormand–Prince 5(4) con passo variabile e uscita densa del quarto ordine
+  const A = [[], [1 / 5], [3 / 40, 9 / 40], [44 / 45, -56 / 15, 32 / 9], [19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729], [9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656], [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84]];
+  const E5 = [71 / 57600, 0, -71 / 16695, 71 / 1920, -17253 / 339200, 22 / 525, -1 / 40];
+  const D5 = [-12715105075 / 11282082432, 0, 87487479700 / 32700410799, -10690763975 / 1880347072, 701980252875 / 199316789632, -1453857185 / 822651844, 69997945 / 29380423];
+  // f(y, dy); passo(t0, y0, h, dens) dopo ogni passo accettato: dens(s, out) con s in [0, 1]; restituisce true per fermarsi
+  function integra(f, y, t0, t1, tol, passo, h0) {
+    const n = y.length, k = []; for (let i = 0; i < 7; i++) k.push(new Float64Array(n));
+    const w = new Float64Array(n), y1 = new Float64Array(n), r = []; for (let i = 0; i < 5; i++) r.push(new Float64Array(n));
+    const dir = t1 >= t0 ? 1 : -1; let t = t0, h = dir * Math.abs(h0 || 1e-3), rif = false; y = Float64Array.from(y); f(y, k[0]);
+    const dens = (s, out) => { const u = 1 - s; for (let i = 0; i < n; i++) out[i] = r[0][i] + s * (r[1][i] + u * (r[2][i] + s * (r[3][i] + u * r[4][i]))); return out; };
+    for (let N = 0; N < 200000; N++) {
+      if ((t + h - t1) * dir > 0) h = t1 - t;
+      for (let s = 1; s < 7; s++) { const a = A[s], W = s === 6 ? y1 : w; for (let i = 0; i < n; i++) { let q = 0; for (let j = 0; j < s; j++) q += a[j] * k[j][i]; W[i] = y[i] + h * q; } f(W, k[s]); }
+      let err = 0; for (let i = 0; i < n; i++) { let e = 0; for (let j = 0; j < 7; j++) e += E5[j] * k[j][i]; const sc = tol * (1 + Math.max(Math.abs(y[i]), Math.abs(y1[i]))); err = Math.max(err, Math.abs(h * e) / sc); }
+      if (!(err <= 1)) { h *= Math.max(0.15, 0.9 * Math.pow(err || 1e3, -0.2)); if (!(Math.abs(h) > 1e-13)) return { t, y, stop: 'passo' }; rif = true; continue; }
+      if (passo) { for (let i = 0; i < n; i++) { const d = y1[i] - y[i], b = h * k[0][i] - d; let q = 0; for (let j = 0; j < 7; j++) q += D5[j] * k[j][i]; r[0][i] = y[i]; r[1][i] = d; r[2][i] = b; r[3][i] = d - h * k[6][i] - b; r[4][i] = h * q; } if (passo(t, h, dens, y1)) return { t: t + h, y: Float64Array.from(y1), stop: 'evento' }; }
+      t += h; y.set(y1); k[0].set(k[6]);
+      if (t === t1 || (t1 - t) * dir <= 0) return { t, y, stop: '' };
+      h *= Math.min(rif ? 1 : 5, Math.max(0.2, 0.9 * Math.pow(err || 1e-10, -0.2))); rif = false;
+    }
+    return { t, y, stop: 'troppi' };
+  }
+  const r12 = (mu, x, y, z) => [Math.hypot(x + mu, y, z), Math.hypot(x - 1 + mu, y, z)];
+  const C2 = (mu, x, y, z) => { const [a, b] = r12(mu, x, y, z || 0); return x * x + y * y + 2 * (1 - mu) / a + 2 * mu / b; };      // costante di Jacobi di chi sta fermo lì
+  const jacobi = (mu, s) => C2(mu, s[0], s[1], s[2]) - s[3] * s[3] - s[4] * s[4] - s[5] * s[5];
+  const moto = mu => (s, d) => {
+    const x = s[0], y = s[1], z = s[2], a = x + mu, b = x - 1 + mu, yz = y * y + z * z, r1 = Math.sqrt(a * a + yz), r2 = Math.sqrt(b * b + yz), p = (1 - mu) / (r1 * r1 * r1), q = mu / (r2 * r2 * r2);
+    d[0] = s[3]; d[1] = s[4]; d[2] = s[5]; d[3] = 2 * s[4] + x - p * a - q * b; d[4] = -2 * s[3] + y - (p + q) * y; d[5] = -(p + q) * z;
+  };
+  // moto e matrice di transizione (6 + 36)
+  const motoStm = mu => (s, d) => {
+    const x = s[0], y = s[1], z = s[2], a = x + mu, b = x - 1 + mu, yz = y * y + z * z, r1 = Math.sqrt(a * a + yz), r2 = Math.sqrt(b * b + yz), p = (1 - mu) / (r1 * r1 * r1), q = mu / (r2 * r2 * r2), p5 = 3 * p / (r1 * r1), q5 = 3 * q / (r2 * r2);
+    d[0] = s[3]; d[1] = s[4]; d[2] = s[5]; d[3] = 2 * s[4] + x - p * a - q * b; d[4] = -2 * s[3] + y - (p + q) * y; d[5] = -(p + q) * z;
+    const xx = 1 - p - q + p5 * a * a + q5 * b * b, yy = 1 - p - q + (p5 + q5) * y * y, zz = -p - q + (p5 + q5) * z * z, xy = (p5 * a + q5 * b) * y, xz = (p5 * a + q5 * b) * z, yzz = (p5 + q5) * y * z;
+    for (let c = 0; c < 6; c++) {
+      const f = 6 + c, g = k => s[f + 6 * k];
+      const u0 = g(0), u1 = g(1), u2 = g(2), u3 = g(3), u4 = g(4), u5 = g(5);
+      d[f] = u3; d[f + 6] = u4; d[f + 12] = u5; d[f + 18] = xx * u0 + xy * u1 + xz * u2 + 2 * u4; d[f + 24] = xy * u0 + yy * u1 + yzz * u2 - 2 * u3; d[f + 30] = xz * u0 + yzz * u1 + zz * u2;
+    }
+  };
+  // i cinque punti: [x, y] e le costanti del moto linearizzato
+  function punti(mu) {
+    const f = x => { const a = x + mu, b = x - 1 + mu; return x - (1 - mu) * a / Math.abs(a * a * a) - mu * b / Math.abs(b * b * b); }, g = x => { const a = Math.abs(x + mu), b = Math.abs(x - 1 + mu); return 1 + 2 * (1 - mu) / (a * a * a) + 2 * mu / (b * b * b); };
+    const nw = x => { for (let k = 0; k < 60; k++) { const d = f(x) / g(x); x -= d; if (Math.abs(d) < 1e-16) break; } return x; }, h = Math.cbrt(mu / 3), out = [];
+    // da vicino al corpo piccolo la derivata seconda ha segno costante: si parte dal lato giusto
+    const ini = [1 - mu - h * (1 - h / 3), 1 - mu + h * (1 + h / 3), -1 - 5 * mu / 12];
+    ini.forEach((x0, k) => {
+      const x = nw(x0), c2 = mu / Math.abs(x - 1 + mu) ** 3 + (1 - mu) / Math.abs(x + mu) ** 3, R = Math.sqrt(9 * c2 * c2 - 8 * c2);
+      out.push({ n: k + 1, x, y: 0, C: C2(mu, x, 0), c2, lam: Math.sqrt((c2 - 2 + R) / 2), wp: Math.sqrt((2 - c2 + R) / 2), wz: Math.sqrt(c2), stab: false });
+    });
+    const q = 1 - 27 * mu * (1 - mu);
+    for (const s of [1, -1]) out.push({ n: s > 0 ? 4 : 5, x: 0.5 - mu, y: s * Math.sqrt(3) / 2, C: C2(mu, 0.5 - mu, Math.sqrt(3) / 2), stab: q > 0, wl: q > 0 ? Math.sqrt((1 - Math.sqrt(q)) / 2) : null, ws: q > 0 ? Math.sqrt((1 + Math.sqrt(q)) / 2) : null, wz: 1 });
+    return out;
+  }
+  return { integra, r12, C2, jacobi, moto, motoStm, punti };
+})();
+
+/* famiglia di orbite halo: prima stima di Richardson (1980), correzione con la matrice di transizione, poi si segue la famiglia per lunghezza d'arco */
+const HALO = (() => {
+  // terzo ordine di Richardson attorno a L1 o L2; az in unità di gamma. Restituisce lo stato a y = 0 nel verso di z massima
+  function richardson(mu, P, az, nord) {
+    const g = Math.abs(P.x - 1 + mu), L1 = P.n === 1, s = L1 ? 1 : -1;
+    const c = n => (Math.pow(s, n) * mu + Math.pow(-1, n) * (1 - mu) * Math.pow(g, n + 1) / Math.pow(1 - s * g, n + 1)) / (g * g * g);
+    const c2 = c(2), c3 = c(3), c4 = c(4), l = Math.sqrt((2 - c2 + Math.sqrt(9 * c2 * c2 - 8 * c2)) / 2), l2_ = l * l, k = 2 * l / (l2_ + 1 - c2), k2 = k * k;
+    const d1 = 3 * l2_ / k * (k * (6 * l2_ - 1) - 2 * l), d2 = 8 * l2_ / k * (k * (11 * l2_ - 1) - 2 * l);
+    const a21 = 3 * c3 * (k2 - 2) / (4 * (1 + 2 * c2)), a22 = 3 * c3 / (4 * (1 + 2 * c2)), a23 = -3 * c3 * l / (4 * k * d1) * (3 * k2 * k * l - 6 * k * (k - l) + 4), a24 = -3 * c3 * l / (4 * k * d1) * (2 + 3 * k * l);
+    const b21 = -3 * c3 * l / (2 * d1) * (3 * k * l - 4), b22 = 3 * c3 * l / d1, d21 = -c3 / (2 * l2_), q = 9 * l2_ + 1;
+    const a31 = -9 * l / (4 * d2) * (4 * c3 * (k * a23 - b21) + k * c4 * (4 + k2)) + (q - c2) / (2 * d2) * (3 * c3 * (2 * a23 - k * b21) + c4 * (2 + 3 * k2));
+    const a32 = -1 / d2 * (9 * l / 4 * (4 * c3 * (k * a24 - b22) + k * c4) + 1.5 * (q - c2) * (c3 * (k * b22 + d21 - 2 * a24) - c4));
+    const b31 = 3 / (8 * d2) * (8 * l * (3 * c3 * (k * b21 - 2 * a23) - c4 * (2 + 3 * k2)) + (q + 2 * c2) * (4 * c3 * (k * a23 - b21) + k * c4 * (4 + k2)));
+    const b32 = 1 / d2 * (9 * l * (c3 * (k * b22 + d21 - 2 * a24) - c4) + 3 / 8 * (q + 2 * c2) * (4 * c3 * (k * a24 - b22) + k * c4));
+    const d31 = 3 / (64 * l2_) * (4 * c3 * a24 + c4), d32 = 3 / (64 * l2_) * (4 * c3 * (a23 - d21) + c4 * (4 + k2)), den = 2 * l * (l * (1 + k2) - 2 * k);
+    const s1 = (1.5 * c3 * (2 * a21 * (k2 - 2) - a23 * (k2 + 2) - 2 * k * b21) - 3 / 8 * c4 * (3 * k2 * k2 - 8 * k2 + 8)) / den, s2 = (1.5 * c3 * (2 * a22 * (k2 - 2) + a24 * (k2 + 2) + 2 * k * b22 + 5 * d21) + 3 / 8 * c4 * (12 - k2)) / den;
+    const l1 = -1.5 * c3 * (2 * a21 + a23 + 5 * d21) - 3 / 8 * c4 * (12 - k2) + 2 * l2_ * s1, l2 = 1.5 * c3 * (a24 - 2 * a22) + 9 / 8 * c4 + 2 * l2_ * s2, D = l2_ - c2;
+    const ax = Math.sqrt(Math.max(0, (-l2 * az * az - D) / l1)), w = 1 + s1 * ax * ax + s2 * az * az;
+    const stato = tau => {
+      const C = n => Math.cos(n * tau), S = n => Math.sin(n * tau), dt = l * w;
+      const x = a21 * ax * ax + a22 * az * az - ax * C(1) + (a23 * ax * ax - a24 * az * az) * C(2) + (a31 * ax ** 3 - a32 * ax * az * az) * C(3);
+      const z = az * C(1) + d21 * ax * az * (C(2) - 3) + (d32 * az * ax * ax - d31 * az ** 3) * C(3);
+      const yd = dt * (k * ax * C(1) + 2 * (b21 * ax * ax - b22 * az * az) * C(2) + 3 * (b31 * ax ** 3 - b32 * ax * az * az) * C(3));
+      return [P.x + g * x, 0, nord * g * z, 0, g * yd, 0];
+    };
+    return { stato, ax, T: 2 * Math.PI / (l * w), cost: { c2, c3, c4, l, k, D, a21, a22, a23, a24, b21, b22, d21, a31, a32, b31, b32, d31, d32, s1, s2, l1, l2 } };
+  }
+  // mezzo giro dal piano y = 0 al piano y = 0 con la matrice di transizione
+  function mezzo(mu, X, tol) {
+    const s = new Float64Array(42); s[0] = X[0]; s[2] = X[1]; s[4] = X[2]; for (let i = 0; i < 6; i++) s[6 + 7 * i] = 1;
+    const f = T3.motoStm(mu), w = new Float64Array(42), v0 = Math.sign(X[2]); let R = null;
+    T3.integra(f, s, 0, 12, tol, (t, h, dens, y1) => {
+      if (t < 1e-3 || y1[1] * v0 > 0) return false;
+      let a = 0, b = 1; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; dens(m, w); if (w[1] * v0 > 0) a = m; else b = m; }
+      R = { t: t + h * b, s: Float64Array.from(dens(b, w)) }; return true;
+    }, 1e-3);
+    return R;
+  }
+  function residuo(mu, X, tol) {
+    const R = mezzo(mu, X, tol); if (!R) return null;
+    const s = R.s, d = new Float64Array(42); T3.motoStm(mu)(s, d);
+    const col = j => { const F = i => s[6 + 6 * i + j], q = F(1) / s[4]; return [F(3) - d[3] * q, F(5) - d[5] * q]; };
+    const a = col(0), b = col(2), c = col(4);
+    return { r: [s[3], s[5]], J: [[a[0], b[0], c[0]], [a[1], b[1], c[1]]], T2: R.t, s };
+  }
+  const croce = J => { const [a, b] = J, n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], m = Math.hypot(...n); return n.map(x => x / m); };
+  const ris3 = (M, r) => { const d = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]), D = d(...M); return [0, 1, 2].map(k => d(...M.map((q, i) => q.map((v, j) => j === k ? r[i] : v))) / D); };
+  // Newton con una condizione in più: n · (X − X0) = 0
+  function correggi(mu, X0, n, tol) {
+    let X = X0.slice(), F = null;
+    for (let k = 0; k < 12; k++) {
+      F = residuo(mu, X, tol || 1e-11); if (!F) return null;
+      const e = Math.max(Math.abs(F.r[0]), Math.abs(F.r[1]));
+      if (e < 1e-10) return { X, F, giri: k };
+      const d = ris3([F.J[0], F.J[1], n], [-F.r[0], -F.r[1], -(n[0] * (X[0] - X0[0]) + n[1] * (X[1] - X0[1]) + n[2] * (X[2] - X0[2]))]);
+      if (!d.every(Number.isFinite)) return null; const m = Math.max(...d.map(Math.abs)); if (m > 0.3) return null;
+      X = X.map((v, i) => v + d[i]);
+    }
+    return null;
+  }
+  // tutta la famiglia, dalle più piatte fino a sfiorare il corpo piccolo (raggio rb): [{X, T, z, y, xs, rp, C}]
+  function famiglia(mu, P, rb, opt) {
+    opt = opt || {}; const g = Math.abs(P.x - 1 + mu), out = [];
+    const R = richardson(mu, P, 0.08, 1); const a = R.stato(0), b = R.stato(Math.PI), s0 = Math.abs(a[2]) > Math.abs(b[2]) ? a : b;
+    if (s0[2] < 0) s0[2] = -s0[2];
+    const c0 = correggi(mu, [s0[0], s0[2], s0[4]], [0, 1, 0]); if (!c0) return null;
+    const misura = c => {
+      const m = { X: c.X, T: 2 * c.F.T2, zf: c.F.s[2], xf: c.F.s[0], ydf: c.F.s[4], C: T3.jacobi(mu, [c.X[0], 0, c.X[1], 0, c.X[2], 0]) };
+      m.rp = Math.min(Math.hypot(c.X[0] - 1 + mu, c.X[1]), Math.hypot(m.xf - 1 + mu, m.zf)); return m;
+    };
+    const segui = (verso, max) => {
+      const L = []; let c = c0, n = croce(c.F.J); if (n[1] * verso < 0) n = n.map(x => -x); let h = 0.03 * g;
+      for (let k = 0; k < max; k++) {
+        const X1 = c.X.map((v, i) => v + h * n[i]), d = correggi(mu, X1, n);
+        if (!d || Math.hypot(...d.X.map((v, i) => v - X1[i])) > 0.35 * h) { h /= 2; if (h < 1e-4 * g) break; k--; if (L._rif = (L._rif || 0) + 1, L._rif > 60) break; continue; }
+        const m = misura(d); if (d.X[1] < 0.002 * g || m.rp < rb) break;
+        let q = croce(d.F.J); if (q[0] * n[0] + q[1] * n[1] + q[2] * n[2] < 0) q = q.map(x => -x);
+        c = d; n = q; L.push(m); if (d.giri <= 3) h = Math.min(h * 1.5, 0.12 * g);
+      }
+      return L;
+    };
+    return segui(-1, 30).reverse().concat([misura(c0)], segui(1, opt.max || 90));
+  }
+  return { richardson, mezzo, residuo, correggi, famiglia };
+})();
+
+/* ---------- i corpi: GM (km³/s²) e raggio (km) da JPL; g è il GM del solo pianeta quando quello del sistema comprende le lune ---------- */
+const CORPI = {
+  sole: { n: ['Sole', 'Sun'], art: 'il', gm: 132712440041.279, R: 695700, col: '#f4f1ea' },
+  terra: { n: ['Terra', 'Earth'], art: 'la', gm: 398600.4355, R: 6378.137, col: '#6f9fe0' },
+  terraluna: { n: ['Terra', 'Earth'], art: 'la', gm: 403503.2356, g: 398600.4355, R: 6378.137, col: '#6f9fe0' },
+  luna: { n: ['Luna', 'Moon'], art: 'la', gm: 4902.8001, R: 1737.4, col: '#c3c8ce' },
+  marte: { n: ['Marte', 'Mars'], art: '', gm: 42828.3758, R: 3396.19, col: '#c08468' },
+  giove: { n: ['Giove', 'Jupiter'], art: '', gm: 126712764.1, g: 126686531.9, R: 71492, col: '#d2c3b4' },
+  soloGiove: { n: ['Giove', 'Jupiter'], art: '', gm: 126686531.9, R: 71492, col: '#d2c3b4' },
+  europa: { n: ['Europa', 'Europa'], art: '', gm: 3202.712, R: 1560.8, col: '#d9dde1' },
+  saturno: { n: ['Saturno', 'Saturn'], art: '', gm: 37931206.2, R: 60268, col: '#d8cdbd' },
+  titano: { n: ['Titano', 'Titan'], art: '', gm: 8978.137, R: 2574.7, col: '#c9b7a0' },
+  uno: { n: ['Corpo maggiore', 'Larger body'], art: 'il', gm: 0, R: 0, col: '#d9dde1' },
+  due: { n: ['Corpo minore', 'Smaller body'], art: 'il', gm: 0, R: 0, col: '#c3c8ce' },
+};
+// «della Luna», «al Sole», «da Giove» · “of the Moon”, “to the Sun”, “from Jupiter”
+const PREP = { '': ['la ', 'il ', '', ''], a: ['alla ', 'al ', 'a ', 'to '], da: ['dalla ', 'dal ', 'da ', 'from '], di: ['della ', 'del ', 'di ', 'of '], su: ['sulla ', 'sul ', 'su ', 'on '] };
+function pr(B, q) { const p = PREP[q || ''], g = B.n[0].startsWith('Corpo'); return K.en ? p[3] + (B.art ? 'the ' : '') + (g ? B.n[1].toLowerCase() : B.n[1]) : p[B.art === 'la' ? 0 : B.art === 'il' ? 1 : 2] + (g ? B.n[0].toLowerCase() : B.n[0]); }
+const AU = 149597870.7, G = 6.6743e-20, SIS = { em: ['terra', 'luna', 384400], se: ['sole', 'terraluna', AU], sm: ['sole', 'marte', 1.52371034 * AU], sj: ['sole', 'giove', 5.202887 * AU], je: ['soloGiove', 'europa', 671100], st: ['saturno', 'titano', 1221870] };
+const L_ = a => t(a[0], a[1]), memo = {};
+function costruisci(a, b, L) {
+  const gm = a.gm + b.gm, n = Math.sqrt(gm / (L * L * L)), S = { a, b, L, mu: b.gm / gm, n, V: n * L, gg: 1 / n / 86400 };
+  S.P = T3.punti(S.mu); return S;
+}
+function sistema(k) { return memo[k] || (memo[k] = Object.assign(costruisci(CORPI[SIS[k][0]], CORPI[SIS[k][1]], SIS[k][2]), { k })); }
+
+/* ---------- disegno in due dimensioni ---------- */
+function tela(cv) {              // canvas grande quanto la vista, alla risoluzione dello schermo
+  const h = cv.parentElement, w = h.clientWidth, H = h.clientHeight, d = Math.min(3, window.devicePixelRatio || 1); if (!w || !H) return null;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(w * d); cv.height = Math.round(H * d); }
+  const r = K.room(h) || { top: 0, bottom: 0 }, c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return { c, w, h: H, d, su: r.top, giu: r.bottom };
+}
+function scritta(c, s, x, y, col, al, px) { c.font = (px || 12) + 'px B612, sans-serif'; c.textAlign = al || 'left'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#000'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
+function disco(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function croce(c, x, y, col, r) { c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke(); }
+
+/* ===================== Punti ed energia ===================== */
+const PE = { S: null, C: 0, F: null, vista: '' };
+function sistemaP() {
+  const k = $('sy').value; $('cust').hidden = k !== 'cu'; $('h0L').textContent = k === 'cu' ? t('Distanza dal centro', 'Distance from the centre') : t('Quota', 'Altitude'); if (k !== 'cu') return sistema(k);
+  const m1 = num('m1'), m2 = num('m2'), d = num('ds'); ['m1', 'm2', 'ds'].forEach(i => K.bad(i, false));
+  for (const [i, v] of [['m1', m1], ['m2', m2], ['ds', d]]) if (!(v > 0)) { K.bad(i); return t('Servono due masse e una distanza maggiori di zero.', 'Two masses and a distance greater than zero are needed.'); }
+  if (m2 > m1) { K.bad('m2'); return t('La massa minore è più grande di quella maggiore: scambiale.', 'The smaller mass is larger than the larger one: swap them.'); }
+  if (m2 / (m1 + m2) < 1e-10) { K.bad('m2'); return t('La massa minore è meno di un decimiliardesimo dell\'altra: i punti di Lagrange le starebbero addosso.', 'The smaller mass is less than one ten-billionth of the other: the Lagrange points would sit on top of it.'); }
+  return costruisci(Object.assign({}, CORPI.uno, { gm: G * m1 }), Object.assign({}, CORPI.due, { gm: G * m2 }), d);
+}
+// dall'orbita di partenza: velocità circolare e legame fra Δv ed energia. Il corpo da cui si parte conta con il suo GM vero, senza le lune
+function partenza(S, chi, h) {
+  const B = chi === 2 ? S.b : S.a, g = B.g || B.gm, r = B.R + h, x = chi === 2 ? 1 - S.mu + r / S.L : -S.mu - r / S.L;
+  const W = T3.C2(S.mu, x, 0, 0) - 2 * (B.gm - g) / r / (S.V * S.V), vc = Math.sqrt(g / r);
+  return { r, vc, dv: C => { const v2 = W - C; return v2 >= 0 ? Math.sqrt(v2) * S.V + S.n * r - vc : NaN; }, C: dv => { const v = (vc + dv - S.n * r) / S.V; return v >= 0 ? W - v * v : NaN; } };
+}
+function limiti(S) { const c1 = S.P[0].C, c4 = S.P[3].C; return [c1 + 0.6 * (c1 - c4), c4 - 0.12 * (c1 - c4)]; }
+function runP(da) {
+  const S = sistemaP(); K.msg('msgP', ''); K.bad('h0', false); K.bad('dv', false);
+  if (typeof S === 'string') { K.msg('msgP', S); K.rows('outP', []); PE.S = null; salva(); return; }
+  const o = $('pb').options; o[0].textContent = L_(S.a.n); o[1].textContent = L_(S.b.n);
+  const chi = +$('pb').value, cu = $('sy').value === 'cu', h = num('h0'), gam = Math.abs(S.P[0].x - 1 + S.mu), rMax = (chi === 2 ? gam : 1 - gam) * S.L * 0.5;
+  let Q = null;
+  if (h == null || !(h >= 0)) { K.bad('h0'); K.msg('msgP', t('La quota deve essere un numero da zero in su.', 'The altitude must be a number from zero up.')); }
+  else if ((chi === 2 ? S.b.R : S.a.R) + h > rMax || cu && h <= 0) { K.bad('h0'); K.msg('msgP', cu && h <= 0 ? t('Per due corpi tuoi il raggio non c\'è: scrivi la distanza dal centro.', 'For two bodies of your own there is no radius: write the distance from the centre.') : t('Orbita troppo larga: così lontano la gravità dell\'altro corpo conta quanto quella del primo. Il massimo qui è ', 'Orbit too wide: that far out the other body pulls as much as the first. The maximum here is ') + fmt(Math.max(0, rMax - (chi === 2 ? S.b.R : S.a.R)), 0) + ' km.'); }
+  else Q = partenza(S, chi, h);
+  const [Ch, Cl] = limiti(S), en = $('en'); let C, dv = num('dv'), fuori = false;
+  if (da === 'en') { C = Ch + (Cl - Ch) * en.value / 1000; if (Q) { dv = Q.dv(C); $('dv').value = K.plain(dv, 4); } }
+  else {
+    if (Q && dv == null) { C = S.P[0].C - 0.12 * (S.P[0].C - S.P[1].C || 1e-4); dv = Q.dv(C); $('dv').value = K.plain(dv, 4); }
+    else if (Q && Number.isFinite(dv)) C = Q.C(dv);
+    else { C = S.P[0].C; if (dv != null) { K.bad('dv'); K.msg('msgP', t('Il Δv non è un numero.', 'The Δv is not a number.')); } }
+    if (!Number.isFinite(C)) { C = Ch; K.bad('dv'); K.msg('msgP', t('Con questo Δv la velocità sarebbe negativa.', 'With this Δv the speed would be negative.')); }
+    fuori = C > Ch || C < Cl; en.value = Math.max(0, Math.min(1000, (C - Ch) / (Cl - Ch) * 1000));
+  }
+  PE.C = C;
+  const nuovo = !PE.S || PE.S.mu !== S.mu || PE.S.L !== S.L; PE.S = S;
+  if (nuovo) { PE.vista = S.mu > 0.002 ? 'tutto' : 'vicino'; vistaP(); tacche(); }
+  const ap = S.P.filter(p => C < p.C), A = chi === 2 ? S.b : S.a;
+  const dove = C >= S.P[0].C ? t('Solo attorno ' + pr(A, 'a') + ': tutti i passaggi sono chiusi.', 'Only around ' + pr(A) + ': every way is closed.')
+    : C >= S.P[1].C ? t('Attorno ' + pr(S.a, 'a') + ' e ' + pr(S.b, 'a') + ', passando da L1. Fuori no.', 'Around ' + pr(S.a) + ' and ' + pr(S.b) + ', passing through L1. Not outside.')
+    : C >= S.P[2].C ? t('Anche fuori, passando vicino a L2.', 'Outside too, passing near L2.')
+    : C >= S.P[3].C ? t('Quasi dappertutto: restano chiuse le zone attorno a L4 e L5.', 'Almost everywhere: only the regions around L4 and L5 stay closed.') : t('Dappertutto.', 'Everywhere.');
+  $('enT').textContent = 'C = ' + fmt(C, cifreC(S));
+  const T2 = p => p.stab ? t('stabile: un corpo vicino ci gira attorno in ', 'stable: a body nearby goes around it in ') + durata(TAU / p.wl * S.gg) : p.lam ? t('instabile: un errore raddoppia in ', 'unstable: an error doubles in ') + durata(Math.LN2 / p.lam * S.gg) : t('instabile: servono masse in rapporto di almeno 25 a 1', 'unstable: the masses must be at least 25 to 1');
+  const riga = p => { const d2 = Math.hypot(p.x - 1 + S.mu, p.y) * S.L, d1 = Math.hypot(p.x + S.mu, p.y) * S.L, v = Q ? Q.dv(p.C) : NaN;
+    return [['L1, ' + t('in mezzo', 'in between'), 'L2, ' + t('dietro ', 'beyond ') + pr(S.b), 'L3, ' + t('dalla parte opposta', 'on the far side'), t('L4 e L5', 'L4 and L5')][p.n - 1], milioni(p.n === 3 ? d1 : d2), '', pr(p.n === 3 ? S.a : S.b, 'da') + (p.n === 4 ? t(' e ', ' and ') + pr(S.a, 'da') : '') + (Number.isFinite(v) ? ' · Δv ' + t('minimo ', 'minimum ') + fmt(v, 3) + ' km/s' : '') + '<br>' + T2(p)]; };
+  K.rows('outP', [
+    ['#', t('Con questa energia', 'With this energy')],
+    [t('Passaggi aperti', 'Open ways'), ap.length ? ap.map(p => 'L' + p.n).join(', ') : t('nessuno', 'none'), '', dove, 'key'],
+    Q && [t('Velocità alla partenza', 'Speed at departure'), fmt(Q.vc + dv, 3), 'km/s', t('in orbita circolare erano ', 'on the circular orbit it was ') + fmt(Q.vc, 3)],
+    [t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(C, cifreC(S)), ''],
+    ['#', t('I cinque punti', 'The five points')], ...S.P.slice(0, 4).map(riga),
+    ['#', t('Il sistema', 'The system')],
+    ['μ', sig(S.mu, 5), '', t('massa minore divisa per la somma', 'smaller mass over the sum')],
+    [t('Un giro completo', 'One full lap'), durS(TAU * S.gg), ''],
+  ]);
+  if (fuori && Q && !$('msgP').textContent) K.msg('msgP', C > Ch ? t('Con questo Δv non esci dai dintorni ' + pr(A, 'di') + '.', 'With this Δv you stay close to ' + pr(A) + '.') : t('Con questo Δv vai dappertutto: il cursore si ferma prima.', 'With this Δv you can go everywhere: the slider stops earlier.'), 'info');
+  disegnaP(); salva();
+}
+function tacche() {                 // un segno sotto il cursore dove si apre ogni punto; due troppo vicini stanno insieme
+  const S = PE.S, i = $('en'), w = i.offsetWidth, q = 16; if (!S || !w) return; const [Ch, Cl] = limiti(S), l = [];
+  S.P.slice(0, 4).forEach((p, k) => { const x = i.offsetLeft - $('tac').offsetLeft + q / 2 + (p.C - Ch) / (Cl - Ch) * (w - q), n = k === 3 ? 'L4, L5' : 'L' + p.n, u = l[l.length - 1]; if (u && x - u.x < 40) u.n += ', ' + n; else l.push({ x, n }); });
+  $('tac').innerHTML = l.map(p => '<span style="left:' + p.x.toFixed(1) + 'px">' + p.n + '</span>').join('');
+}
+const cifreC = S => Math.max(4, Math.min(9, Math.ceil(-Math.log10(S.P[0].C - S.P[3].C)) + 3));
+const milioni = km => km >= 1e6 ? fmt(km / 1e6, km >= 1e8 ? 1 : 3) + '<small>' + t('milioni di km', 'million km') + '</small>' : fmt(km, 0) + '<small>km</small>';
+function durata(g) { const a = Math.abs(g); return a < 2 ? fmt(g * 24, 1) + t(' ore', ' hours') : a < 800 ? fmt(g, a < 100 ? 1 : 0) + t(' giorni', ' days') : fmt(g / 365.25, a < 36525 ? 1 : 0) + t(' anni', ' years'); }
+const durS = g => durata(g).replace(/ (\S+)$/, '<small>$1</small>');
+function vistaP() { $('zv').setAttribute('aria-pressed', PE.vista === 'vicino'); }
+function disegnaP() {
+  const S = PE.S, q = tela($('cP')); if (!q) return; const { c, w, h, d } = q; if (!S) { c.clearRect(0, 0, w, h); return; }
+  const gam = Math.cbrt(S.mu / 3), vic = PE.vista === 'vicino', hh = h - q.giu, Yc = hh / 2, sc = vic ? Math.min(w / (4.4 * gam), hh / (3.4 * gam)) : Math.min(w / 2.8, hh / 2.62), xc = vic ? 1 - S.mu : 0;
+  const Xc = !vic && w < 520 ? w / 2 - 14 : w / 2, X = x => Xc + (x - xc) * sc, Y = y => Yc - y * sc, W = $('cP').width, H = $('cP').height, key = [S.mu, W, H, sc, xc, Yc, Xc].join();
+  if (!PE.F || PE.key !== key) {       // il campo si calcola una volta sola: muovendo il cursore cambia solo la soglia
+    const F = new Float32Array(W * H), mu = S.mu; PE.key = key; PE.F = F; PE.off = document.createElement('canvas'); PE.off.width = W; PE.off.height = H; PE.img = PE.off.getContext('2d').createImageData(W, H);
+    const base = S.P[3].C; PE.base = base;
+    for (let j = 0; j < H; j++) { const y = (Yc - (j + 0.5) / d) / sc, y2 = y * y; for (let i = 0; i < W; i++) { const x = xc + ((i + 0.5) / d - Xc) / sc, a = x + mu, b = a - 1; F[j * W + i] = x * x + y2 + 2 * (1 - mu) / Math.sqrt(a * a + y2) + 2 * mu / Math.sqrt(b * b + y2) - base; } }
+  }
+  const F = PE.F, D = PE.img.data, th = PE.C - PE.base; let k = 0;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
+    const f = F[k], gx = i + 1 < W ? F[k + 1] - f : f - F[k - 1], gy = j + 1 < H ? F[k + W] - f : f - F[k - W], e = (th - f) / (Math.sqrt(gx * gx + gy * gy) + 1e-12) / d, o = 4 * k;   // distanza dal bordo in pixel dello schermo: positiva dove è vietato
+    const m = e > 0.5 ? 1 : e < -0.5 ? 0 : e + 0.5, l = Math.max(0, Math.min(1, 1.35 - Math.abs(e)));
+    D[o] = 26 * m * (1 - l) + 143 * l; D[o + 1] = 23 * m * (1 - l) + 127 * l; D[o + 2] = 42 * m * (1 - l) + 214 * l; D[o + 3] = 255;
+  }
+  PE.off.getContext('2d').putImageData(PE.img, 0, 0); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(PE.off, 0, 0); c.restore();
+  // il cerchio su cui gira il corpo minore, i corpi, i punti
+  c.strokeStyle = '#2f3842'; c.lineWidth = 1; c.setLineDash([3, 4]); c.beginPath(); c.arc(X(0), Y(0), (1 - S.mu) * sc, 0, TAU); c.stroke(); c.setLineDash([]);
+  const r = (B, m) => Math.max(m, B.R / S.L * sc);
+  disco(c, X(-S.mu), Y(0), r(S.a, 5), S.a.col); disco(c, X(1 - S.mu), Y(0), r(S.b, 3), S.b.col);
+  if (!vic) scritta(c, L_(S.a.n), X(-S.mu), Y(0) + r(S.a, 5) + 15, '#9aa5b1', 'center');
+  scritta(c, L_(S.b.n), X(1 - S.mu), Y(0) + r(S.b, 3) + 15, '#9aa5b1', 'center');
+  if (vic) scritta(c, '← ' + L_(S.a.n), 10, Y(0) - 8 < q.su ? Y(0) + 18 : Y(0) + 4, '#9aa5b1');
+  const picc = !vic && gam * sc < 26;
+  for (const p of S.P) { const x = X(p.x), y = Y(p.y), ok = PE.C < p.C; if (x < 4 || x > w - 4 || y < 4 || y > hh - 4) continue; if (ok) disco(c, x, y, 4, '#cfe3f5'); else croce(c, x, y, '#cfe3f5', 4.5);
+    if (picc && p.n === 1) continue; scritta(c, picc && p.n === 2 ? 'L1, L2' : 'L' + p.n, x + (picc && p.n === 2 ? 8 : 0), y - 9, '#cfe3f5', picc && p.n === 2 ? 'left' : 'center'); }
+}
+
+/* ===================== Orbite attorno a L1 e L2 ===================== */
+// sonde vere: punto, forma (h halo, l Lissajous), da quando sono arrivate (date in LARR, sorgente/pagina-sorgente.html) e, se serve, fin quando ci sono rimaste
+const SONDE = [
+  ['SOHO', 'SOHO', 1, 'h', '1996-02-14'], ['WIND', 'Wind', 1, 'h', '2020-09-01'], ['ADITYA', 'Aditya-L1', 1, 'h', '2024-01-06'], ['CARRUTH', 'Carruthers', 1, 'h', '2026-01-08'], ['ACE', 'ACE', 1, 'l', '1997-12-12'], ['DSCOVR', 'DSCOVR', 1, 'l', '2015-06-08'], ['IMAP', 'IMAP', 1, 'l', '2026-01-10'], ['SWFOL1', 'SOLAR-1 (SWFO-L1)', 1, 'l', '2026-01-23'],
+  ['JWST', 'James Webb', 2, 'h', '2022-01-24'], ['EUCLID', 'Euclid', 2, 'h', '2023-07-28'], ['ROMAN', 'Nancy Grace Roman', 2, 'h', '2026-12-08'],
+  ['GAIA', 'Gaia', 2, 'l', '2014-01-08'], ['HERSCHEL', 'Herschel', 2, 'h', '2009-07-15'], ['PLANCK', 'Planck', 2, 'l', '2009-07-03'], ['WMAP', 'WMAP', 2, 'l', '2001-10-01'], ['GENESIS', 'Genesis', 1, 'h', '2001-11-16', '2004-04-01'], ['LPF', 'LISA Pathfinder', 1, 'l', '2016-01-22', '2017-04-01'],
+  ['CAPSTONE', 'CAPSTONE', 2, 'h', '2022-11-20', '2026-06-01'],      // dopo, le previsioni di JPL si allontanano dall'orbita vera
+];
+const menuSonde = () => { const v = $('sv').value, g = [[t('In L1', 'At L1'), s => s[2] === 1 && !PASS.has(s[0])], [t('In L2', 'At L2'), s => s[2] === 2 && !PASS.has(s[0]) && s[0] !== 'CAPSTONE'], [t('Del passato', 'From the past'), s => PASS.has(s[0])], [t('Vicino alla Luna', 'Near the Moon'), s => s[0] === 'CAPSTONE']], PASS = new Set(['GAIA', 'HERSCHEL', 'PLANCK', 'WMAP', 'GENESIS', 'LPF']);
+  $('sv').innerHTML = '<option value="">' + t('Nessuna', 'None') + '</option>' + g.map(q => '<optgroup label="' + q[0] + '">' + SONDE.filter(q[1]).map(s => '<option value="' + s[0] + '">' + K.esc(s[1]) + '</option>').join('') + '</optgroup>').join(''); $('sv').value = v; };
+menuSonde();
+// una sonda nuova che il Cielo trova da solo (data/probes.json) entra anche qui
+const nuove = () => fetch('data/probes.json').then(r => r.json()).then(d => { const l = (d.probes || []).filter(p => p.type === 'L' && !SONDE.some(s => s[0] === p.id)); if (l.length) { l.forEach(p => SONDE.push([p.id, (p.info || [])[0] || p.id, p.point, 'h', null])); menuSonde(); } }).catch(() => {});
+const famMemo = {}, HA = { S: null };
+function famiglia(S, n) { const k = S.k + n; return famMemo[k] || (famMemo[k] = HALO.famiglia(S.mu, S.P[n - 1], (S.b.R + 100) / S.L)); }
+// orbita della famiglia con una data ampiezza (la prima, partendo dalle più piatte) o a una data posizione lungo la famiglia
+function halo(S, n, az, pos, vicina) {
+  const F = famiglia(S, n), g = i => F[i].X[1]; let i, s;
+  if (pos == null && az / S.L < g(0)) {      // più piccola della prima della famiglia: x e velocità cambiano con il quadrato dell'ampiezza
+    const z = Math.max(az / S.L, 1e-3 * Math.abs(S.P[n - 1].x - 1 + S.mu)), k = (z * z - g(0) ** 2) / (g(1) ** 2 - g(0) ** 2), a = F[0].X, b = F[1].X, c = HALO.correggi(S.mu, [a[0] + k * (b[0] - a[0]), z, a[2] + k * (b[2] - a[2])], [0, 1, 0]);
+    if (c) return { X: c.X, T: 2 * c.F.T2, pos: 0, max: Math.max(...F.map(f => f.X[1])) * S.L };
+  }
+  if (pos != null) { const u = pos * (F.length - 1); i = Math.min(F.length - 2, Math.floor(u)); s = u - i; }
+  else { const z = az / S.L; let j = F.findIndex(f => f.X[1] >= z); if (vicina && j >= 0) { let k = F.length - 1; while (k > j && F[k].X[1] < z) k--; if (k > j && k < F.length - 1) j = k + 1; } if (j < 0) j = F.reduce((b, f, k) => f.X[1] > F[b].X[1] ? k : b, 0); if (j < 1) j = 1; i = j - 1; s = Math.max(0, Math.min(1, (z - g(i)) / (g(j) - g(i) || 1))); }
+  const a = F[i].X, b = F[i + 1].X, X0 = a.map((v, k) => v + s * (b[k] - v)), dir = pos != null ? b.map((v, k) => v - a[k]) : [0, 1, 0], m = Math.hypot(...dir), c = HALO.correggi(S.mu, X0, dir.map(v => v / m)) || HALO.correggi(S.mu, X0, b.map((v, k) => (v - a[k]) / Math.hypot(...b.map((q, r) => q - a[r]))));
+  return c && { X: c.X, T: 2 * c.F.T2, pos: (i + s) / (F.length - 1), max: Math.max(...F.map(f => f.X[1])) * S.L };
+}
+let S3 = null, etich = [];
+const km3 = (x, y, z) => new THREE.Vector3(x / HA.u, z / HA.u, -y / HA.u);
+function linea(pts, col, op) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: op != null, opacity: op == null ? 1 : op })); S3.g.add(l); return l; }
+let TONDO = null; const tondo = () => { if (!TONDO) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 64; x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 30, 0, TAU); x.fill(); TONDO = new THREE.CanvasTexture(c); } return TONDO; };
+function punto(p, col, px) { const g = new THREE.BufferGeometry().setFromPoints([p]), m = new THREE.Points(g, new THREE.PointsMaterial({ color: col, size: px, sizeAttenuation: false, map: tondo(), transparent: true, depthWrite: false })); m.renderOrder = 2; S3.g.add(m); return m; }
+function nome(p, s, dy) { const e = document.createElement('span'); e.className = 'l3'; e.textContent = s; $('vH').append(e); etich.push({ e, p, dy: dy || 0 }); }
+function avvia3() {
+  if (S3) return S3; if (!K.has3D()) { K.msg('msgH', t('Questo browser non mostra la vista 3D: i numeri qui sotto valgono lo stesso.', 'This browser cannot show the 3D view: the numbers below are still valid.'), 'info'); return null; }
+  S3 = K.scene3(THREE, 'vH'); S3.scene.add(K.stars(THREE, 900, 400)); S3.camera.near = 0.001; S3.camera.far = 4000;
+  const v = new THREE.Vector3();
+  S3.onFrame(dt => {
+    if (S3.giro) { S3.f = (S3.f + Math.max(0, dt) / 14) % 1; const n = S3.giro.length - 1, u = S3.f * n, i = Math.floor(u); S3.sat.position.copy(S3.giro[i]).lerp(S3.giro[i + 1], u - i); }
+    const w = $('vH').clientWidth, h = $('vH').clientHeight; S3.camera.updateMatrixWorld();
+    for (const q of etich) { v.copy(q.p).project(S3.camera); const ok = v.z < 1; q.e.style.display = ok ? '' : 'none'; if (ok) q.e.style.transform = 'translate(' + Math.round((v.x + 1) / 2 * w + 8) + 'px,' + Math.round((1 - v.y) / 2 * h - 7 + q.dy) + 'px)'; }
+  });
+  return S3;
+}
+const vuota = () => { etich.forEach(q => q.e.remove()); etich = []; if (S3.g) { S3.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S3.scene.remove(S3.g); } S3.g = new THREE.Group(); S3.scene.add(S3.g); };
+function inquadra(P) {
+  const cam = S3.camera, w = $('vH').clientWidth, h = $('vH').clientHeight, r = K.room('vH') || { top: 48, bottom: 44 }; if (!w || !h) return;
+  const u = S3.gia ? cam.position.clone().sub(S3.controls.target).normalize() : new THREE.Vector3(-0.42, 0.42, 0.8).normalize(), rx = new THREE.Vector3(0, 1, 0).cross(u).normalize(), uy = u.clone().cross(rx);
+  const tV = Math.tan(cam.fov * K.D2R / 2), tH = tV * w / h, x0 = -1 + 28 / w, x1 = 1 - 90 / w, y0 = -1 + 2 * (r.bottom + 10) / h, y1 = 1 - 2 * (r.top + 10) / h, c = new THREE.Vector3(), q = new THREE.Vector3(); let d = 0;
+  P.forEach(p => c.add(p)); c.multiplyScalar(1 / P.length); P.forEach(p => { d = Math.max(d, p.distanceTo(c)); }); d *= 4;
+  for (let i = 0; i < 24; i++) { let a = 9e9, b = -9e9, e = 9e9, f = -9e9; for (const p of P) { q.copy(p).sub(c); const z = Math.max(1e-3 * d, d - q.dot(u)), x = q.dot(rx) / z / tH, y = q.dot(uy) / z / tV; a = Math.min(a, x); b = Math.max(b, x); e = Math.min(e, y); f = Math.max(f, y); }
+    c.addScaledVector(rx, ((a + b) / 2 - (x0 + x1) / 2) * tH * d).addScaledVector(uy, ((e + f) / 2 - (y0 + y1) / 2) * tV * d); d *= Math.max((b - a) / (x1 - x0), (f - e) / (y1 - y0)); }
+  S3.gia = true; S3.controls.target.copy(c); cam.position.copy(c).addScaledVector(u, d); S3.controls.minDistance = d * 0.05; S3.controls.maxDistance = d * 6; S3.controls.update();
+}
+// un giro: punti equidistanti nel tempo e misure
+function giro(S, X, T, seg) {
+  const out = [], N = 480, w = new Float64Array(6), m = { x: [9, -9], y: 0, z: [9, -9], rp: 9 }; let k = 0;
+  T3.integra(T3.moto(S.mu), [X[0], 0, seg * X[1], 0, X[2], 0], 0, T, 1e-10, (t0, h, dens) => { for (; k <= N && k / N * T <= t0 + h + 1e-12; k++) { dens(Math.min(1, (k / N * T - t0) / h), w); out.push([(w[0] - 1 + S.mu) * S.L, w[1] * S.L, w[2] * S.L]);
+    m.x = [Math.min(m.x[0], w[0]), Math.max(m.x[1], w[0])]; m.y = Math.max(m.y, Math.abs(w[1])); m.z = [Math.min(m.z[0], w[2]), Math.max(m.z[1], w[2])]; m.rp = Math.min(m.rp, Math.hypot(w[0] - 1 + S.mu, w[1], w[2])); } });
+  return { p: out, m };
+}
+function monodromia(S, X, T, seg) {   // autovalore più grande e autovettore instabile: iterazione delle potenze sulla matrice di un giro
+  const s = new Float64Array(42); s[0] = X[0]; s[2] = seg * X[1]; s[4] = X[2]; for (let i = 0; i < 6; i++) s[6 + 7 * i] = 1;
+  const e = T3.integra(T3.motoStm(S.mu), s, 0, T, 1e-11).y, M = [...Array(6)].map((_, i) => [...Array(6)].map((_, j) => e[6 + 6 * i + j]));
+  let v = [1, 0.3, 0.1, 0.2, 0.4, 0.1], l = 0; for (let k = 0; k < 200; k++) { const u = M.map(r => r.reduce((a, b, j) => a + b * v[j], 0)), n = Math.hypot(...u); l = n * Math.sign(u.reduce((a, b, j) => a + b * v[j], 0)); v = u.map(x => x / n); }
+  return { M, l, v };
+}
+function vie(S, X, T, seg, mon) {     // percorsi che cadono sull'orbita: autovettore stabile portato lungo il giro, poi all'indietro nel tempo
+  const sg = [1, -1, 1, -1, 1, -1], vs = mon.v.map((x, i) => x * sg[i]), P = S.P[HA.n - 1], gam = Math.abs(P.x - 1 + S.mu), eps = 1e-4 * gam, Tm = 1.5 * T, N = 40, dt = T / 200;
+  const s = new Float64Array(42), passi = []; s[0] = X[0]; s[2] = seg * X[1]; s[4] = X[2]; for (let i = 0; i < 6; i++) s[6 + 7 * i] = 1;
+  T3.integra(T3.motoStm(S.mu), s, 0, T, 1e-10, (t0, h, dens) => { const w = [0, 1, 2, 3, 4].map(k => { const y = new Float64Array(42); dens(k / 4, y); return y; }); passi.push({ t0, h, w }); });
+  const in4 = (w, u) => { const f = [0, 1, 2, 3, 4].map(k => { let p = 1; for (let j = 0; j < 5; j++) if (j !== k) p *= (4 * u - j) / (k - j); return p; }), y = new Float64Array(42); for (let i = 0; i < 42; i++) for (let k = 0; k < 5; k++) y[i] += f[k] * w[k][i]; return y; };
+  // un percorso, partendo dall'orbita all'istante «tau»; disegna = tiene i punti
+  const via = (tau, disegna) => {
+    tau = ((tau % T) + T) % T; const q = passi.find(p => tau <= p.t0 + p.h + 1e-12) || passi[passi.length - 1], y = in4(q.w, (tau - q.t0) / q.h), v = [0, 1, 2, 3, 4, 5].map(i => vs.reduce((a, b, j) => a + b * y[6 + 6 * i + j], 0)), n = Math.hypot(v[0], v[1], v[2]), so = Math.sign(v[0] * (1 - S.mu - P.x)) || 1;
+    const u = new Float64Array(6), p = [], y0 = Array.from(y.slice(0, 6)).map((x, i) => x + so * eps * v[i] / n); let min = [9, 0, null], tp = 0, prima = null; const vr = z => (z[0] - 1 + S.mu) * z[3] + z[1] * z[4] + z[2] * z[5];
+    T3.integra(T3.moto(S.mu), y0, 0, -Tm, 1e-9, (t0, h, dens, y1) => {
+      if (disegna) while (tp >= t0 + h && tp >= -Tm) { dens((tp - t0) / h, u); p.push([(u[0] - 1 + S.mu) * S.L, u[1] * S.L, u[2] * S.L]); tp -= dt; }
+      const g = vr(y1), r = Math.hypot(y1[0] - 1 + S.mu, y1[1], y1[2]);       // andando all'indietro la distanza cresce quando la velocità radiale è negativa
+      if (prima !== null && prima > 0 && g <= 0) { let a = 0, b = 1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; dens(m, u); if (vr(u) > 0) a = m; else b = m; } dens(b, u); const z = Math.hypot(u[0] - 1 + S.mu, u[1], u[2]); if (z < min[0]) min = [z, t0 + h * b, Array.from(u)]; }
+      prima = g; return r < 0.3 * S.b.R / S.L || Math.hypot(y1[0], y1[1]) > 1.6 || Math.abs(y1[0] - P.x) > 3.5 * gam;
+    });
+    return { p, r: min[0] * S.L, s: min[2], t: -min[1], tau };
+  };
+  const out = []; for (let k = 0; k < N; k++) out.push(via(k / N * T, true));
+  // la via che passa più in basso, e se scende sotto i 200 km quella che li tocca giusti
+  let b = out.reduce((a, q) => q.r < a.r ? q : a), l = b.tau - T / N, h = b.tau + T / N; const g = (Math.sqrt(5) - 1) / 2, r0 = S.b.R + 200;
+  for (let i = 0; i < 24 && b.r > r0; i++) { const x = via(h - g * (h - l)), y = via(l + g * (h - l)); if (x.r < y.r) h = y.tau < l ? y.tau + T : y.tau; else l = x.tau > h ? x.tau - T : x.tau; if (x.r < b.r) b = x; if (y.r < b.r) b = y; if (h - l < 1e-5 * T || h < l) break; }
+  if (b.r < r0) { let bas = b.tau, alt = b.tau + T / N; for (let k = 1; k < N && via(alt).r < r0; k++) alt += T / N; let m = null; for (let i = 0; i < 40; i++) { m = via((bas + alt) / 2); if (m.r < r0) bas = (bas + alt) / 2; else alt = (bas + alt) / 2; if (Math.abs(m.r - r0) < 0.05) break; } if (m && Math.abs(m.r - r0) < 5) b = m; }
+  out.bassa = b; return out;
+}
+/* sonde vere: dal file di JPL Horizons agli assi che ruotano con i due corpi (origine nel corpo minore, x dalla parte opposta al maggiore, z a nord) */
+let AST = null; const astro = () => AST || (AST = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/astronomy.browser.min.js'; s.onload = () => ok(window.Astronomy); s.onerror = no; document.head.append(s); }).catch(e => { AST = null; throw e; }));
+const sonMemo = {};
+function carica(id) {
+  return sonMemo[id] || (sonMemo[id] = Promise.all([astro(), fetch('data/traiettorie/' + id + '.json').then(r => { if (!r.ok) throw new Error('file'); return r.json(); })]).then(([A, d]) => {
+    const R = SONDE.find(s => s[0] === id), luna = id === 'CAPSTONE', jd = ms => ms / 864e5 + 2440587.5, ora = jd(Date.now()), f = d.fasi.filter(f => f.centro === (luna ? 'moon' : 'earth')).sort((a, b) => b.a - a.a)[0];
+    const s = atob(f.dati), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); const v = new Float64Array(b.buffer), n = f.n, arr = R[4] ? jd(Date.parse(R[4])) : f.da + 120, fin = R[5] ? jd(Date.parse(R[5])) : 1e9, a = luna ? Math.min(f.a, fin) : Math.min(f.a, fin, Math.max(ora, arr) + 420), da = Math.max(f.da, luna ? a - 60 : Math.max(a - 1000, Math.min(arr, a - 200), a > ora ? ora - 420 : 0)), N = luna ? 1600 : 900, out = [];
+    const cr = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], un = p => { const m = Math.hypot(...p); return p.map(x => x / m); }, ec = [0, -0.3977771559, 0.9174820621];
+    let i = 0;
+    for (let k = 0; k <= N; k++) {
+      const j = da + (a - da) * k / N; while (i < n - 2 && v[7 * (i + 1)] <= j) i++;
+      const p = 7 * i, q = p + 7, h = (v[q] - v[p]) * 86400, u = (j - v[p]) / (v[q] - v[p]), u2 = u * u, u3 = u2 * u, P = [1, 2, 3].map(c => (2 * u3 - 3 * u2 + 1) * v[p + c] + (u3 - 2 * u2 + u) * h * v[p + 3 + c] + (3 * u2 - 2 * u3) * v[q + c] + (u3 - u2) * h * v[q + 3 + c]);
+      const T = A.MakeTime(new Date((j - 2440587.5) * 864e5 - 69184)); let x, z;
+      if (luna) { const m = A.GeoMoonState(T); x = un([m.x, m.y, m.z]); z = un(cr([m.x, m.y, m.z], [m.vx, m.vy, m.vz])); } else { const g = A.GeoVector('Sun', T, false); x = un([-g.x, -g.y, -g.z]); z = ec; }
+      const y = un(cr(z, x)); z = cr(x, y); out.push([dot(P, x), dot(P, y), dot(P, z)]);
+    }
+    // periodo dai passaggi per la media, in salita
+    const per = c => { const md = out.reduce((s, r) => s + r[c], 0) / out.length, l = []; for (let k = 1; k < out.length; k++) { const p = out[k - 1][c] - md, q = out[k][c] - md; if (p < 0 && q >= 0) l.push(k - q / (q - p)); } return l.length > 1 ? (l[l.length - 1] - l[0]) / (l.length - 1) * (a - da) / N : NaN; }, est = c => [Math.min(...out.map(r => r[c])), Math.max(...out.map(r => r[c]))];
+    return { id, nome: R[1], p: out, x: est(0), y: est(1), z: est(2), Ty: per(1), Tz: per(2), Tx: per(0), da, a };
+  }).catch(e => { delete sonMemo[id]; throw e; }));
+}
+let quale = 0;
+async function runH(da) {
+  const me = ++quale, id = $('sv').value, R = SONDE.find(s => s[0] === id); K.msg('msgH', ''); K.bad('az', false); K.bad('ay', false);
+  let V = null;
+  if (R) { try { V = await carica(id); } catch (e) { K.msg('msgH', t('Il percorso di questa sonda non si è caricato: serve la rete la prima volta.', 'The path of this probe did not load: it needs the network the first time.')); } if (me !== quale) return; }
+  if (R && V && da === 'sv') {          // una sonda appena scelta porta con sé corpi, punto, forma e ampiezze
+    const luna = id === 'CAPSTONE'; $('hs').value = luna ? 'em' : 'se'; $('pt').value = R[2]; $('ti').value = R[3]; $('ns').value = V.z[1] >= -V.z[0] ? '1' : '-1';
+    $('az').value = K.plain(Math.round(Math.max(V.z[1], -V.z[0]) / 1000) * 1000, 0); $('ay').value = K.plain(Math.round((V.y[1] - V.y[0]) / 2000) * 1000, 0);
+  }
+  const S = sistema($('hs').value), n = +$('pt').value, liss = $('ti').value === 'l', P = S.P[n - 1], gam = Math.abs(P.x - 1 + S.mu) * S.L, seg = +$('ns').value; HA.S = S; HA.n = n;
+  $('fay').hidden = !liss; $('fns').hidden = liss; $('barH').hidden = liss; $('vie').parentElement.hidden = liss;
+  $('svN').textContent = !R ? t('Scegline una: la pagina disegna il suo percorso vero accanto a quello calcolato.', 'Pick one: the page draws its real path next to the computed one.') : V ? t('Percorso vero di JPL Horizons dal ', 'Real path from JPL Horizons, from ') + giorno(V.da) + t(' al ', ' to ') + giorno(V.a) + t(' (le date future sono previsioni).', ' (future dates are predictions).') : '';
+  let az = num('az'), ay = num('ay'), O = null, L = null;
+  if (liss) {
+    if (!(az >= 0)) { K.bad('az'); az = 0; } if (!(ay > 0)) { K.bad('ay'); ay = 0.2 * gam; }
+    const k = (P.wp * P.wp + 1 + 2 * P.c2) / (2 * P.wp), ax = ay / k, Ty = TAU / P.wp * S.gg, Tz = TAU / P.wz * S.gg, p = [], N = 1400, giorni = V ? Math.min(V.a - V.da, 6 * Ty) : 6 * Ty;
+    // con una sonda vera le fasi sono le sue: minimi quadrati di y e z su un'onda sola
+    let fy = 0, fz = 0.6; if (V) { const fase = (c, w) => { let a = 0, b = 0; const m = (V[c ? 'z' : 'y'][0] + V[c ? 'z' : 'y'][1]) / 2; V.p.forEach((r, i) => { const g = i / (V.p.length - 1) * (V.a - V.da) / S.gg * w; a += (r[c ? 2 : 1] - m) * Math.sin(g); b += (r[c ? 2 : 1] - m) * Math.cos(g); }); return Math.atan2(b, a); }; fy = fase(0, P.wp); fz = fase(1, P.wz); }
+    for (let i = 0; i <= N; i++) { const g = i / N * giorni / S.gg; p.push([(P.x - 1 + S.mu) * S.L - ax * Math.cos(P.wp * g + fy), ay * Math.sin(P.wp * g + fy), az * Math.sin(P.wz * g + fz)]); }
+    L = { p, Ty, Tz, ax, ay, az }; if (Math.max(ay, az) > 0.27 * gam) K.msg('msgH', t('È grande per la soluzione lineare: oltre ', 'This is large for the linear solution: beyond ') + milioni(0.27 * gam).replace(/<\/?small>/g, ' ') + t('i termini che mancano cominciano a contare.', 'the missing terms begin to matter.'), 'info');
+  } else {
+    if (da === 'fa') O = halo(S, n, 0, $('fa').value / 1000);
+    else if (HA.pos != null && da === 'pos') O = halo(S, n, 0, HA.pos / 1000);
+    else { if (!(az > 0)) { K.bad('az'); az = 0.2 * gam; } O = halo(S, n, az, null, id === 'CAPSTONE'); if (O && az > O.max * 1.001) { K.bad('az'); K.msg('msgH', t('Le orbite halo attorno a questo punto arrivano al massimo a ', 'Halo orbits around this point reach at most ') + milioni(O.max).replace(/<\/?small>/g, ' ') + t('fuori dal piano.', 'out of the plane.')); } }
+    if (!O) { K.msg('msgH', t('Con questi numeri l\'orbita non si chiude: cambia di poco l\'ampiezza.', 'With these numbers the orbit does not close: change the size a little.')); return; }
+    HA.pos = da === 'fa' ? +$('fa').value : da === 'pos' ? HA.pos : null; if (da === 'fa') $('az').value = K.plain(O.X[1] * S.L, 0); else $('fa').value = O.pos * 1000;
+    $('faT').textContent = durata(O.T * S.gg); O.g = giro(S, O.X, O.T, seg); O.mon = monodromia(S, O.X, O.T, seg); O.C = T3.jacobi(S.mu, [O.X[0], 0, O.X[1], 0, O.X[2], 0]);
+  }
+  HA.O = O; HA.L = L; HA.V = V; HA.W = O && $('vie').checked && !liss ? vie(S, O.X, O.T, seg, O.mon) : null;
+  righeH(S, n, O, L, V); disegnaH(S, P, O, L, V, da !== 'fa'); salva();
+}
+const vistaH = () => $('hv').setAttribute('aria-pressed', !!HA.vicino);
+const giorno = jd => new Date((jd - 2440587.5) * 864e5).toLocaleDateString(K.en ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+function righeH(S, n, O, L, V) {
+  const m = O && O.g.m, f = x => fmt(x / 1000, 0), xP = Math.abs(S.P[n - 1].x - 1 + S.mu) * S.L;
+  if (V) {
+    const luna = V.id === 'CAPSTONE', X = O ? m.x.map(x => (x - 1 + S.mu) * S.L) : [-xP * (n === 1 ? 1 : -1) - L.ax, -xP * (n === 1 ? 1 : -1) + L.ax], Y = O ? m.y * S.L : L.ay, Z = O ? m.z.map(z => z * S.L) : [-L.az, L.az], due = (a, c) => [Math.abs(a), Math.abs(c)].sort((p, q) => p - q).map(f).join('…'), gg = x => fmt(x, luna ? 2 : 1), vicR = Math.min(...V.p.map(p => Math.hypot(...p)));
+    const riga = (q, u, a, c) => '<tr><td>' + q + '</td><td class="num">' + a + '</td><td class="num">' + c + '</td></tr>';
+    $('outH').innerHTML = '<h3>' + t('Vera e calcolata', 'Real and computed') + '</h3><div class="row key"><span>' + t('Un giro', 'One lap') + '</span><span class="v">' + durS(O ? O.T * S.gg : L.Ty) + '</span><span class="n">' + t('calcolato; quello vero di ', 'computed; the real one of ') + K.esc(V.nome) + t(' dura ', ' lasts ') + durata(luna ? V.Tz : V.Ty) + '</span></div><table class="tbl conf"><tr><th></th><th class="num">' + K.esc(V.nome) + '</th><th class="num">' + t('Modello', 'Model') + '</th></tr>' +
+      riga(luna ? t('Un giro, giorni', 'One lap, days') : t('Un giro nel piano, giorni', 'One lap in the plane, days'), '', gg(luna ? V.Tz : V.Ty), gg(O ? O.T * S.gg : L.Ty)) + (luna ? '' : riga(t('Un giro fuori dal piano, giorni', 'One lap out of the plane, days'), '', gg(V.Tz), gg(O ? O.T * S.gg : L.Tz))) +
+      (luna ? riga(t('Distanza minima dalla Luna, mila km', 'Closest to the Moon, thousand km'), '', fmt(vicR / 1000, 1), fmt(m.rp * S.L / 1000, 1)) : riga(t('Dalla Terra, lungo la linea del Sole, mila km', 'From the Earth, along the Sun line, thousand km'), '', due(V.x[0], V.x[1]), due(X[0], X[1]))) +
+      riga(t('Di lato, mila km', 'Sideways, thousand km'), '', '±' + f((V.y[1] - V.y[0]) / 2), '±' + f(Y)) + riga(t('A sud e a nord, mila km', 'South and north, thousand km'), '', f(V.z[0]) + '…' + f(V.z[1]), f(Z[0]) + '…' + f(Z[1])) + '</table><p class="note">' +
+      t('Il modello ha solo l\'ampiezza fuori dal piano della sonda' + (L ? ' e quella nel piano' : '') + ': il resto viene dalla fisica. ', 'The model is only given the out-of-plane size of the probe' + (L ? ' and the in-plane one' : '') + ': the rest comes from the physics. ') + '<a href="' + K.sky() + (K.en ? '?lang=en' : '') + '#sonda-' + V.id + '">' + t('Vedi la sonda nel Cielo', 'See the probe in the Sky') + '</a></p><div id="outH2"></div>';
+  } else $('outH').innerHTML = '<div id="outH2"></div>';
+  if (L) { K.rows('outH2', [['#', t('Orbita di Lissajous', 'Lissajous orbit')], [t('Un giro nel piano', 'One lap in the plane'), fmt(L.Ty, 1), t('giorni', 'days'), null, V ? '' : 'key'], [t('Un giro fuori dal piano', 'One lap out of the plane'), fmt(L.Tz, 1), t('giorni', 'days'), t('diverso da quello nel piano: la figura si apre e si richiude in ', 'different from the one in the plane: the figure opens and closes in ') + durata(1 / Math.abs(1 / L.Ty - 1 / L.Tz) / 2)], [t('Avanti e indietro lungo la linea dei due corpi', 'Back and forth along the line of the two bodies'), '±' + milioni(L.ax)], ...instab(S, S.P[n - 1].lam)]); return; }
+  const lam = Math.log(Math.abs(O.mon.l)) / O.T, W = HA.W;
+  K.rows('outH2', [
+    ['#', t('Orbita halo', 'Halo orbit')],
+    !V && [t('Un giro', 'One lap'), durS(O.T * S.gg), '', null, 'key'],
+    !V && [t('Larghezza nel piano', 'In-plane width'), '±' + milioni(m.y * S.L)],
+    !V && [t('A nord e a sud del piano', 'North and south of the plane'), milioni(m.z[1] * S.L), '', milioni(-m.z[0] * S.L).replace(/<\/?small>/g, ' ') + t('a sud', 'south')],
+    [t('Più vicina ' + pr(S.b, 'a'), 'Closest ' + pr(S.b, 'a')), milioni(m.rp * S.L), '', t('dal centro; dalla superficie ', 'from the centre; from the surface ') + milioni(Math.max(0, m.rp * S.L - S.b.R)).replace(/<\/?small>/g, ' ')],
+    [t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(O.C, cifreC(S)), ''],
+    ...instab(S, lam, O),
+    W && ['#', t('Le vie d\'arrivo', 'The ways in')],
+    W && [t('La più bassa passa a', 'The lowest passes at'), W.bassa.r < S.b.R + 230 ? t('200 km o meno', '200 km or less') : milioni(W.bassa.r - S.b.R), '', t('dalla superficie ', 'from the surface ') + pr(S.b, 'di')],
+    W && arrivo(S, W),
+  ]);
+}
+function arrivo(S, W) {     // Δv da un'orbita circolare a 200 km per avere l'energia della via che passa più in basso
+  const q = W.bassa, r0 = S.b.R + 200, g = S.b.g || S.b.gm; if (!q || !q.s) return null;
+  const C = T3.jacobi(S.mu, q.s), W2 = T3.C2(S.mu, 1 - S.mu + r0 / S.L, 0, 0) - 2 * (S.b.gm - g) / r0 / (S.V * S.V), v = Math.sqrt(Math.max(0, W2 - C)) * S.V + S.n * r0, giu = q.r < r0 + 30;
+  return [t('Δv da 200 km ' + pr(S.b, 'da'), 'Δv from 200 km above ' + pr(S.b)), fmt(v - Math.sqrt(g / r0), 3), 'km/s', giu ? t('poi la sonda arriva da sola in ', 'then the probe gets there by itself in ') + durata(q.t * S.gg) + t(', senza frenare', ', without braking') : t('per avere la stessa energia; ma nessuna via scende così in basso, quindi serve anche una correzione all\'arrivo', 'to have the same energy; but no path comes down that low, so a correction on arrival is needed too')];
+}
+function instab(S, lam, O) {
+  const e = 1 / lam * S.gg, g = S.gg > 20 ? 100 : Math.max(1, Math.round(2.1 * S.gg));
+  return [['#', t('Quanto è instabile', 'How unstable it is')], [t('Un errore raddoppia in', 'An error doubles in'), durS(Math.LN2 * e), '', t('sbagliando la velocità di 1 cm/s, dopo ', 'with a speed error of 1 cm/s, after ') + g + (g === 1 ? t(' giorno', ' day') : t(' giorni', ' days')) + t(' sei fuori strada di circa ', ' you are off by about ') + fuoriDi(S, g, O)]];
+}
+function fuoriDi(S, giorni, O) {   // deriva: la matrice di transizione dal punto più veloce a uscire (moto lineare vicino al punto, o lungo l'orbita halo)
+  const T = giorni / S.gg, dv = 1e-5 / S.V, x0 = O ? [O.X[0], 0, O.X[1], 0, O.X[2], 0] : [S.P[HA.n - 1].x, 0, 0, 0, 0, 0], s = new Float64Array(42); s.set(x0); for (let i = 0; i < 6; i++) s[6 + 7 * i] = 1;
+  const e = T3.integra(T3.motoStm(S.mu), s, 0, T, 1e-9).y; let m = 0; for (let a = 0; a < 12; a++) { const c = Math.cos(a / 12 * TAU), q = Math.sin(a / 12 * TAU); m = Math.max(m, Math.hypot(...[0, 1, 2].map(i => e[6 + 6 * i + 3] * c + e[6 + 6 * i + 4] * q))); }
+  return milioni(m * dv * S.L).replace(/<\/?small>/g, ' ').trim();
+}
+function disegnaH(S, P, O, L, V, muovi) {
+  if (!avvia3()) return; const xP = (P.x - 1 + S.mu) * S.L, g = Math.abs(xP); HA.u = g; vuota();
+  const pts = O ? O.g.p : L.p, tutti = V ? pts.concat(V.p) : pts, v = p => km3(p[0], p[1], p[2]);
+  linea([km3(-g * 2.2, 0, 0), km3(g * 2.4, 0, 0)], 0x2f3842);
+  if (S.k === 'se') { const q = []; for (let k = 0; k <= 96; k++) q.push(km3(384400 * Math.cos(k / 96 * TAU), 384400 * Math.sin(k / 96 * TAU), 0)); linea(q, 0x414b57); }
+  // ombra dell'orbita sul piano dei due corpi: fa capire quanto ne sta fuori
+  linea(pts.map(p => km3(p[0], p[1], 0)), 0x2f3842);
+  if (HA.W) for (const w of HA.W) linea(w.p.filter(p => Math.hypot(p[0] - xP / 2, p[1], p[2]) < 2.4 * g).map(v), 0xa995ff, 0.42);
+  if (V) linea(V.p.map(v), 0xcfe3f5, 0.62);
+  linea(pts.map(v), 0x35d4f2);
+  const R = S.b.R / g; if (R > 0.004) { const tx = { em: 'moon', je: '', st: '' }[S.k], m = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32), new THREE.MeshLambertMaterial(tx ? { map: new THREE.TextureLoader().load('tex/' + tx + '.jpg') } : { color: S.b.col })); S3.g.add(m); }
+  punto(km3(0, 0, 0), S.b.col, R > 0.01 ? 2 : 7); punto(km3(xP, 0, 0), 0xcfe3f5, 5);
+  S3.sat = punto(new THREE.Vector3(), 0x58e07f, 9); S3.giro = pts.map(v); S3.f = S3.f || 0;
+  nome(km3(0, 0, 0), L_(S.b.n)); nome(km3(xP, 0, 0), 'L' + P.n); nome(km3(P.n === 1 ? -g * 2.2 : -g * 1.5, 0, 0), '← ' + L_(S.a.n)); if (S.k === 'se') nome(km3(0, 384400, 0), t('orbita della Luna', 'orbit of the Moon'), -4);
+  $('capH').innerHTML = '<span style="color:var(--cy)"><i></i><span>' + t('calcolata', 'computed') + '</span></span>' + (V ? '<span style="color:var(--ic)"><i></i><span>' + K.esc(V.nome) + t(', percorso vero', ', real path') + '</span></span>' : '') + (HA.W ? '<span style="color:var(--vi)"><i></i><span>' + t('vie d\'arrivo', 'ways in') + '</span></span>' : '') + '<span style="color:var(--tx3)"><i></i><span>' + t('ombra sul piano', 'shadow on the plane') + '</span></span>';
+  if (muovi || !S3.gia) inquadra(tutti.map(v).concat(km3(xP, 0, 0), HA.vicino ? [] : [km3(0, 0, 0)]));
+}
+
+/* ===================== Traiettorie ===================== */
+const TR = { rot: true, f: 0, on: false };
+function perigeo(S, s0, verso, tmax) {   // primo punto più vicino al corpo maggiore, andando avanti (1) o indietro (−1) nel tempo
+  const w = new Float64Array(6), mu = S.mu, vr = s => ((s[0] + mu) * s[3] + s[1] * s[4]) * verso; let best = null, prima = null;
+  T3.integra(T3.moto(mu), s0, 0, verso * tmax, 1e-10, (t0, h, dens, y1) => { const g = vr(y1); if (prima !== null && prima < 0 && g >= 0) { let a = 0, b = 1; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; dens(m, w); if (vr(w) < 0) a = m; else b = m; } dens(b, w); best = { t: t0 + h * b, s: Array.from(w), r: Math.hypot(w[0] + mu, w[1]) }; return true; } prima = g; return Math.hypot(y1[0] + mu, y1[1]) > 3; }, 1e-4);
+  return best;
+}
+// ritorno libero: dietro la Luna il percorso taglia l'asse ad angolo retto, quindi andata e ritorno sono uguali; si cerca la velocità che riporta il perigeo alla quota di partenza
+function ritorno(S, hp, hm) {
+  const rm = (S.b.R + hm) / S.L, tg = (S.a.R + hp) / S.L, ve = Math.sqrt(2 * S.b.gm / (S.b.R + hm)) / S.V, f = v => { const p = perigeo(S, [1 - S.mu + rm, 0, 0, 0, -(v + rm), 0], -1, 4); return p && Object.assign(p, { v }); };
+  let p0 = null; for (let k = 0; k <= 120; k++) { const p = f(ve * (0.9 + 0.004 * k)); if (!p) { p0 = null; continue; }
+    if (p0 && (p0.r - tg) * (p.r - tg) < 0) { let a = p0.v, b = p.v, s = p, da = p0.r - tg; for (let i = 0; i < 48; i++) { const m = (a + b) / 2, q = f(m); if (!q) break; s = q; if ((q.r - tg) * da > 0) a = m; else b = m; }
+      const x = s.s, h = (x[0] + S.mu) * (x[4] + x[0] + S.mu) - x[1] * (x[3] - x[1]); if (h > 0) return { s: x, T: -2 * s.t, vm: s.v * S.V, vp: Math.hypot(x[3] - x[1], x[4] + x[0] + S.mu) * S.V }; }
+    p0 = p; }
+  return null;
+}
+function meta(S, s0) { const w = new Float64Array(6), v0 = Math.sign(s0[4]); let R = null; T3.integra(T3.moto(S.mu), s0, 0, 12, 1e-11, (t0, h, dens, y1) => { if (t0 < 1e-4 || y1[1] * v0 > 0) return Math.hypot(y1[0], y1[1]) > 3; let a = 0, b = 1; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; dens(m, w); if (w[1] * v0 > 0) a = m; else b = m; } dens(b, w); R = { t: t0 + h * b, s: Array.from(w) }; return true; }, 1e-4); return R; }
+function retrograda(S, d) {   // orbita retrograda lontana: attraversa l'asse ad angolo retto dalle due parti della Luna
+  const a = d / S.L, x0 = 1 - S.mu - a, v0 = Math.sqrt(S.b.gm / d) / S.V + a, f = v => { const c = meta(S, [x0, 0, 0, 0, v, 0]); return c && c.s[0] - 1 + S.mu > 0.5 * a && c.s[0] - 1 + S.mu < 2 * a ? { e: c.s[3], c } : null; };
+  let p = null, vp = 0; for (let k = -10; k < 90; k++) { const v = v0 * (1 + 0.006 * k), q = f(v); if (q && p && q.e * p.e < 0) { let lo = vp, hi = v, s = q; for (let i = 0; i < 48; i++) { const m = (lo + hi) / 2, r = f(m); if (!r) break; s = r; if (r.e * p.e > 0) lo = m; else hi = m; } return { s: [x0, 0, 0, 0, (lo + hi) / 2, 0], T: 2 * s.c.t, xf: (s.c.s[0] - 1 + S.mu) * S.L }; } p = q; vp = v; }
+  return null;
+}
+const NOTE = {
+  lib: () => t('Parti dalla Terra, passi dietro la Luna e la sua gravità ti rimanda a casa senza altre accensioni. È la via di Apollo 8 e quella che salvò l\'equipaggio di Apollo 13, passato a 254 km. Artemis II, nell\'aprile 2026, è passata a circa 6 500 km.', 'You leave the Earth, pass behind the Moon and its gravity sends you home with no other burn. It is the path of Apollo 8, and the one that saved the crew of Apollo 13, who passed at 254 km. Artemis II, in April 2026, passed at about 6,500 km.'),
+  dro: () => t('Un\'orbita larga attorno alla Luna, percorsa al contrario: è stabile, quindi chiede pochissimo propellente. Orion ci è rimasta alcuni giorni con Artemis I, a circa 70 000 km dalla Luna.', 'A wide orbit around the Moon, travelled backwards: it is stable, so it takes very little propellant. Orion stayed on it for a few days with Artemis I, about 70,000 km from the Moon.'),
+  tro: () => t('Un asteroide lasciato poco lontano da L4 non scappa: ci gira attorno lentamente, disegnando un girino. Lucy ne visita alcuni fra il 2027 e il 2033.', 'An asteroid left not far from L4 does not run away: it goes slowly around it, drawing a tadpole. Lucy visits some of them between 2027 and 2033.'),
+  fer: () => t('Un asteroide sulla nostra stessa orbita, ma un po\' più largo o più stretto: ogni volta che si avvicina alla Terra, lei lo rallenta o lo accelera e lui torna indietro. Alcuni asteroidi veri si muovono così.', 'An asteroid on our own orbit, only slightly wider or tighter: every time it comes near the Earth, she slows it down or speeds it up and it turns back. Some real asteroids move like this.'),
+  mia: () => '',
+};
+function runT() {
+  const c = $('ca').value; for (const [k, i] of [['lib', 'pLib'], ['dro', 'pDro'], ['mia', 'pMia']]) $(i).hidden = c !== k; $('pTro').hidden = c !== 'tro' && c !== 'fer'; $('cop').parentElement.hidden = c === 'mia';
+  $('caN').textContent = NOTE[c](); $('caN').hidden = c === 'mia'; K.msg('msgT', ''); K.clear('ft');
+  const ko = s => { K.msg('msgT', s); TR.p = null; K.rows('outT', []); K.unchart('chT'); disegnaT(); salva(); };
+  let S = sistema(c === 'mia' ? $('sm').value : c === 'tro' ? 'sj' : c === 'fer' ? 'se' : 'em'), s0, T, ex = {};
+  if (c === 'lib') {
+    const hp = num('hq'), hm = num('hm'); if (!(hp >= 100 && hp <= 40000)) { K.bad('hq'); return ko(t('La quota di partenza va da 100 a 40 000 km.', 'The departure altitude goes from 100 to 40,000 km.')); } if (!(hm >= 10 && hm <= 9000)) { K.bad('hm'); return ko(t('La quota sulla Luna va da 10 a 9 000 km: più lontano il percorso non torna da solo.', 'The altitude over the Moon goes from 10 to 9,000 km: further out the path does not come back by itself.')); }
+    ex = ritorno(S, hp, hm); if (!ex) return ko(t('Con queste quote non c\'è un ritorno libero: prova più vicino alla Luna.', 'There is no free return with these altitudes: try closer to the Moon.')); s0 = ex.s; T = ex.T; ex.dv = ex.vp - Math.sqrt(S.a.gm / (S.a.R + hp));
+  } else if (c === 'dro') {
+    const d = num('rd'); if (!(d >= 5000 && d <= 95000)) { K.bad('rd'); return ko(t('La distanza va da 5 000 a 95 000 km.', 'The distance goes from 5,000 to 95,000 km.')); } ex = retrograda(S, d); if (!ex) return ko(t('A questa distanza l\'orbita non si chiude: prova un altro numero.', 'At this distance the orbit does not close: try another number.')); s0 = ex.s; T = 2 * ex.T; ex.per = ex.T;
+  } else if (c === 'tro' || c === 'fer') {
+    const p = num('sp'); $('spN').textContent = c === 'tro' ? t('Di quella di Giove: 1% sono 7,8 milioni di km. Parte da L4 su un cerchio attorno al Sole.', 'Than that of Jupiter: 1% is 7.8 million km. It starts at L4 on a circle around the Sun.') : t('Di quella della Terra: 1% sono 1,5 milioni di km. Parte dalla parte opposta del Sole, su un cerchio.', 'Than that of the Earth: 1% is 1.5 million km. It starts on the far side of the Sun, on a circle.');
+    const [mi, ma] = c === 'tro' ? [0.1, 6] : [0.1, 2]; if (!(Math.abs(p) >= mi && Math.abs(p) <= ma)) { K.bad('sp'); return ko(t('Va da ', 'It goes from ') + fmt(mi, 1) + t('% a ', '% to ') + fmt(ma, 0) + t('%, anche in negativo: un\'orbita più stretta.', '%, or negative: a tighter orbit.')); }
+    const r = 1 + p / 100, a = c === 'tro' ? Math.PI / 3 : Math.PI, v = 1 / Math.sqrt(r) - r; s0 = [r * Math.cos(a) - S.mu, r * Math.sin(a), 0, -v * Math.sin(a), v * Math.cos(a), 0]; T = (c === 'tro' ? 30 : Math.max(200, Math.min(1500, 160 / Math.abs(p)))) * TAU;
+  } else {
+    const v = ['x0', 'y0', 'vx', 'vy', 'gg'].map(i => { const q = num(i); if (q == null || Number.isNaN(q)) K.bad(i); return q; }); if (v.some(q => q == null || Number.isNaN(q))) return ko(t('Servono posizione, velocità e durata.', 'Position, velocity and duration are needed.'));
+    if (!(v[4] > 0)) { K.bad('gg'); return ko(t('La durata deve essere maggiore di zero.', 'The duration must be greater than zero.')); } s0 = [v[0] / S.L - S.mu, v[1] / S.L, 0, v[2] / S.V, v[3] / S.V, 0]; T = Math.min(v[4] / S.gg, 1000 * TAU);
+    if (Math.hypot(s0[0] + S.mu, s0[1]) * S.L < S.a.R * 0.99) { K.bad('x0'); return ko(t('Il punto di partenza è dentro ', 'The starting point is inside ') + pr(S.a) + '.'); }
+  }
+  // integra e tiene tremila istanti equidistanti
+  const N = c === 'fer' || c === 'tro' ? 6000 : 3000, P = new Float64Array(3 * (N + 1)), w = new Float64Array(6), min = [[9, 0], [9, 0]], C0 = T3.jacobi(S.mu, s0); let k = 0, urto = 0, fine = null;
+  const E = T3.integra(T3.moto(S.mu), s0, 0, T, c === 'fer' || c === 'tro' ? 1e-10 : 1e-11, (t0, h, dens, y1) => {
+    for (; k <= N && k / N * T <= t0 + h + 1e-12; k++) { dens(Math.min(1, (k / N * T - t0) / h), w); P[3 * k] = k / N * T; P[3 * k + 1] = w[0]; P[3 * k + 2] = w[1]; }
+    const n = Math.min(24, 2 + Math.ceil(Math.abs(h) * 60)); for (let i = 1; i <= n; i++) { dens(i / n, w); const a = Math.hypot(w[0] + S.mu, w[1]), b = Math.hypot(w[0] - 1 + S.mu, w[1]); if (a < min[0][0]) min[0] = [a, t0 + h * i / n]; if (b < min[1][0]) min[1] = [b, t0 + h * i / n]; }
+    if (c !== 'lib') { urto = min[0][0] * S.L < S.a.R ? 1 : min[1][0] * S.L < S.b.R ? 2 : 0; if (urto) { fine = t0 + h; return true; } } return false;
+  }, 1e-5);
+  const n = Math.max(2, k), Tf = fine || T; Object.assign(TR, { S, P: P.subarray(0, 3 * n), n, T: Tf, c, p: true, ex, s0, C0 });
+  const dC = Math.abs(T3.jacobi(S.mu, Array.from(E.y)) - C0), dist = i => milioni(Math.max(0, min[i][0] * S.L - (i ? S.b : S.a).R)), quando = i => t('dopo ', 'after ') + durata(min[i][1] * S.gg);
+  const ang = () => { let a = 9, b = -9; for (let i = 0; i < n; i++) { let q = Math.atan2(TR.P[3 * i + 2], TR.P[3 * i + 1]); if (c === 'fer' && q < 0) q += TAU; a = Math.min(a, q); b = Math.max(b, q); } return [a / K.D2R, b / K.D2R]; };
+  const lib = () => {     // un'oscillazione: due passaggi di fila per l'angolo medio, nei due versi
+    const g = ang(), m = (g[0] + g[1]) / 2 * K.D2R, a = i => { const q = Math.atan2(TR.P[3 * i + 2], TR.P[3 * i + 1]); return c === 'fer' && q < 0 ? q + TAU : q; }, l = []; let p = a(0);
+    for (let i = 1; i < n; i++) { const q = a(i); if ((p < m) !== (q < m) && Math.abs(q - p) < 1) { const x = TR.P[3 * i - 3] + (m - p) / (q - p) * (TR.P[3 * i] - TR.P[3 * i - 3]); if (!l.length || x - l[l.length - 1] > 3 * TAU) l.push(x); } p = q; }
+    return l.length > 1 ? 2 * (l[l.length - 1] - l[0]) / (l.length - 1) : NaN;
+  };
+  let R;
+  if (c === 'lib') R = [['#', t('Andata e ritorno', 'There and back')], [t('Durata, da perigeo a perigeo', 'Duration, perigee to perigee'), fmt(T * S.gg, 2), t('giorni', 'days'), t('dietro la Luna dopo ', 'behind the Moon after ') + durata(T * S.gg / 2), 'key'], ['Δv ' + t('per partire', 'to leave'), fmt(ex.dv, 3), 'km/s', t('dall\'orbita circolare a ', 'from the circular orbit at ') + fmt(num('hq'), 0) + ' km'], [t('Velocità alla partenza', 'Speed at departure'), fmt(ex.vp, 3), 'km/s'], [t('Velocità dietro la Luna', 'Speed behind the Moon'), fmt(ex.vm, 3), 'km/s', t('rispetto alla Luna', 'relative to the Moon')], [t('Lontananza massima dalla Terra', 'Farthest from the Earth'), milioni((1 + (S.b.R + num('hm')) / S.L) * S.L)]];
+  else if (c === 'dro') R = [['#', t('Orbita', 'Orbit')], [t('Un giro attorno alla Luna', 'One lap around the Moon'), fmt(ex.per * S.gg, 2), t('giorni', 'days'), t('la Luna fa il suo in ', 'the Moon does its own in ') + durata(TAU * S.gg), 'key'], [t('Dalla parte della Terra', 'On the Earth side'), milioni(num('rd'))], [t('Dalla parte opposta', 'On the far side'), milioni(ex.xf)], [t('Di lato', 'Sideways'), '±' + milioni((() => { let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(TR.P[3 * i + 2])); return m; })() * S.L)], [t('Velocità alla partenza', 'Starting speed'), fmt((s0[4] - num('rd') / S.L) * S.V, 3), 'km/s', t('rispetto alla Luna, in assi fermi', 'relative to the Moon, in fixed axes')]];
+  else if (c === 'tro' || c === 'fer') { const a = ang(), l = lib(); R = [['#', t('Il movimento', 'The motion')], [t('Un\'oscillazione completa', 'One full swing'), Number.isFinite(l) ? durS(l * S.gg) : t('più lunga del tratto calcolato', 'longer than the stretch computed'), '', t('in ', 'over ') + durata(Tf * S.gg) + t(' calcolati', ' computed'), 'key'], [t('Angolo ', 'Angle ') + pr(S.b, 'da'), fmt(a[0], 0) + '° … ' + fmt(a[1], 0) + '°', '', c === 'tro' ? t('L4 è a 60°', 'L4 is at 60°') : t('L4 è a 60°, L3 a 180°, L5 a 300°', 'L4 is at 60°, L3 at 180°, L5 at 300°')], [t('Più vicino ', 'Closest ') + pr(S.b, 'a'), dist(1), '', quando(1)]]; if (urto) K.msg('msgT', t('Dopo ' + durata(Tf * S.gg) + ' cade ' + pr(urto === 1 ? S.a : S.b, 'su') + '.', 'After ' + durata(Tf * S.gg) + ' it hits ' + pr(urto === 1 ? S.a : S.b) + '.'), 'info'); else if (c === 'tro' && (a[1] > 175 || a[0] < 15) || c === 'fer' && min[1][0] < 0.02) K.msg('msgT', t('Con uno spostamento così grande non resta legato: esce dalla sua zona.', 'With such a large shift it is not held: it leaves its region.'), 'info'); }
+  else R = [['#', t('Dove passa', 'Where it goes')], urto ? [t('Cade ' + pr(urto === 1 ? S.a : S.b, 'su'), 'It hits ' + pr(urto === 1 ? S.a : S.b)), durS(Tf * S.gg), '', t('dopo la partenza', 'after the start'), 'key warn'] : [t('Più vicino ', 'Closest ') + pr(S.b, 'a'), dist(1), '', quando(1) + t(', dalla superficie', ', from the surface'), 'key'], [t('Più vicino ', 'Closest ') + pr(S.a, 'a'), dist(0), '', quando(0) + t(', dalla superficie', ', from the surface')]];
+  R.push(['#', t('Energia', 'Energy')], [t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(C0, 5), '', t('dall\'inizio alla fine cambia di ', 'from start to end it changes by ') + sig(dC, 2) + t(': è l\'errore del calcolo', ': that is the error of the computation')]);
+  K.rows('outT', R);
+  const M = 240, xs = [], d1 = [], d2 = []; for (let i = 0; i <= M; i++) { const j = Math.round(i / M * (n - 1)); xs.push(TR.P[3 * j] * S.gg / (c === 'tro' || c === 'fer' ? 365.25 : 1)); d1.push(Math.hypot(TR.P[3 * j + 1] + S.mu, TR.P[3 * j + 2]) * S.L / 1e3); d2.push(Math.hypot(TR.P[3 * j + 1] - 1 + S.mu, TR.P[3 * j + 2]) * S.L / 1e3); }
+  const gr = S.L > 1e7, u = gr ? 1e3 : 1; K.chart('chT', { title: t('Distanza dai due corpi', 'Distance from the two bodies'), x: xs, series: (gr ? [] : [{ name: L_(S.a.n), y: d1.map(v => v / u), color: K.C.cy }]).concat([{ name: L_(S.b.n), y: d2.map(v => v / u), color: gr ? K.C.cy : K.C.vi }]), xLabel: c === 'tro' || c === 'fer' ? t('anni', 'years') : t('giorni', 'days'), yLabel: gr ? t('milioni di km', 'million km') : t('mila km', 'thousand km'), yMin: 0 });
+  $('capT').innerHTML = '<span style="color:var(--cy)"><i></i><span>' + t('percorso', 'path') + '</span></span><span style="color:var(--gr)"><i class="dot"></i><span>' + (c === 'tro' || c === 'fer' ? t('asteroide', 'asteroid') : t('sonda', 'probe')) + '</span></span>';
+  if (TR.f > 1 || TR.ult !== c) TR.f = 0; TR.ult = c; $('tm').value = TR.f * 1000; disegnaT(); salva();
+}
+function disegnaT() {
+  const q = tela($('cT')); if (!q) return; const { c, w, h } = q; c.clearRect(0, 0, w, h); if (!TR.p) { $('tmT').textContent = ''; return; }
+  const S = TR.S, P = TR.P, n = TR.n, H = h - q.giu, rot = TR.rot, i0 = Math.min(n - 1, Math.round(TR.f * (n - 1))), mu = S.mu;
+  const fix = (x, y, a) => { const C = Math.cos(a), Z = Math.sin(a); return [x * C - y * Z, x * Z + y * C]; };
+  // inquadratura: tutto il percorso e i corpi che contano
+  let b = [9, -9, 9, -9]; const lungo = TR.c === 'tro' || TR.c === 'fer', met = (x, y) => { b = [Math.min(b[0], x), Math.max(b[1], x), Math.min(b[2], y), Math.max(b[3], y)]; };
+  if (rot && !lungo) { for (let i = 0; i < n; i += 6) met(P[3 * i + 1], P[3 * i + 2]); met(1 - mu + 0.03, 0); if (TR.c !== 'dro') met(-mu - 0.05, 0); else met(1 - mu, 0.04); } else { let m = 1; if (!lungo) for (let i = 0; i < n; i += 6) m = Math.max(m, Math.hypot(P[3 * i + 1], P[3 * i + 2])); m = Math.min(m, 4); met(-m, -m); met(m, m); }
+  const sc = Math.min((w - 36) / (b[1] - b[0]), (H - 40) / (b[3] - b[2])), xc = (b[0] + b[1]) / 2, yc = (b[2] + b[3]) / 2, x0 = Math.max(18 + (b[1] - b[0]) / 2 * sc, w / 2 - (w < 520 ? 24 : 0)), X = x => x0 + (x - xc) * sc, Y = y => H / 2 - (y - yc) * sc;
+  c.lineJoin = 'round'; c.strokeStyle = '#2f3842'; c.lineWidth = 1; c.setLineDash([3, 4]); c.beginPath(); c.arc(X(0), Y(0), (1 - mu) * sc, 0, TAU); c.stroke(); c.setLineDash([]);
+  const ora = P[3 * i0], pt = i => rot ? [P[3 * i + 1], P[3 * i + 2]] : fix(P[3 * i + 1], P[3 * i + 2], P[3 * i]);
+  const fin = lungo && !rot ? Math.max(0, i0 - Math.round(n * TAU / TR.T)) : 0, traccia = (a, z, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); for (let i = a; i <= z; i++) { const p = pt(i); i === a ? c.moveTo(X(p[0]), Y(p[1])) : c.lineTo(X(p[0]), Y(p[1])); } c.stroke(); };
+  if (!(lungo && !rot)) traccia(0, n - 1, 'rgba(53,212,242,.5)', 1.4); traccia(fin, i0, '#35d4f2', 1.8);
+  const A = rot ? [-mu, 0] : fix(-mu, 0, ora), B = rot ? [1 - mu, 0] : fix(1 - mu, 0, ora), rA = Math.max(5, S.a.R / S.L * sc), rB = Math.max(3.5, S.b.R / S.L * sc);
+  disco(c, X(A[0]), Y(A[1]), rA, S.a.col); disco(c, X(B[0]), Y(B[1]), rB, S.b.col);
+  if (X(A[0]) > 0 && X(A[0]) < w) scritta(c, L_(S.a.n), X(A[0]), Y(A[1]) + rA + 15, '#9aa5b1', 'center'); scritta(c, L_(S.b.n), X(B[0]), Y(B[1]) + rB + 15, '#9aa5b1', 'center');
+  if (rot) for (const p of S.P) { if (lungo && p.n < 3) continue; const x = X(p.x), y = Y(p.y); if (x < 8 || x > w - 8 || y < 14 || y > H - 6 || (TR.c === 'dro' && p.n > 2)) continue; croce(c, x, y, '#85919d', 3.5); scritta(c, 'L' + p.n, x, y - 8, '#85919d', 'center'); }
+  const p = pt(i0); disco(c, X(p[0]), Y(p[1]), 4.5, '#58e07f'); c.strokeStyle = '#000'; c.lineWidth = 1.5; c.stroke();
+  $('tmT').textContent = lungo ? fmt(ora * S.gg / 365.25, 0) + t(' anni', ' years') : durata(ora * S.gg);
+}
+const suona = on => { TR.on = on; $('play').setAttribute('aria-pressed', on); $('play').textContent = on ? t('Ferma', 'Stop') : t('Avvia', 'Play'); if (on) { if (TR.f >= 0.999) TR.f = 0; let u = performance.now(); (function passo(o) { if (!TR.on) return; if (!$('m-tra').hidden && !document.hidden) { TR.f += Math.min(0.1, (o - u) / 1000) / (TR.c === 'fer' ? 40 : 16); if (TR.f >= 1) { TR.f = 1; suona(false); } $('tm').value = TR.f * 1000; disegnaT(); } u = o; requestAnimationFrame(passo); })(u); } };
+
+/* ---------- comandi ---------- */
+const VUOTO = {}, IDS = ['sy', 'm1', 'm2', 'ds', 'pb', 'h0', 'dv', 'sv', 'hs', 'pt', 'ti', 'ns', 'az', 'ay', 'vie', 'ca', 'hq', 'hm', 'rd', 'sp', 'sm', 'x0', 'y0', 'vx', 'vy', 'gg'];
+const salva = () => K.save({ m: tabs.get(), pos: HA.pos != null && !$('sv').value ? HA.pos : '', da: HA.vicino ? 'vicino' : '' });
+const fatto = {}; function mostra(m) { if (m === 'pun') { if (!fatto.pun) { fatto.pun = 1; runP(); } else disegnaP(); } else if (m === 'hal') { if (!fatto.hal) { fatto.hal = 1; const nv = nuove(), id = st && st.get('sv'); if (id && /^[\w-]+$/.test(id) && !SONDE.some(s => s[0] === id)) { nv.then(() => { if (SONDE.some(s => s[0] === id)) { $('sv').value = id; runH('sv'); } }); } if (st && st.get('da') === 'vicino') { HA.vicino = true; vistaH(); } if (st && st.has('pos') && !st.has('sv')) HA.pos = Math.max(0, Math.min(1000, +st.get('pos') || 0)); runH(HA.pos != null ? 'pos' : st && !st.vuoto && st.has('sv') && !st.has('az') ? 'sv' : ''); } } else if (m === 'tra') { if (!fatto.tra) { fatto.tra = 1; runT(); } else disegnaT(); } }
+const tabs = K.tabs('seg', m => { mostra(m); if (m !== 'tra') suona(false); salva(); });
+$('fp').addEventListener('change', e => { if (e.target.id === 'sy') { $('pb').value = ['em', 'je', 'st', 'cu'].includes($('sy').value) ? '1' : '2'; $('dv').value = ''; $('h0').value = { je: '200000', st: '100000', cu: '1400' }[$('sy').value] || '200'; } if (['pb', 'h0'].includes(e.target.id)) $('dv').value = ''; });
+K.live('fp', () => runP()); $('fp').addEventListener('submit', e => e.preventDefault());
+$('en').addEventListener('input', () => { if (!$('en')._r) $('en')._r = requestAnimationFrame(() => { $('en')._r = 0; runP('en'); }); });
+$('quanto').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b || !PE.S) return; const S = PE.S, p = S.P[b.dataset.l - 1], d = S.P[0].C - S.P[3].C, [Ch, Cl] = limiti(S); $('en').value = (p.C - Ch - 0.004 * d) / (Cl - Ch) * 1000; const Q = partenza(S, +$('pb').value, num('h0') || 0); $('dv').value = K.plain(Q.dv(p.C) + 0.00006, 4); runP(); });
+$('zv').onclick = () => { PE.vista = PE.vista === 'vicino' ? 'tutto' : 'vicino'; vistaP(); disegnaP(); };
+$('hv').onclick = () => { HA.vicino = !HA.vicino; vistaH(); if (HA.S && S3) disegnaH(HA.S, HA.S.P[HA.n - 1], HA.O, HA.L, HA.V, true); salva(); };
+$('sv').addEventListener('change', e => { e.stopPropagation(); runH('sv'); }); $('sv').addEventListener('input', e => e.stopPropagation());
+for (const i of ['hs', 'pt']) $(i).addEventListener('change', () => { $('sv').value = ''; const S = sistema($('hs').value), g = Math.abs(S.P[+$('pt').value - 1].x - 1 + S.mu) * S.L, tondo = v => { const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; }; $('az').value = K.plain(tondo(0.28 * g), 0); $('ay').value = K.plain(tondo(0.2 * g), 0); });
+K.live('fh', () => runH()); $('fh').addEventListener('submit', e => e.preventDefault());
+$('fa').addEventListener('input', () => { if (!$('fa')._r) $('fa')._r = requestAnimationFrame(() => { $('fa')._r = 0; $('sv').value = ''; runH('fa'); }); });
+$('ca').addEventListener('change', () => { $('sp').value = $('ca').value === 'fer' ? '0,4' : '2,5'; if ($('ca').value === 'mia' && !$('x0').value) copia(); suona(false); });
+K.live('ft', runT); $('ft').addEventListener('submit', e => e.preventDefault());
+function copia() { const S = TR.S || sistema('em'), s = TR.s0; if (!s) return; $('sm').value = S.k; K.fill({ x0: K.plain((s[0] + S.mu) * S.L, 3), y0: K.plain(s[1] * S.L, 3), vx: K.plain(s[3] * S.V, 7), vy: K.plain(s[4] * S.V, 7), gg: K.plain(TR.T * S.gg, 1) }); }
+$('cop').onclick = () => { copia(); $('ca').value = 'mia'; suona(false); runT(); };
+$('sm').addEventListener('change', () => { const S = sistema($('sm').value), r = 0.75 * S.L; K.fill({ x0: K.plain(r, 0), y0: '0', vx: '0', vy: K.plain(Math.sqrt(S.a.gm / r) - S.n * r, 5), gg: K.plain(3 * TAU * S.gg, 1) }); });
+$('rF').onclick = () => { TR.rot = !TR.rot; $('rF').setAttribute('aria-pressed', !TR.rot); disegnaT(); };
+$('play').onclick = () => suona(!TR.on); $('tm').addEventListener('input', () => { TR.on && suona(false); TR.f = $('tm').value / 1000; disegnaT(); });
+if (window.ResizeObserver) new ResizeObserver(() => { disegnaP(); tacche(); }).observe($('vP')), new ResizeObserver(() => { disegnaT(); }).observe($('vT'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (fatto.pun) disegnaP(); if (fatto.tra) disegnaT(); });
+
+/* ---------- prova interna (?test): valori pubblicati ---------- */
+function selfTest() {
+  const ko = [], v = (n, a, b, e) => { if (!(Math.abs(a - b) <= e)) ko.push(n + ' ' + a + ' (' + b + ')'); };
+  const E = sistema('em'), Z = sistema('se');
+  v('Terra-Luna L1', E.P[0].x, 0.836915, 2e-6); v('L2', E.P[1].x, 1.155682, 2e-6); v('L3', E.P[2].x, -1.005063, 2e-6);                       // Szebehely; Koon e altri, μ = 0,01215058
+  v('dalla Luna a L1', (1 - E.mu - E.P[0].x) * E.L, 58019, 3); v('C di L4', E.P[3].C, 3 - E.mu + E.mu * E.mu, 1e-12);
+  const R = HALO.richardson(Z.mu, Z.P[0], 0.07, 1).cost; for (const [k, x] of [['c2', 4.06107], ['c3', 3.02001], ['c4', 3.03054], ['l', 2.08645], ['k', 3.22927], ['a31', 0.79382], ['b31', 0.885701], ['s1', -0.824661], ['l1', -15.9656]]) v('Richardson ' + k, R[k], x, Math.abs(x) * 2e-4);   // tabella di Richardson 1980 (ISEE-3)
+  for (const [x, z, y, T] of [[0.723268, 0.04, 0.198019, 1.300177], [0.7537, 0.267595, 0.399909, 1.211253], [0.817724, 0.313788, 0.271306, 0.978635]]) { const c = HALO.correggi(0.04, [x, z, y], [0, 1, 0]); v('Howell ' + z, c ? c.F.T2 : NaN, T, 3e-5); v('Howell x', c ? c.X[0] : NaN, x, 3e-6); }   // tabella I di Howell 1984, μ = 0,04
+  const g = halo(E, 2, 0, 1), F = famiglia(E, 2), i = F.findIndex(f => f.rp * E.L < 12000 && f.T * E.gg < 6.562); v('NRHO 9:2, perilunio', F[i - 1].rp * E.L, 3250, 450);          // Gateway: periodo 6,56 giorni, perilunio 3 200 km circa
+  const f = ritorno(E, 185, 254); v('ritorno libero, simmetria', perigeo(E, f.s, 1, 1e-9) === null ? 0 : 1, 0, 0); v('ritorno libero, giorni', f.T * E.gg, 5.8, 0.1);
+  const H = halo(Z, 1, 127000), q = giro(Z, H.X, H.T, 1); v('SOHO, giorni', H.T * Z.gg, 178, 2); v('SOHO, di lato', q.m.y * Z.L, 668000, 8000); v('halo chiusa', Math.hypot(q.p[480][0] - q.p[0][0], q.p[480][1] - q.p[0][1], q.p[480][2] - q.p[0][2]), 0, 5);
+  console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK');
+}
+for (const [i, d] of [['h0', 0], ['az', 0], ['ay', 0], ['hq', 0], ['hm', 0], ['rd', 0], ['sp', 1]]) $(i).value = K.plain(num(i), d);
+const st = K.keep(IDS);
+if (st && st.get('ca') === 'fer' && !st.has('sp')) $('sp').value = '0,4';
+if (st && st.get('m')) tabs.set(st.get('m')); else mostra('pun');
+if (/[?&]test\b/.test(location.search)) selfTest();
+</script>
+</body>
+</html>
