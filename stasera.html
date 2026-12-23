@@ -375,8 +375,9 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
   <section class="come">
     <div>
       <h2 data-en="Reading the map">Come si legge la mappa</h2>
-      <p data-en="It is the whole sky above you: the edge is the horizon, the centre is the point right over your head. The side at the bottom is the one to face: turn that way and lift your eyes from the bottom towards the centre. East and west are swapped with respect to a road map, because you are looking up.">È tutto il cielo sopra di te: il bordo è l'orizzonte, il centro è il punto sopra la tua testa. La parte in basso è quella da guardare: girati da quella parte e alza gli occhi dal basso verso il centro. Est e ovest sono scambiati rispetto a una carta stradale, perché guardi in su.</p>
+      <p data-en="It is the whole sky above you: the edge is the horizon, the centre is the point right over your head. It reads like a compass: the direction to face is at the top, what is on your right is on the right. Turn that way and lift your eyes: the closer the path is to the centre, the higher the satellite climbs. That is why the constellations look as they would in a mirror lying on the ground.">È tutto il cielo sopra di te: il bordo è l'orizzonte, il centro è il punto sopra la tua testa. Si legge come una bussola: in alto c'è la direzione da guardare, a destra quello che hai a destra. Girati da quella parte e alza gli occhi: più il percorso è vicino al centro, più il satellite è alto. Per questo le costellazioni appaiono come in uno specchio posato a terra.</p>
       <p data-en="A fist at arm's length covers about 10°: six fists up from the horizon are 60°.">Un pugno a braccio teso copre circa 10°: sei pugni sopra l'orizzonte sono 60°.</p>
+      <p data-en="On a phone the Compass button turns the map with you. The phone feels magnetic north and the page turns it into true north; near metal and magnets it can still be off by several degrees.">Sul telefono il tasto Bussola gira la mappa insieme a te. Il telefono sente il nord magnetico e la pagina lo riporta al nord vero; vicino a metalli e calamite può comunque sbagliare di parecchi gradi.</p>
       <ul class="gr" id="scala"></ul>
     </div>
     <div>
@@ -1279,9 +1280,10 @@ async function prossimaStazione(io) {
 }
 
 /* ---------- la mappa del cielo ----------
-   Proiezione stereografica: il centro è lo zenit, il bordo l'orizzonte. Le costellazioni tengono la loro forma anche in basso. */
+   Proiezione stereografica: il centro è lo zenit, il bordo l'orizzonte. Si legge come una bussola: SU è la direzione in cima, quella verso cui guardi,
+   e quello che hai a destra è a destra. È il cielo riflesso in uno specchio posato a terra: le costellazioni tengono la forma, ma specchiata. */
 const cv = $('cv'), cx = cv.getContext('2d'), fondo = document.createElement('canvas'), COL = { filo: '#1f3543', cost: '#5f7d8f', astro: '#cfe3f5', nome: '#9aa5b1', cy: '#35d4f2', ombra: '#85919d', tx: '#e6eaee' };
-let vista = 'come', B = 180, bussola = null, M = null, corsa = 0;
+let vista = 'come', SU = 0, bussola = null, M = null, corsa = 0;
 function cieloA(quando) {     // colore del cielo e stelle visibili secondo l'altezza del Sole: a 6° sotto l'orizzonte solo le più luminose, a 18° tutte
   const h = altezza(A.Body.Sun, quando), f = Math.max(0, Math.min(1, (-h - 5) / 12)), m = (a, b) => Math.round(a + (b - a) * f); return { col: 'rgb(' + m(20, 4) + ',' + m(42, 8) + ',' + m(62, 13) + ')', lim: 1.6 + 4.4 * f };
 }
@@ -1290,11 +1292,11 @@ function disegna() {
   const host = $('mappa'), w = host.clientWidth, h = host.clientHeight; if (!w || !h || !N) return;
   const dpr = Math.min(3, window.devicePixelRatio || 1), sotto = (K.room('mappa') || { bottom: 0 }).bottom;   // i tasti stanno negli angoli, fuori dal cerchio: conta solo la legenda
   for (const c of [cv, fondo]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-  B = vista === 'nord' ? 180 : vista === 'bussola' && bussola != null ? bussola : scelto ? scelto.ph[0] : 180;
+  SU = vista === 'nord' ? 0 : vista === 'bussola' && bussola != null ? bussola : scelto ? scelto.ph[0] : 0;
   const q = istante(), c = fondo.getContext('2d'), alto = h - sotto, R = Math.max(60, Math.min(w, alto) / 2 - 20), X = w / 2, Y = alto / 2, T = A.MakeTime(new Date(q)), rot = A.Rotation_EQJ_HOR(T, osserva()).rot, cl = cieloA(q), grande = R > 230;
   M = { R, X, Y, w, h, dpr, q };
   const hor = p => [rot[0][0] * p[0] + rot[1][0] * p[1] + rot[2][0] * p[2], rot[0][1] * p[0] + rot[1][1] * p[1] + rot[2][1] * p[2], rot[0][2] * p[0] + rot[1][2] * p[1] + rot[2][2] * p[2]];   // nord, ovest, alto
-  const sch = o => { const az = Math.atan2(-o[1], o[0]) - B * D2R, r = R * Math.hypot(o[0], o[1]) / (1 + o[2]); return [X + r * Math.sin(az), Y + r * Math.cos(az)]; };
+  const sch = o => { const az = Math.atan2(-o[1], o[0]) - SU * D2R, r = R * Math.hypot(o[0], o[1]) / (1 + o[2]); return [X + r * Math.sin(az), Y - r * Math.cos(az)]; };
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.lineJoin = c.lineCap = 'round';
   c.fillStyle = cl.col; c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fill();
   c.save(); c.beginPath(); c.arc(X, Y, R, 0, TAU); c.clip();
@@ -1310,7 +1312,7 @@ function disegna() {
   // scritte: prima quelle che contano di più, le altre solo se c'è posto
   const posti = [], scrivi = (s, x, y, col, px, al, forza, grasso) => { c.font = (grasso ? '700 ' : '') + px + 'px B612, sans-serif'; const l = c.measureText(s).width, x0 = al === 'c' ? x - l / 2 : al === 'd' ? x - l : x, b = [x0 - 2, y - px * 0.8, x0 + l + 2, y + px * 0.4];
     if (!forza && (posti.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) || b[0] < 2 || b[2] > w - 2)) return false; posti.push(b); c.textAlign = 'left'; c.lineWidth = 3; c.strokeStyle = cl.col; c.strokeText(s, x0, y); c.fillStyle = col; c.fillText(s, x0, y); return true; };
-  c.textBaseline = 'alphabetic'; SIGLE.forEach((s, k) => { const a = (k * 45 - B) * D2R, gr = k % 2 === 0; c.font = (gr ? '700 13px' : '12px') + ' B612, sans-serif'; c.fillStyle = gr ? COL.tx : COL.ombra; c.textAlign = 'center'; const x = X + (R + 11) * Math.sin(a), y = Y + (R + 11) * Math.cos(a) + 4.5; c.fillText(s, x, y); posti.push([x - 9, y - 11, x + 9, y + 4]); });
+  c.textBaseline = 'alphabetic'; SIGLE.forEach((s, k) => { const a = (k * 45 - SU) * D2R, gr = k % 2 === 0; c.font = (gr ? '700 13px' : '12px') + ' B612, sans-serif'; c.fillStyle = gr ? COL.tx : COL.ombra; c.textAlign = 'center'; const x = X + (R + 11) * Math.sin(a), y = Y - (R + 11) * Math.cos(a) + 4.5; c.fillText(s, x, y); posti.push([x - 9, y - 11, x + 9, y + 4]); });
   // Luna e pianeti
   const ob = osserva(), astri = []; for (const b of ['Moon', 'Venus', 'Jupiter', 'Saturn', 'Mars', 'Mercury']) { const e = A.Equator(A.Body[b], T, ob, true, true), z = A.Horizon(T, ob, e.ra, e.dec); if (z.altitude < 0.5) continue; const a = z.azimuth * D2R, l = z.altitude * D2R, o = [Math.cos(l) * Math.cos(a), -Math.cos(l) * Math.sin(a), Math.sin(l)]; astri.push([b, sch(o), o]); }
   const NOMI = { Moon: t('Luna', 'Moon'), Venus: t('Venere', 'Venus'), Jupiter: t('Giove', 'Jupiter'), Saturn: t('Saturno', 'Saturn'), Mars: t('Marte', 'Mars'), Mercury: t('Mercurio', 'Mercury') };
@@ -1326,13 +1328,13 @@ function disegna() {
   if (FIG) { for (const s of FIG.s) { const o = hor(s.p); if (o[2] > 0.05 && cl.lim > 2) { const p = sch(o); scrivi(s.n, p[0] + 6, p[1] + 4, COL.nome, 12, 's'); } }
     for (const g of grande ? [1, 2] : [1]) for (const f of FIG.c) if (f.g === g) { const o = hor(f.p); if (o[2] > 0.12) { const p = sch(o); scrivi(f.n, p[0], p[1] + 4, COL.cost, 12, 'c'); } } }
   dipingi(scelto && corsa ? null : quandoPunto());
-  $('cap').textContent = t('Il cielo alle ', 'The sky at ') + hm(q) + (vista === 'nord' ? t(', con il nord in alto', ', with north up') : t(' guardando verso ', ' facing ') + verso(B));
+  $('cap').textContent = t('Il cielo alle ', 'The sky at ') + hm(q) + (vista === 'nord' || (!scelto && vista === 'come') ? t(', con il nord in alto', ', with north up') : t(' guardando verso ', ' facing ') + verso(SU));
 }
 function luna(c, x, y, r, f, ang) {
   c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = '#39424d'; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
   c.fillStyle = '#e3e8ee'; c.beginPath(); c.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); const k = 1 - 2 * f; c.ellipse(0, 0, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0); c.fill(); c.restore();
 }
-const sulla = (az, el) => { const a = (az - B) * D2R, r = M.R * Math.tan((90 - el) / 2 * D2R); return [M.X + r * Math.sin(a), M.Y + r * Math.cos(a)]; };
+const sulla = (az, el) => { const a = (az - SU) * D2R, r = M.R * Math.tan((90 - el) / 2 * D2R); return [M.X + r * Math.sin(a), M.Y - r * Math.cos(a)]; };
 function tracce(p) {        // i punti del passaggio, ogni 5 secondi, anche sotto i 10° e nell'ombra
   if (p.tr) return p.tr; const v = {}, L = []; let a = p.t0, b = p.t1; while (a > p.t0 - 6 * MINUTO && guarda(p.O, a, v) && v.el > 0) a -= 5000; while (b < p.t1 + 6 * MINUTO && guarda(p.O, b, v) && v.el > 0) b += 5000;
   for (let x = a; x <= b; x += 5000) if (guarda(p.O, x, v) && v.el >= 0) L.push([x, v.az * R2D, v.el * R2D]); return p.tr = L;
@@ -1391,11 +1393,24 @@ $('dopo').onclick = () => { if (quale < NOTTI - 1) { quale++; calcola(); } };
 $('deb').onclick = () => { tutti = !tutti; quali(); const L = visti(); if (scelto && !L.includes(scelto)) { scelto = L.find(p => p.v1 > Date.now()) || L[0] || null; if (scelto) scelto.aperto = true; } elenco(); };
 function cambiaVista(v) { vista = v; $('nord').setAttribute('aria-pressed', String(v === 'nord')); $('bus').setAttribute('aria-pressed', String(v === 'bussola')); disegna(); }
 $('nord').onclick = () => cambiaVista(vista === 'nord' ? 'come' : 'nord');
+// La bussola del telefono segna il nord magnetico: la declinazione di qui e di oggi (IGRF-14 al suolo, data/igrf.json) la porta al nord vero
+let IGRF = null, decl = [];
+function declinazione(lat, lon, anno) {
+  const q = IGRF.anni; let i = q.length - 2; while (i > 0 && anno < q[i]) i--; const f = (anno - q[i]) / (q[i + 1] - q[i]), g = j => { const a = IGRF.c[i][j] || 0; return a + ((IGRF.c[i + 1][j] || 0) - a) * f; };
+  const s = Math.sin(lat * D2R), c = Math.cos(lat * D2R), e2 = 0.00669437999014, n0 = 6378.137 / Math.sqrt(1 - e2 * s * s), x = Math.max(1e-6, n0 * c), z = n0 * (1 - e2) * s, r = Math.hypot(x, z), ct = z / r, st = x / r, P = [1], D = [0]; let k = 0, rn = (6371.2 / r) ** 2, Br = 0, Bt = 0, Bp = 0;
+  for (let n = 1; n <= 13; n++) { rn *= 6371.2 / r; const i0 = n * (n + 1) / 2, i1 = i0 - n, i2 = i1 - n + 1;
+    for (let m = 0; m <= n; m++) { let p, d;     // funzioni di Legendre con la normalizzazione di Schmidt, e la loro derivata
+      if (m === n) { const w = n === 1 ? 1 : Math.sqrt(1 - 1 / (2 * n)); p = w * st * P[i1 + n - 1]; d = w * (st * D[i1 + n - 1] + ct * P[i1 + n - 1]); }
+      else { const w = Math.sqrt(n * n - m * m), due = m <= n - 2, u = due ? Math.sqrt((n - 1) * (n - 1) - m * m) : 0; p = ((2 * n - 1) * ct * P[i1 + m] - (due ? u * P[i2 + m] : 0)) / w; d = ((2 * n - 1) * (ct * D[i1 + m] - st * P[i1 + m]) - (due ? u * D[i2 + m] : 0)) / w; }
+      P[i0 + m] = p; D[i0 + m] = d; const G = g(k++), H = m ? g(k++) : 0, cm = Math.cos(m * lon * D2R), sm = Math.sin(m * lon * D2R); Br += (n + 1) * rn * (G * cm + H * sm) * p; Bt -= rn * (G * cm + H * sm) * d; Bp += rn * m * (G * sm - H * cm) * p; } }
+  const psi = lat * D2R - Math.atan2(z, x); return Math.atan2(Bp / st, -Bt * Math.cos(psi) - Br * Math.sin(psi)) * R2D;
+}
+function scostamento() { if (!IGRF) return 0; if (decl[0] !== P.lat || decl[1] !== P.lon) decl = [P.lat, P.lon, declinazione(P.lat, P.lon, 1970 + Date.now() / 31556952e3)]; return decl[2]; }
 // bussola: la mappa gira con il telefono. Su iPhone serve il permesso, e si può chiedere solo quando premi il tasto
 if (matchMedia('(pointer:coarse)').matches && 'DeviceOrientationEvent' in window) {
   $('bus').hidden = false; let r = 0, ascolta = false;
-  const gira = e => { const h = isFinite(e.webkitCompassHeading) && e.webkitCompassHeading != null ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null; if (h == null || vista !== 'bussola') return; const g = (h + ((screen.orientation && screen.orientation.angle) || 0)) % 360; if (bussola != null && Math.abs((g - bussola + 540) % 360 - 180) < 1) return; bussola = g; if (!r) r = requestAnimationFrame(() => { r = 0; disegna(); }); };
-  const parti = () => { if (!ascolta) { ascolta = true; addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', gira); } cambiaVista('bussola'); setTimeout(() => { if (bussola == null && vista === 'bussola') { cambiaVista('come'); K.msg('msg', t('Questo dispositivo non dà la direzione della bussola.', 'This device does not give a compass heading.')); } }, 2500); };
+  const gira = e => { const h = isFinite(e.webkitCompassHeading) && e.webkitCompassHeading != null ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null; if (h == null || vista !== 'bussola') return; const g = (h + scostamento() + ((screen.orientation && screen.orientation.angle) || 0) + 360) % 360; if (bussola != null && Math.abs((g - bussola + 540) % 360 - 180) < 1) return; bussola = g; if (!r) r = requestAnimationFrame(() => { r = 0; disegna(); }); };
+  const parti = () => { if (!IGRF) fetch('data/igrf.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.anni && d.c) IGRF = d; }).catch(() => {}); if (!ascolta) { ascolta = true; addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', gira); } cambiaVista('bussola'); setTimeout(() => { if (bussola == null && vista === 'bussola') { cambiaVista('come'); K.msg('msg', t('Questo dispositivo non dà la direzione della bussola.', 'This device does not give a compass heading.')); } }, 2500); };
   $('bus').onclick = () => { if (vista === 'bussola') return cambiaVista('come'); if (DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(s => { if (s === 'granted') parti(); else K.msg('msg', t('Senza il permesso per il movimento la mappa non può girare con il telefono.', 'Without the motion permission the map cannot turn with the phone.')); }, () => {}); else parti(); };
 }
 // ricerca del luogo
@@ -1442,7 +1457,7 @@ addEventListener('visibilitychange', () => { if (!document.hidden && N && quale 
   if (chiede) for (let k = 0; k < NOTTI; k++) { const n = notte(k); if (chiede.t > n.a - ORA && chiede.t < n.b + ORA) { quale = k; break; } }
   vaiA({}, ospite || !o);
 })();
-if (/[?&]test\b/.test(location.search)) window.stasera = { get lista() { return lista; }, get fatto() { return fatto; }, get N() { return N; }, get scelto() { return scelto; }, get M() { return M; }, get B() { return B; }, P, guarda, luce, cerca, notte, sulla, ics, geo, usa: g => { G = g; }, get G() { return G; }, get DATI() { return DATI; }, disegna, calcola, sceglie: k => { scelto = lista[k]; disegna(); }, get STELLE() { return STELLE; },
+if (/[?&]test\b/.test(location.search)) window.stasera = { get lista() { return lista; }, get fatto() { return fatto; }, get N() { return N; }, get scelto() { return scelto; }, get M() { return M; }, get SU() { return SU; }, get IGRF() { return IGRF; }, declinazione, P, guarda, luce, cerca, notte, sulla, ics, geo, usa: g => { G = g; }, get G() { return G; }, get DATI() { return DATI; }, disegna, calcola, sceglie: k => { scelto = lista[k]; disegna(); }, get STELLE() { return STELLE; },
   orizzonte(ra, dec, x) { const r = A.Rotation_EQJ_HOR(A.MakeTime(new Date(x)), osserva()).rot, a = ra * D2R, d = dec * D2R, p = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], h = [0, 1, 2].map(k => r[0][k] * p[0] + r[1][k] * p[1] + r[2][k] * p[2]); return [(Math.atan2(-h[1], h[0]) * R2D + 360) % 360, Math.asin(h[2]) * R2D]; } };
 </script>
 </body>

@@ -3,16 +3,17 @@
 
 1. Passaggi contro un calcolo indipendente in Python (python-sgp4, Sole con le formule di Meeus, cono d'ombra rifatto da capo) da quattro luoghi, emisfero
    sud e notte polare compresi: nessuno manca e nessuno è inventato, orari entro 1,5 secondi, direzioni entro 0,1°, magnitudine entro 0,05.
-2. Mappa: le stelle al loro posto (Sirio e la Polare contro lo stesso calcolo), in basso la direzione del passaggio scelto, est a sinistra guardando a sud.
+2. Mappa: le stelle al loro posto (Sirio e la Polare contro lo stesso calcolo), in alto la direzione del passaggio scelto, est a destra con il nord in alto,
+   e con la bussola in alto la direzione del telefono; il nord magnetico riportato al nord vero contro la libreria ppigrf (IGRF-14).
 3. Un treno di Starlink finto: una voce sola con tutti i satelliti e la lunghezza della fila.
 4. Telefono: la mappa resta in cima, la riga premuta non si sposta, la notte dopo, la città cercata con il suo fuso orario, il luogo salvato per il Cielo,
    il collegamento condiviso (che non cambia il luogo salvato), il file del calendario, l'inglese.
 5. Lo stesso passaggio della Stazione spaziale nella scheda Passaggi del Cielo, con gli stessi orari.
-Serve: playwright, sgp4, numpy.
+Serve: playwright, sgp4, numpy, ppigrf.
 """
 import datetime, json, math, pathlib, re, sys
 
-import numpy as np
+import numpy as np, ppigrf
 from playwright.sync_api import sync_playwright
 from sgp4.api import Satrec, WGS72
 
@@ -203,7 +204,7 @@ with sync_playwright() as pw:
         pc.goto('about:blank')
         pc.goto(URL + indirizzo(LUOGHI[0]))
         pc.wait_for_function(PRONTA)
-        q = pc.evaluate('({x:stasera.M.q/1000,B:stasera.B,ph:stasera.scelto.ph,basso:stasera.sulla(stasera.B,0),sin:stasera.sulla((stasera.B+270)%360,0),centro:[stasera.M.X,stasera.M.Y],R:stasera.M.R,sirio:stasera.orizzonte(101.2872,-16.7161,stasera.M.q),polare:stasera.orizzonte(37.9546,89.2641,stasera.M.q)})')
+        q = pc.evaluate('({x:stasera.M.q/1000,SU:stasera.SU,ph:stasera.scelto.ph,cima:stasera.sulla(stasera.SU,0),destra:stasera.sulla((stasera.SU+90)%360,0),centro:[stasera.M.X,stasera.M.Y],R:stasera.M.R,sirio:stasera.orizzonte(101.2872,-16.7161,stasera.M.q),polare:stasera.orizzonte(37.9546,89.2641,stasera.M.q)})')
         # Sirio e la Polare: posizione J2000 portata alla data con la precessione rigorosa (Meeus, cap. 21)
         t = np.array([q['x']])
         T = (q['x'] / 86400 + 2440587.5 - 2451545.0) / 36525
@@ -217,10 +218,10 @@ with sync_playwright() as pw:
             e, a = math.asin(lu.su @ v) * R2D, math.degrees(math.atan2(lu.est @ v, lu.nord @ v)) % 360
             scarti += [abs(e - q[chiave][1]), abs((a - q[chiave][0] + 180) % 360 - 180) * math.cos(e * D2R)]
         controlla(max(scarti) < 0.02, 'stelle sulla mappa', 'Sirio e la Polare entro %.4f°' % max(scarti))
-        controlla(abs(q['B'] - q['ph'][0]) < 1e-6 and abs(q['basso'][0] - q['centro'][0]) < 0.5 and abs(q['basso'][1] - q['centro'][1] - q['R']) < 0.5, 'in basso la direzione del passaggio', '%.0f°' % q['B'])
+        controlla(abs(q['SU'] - q['ph'][0]) < 1e-6 and math.dist(q['cima'], (q['centro'][0], q['centro'][1] - q['R'])) < 0.5 and math.dist(q['destra'], (q['centro'][0] + q['R'], q['centro'][1])) < 0.5, 'in alto la direzione del passaggio, a destra quello che hai a destra', '%.0f°' % q['SU'])
         pc.click('#nord')
         est = pc.evaluate('({e:stasera.sulla(90,0),n:stasera.sulla(0,0),X:stasera.M.X,Y:stasera.M.Y})')
-        controlla(est['e'][0] < est['X'] - 50 and est['n'][1] < est['Y'] - 50, 'nord in alto, est a sinistra')
+        controlla(est['e'][0] > est['X'] + 50 and est['n'][1] < est['Y'] - 50, 'nord in alto, est a destra')
         pc.click('#nord')
         pc.wait_for_timeout(300)
         pc.screenshot(path=str(FOTO / 'stasera-computer.png'))
@@ -272,7 +273,7 @@ with sync_playwright() as pw:
         ctx.close()
         # ---- 4. telefono
         ctx = contesto(br, URL, viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, locale='it-IT', timezone_id='Europe/Rome', service_workers='block', accept_downloads=True)
-        ctx.add_init_script(OROLOGIO + ';Object.defineProperty(navigator,"share",{value:d=>{window.__cond=d;return Promise.resolve()},configurable:true})')
+        ctx.add_init_script(OROLOGIO + ';Object.defineProperty(navigator,"share",{value:d=>{window.__cond=d;return Promise.resolve()},configurable:true});if(window.DeviceOrientationEvent)DeviceOrientationEvent.requestPermission=()=>Promise.resolve("granted")')
         tel = osserva(ctx.new_page(), URL, problemi)
         tel.goto(URL + 'stasera.html?test')
         tel.wait_for_function(PRONTA)
@@ -281,6 +282,21 @@ with sync_playwright() as pw:
         if tel.evaluate('stasera.lista.filter(p=>p.mag<=2.5).length') < 3:
             tel.tap('#deb')
         tel.screenshot(path=str(FOTO / 'stasera-telefono.png'))
+        # la bussola: il telefono segna l'est magnetico, quindi in cima c'è 90° più la declinazione, a destra il sud e in basso l'ovest
+        tel.tap('#bus')
+        tel.wait_for_function('document.getElementById("bus").getAttribute("aria-pressed")==="true"&&stasera.IGRF')
+        oggi, scarti = tel.evaluate('Date.now()/1000'), []
+        posti = [(41.9, 12.5), (45.63, 9.03), (64.1, -21.9), (-54.8, -68.3), (37.8, -122.4), (-33.9, 18.4), (1.35, 103.8), (78.2, 15.6)]
+        for lat, lon in posti:
+            Be, Bn, _ = [float(np.ravel(v)[0]) for v in ppigrf.igrf(lon, lat, 0, datetime.datetime.fromtimestamp(oggi, datetime.timezone.utc).replace(tzinfo=None))]
+            scarti.append(abs(tel.evaluate('([a,o])=>stasera.declinazione(a,o,1970+Date.now()/31556952e3)', [lat, lon]) - math.degrees(math.atan2(Be, Bn))))
+        controlla(max(scarti) < 0.02, 'dal nord magnetico al nord vero', '%d posti, scarto massimo %.4f°' % (len(posti), max(scarti)))
+        tel.evaluate("(()=>{const e=new Event('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation');e.webkitCompassHeading=90;dispatchEvent(e)})()")
+        tel.wait_for_function('Math.abs(stasera.SU-90-stasera.declinazione(stasera.P.lat,stasera.P.lon,1970+Date.now()/31556952e3))<0.01')
+        b = tel.evaluate('({e:stasera.sulla(stasera.SU,0),s:stasera.sulla(stasera.SU+90,0),o:stasera.sulla(stasera.SU+180,0),X:stasera.M.X,Y:stasera.M.Y,R:stasera.M.R,su:stasera.SU,cap:document.getElementById("cap").textContent})')
+        controlla(math.dist(b['e'], (b['X'], b['Y'] - b['R'])) < 0.5 and math.dist(b['s'], (b['X'] + b['R'], b['Y'])) < 0.5 and math.dist(b['o'], (b['X'], b['Y'] + b['R'])) < 0.5 and b['cap'].endswith('guardando verso est'), 'telefono: bussola, in alto dove guardi', '%s, %.1f°' % (b['cap'], b['su']))
+        tel.screenshot(path=str(FOTO / 'stasera-bussola.png'))
+        tel.tap('#bus')
         righe = tel.locator('#passi .passo')
         mosse, alte = [], []
         for k in [min(3, righe.count() - 1), 0, righe.count() - 1, 1]:
