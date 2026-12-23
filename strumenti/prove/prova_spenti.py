@@ -39,11 +39,14 @@ cat += [riga(27386, 'ENVISAT', '2002-009A'), riga(27001, 'SOLO SOLETTO', '2001-0
 attivi = set(range(6000, 11000)) - {6001, 6002, 6003, 6004}
 servono = P.da_cercare(cat, attivi)
 assert len(servono) == 400 + 4 + 4 + 2, len(servono)
-pi = P.piano(servono, cat, {27386: 40.0})
+pi = P.piano(servono, cat, {27386: 40.0}, {6003: 900, 27001: 8211, 27386: 7821})
 assert pi[0][:2] == ('SPECIAL', 'GPZ-PLUS') and pi[1] == ('NAME', 'COSMOS', 400), pi[:3]
 assert not any(v == 'STARLINK' for _, v, _ in pi) and ('INTDES', '1998-020', 4) in pi, pi
 singoli = [v for t, v, _ in pi if t == 'CATNR']
-assert singoli == ['6001', '6002', '6003', '6004', '27001', '27386'], singoli       # mai visti prima, poi i più vecchi
+assert singoli == ['27001', '6003', '6001', '6002', '6004', '27386'], singoli       # mai visti prima e dal più pesante, poi quelli già in mano
+folla = [riga(30000 + k, 'UNICO%04d' % k, '%d-%03dA' % (1960 + k // 300, 1 + k % 300)) for k in range(700)]
+pf = P.piano(P.da_cercare(cat + folla, attivi), cat + folla, {}, {30000 + k: k for k in range(700)})
+assert len(pf) == P.MAX_RICHIESTE and pf[-1][0] == 'CATNR' and ('CATNR', '30699', 1) in pf and ('CATNR', '30000', 1) not in pf, (len(pf), pf[-3:])
 assert P.piano(servono, cat, {n: 1.0 for n in servono}) == []
 print('2. piano: Cosmos con una richiesta, un lancio con un\'altra, i satelliti isolati uno alla volta, niente Starlink intera: ok')
 

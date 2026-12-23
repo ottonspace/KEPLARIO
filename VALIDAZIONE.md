@@ -925,3 +925,59 @@ I coefficienti istantanei tornano con quelli di Orekit entro 5·10⁻¹⁴, quan
 - la marea polare di Orekit è attorno al polo medio delle convenzioni del 2010, quella della pagina attorno al polo secolare adottato dall'IERS nel 2018 (0,3 m in un giorno a 400 km).
 
 Per rifare i confronti: `orekit/Confronto.java` (Java 21, le istruzioni sono in cima al file, 15 secondi), `gmat/rif_gmat.py` (6 secondi), `rif_propagatore.py` (due minuti).
+
+## 38. La salita di un razzo (23 dic 2026)
+
+La scheda «Lancio» di `volo.html` porta in orbita otto razzi, da terra all'ultimo spegnimento, o un razzo con i numeri cambiati a mano.
+
+**Come calcola.** Equazioni del moto in assi fermi, Terra WGS-84 con J₂ e aria che gira con lei, atmosfera standard 1976, spinta che cresce quando la pressione cala, resistenza tipica di un razzo lungo e
+dritto secondo il numero di Mach. Il razzo sale in verticale, si piega, segue il vento finché l'aria conta e poi la legge tan θ = a + b·t. La pagina cerca a, b e l'azimut perché il volo finisca alla quota,
+in piano e con la velocità dell'orbita chiesta, e la piega iniziale che lascia più propellente, senza superare 78 kPa per grado fra pressione dinamica e angolo contro il vento (il limite usato da Federici e altri, 2019).
+
+**Un secondo calcolo.** `prova_lancio.py` rifà i voli in Python senza una riga in comune: assi che girano con la Terra, forza centrifuga e di Coriolis, gravità dal potenziale, atmosfera scritta a strati.
+Alla pagina chiede solo la rotta. Differenze all'arrivo in orbita, pagina meno prova; tutte le tappe cadono entro 0,12 s.
+
+| Razzo | Quota | Velocità di salita | Propellente avanzato |
+|---|---|---|---|
+| Falcon 9, il primo stadio torna | −38 m | −0,13 m/s | −1,7 kg |
+| Falcon 9, il primo stadio non torna | −58 m | −0,20 m/s | −1,3 kg |
+| Soyuz-2.1b | −2 m | −0,003 m/s | 0,02 kg |
+| Ariane 62 | 253 m | 0,22 m/s | −0,2 kg |
+| Ariane 64 | 52 m | 0,27 m/s | 0,4 kg |
+| Vega-C | 258 m | 0,30 m/s | −0,5 kg |
+| SLS | 8 m | −0,38 m/s | −14 kg |
+| Saturn V | −15 m | −0,02 m/s | 0,8 kg |
+
+**Apollo 11.** Alla pagina si danno le masse, le spinte e i consumi misurati il 16 luglio 1969 (NASA SP-4029 e il rapporto sul volo AS-506), il carico e l'orbita. Tempi, quote e punti di caduta escono dal calcolo.
+
+| Che cosa | Pagina | Volo vero |
+|---|---|---|
+| Velocità del suono | 64,4 s | 66,3 s |
+| Pressione dell'aria più alta | 33,4 kPa | 35,2 kPa |
+| Il primo stadio si spegne | 161,3 s, a 65,4 km | 161,6 s, a 66,1 km |
+| Il secondo stadio si spegne | 548,1 s, a 185,9 km | 548,2 s, a 187,3 km |
+| In orbita | 699,2 s | 699,3 s |
+| Propellente rimasto nel terzo stadio | 75,3 t | 75,7 t |
+| Il primo stadio cade a | 657 km, 528 s dopo il lancio | 661 km, 544 s |
+| Il secondo stadio cade a | 4 542 km, 1 222 s | 4 393 km, 1 214 s |
+
+**Soyuz e Vega-C contro i loro manuali.** Soyuz: i razzi di fianco si spengono a 118,0 s (118), lo stadio centrale a 284,7 s (288), l'ultimo a 549,2 s (559), accelerazione massima 4,5 g (4,3).
+Vega-C: i tre stadi a propellente solido finiscono a 141,7, 244,5 e 414,7 s (142, 245, 417), a 70,8, 136 e 185 km (60, 121, 190).
+
+**Il carico più grande** è quello con cui il serbatoio si svuota proprio all'arrivo. Diviso per il carico dichiarato dà:
+
+| Razzo e orbita | Pagina / dichiarato |
+|---|---|
+| Falcon 9 a 200 km, il primo stadio torna o non torna | 1,04 |
+| Falcon 9 verso l'orbita geostazionaria | 1,06 |
+| Soyuz-2.1b a 200 km | 0,94 |
+| Ariane 62 e 64 a 500 km sui poli | 1,19 e 1,18 |
+| Ariane 64 verso l'orbita geostazionaria | 1,07 |
+| Vega-C a 500 km sui poli | 1,24 |
+| Saturn V a 185 km | 1,02 |
+
+**Dove sbaglia.** La salita è la migliore sulla carta: motori al massimo a parte il limite di accelerazione, nessuna riserva, niente vento, nessuna deviazione per far cadere gli stadi dove non abita nessuno.
+Per questo i carichi escono più grandi, soprattutto verso i poli, dove Ariane e Vega fanno una curva e l'ultimo stadio tiene il propellente per la discesa. Le 23 t che il Falcon 9 tiene per l'atterraggio sono una stima.
+
+**Prove.** Oltre al secondo calcolo, `prova_lancio.py` ricava l'orbita dallo stato finale, controlla che con pieghe diverse avanzi meno propellente e che il carico più grande non dipenda da quello di partenza,
+e usa la pagina da telefono e in inglese. Con `?test` la pagina rifà Apollo 11, controlla che i metri al secondo tornino (velocità guadagnata = Δv meno gravità, aria e sterzate, entro 0,05 m/s) e che con passi quattro volte più corti il risultato resti lo stesso entro 60 m.

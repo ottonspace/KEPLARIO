@@ -18,7 +18,7 @@ Keplario ha due posti:
 | `comunicazioni.html` | Comunicazioni e navigazione / Communications and navigation |
 | `sistemi.html` | Sistemi e missione / Systems and mission |
 | `lagrange.html` | Tre corpi e punti di Lagrange / Three bodies and Lagrange points |
-| `volo.html` | Avvicinamento e rientro / Rendezvous and re-entry |
+| `volo.html` | Dal lancio al rientro / From launch to re-entry |
 | `stasera.html` | Stasera sopra di te / Tonight above you |
 
 ## File
