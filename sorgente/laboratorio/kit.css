@@ -182,6 +182,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .chart .ttl{font-size:13px;color:var(--tx2);margin:2px 4px 6px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .chart .ttl b{color:var(--tx);font-weight:700;margin-right:6px}
 .chart .ttl i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.chart .ttl i.da{height:0;background:none;border-top:2px dashed currentColor}
 .chart .tip{position:absolute;pointer-events:none;background:var(--pn2);border:1px solid var(--ln2);padding:5px 8px;font-size:12px;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap;z-index:5}
 .chart .tip span{display:block}
 .chart text{font-family:var(--num);font-size:12px;fill:var(--tx3)}

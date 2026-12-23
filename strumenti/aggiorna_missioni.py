@@ -12,7 +12,8 @@ I satelliti che non stanno in nessuna categoria non compaiono nel file: la pagin
 Uso:   python3 strumenti/aggiorna_missioni.py            (dalla cartella del sito; serve data/active.txt)
        python3 strumenti/aggiorna_missioni.py --in-linea https://utente.github.io/atlante
        python3 strumenti/aggiorna_missioni.py --prova    (scarica e controlla, ma non scrive nulla)
-Con --in-linea si parte dal file del sito già pubblicato, se è più recente di quello nella cartella.
+Con --in-linea si parte dal file del sito già pubblicato, se è più recente di quello nella cartella; con --solo-ripresa ci si ferma lì
+(quando cambia il sito: le categorie si rifanno al giro di ogni giorno).
 Con --cache CARTELLA le risposte di CelesTrak si salvano lì (un file CSV per gruppo) e, se ci sono già, non si scaricano di nuovo:
 serve per provare lo strumento senza rete e senza pesare sul server.
 Serve solo Python 3, senza librerie aggiuntive.
@@ -21,6 +22,8 @@ Esce con 0 se il file è aggiornato o già recente, con 1 se i dati non hanno su
 Educazione verso CelesTrak (https://celestrak.org/usage-policy.php): una richiesta per gruppo, in formato CSV e compresso,
 con una pausa di un secondo tra l'una e l'altra; i gruppi cambiano ogni 2 ore, quindi con un file più giovane di 2 ore non si scarica nulla.
 Alla prima risposta diversa da 200 (rete esclusa) lo strumento si ferma: non riprova e non segue i reindirizzamenti.
+Si ferma anche se CelesTrak non risponde per due gruppi di fila o se il giro dura più di --minuti: i gruppi sono quasi quaranta e,
+con un'attesa piena per ognuno, il sito resterebbe da pubblicare per ore.
 """
 import argparse, csv, datetime, gzip, io, json, pathlib, re, sys, time, urllib.error, urllib.request
 
@@ -28,6 +31,8 @@ RADICE = pathlib.Path(__file__).resolve().parent.parent
 AGENTE = 'keplario/1.0 (aggiornamento giornaliero delle categorie di missione)'
 URL_GRUPPO = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=%s&FORMAT=csv'
 PAUSA = 1.0                 # secondi tra una richiesta e l'altra a CelesTrak
+ATTESA = 45                 # secondi di silenzio dopo i quali una richiesta si considera persa
+MUTI_DI_FILA = 2            # gruppi di fila senza risposta dopo i quali si smette di chiedere
 ETA_MINIMA = 2 * 3600       # i gruppi di CelesTrak si aggiornano ogni 2 ore: un file più giovane non si rifà
 FONTE = 'CelesTrak, gruppi GP per scopo; ottica e radar dai nomi delle costellazioni'
 
@@ -168,7 +173,7 @@ def scarica(url, tentativi=2, rigido=True):
     for n in range(tentativi):
         try:
             rich = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': 'text/csv,text/plain,*/*', 'Accept-Encoding': 'gzip'})
-            with (_APRI_CELESTRAK if rigido else urllib.request.build_opener()).open(rich, timeout=90) as r:
+            with (_APRI_CELESTRAK if rigido else urllib.request.build_opener()).open(rich, timeout=ATTESA) as r:
                 if r.status != 200:
                     raise ErroreHttp(r.status)
                 dati = r.read()
@@ -181,7 +186,8 @@ def scarica(url, tentativi=2, rigido=True):
             raise
         except Exception as e:                       # rete assente o lenta
             ultimo = e
-            time.sleep(10 * (n + 1))
+            if n < tentativi - 1:
+                time.sleep(10 * (n + 1))
     raise ultimo
 
 
@@ -346,16 +352,21 @@ def e_recente(doc, adesso):
         return False
 
 
-def scarica_gruppi(cache=None):
+def scarica_gruppi(cache=None, minuti=8):
     """Scarica ogni gruppo una volta sola. Restituisce ({gruppo: {norad: nome}}, [gruppi non scaricati]).
-    Alla prima risposta diversa da 200 si ferma: i gruppi che mancano risultano non scaricati."""
-    gruppi, mancanti, fermo = {}, [], False
+    Alla prima risposta diversa da 200, dopo due gruppi di fila senza risposta o a tempo scaduto si ferma: i gruppi che mancano
+    risultano non scaricati."""
+    gruppi, mancanti, fermo, muti = {}, [], False, 0
+    scadenza = time.monotonic() + minuti * 60
     nomi = []
     for g, _, _ in GRUPPI:
         if g not in nomi:                           # un gruppo può servire a due categorie: si scarica una volta
             nomi.append(g)
     primo = True
     for g in nomi:
+        if not fermo and time.monotonic() > scadenza:
+            print(f'{g}: {minuti:g} minuti passati. Mi fermo qui.')
+            fermo = True
         if fermo:
             mancanti.append(g)
             continue
@@ -375,6 +386,7 @@ def scarica_gruppi(cache=None):
             if not membri:
                 raise ValueError('nessun satellite nel file')
             gruppi[g] = membri
+            muti = 0
         except ErroreHttp as e:
             print(f'{g}: {e}. Mi fermo qui, come chiede CelesTrak.')
             mancanti.append(g)
@@ -382,6 +394,10 @@ def scarica_gruppi(cache=None):
         except Exception as e:
             print(f'{g}: non scaricato ({e})')
             mancanti.append(g)
+            muti += 1
+            if muti >= MUTI_DI_FILA:
+                print('CelesTrak non risponde. Mi fermo qui.')
+                fermo = True
     return gruppi, mancanti
 
 
@@ -389,12 +405,20 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--cartella', default=str(RADICE / 'data'), help='cartella dei dati (predefinita: data/ del sito)')
     ap.add_argument('--in-linea', default='', metavar='INDIRIZZO', help='indirizzo del sito già pubblicato, da cui riprendere il file se più recente')
+    ap.add_argument('--solo-ripresa', action='store_true', help='prende solo il file del sito in linea, senza chiedere nulla a CelesTrak')
+    ap.add_argument('--minuti', type=float, default=8, help='durata massima dello scaricamento (predefinita: 8)')
     ap.add_argument('--prova', action='store_true', help='scarica e controlla, ma non scrive nulla')
     ap.add_argument('--forza', action='store_true', help='scarica anche se il file è più giovane di 2 ore')
     ap.add_argument('--cache', default='', metavar='CARTELLA', help='salva qui le risposte di CelesTrak e le riusa se già presenti')
     arg = ap.parse_args(argv)
     dati = pathlib.Path(arg.cartella)
     f_out, f_tle = dati / 'missioni.json', dati / 'active.txt'
+    if arg.solo_ripresa:
+        if arg.in_linea:
+            riprendi(arg.in_linea, f_out)
+        doc = leggi_file(f_out)
+        print(f'Solo ripresa: vale il file del {doc["aggiornato"]}' if doc else 'Solo ripresa: il file delle missioni non c\'è')
+        return 0 if doc else 1
     try:
         catalogo = leggi_catalogo(f_tle.read_text(encoding='utf-8'))
     except OSError as e:
@@ -411,7 +435,7 @@ def main(argv=None):
         print(f'Il file è del {precedente["aggiornato"]}, più giovane di 2 ore: nessuna richiesta a CelesTrak')
         return 0
 
-    gruppi, mancanti = scarica_gruppi(arg.cache or None)
+    gruppi, mancanti = scarica_gruppi(arg.cache or None, arg.minuti)
     doc, riportati = costruisci(catalogo, gruppi, mancanti, precedente, adesso.strftime('%Y-%m-%dT%H:%M:%SZ'))
     problemi = controlla(doc, precedente)
     if problemi:

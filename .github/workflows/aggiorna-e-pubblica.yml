@@ -35,27 +35,37 @@ jobs:
         uses: actions/configure-pages@v6
 
       # Gli strumenti partono dai dati del sito in linea (l'ultimo aggiornamento riuscito) e li sostituiscono
-      # solo con dati nuovi che superano i controlli. Se una fonte non risponde, il sito resta com'era.
+      # solo con dati nuovi che superano i controlli. Se una fonte non risponde, il sito resta com'era: ogni passo ha un tempo massimo
+      # e, passato quello, si va avanti con i dati di prima (il 23 dicembre 2026 CelesTrak rispondeva così piano che le categorie di
+      # missione, quasi quaranta richieste, hanno tenuto ferma una pubblicazione).
       - name: Aggiorna i satelliti terrestri (TLE da CelesTrak)
+        timeout-minutes: 15
+        continue-on-error: true
         run: python3 strumenti/aggiorna_tle.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Catalogo dei satelliti non aggiornato, restano i dati di prima"
 
+      # Al giro di ogni giorno e a mano; quando cambia il sito restano le categorie già in linea.
       - name: Aggiorna le categorie di missione dei satelliti (gruppi GP di CelesTrak)
-        run: python3 strumenti/aggiorna_missioni.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Categorie di missione non aggiornate, restano i dati di prima"
+        timeout-minutes: 12
+        continue-on-error: true
+        run: python3 -u strumenti/aggiorna_missioni.py ${{ github.event_name == 'push' && '--solo-ripresa' || '' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Categorie di missione non aggiornate, restano i dati di prima"
 
       # Catalogo storico (tutti i satelliti dal 1957) con masse e dimensioni vere, una volta alla settimana; e gli elementi orbitali veri dei
       # satelliti spenti ma ancora in orbita, una volta al giorno. A ogni push si riprendono solo i file già in linea.
       - name: Aggiorna il catalogo storico con masse e dimensioni (SATCAT di CelesTrak e GCAT)
         timeout-minutes: 10
+        continue-on-error: true
         run: python3 -u strumenti/aggiorna_gcat.py ${{ github.event_name == 'push' && '--solo-ripresa' || '' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Catalogo storico non aggiornato, restano i dati di prima"
 
       - name: Aggiorna i satelliti spenti (elementi da CelesTrak)
         timeout-minutes: 15
+        continue-on-error: true
         run: python3 -u strumenti/aggiorna_spenti.py ${{ github.event_name == 'push' && '--solo-ripresa' || '' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Satelliti spenti non aggiornati, restano i dati di prima"
 
       # Per «Stasera sopra di te»: i satelliti più luminosi del catalogo, gli stadi di razzo e i treni di Starlink appena lanciati.
       # Due richieste a CelesTrak al massimo ogni 12 ore.
       - name: Aggiorna i satelliti visibili a occhio nudo (CelesTrak)
         timeout-minutes: 5
+        continue-on-error: true
         run: python3 -u strumenti/aggiorna_luminosi.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Satelliti visibili a occhio nudo non aggiornati, restano i dati di prima"
 
       # Ogni giorno: i carichi utili operativi fuori dall'orbita terrestre (o in orbita alta senza TLE) del SATCAT di CelesTrak
@@ -63,9 +73,12 @@ jobs:
       # come Nancy Grace Roman, compare senza aggiungerlo a mano. Il riepilogo del flusso elenca anche quelli che non si possono mostrare.
       - name: Scopri le sonde nuove (SATCAT di CelesTrak + elenco di JPL Horizons)
         timeout-minutes: 15
+        continue-on-error: true
         run: python3 strumenti/scopri_sonde.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Sonde nuove non cercate, restano quelle di prima"
 
       - name: Aggiorna le sonde (JPL Horizons)
+        timeout-minutes: 15
+        continue-on-error: true
         run: python3 strumenti/aggiorna_sonde.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Sonde non aggiornate, restano i dati di prima"
 
       # Al più 20 minuti (lo strumento smette di chiedere a Horizons dopo 16 e salva ogni sonda finita, le nuove per prime): se Horizons è lento o le sonde da rifare sono tante, il sito si pubblica lo stesso con le traiettorie di prima
@@ -109,12 +122,15 @@ jobs:
           fi
 
       - name: Aggiorna l'attività solare e geomagnetica (F10.7 e Ap da CelesTrak, per l'atmosfera NRLMSISE-00)
+        timeout-minutes: 5
+        continue-on-error: true
         run: python3 strumenti/aggiorna_meteo_spaziale.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Indici di attività solare non aggiornati, restano quelli di prima"
 
       # UT1 − UTC e moto del polo per la rotazione della Terra: serie C04 dell'IERS (valori definitivi) e Bollettino A (ultime
       # settimane e previsioni per un anno). Se le fonti non rispondono o i dati non passano i controlli, resta il file di prima.
       - name: Aggiorna l'orientamento della Terra (UT1 − UTC e polo, IERS)
         timeout-minutes: 5
+        continue-on-error: true
         run: python3 strumenti/aggiorna_eop.py || echo "::warning::Orientamento della Terra non aggiornato, restano i dati di prima"
 
       # Effemeridi precise degli asteroidi per il laboratorio (Orbite e manovre, «Missione con più sorvoli»): un file per ogni asteroide

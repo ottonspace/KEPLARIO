@@ -313,11 +313,11 @@ const K = (() => {
     }
     return null;
   }
-  function save(extra) {
+  function save(extra, salta) {        // salta: campi da lasciare fuori dall'indirizzo
     const p = new URLSearchParams();
     Object.entries(Object.assign({}, keepExtra, extra || {})).forEach(([k, v]) => { if (v != null && v !== '') p.set(k, v); });
     keepIds.forEach(id => {
-      const el = $(id); if (!el) return;
+      const el = $(id); if (!el || salta && salta.includes(id)) return;
       const cur = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim();
       if (cur !== (keepDef[id] ?? '')) p.set(id, cur);
     });
@@ -525,7 +525,7 @@ const K = (() => {
     return { out, step };
   }
   function tickFmt(v, step) { const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? sig(v, 2) : fmt(v, Math.min(d, 6)); }
-  // o = { title, x: [...], series: [{ name, y: [...], color, dash, dots (punti al posto della linea) }], xLabel, yLabel, yFmt(v), xFmt(v), marks: [{ x, label, color, dy }], yMin, yMax, h }
+  // o = { title, x: [...], series: [{ name, y: [...], color, dash, dots (punti al posto della linea) }], xLabel, yLabel, yFmt(v), xFmt(v), marks: [{ x, label, color, dy }], yMin, yMax, h, xTicks: [...] (tacche scelte, per gli assi logaritmici) }
   function chart(host, o) {
     host = $(host); host.classList.add('chart');
     const ser = o.series || [];
@@ -540,7 +540,7 @@ const K = (() => {
       const pad = (y1 - y0) * 0.06; if (o.yMin == null) y0 -= pad; if (o.yMax == null) y1 += pad;
       const x0 = xs[0], x1 = xs[xs.length - 1];
       const X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - Rm), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
-      const ty = ticks(y0, y1, 5), tx = ticks(x0, x1, Math.max(3, Math.floor(W / 110)));
+      const ty = ticks(y0, y1, 5), tx = o.xTicks ? { out: o.xTicks, step: 1 } : ticks(x0, x1, Math.max(3, Math.floor(W / 110)));
       let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(o.title || '') + '">';
       ty.out.forEach(v => { if (v < y0 || v > y1) return; s += '<line class="gd" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (o.yFmt ? o.yFmt(v) : tickFmt(v, ty.step)) + '</text>'; });
       tx.out.forEach(v => { if (v < x0 || v > x1) return; s += '<line class="gd" y1="' + T + '" y2="' + (H - B) + '" x1="' + X(v) + '" x2="' + X(v) + '" opacity=".6"/><text x="' + X(v) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + (o.xFmt ? o.xFmt(v) : tickFmt(v, tx.step)) + '</text>'; });
@@ -562,7 +562,7 @@ const K = (() => {
       ser.forEach((se, k) => { s += '<circle data-k="' + k + '" r="4" fill="' + (se.color || C.cy) + '" stroke="#000" stroke-width="2" visibility="hidden"/>'; });
       s += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - Rm) + '" height="' + (H - T - B) + '" fill="transparent" style="cursor:crosshair"/></svg>';
       const head = '<div class="ttl"><b>' + esc(o.title || '') + '</b>' + (o.yLabel ? '<span>' + esc(o.yLabel) + '</span>' : '') +
-        (ser.length > 1 ? ser.map(se => '<span style="color:' + (se.color || C.cy) + '"><i></i><span style="color:var(--tx2)">' + esc(se.name) + '</span></span>').join('') : '') + '</div>';
+        (ser.length > 1 ? ser.map(se => '<span style="color:' + (se.color || C.cy) + '"><i' + (se.dash ? ' class="da"' : '') + '></i><span style="color:var(--tx2)">' + esc(se.name) + '</span></span>').join('') : '') + '</div>';
       host.innerHTML = head + s + '<div class="tip" hidden></div>';
       const svg = host.querySelector('svg'), tip = host.querySelector('.tip'), hx = svg.querySelector('.hx'), dots = svg.querySelectorAll('circle[data-k]'), hit = svg.querySelector('rect:last-of-type');
       const show = ev => {

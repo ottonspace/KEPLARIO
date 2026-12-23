@@ -101,6 +101,7 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Orbite degli anni passati: un'ottantina di satelliti (ISS, Mir, Hubble, Tiangong, geostazionari storici) | `data/storici/<NORAD>.json`, `data/storici/indice.json` | JPL Horizons, che le ricava dai TLE pubblicati allora | `strumenti/aggiorna_storici.py`, ogni settimana si aggiungono gli ultimi giorni |
 | Orbite degli anni passati: sonde attorno a Luna, Mercurio, Venere e Marte | `data/storici/sonde.json` | JPL Horizons | `strumenti/aggiorna_orbiter.py`, ogni settimana si aggiungono gli ultimi giorni |
 | Spinta vera dei motori elettrici (Dawn, Deep Space 1, Hayabusa 2, BepiColombo, Psyche), giorno per giorno | `data/spinta.json` | posizioni e velocità di JPL Horizons, meno la gravità | `strumenti/aggiorna_spinta.py`, una missione in corso si rifà ogni 14 giorni |
+| Fasce di radiazione (Sistemi e missione): mappe AE-8 e AP-8, i loro campi magnetici, IGE-2006, MEO-V2, tempeste solari, dose dietro l'alluminio | `data/fasce.json` | NASA, ONERA, NIST e norma ECSS-E-ST-10-04C, attraverso i pacchetti Python radbelt e SpacePy | `strumenti/radiazioni/prepara_dati.py`, a mano: i modelli non cambiano |
 | Attività solare dal 1° ottobre 1957 al 1999 | `data/meteo_passato.json` | CelesTrak («Space Weather Data») | fisso (`strumenti/aggiorna_meteo_spaziale.py --passato`) |
 | Campo magnetico terrestre dal 1900 | `data/igrf.json` | IGRF-14 | fisso (`strumenti/genera_igrf.py`), fino alla prossima edizione |
 | Orientamento della Terra (UT1 − UTC, polo) | `data/eop.json` | IERS: serie C04 (Osservatorio di Parigi) e Bollettino A (USNO) | `strumenti/aggiorna_eop.py`, ogni giorno |
@@ -147,6 +148,7 @@ python3 strumenti/aggiorna_pianeti.py --verifica --bsp de440.bsp   # ricontrolla
 python3 strumenti/aggiorna_pianeti.py --horizons 80   # confronta i file con JPL Horizons in 80 istanti per pianeta
 python3 strumenti/aggiorna_pianeti.py --prova    # prova senza rete: adattamento e controllo dei file in data/pianeti/
 python3 strumenti/walker/tabella.py --prova 25    # ricalcola uno schema ogni 25 della tabella delle costellazioni (serve un compilatore C)
+python3 strumenti/radiazioni/prepara_dati.py       # rifà data/fasce.json scaricando radbelt e SpacePy da PyPI (Linux x86-64, serve numpy); --prova controlla che sia uguale
 ```
 
 Dei satelliti che non lavorano più CelesTrak non tiene un elenco: `strumenti/aggiorna_spenti.py` li ricava dal SATCAT (carichi utili ancora in
@@ -376,6 +378,7 @@ python3 strumenti/prove/prova_lancio.py . /tmp/schermate     # salita di otto ra
 python3 strumenti/prove/prova_volo.py . /tmp/schermate       # avvicinamento alla Stazione e rientro contro un calcolo indipendente e contro i voli veri (servono Playwright e numpy)
 python3 strumenti/prove/prova_osservazioni.py . /tmp/schermate # orbite ricavate da misure fatte con un calcolo indipendente, incertezze, riconoscimento, Cerere (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_costellazioni.py . /tmp/schermate # costellazioni vere contro python-sgp4, tabella degli schemi rifatta punto per punto, PDOP, telefono (servono Playwright, numpy e sgp4)
+python3 strumenti/prove/prova_radiazioni.py . /tmp/schermate  # fasce e dose contro IRBEM e SHIELDOSE-2 originali, tempeste solari contro la norma europea, telefono (servono Playwright e numpy, Linux x86-64)
 python3 strumenti/prove/prova_spinta.py . /tmp/schermate     # spirale con il motore elettrico e spinta vera delle sonde contro un calcolo indipendente e contro i percorsi di JPL (serve Playwright)
 python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
@@ -430,7 +433,7 @@ una per materia, che partono dai numeri che hai oppure da un satellite reale del
 | `propulsione.html` | Propulsione e lanciatori (equazione del razzo, stadi, ugello) |
 | `strutture.html` | Strutture e materiali (carichi del lancio, frequenze proprie, instabilità, materiali) |
 | `comunicazioni.html` | Comunicazioni e navigazione (bilancio del collegamento; copertura di un satellite; costellazioni: Galileo, GPS, GLONASS, BeiDou, Iridium, Globalstar, OneWeb, Starlink e Amazon Leo con i satelliti veri di oggi o con il loro schema, quanta Terra coprono e dove resta il buco più lungo, quanti satelliti servono da una quota; GNSS) |
-| `sistemi.html` | Sistemi e missione (pannelli e batterie, termica, bilanci di massa, Δv e potenza) |
+| `sistemi.html` | Sistemi e missione (pannelli e batterie, termica, bilanci di massa, Δv e potenza; radiazioni: le fasce di Van Allen in 3D, quante particelle incontra un'orbita o un satellite vero, la dose dietro l'alluminio in tutta la missione, lo spessore che serve) |
 | `lagrange.html` | Tre corpi e punti di Lagrange (i cinque punti e le zone vietate secondo l'energia, orbite halo e di Lissajous accanto al percorso vero delle sonde, vie d'arrivo gratuite, ritorno libero dalla Luna, orbita retrograda lontana, Troiani e ferri di cavallo) |
 | `volo.html` | Dal lancio al rientro (la salita di otto razzi veri o di uno tuo: tappe, propellente, carico più grande, dove ricadono gli stadi; dalla prima orbita all'attracco con la Stazione, il moto relativo, le spinte fra due punti; il rientro di una capsula con decelerazione, calore, corridoio e punto di atterraggio) |
 | `osservazioni.html` | Dalle osservazioni all'orbita (da poche direzioni misurate con radar, telescopio o a occhio, anche scritte a mano, a tutta l'orbita con le sue incertezze e il suo TLE; quale satellite era quello che hai visto passare; Cerere ritrovata con il metodo di Gauss e le misure di Piazzi) |
