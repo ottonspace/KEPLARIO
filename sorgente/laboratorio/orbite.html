@@ -258,6 +258,10 @@
           <option value="fly" data-en="Planetary flyby">Sorvolo di un pianeta</option>
           <option value="mga" data-en="Multiple-flyby mission">Missione con più sorvoli</option>
           </optgroup>
+          <optgroup id="og5" label="Spinta continua" data-en-label="Continuous thrust">
+          <option value="ele" data-en="Spiral with an electric thruster">Spirale con un motore elettrico</option>
+          <option value="ion" data-en="How hard real probes have pushed">Quanto hanno spinto le sonde vere</option>
+          </optgroup>
         </select></div>
         <div class="f nou"><label for="mb" data-en="Central body">Corpo centrale</label><select id="mb">
           <option value="earth" data-en="Earth">Terra</option>
@@ -274,7 +278,7 @@
         </div>
         <p class="why" id="mwhy" style="margin:10px 0 0"></p>
       </div>
-      <div class="pnl" data-mv="hoh bie pla pha esc">
+      <div class="pnl" data-mv="hoh bie pla pha esc ele">
         <h2 data-en="Data">Dati</h2>
         <p class="why" data-en="For each orbit the altitude or the radius is enough. The empty fields show in green what the page works out.">Per ogni orbita basta la quota o il raggio. I campi vuoti mostrano in verde quello che la pagina ricava.</p>
         <div class="f" data-r="h1"><label for="h1" id="l-h1">Quota iniziale</label><input id="h1" inputmode="decimal"><span class="u">km</span></div>
@@ -330,6 +334,7 @@
       <div class="out cols"><div id="mo1"></div><div id="mo2"></div></div>
       <div id="msol"></div>
       <div id="mch"></div>
+      <div id="mch2"></div>
       <p class="note" id="mchn"></p>
     </div>
   </section>
@@ -419,7 +424,7 @@
     <div class="stack">
       <div class="pnl">
         <h2 data-en="What this page does">Che cosa trovi qui</h2>
-        <p data-en="In “Orbit” two numbers of any kind are enough: the page draws the orbit, flies it and shows its ground track, also the one that repeats. In “Manoeuvres” you go from Hohmann to Lambert arcs between two orbits or between planets, up to missions with one or more flybys. “Time and frames” converts times and directions: Julian day, sidereal time, azimuth and elevation.">In «Orbita» bastano due numeri qualsiasi: la pagina disegna l'orbita, la fa percorrere e ne mostra la traccia a terra, anche quella che si ripete. In «Manovre» si va da Hohmann agli archi di Lambert tra due orbite o tra pianeti, fino alle missioni con uno o più sorvoli. «Tempo e riferimenti» converte tempi e direzioni: giorno giuliano, tempo siderale, azimut ed elevazione.</p>
+        <p data-en="In “Orbit” two numbers of any kind are enough: the page draws the orbit, flies it and shows its ground track, also the one that repeats. In “Manoeuvres” you go from Hohmann to Lambert arcs between two orbits or between planets, up to missions with one or more flybys, to spirals with an electric thruster and to the measured thrust of real ion probes. “Time and frames” converts times and directions: Julian day, sidereal time, azimuth and elevation.">In «Orbita» bastano due numeri qualsiasi: la pagina disegna l'orbita, la fa percorrere e ne mostra la traccia a terra, anche quella che si ripete. In «Manovre» si va da Hohmann agli archi di Lambert tra due orbite o tra pianeti, fino alle missioni con uno o più sorvoli, alle spirali con un motore elettrico e alla spinta misurata delle sonde a ioni vere. «Tempo e riferimenti» converte tempi e direzioni: giorno giuliano, tempo siderale, azimut ed elevazione.</p>
       </div>
       <div class="pnl">
         <h2 data-en="Assumptions">Ipotesi</h2>
@@ -590,6 +595,18 @@
         <p data-en="Self-check: the GTOP problem “Cassini1” (Earth–Venus–Venus–Earth–Jupiter–Saturn, capture with r<sub>p</sub> = 108 950 km and e = 0.98). With the published decision vector and with GTOP's analytical ephemerides and constants the page gives 4.9307 km/s, the best known solution. With the page's JPL DE440 ephemerides the same vector costs 6.69 km/s (5.86 plus 0.83 of penalty): there the Venus–Venus leg lasts almost exactly two Venus years (Δθ = 359.98°), a nearly degenerate Lambert arc that changes a lot with the planet position, and GTOP's analytical ephemerides are 0.5° off DE440 in the longitude of the Earth and 0.8° in that of Venus. With the page's ephemerides, in the same windows, the search finds 5.304 km/s. Other checks: with two planets the cost is that of “Between planets”; given v∞⁻ and v∞⁺ of a flyby computed forwards, with or without a burn, the page finds r<sub>p</sub> and the burn again; for Earth–Mars 2003 the search finds the porkchop minimum again, 5.667 km/s; for Mariner 10 with the real dates the model asks Venus for 5 739 km altitude and 5 m/s of thrust, against the 5 768 km published by NASA. With the planets: at 11 UT times from 1805 to 2200, one or more for each planet, the position the page gives matches Horizons within 2.3 m, and TDB − UTC matches the values of Horizons within 1 µs before 1962 and 3 µs after. With the asteroids: for 143506 the position the page gives at a UTC time matches Horizons within 0.022 km in 2032 and 0.036 km in 1965. For Galileo, with the times of closest approach in the trajectory reconstructed by JPL (Earth 8 December 1990, Gaspra 29 October 1991, Earth 8 December 1992, Ida 28 August 1993), the model asks Gaspra for 0.020 km/s, so the two Lambert arcs almost join by themselves as in a pass without thrust, and v∞ is 7.991 km/s at Gaspra and 12.381 km/s at Ida, against relative speeds of 7.989 and 12.383 km/s in the JPL trajectory.">Prova interna: il problema GTOP «Cassini1» (Terra–Venere–Venere–Terra–Giove–Saturno, cattura con r<sub>p</sub> = 108 950 km ed e = 0,98). Con il vettore delle decisioni pubblicato e con le effemeridi analitiche e le costanti di GTOP la pagina dà 4,9307 km/s, la miglior soluzione nota. Con le effemeridi JPL DE440 della pagina lo stesso vettore costa 6,69 km/s (5,86 più 0,83 di penalità): lì il tratto Venere–Venere dura quasi esattamente due anni di Venere (Δθ = 359,98°), un arco di Lambert quasi degenere che cambia molto con la posizione del pianeta, e le effemeridi analitiche di GTOP si scostano da DE440 di 0,5° sulla longitudine della Terra e di 0,8° su quella di Venere. Con le effemeridi della pagina, nelle stesse finestre, la ricerca trova 5,304 km/s. Altre prove: con due pianeti il costo è quello di «Tra pianeti»; dati v∞⁻ e v∞⁺ di un sorvolo calcolato in avanti, con o senza spinta, la pagina ritrova r<sub>p</sub> e la spinta; per Terra–Marte 2003 la ricerca ritrova il minimo del porkchop, 5,667 km/s; per Mariner 10 con le date vere il modello chiede a Venere 5 739 km di quota e 5 m/s di spinta, contro i 5 768 km pubblicati dalla NASA. Con i pianeti: a 11 ore UT dal 1805 al 2200, almeno una per pianeta, la posizione che la pagina dà coincide con quella di Horizons entro 2,3 m, e TDB − UTC coincide con i valori di Horizons entro 1 µs prima del 1962 e 3 µs dopo. Con gli asteroidi: per 143506 la posizione che la pagina dà a un'ora UTC coincide con quella di Horizons entro 0,022 km nel 2032 e 0,036 km nel 1965. Per Galileo, con le ore dei massimi avvicinamenti nella traiettoria ricostruita da JPL (Terra 8 dicembre 1990, Gaspra 29 ottobre 1991, Terra 8 dicembre 1992, Ida 28 agosto 1993), a Gaspra il modello chiede 0,020 km/s, cioè i due archi di Lambert quasi si raccordano da soli come in un sorvolo senza spinta, e v∞ è 7,991 km/s a Gaspra e 12,381 km/s a Ida, contro velocità relative di 7,989 e 12,383 km/s nella traiettoria JPL.</p>
         <p data-en="Assumptions and limits: patched conics; burns are instantaneous and only at flyby periapses, no deep-space manoeuvres (real missions use them: with their dates the model puts that thrust into the flybys); the time inside the spheres of influence is not counted; arcs are always prograde; the JPL ephemerides run from 1800 to 2200 for the planets and from 1950 to 2100 for the asteroids. A leg between the same planet that lasts a whole number of its periods (a resonant flyby, like Galileo's two-year Earth–Earth leg) has both ends at almost the same point: the Lambert arc in the plane the page picks does not describe the real orbit, which can have many inclinations. Those cases need a model with deep-space manoeuvres (MGA-1DSM).">Ipotesi e limiti: coniche raccordate; spinte istantanee e solo al pericentro dei sorvoli, nessuna manovra nello spazio profondo (le missioni vere ne usano: con le loro date il modello mette quella spinta nei sorvoli); il tempo dentro le sfere d'influenza non conta; archi sempre progradi; le effemeridi JPL vanno dal 1800 al 2200 per i pianeti e dal 1950 al 2100 per gli asteroidi. Un tratto tra lo stesso pianeta che dura un numero intero dei suoi periodi (sorvolo risonante, come Terra–Terra in due anni per Galileo) ha i due capi quasi nello stesso punto: l'arco di Lambert nel piano che la pagina sceglie non descrive l'orbita vera, che può avere molte inclinazioni. Per questi casi serve un modello con manovre nello spazio profondo (MGA-1DSM).</p>
         <p data-en="Sources: H. D. Curtis, “Orbital Mechanics for Engineering Students”, 4th ed., chapter 8; D. A. Vallado, “Fundamentals of Astrodynamics and Applications”, 4th ed., chapter 12; D. Izzo, “Revisiting Lambert's problem”, Celestial Mechanics and Dynamical Astronomy 121, 2015; T. Vinkó, D. Izzo, “Global optimisation heuristics and test problems for preliminary spacecraft trajectory design”, ESA Advanced Concepts Team, ACT-TNT-MAD-GOHTPPSTD, 2008, and ESA's GTOP database (Cassini1 problem, MGA code); J. Brest and others, “Self-adapting control parameters in differential evolution”, IEEE Transactions on Evolutionary Computation 10, 2006; J. A. Nelder, R. Mead, “A simplex method for function minimization”, The Computer Journal 7, 1965; NASA mission pages for Cassini (flyby dates), Mariner 10 (dates, times and distance at Venus) and Galileo; JPL Horizons (J. D. Giorgini and others, “JPL's On-Line Solar System Data Service”, Bulletin of the American Astronomical Society 28, 1996): asteroid ephemerides and the trajectories of Galileo and Lucy; R. S. Park, W. M. Folkner, J. G. Williams, D. H. Boggs, “The JPL Planetary and Lunar Ephemerides DE440 and DE441”, The Astronomical Journal 161, 105, 2021 (planet positions); IERS, table of TAI − UTC; F. R. Stephenson, L. V. Morrison, C. Y. Hohenkerk, “Measurement of the Earth's rotation: 720 BC to AD 2015”, Proceedings of the Royal Society A 472, 20160404, 2016, and L. V. Morrison and others, “Addendum 2020”, Proceedings of the Royal Society A 477, issue 2246, 2021 (ΔT before 1962); G. H. Kaplan, USNO Circular 179, 2005, eq. 2.6 (TDB − TT).">Fonti: H. D. Curtis, «Orbital Mechanics for Engineering Students», 4ª ed., capitolo 8; D. A. Vallado, «Fundamentals of Astrodynamics and Applications», 4ª ed., capitolo 12; D. Izzo, «Revisiting Lambert's problem», Celestial Mechanics and Dynamical Astronomy 121, 2015; T. Vinkó, D. Izzo, «Global optimisation heuristics and test problems for preliminary spacecraft trajectory design», ESA Advanced Concepts Team, ACT-TNT-MAD-GOHTPPSTD, 2008, e il database GTOP dell'ESA (problema Cassini1, codice MGA); J. Brest e altri, «Self-adapting control parameters in differential evolution», IEEE Transactions on Evolutionary Computation 10, 2006; J. A. Nelder, R. Mead, «A simplex method for function minimization», The Computer Journal 7, 1965; NASA, schede delle missioni Cassini (date dei sorvoli), Mariner 10 (date, ore e distanza a Venere) e Galileo; JPL Horizons (J. D. Giorgini e altri, «JPL's On-Line Solar System Data Service», Bulletin of the American Astronomical Society 28, 1996): effemeridi degli asteroidi e traiettorie di Galileo e Lucy; R. S. Park, W. M. Folkner, J. G. Williams, D. H. Boggs, «The JPL Planetary and Lunar Ephemerides DE440 and DE441», The Astronomical Journal 161, 105, 2021 (posizioni dei pianeti); IERS, tabella di TAI − UTC; F. R. Stephenson, L. V. Morrison, C. Y. Hohenkerk, «Measurement of the Earth's rotation: 720 BC to AD 2015», Proceedings of the Royal Society A 472, 20160404, 2016, e L. V. Morrison e altri, «Addendum 2020», Proceedings of the Royal Society A 477, fascicolo 2246, 2021 (ΔT prima del 1962); G. H. Kaplan, USNO Circular 179, 2005, eq. 2.6 (TDB − TT).</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Continuous thrust">Spinta continua</h2>
+        <p data-en="An electric thruster gives thousandths of the acceleration of gravity, but it can run for months. The orbit stays nearly circular and widens at every revolution. Following the plane too, T. N. Edelbaum (1961) found the cheapest way: averaging over one revolution, with s the speed given so far and β the angle of the thrust out of the plane, which changes side 90° from the nodes,">Un motore elettrico dà millesimi dell'accelerazione di gravità, ma può restare acceso per mesi. L'orbita resta quasi circolare e si allarga a ogni giro. Tenendo conto anche del piano, T. N. Edelbaum (1961) trovò la via più economica: mediando su un giro, con s la velocità data fin lì e β l'angolo della spinta fuori dal piano, che cambia lato a 90° dai nodi,</p>
+        <div class="fx">dv/ds = −cos β &nbsp;&nbsp; di/ds = 2 sin β / (π v)</div>
+        <p data-en="On a sheet where the distance from the centre is v and the angle is (π/2) i these equations describe a line drawn with a pen of unit speed: the shortest is a straight segment. From there come the total and the law of β:">Su un foglio dove la distanza dal centro è v e l'angolo è (π/2) i, queste equazioni descrivono una linea tracciata a passo costante: la più corta è un segmento. Da lì vengono il totale e la legge di β:</p>
+        <div class="fx">Δv = √(v₁² + v₂² − 2 v₁ v₂ cos(π Δi / 2)) &nbsp;&nbsp; tan β₀ = v₂ sin(π Δi / 2) / (v₁ − v₂ cos(π Δi / 2))</div>
+        <p data-en="The mass that goes down does not change the way, it changes the time. Thrust, power and specific impulse are linked by the efficiency η:">La massa che cala non cambia la via, cambia il tempo. Spinta, potenza e impulso specifico sono legati dal rendimento η:</p>
+        <div class="fx">dt = m ds / F &nbsp;&nbsp; m = m₀ e<sup>−s / (g₀ I<sub>sp</sub>)</sup> &nbsp;&nbsp; F = 2 η P / (g₀ I<sub>sp</sub>)</div>
+        <p data-en="With the thruster off in shadow the time grows by the part of the revolution spent in the dark, arcsin(R/r)/π with the Sun in the orbit plane, the worst case. The check integrates the real motion, revolution by revolution, with the same law of β (modified equinoctial elements). Beyond 114.6° the segment would pass through v = 0: it would be cheaper to go very far away and turn the plane there.">Con il motore spento in ombra il tempo cresce della parte di giro passata al buio, arcsin(R/r)/π con il Sole nel piano dell'orbita, il caso peggiore. Il controllo integra il moto vero, giro per giro, con la stessa legge di β (elementi equinoziali modificati). Oltre 114,6° il segmento passerebbe per v = 0: costerebbe meno allontanarsi moltissimo e girare il piano lì.</p>
+        <p data-en="The thrust of real probes is measured. For every day the position and velocity published by JPL are carried forward 24 hours with the gravity of the Sun, the planets, the Moon and, for Dawn, Vesta and Ceres; the difference from the velocity published for the next day is the push. On days with the thrusters off less than 1 µm/s² is left, the pressure of sunlight, against 20–150 of a running thruster. Thrust in mN and xenon come from the launch mass and a mean specific impulse: they are accurate to a few per cent.">La spinta delle sonde vere è misurata. Per ogni giorno si portano avanti di 24 ore la posizione e la velocità pubblicate da JPL, con la gravità del Sole, dei pianeti, della Luna e, per Dawn, di Vesta e Cerere; la differenza dalla velocità pubblicata per il giorno dopo è la spinta. Nei giorni a motori spenti resta meno di 1 µm/s², la pressione della luce, contro i 20–150 di un motore acceso. La spinta in mN e lo xeno vengono dalla massa al lancio e da un impulso specifico medio: sono precisi a qualche punto percentuale.</p>
+        <p data-en="Sources: T. N. Edelbaum, “Propulsion Requirements for Controllable Satellites”, ARS Journal 31, 1961; J. A. Kechichian, “Reformulation of Edelbaum's Low-Thrust Transfer Problem Using Optimal Control Theory”, Journal of Guidance, Control, and Dynamics 20, 1997 (from 7 000 km and 28.5° to geostationary: 5.78378 km/s and 191.26 days, part of the self-check); M. J. H. Walker, B. Ireland, J. Owens, “A Set of Modified Equinoctial Orbit Elements”, Celestial Mechanics 36, 1985; JPL Horizons for the probes; M. D. Rayman, “Dawn Journal”, 2 December 2015 (118 revolutions to come down at Ceres).">Fonti: T. N. Edelbaum, «Propulsion Requirements for Controllable Satellites», ARS Journal 31, 1961; J. A. Kechichian, «Reformulation of Edelbaum's Low-Thrust Transfer Problem Using Optimal Control Theory», Journal of Guidance, Control, and Dynamics 20, 1997 (da 7 000 km e 28,5° alla geostazionaria: 5,78378 km/s e 191,26 giorni, nella prova interna); M. J. H. Walker, B. Ireland, J. Owens, «A Set of Modified Equinoctial Orbit Elements», Celestial Mechanics 36, 1985; JPL Horizons per le sonde; M. D. Rayman, «Dawn Journal», 2 dicembre 2015 (118 giri per scendere a Cerere).</p>
       </div>
       <div class="pnl">
         <h2 data-en="Central bodies">Corpi centrali</h2>
@@ -1404,7 +1421,7 @@ function escapeDv(mu, r, vinf) {
 const TOP = { az: 0, el: Math.PI / 2 }, OBL = { az: -0.5, el: 0.5 };
 function rot3(x, y, w, tilt) { const c = Math.cos(w), s = Math.sin(w), X = x * c - y * s, Y = x * s + y * c; return [X, Y * Math.cos(tilt), Y * Math.sin(tilt)]; }
 function leg(o, w, tilt, nu0, nu1, name) { const t0 = tOf(o, nu0); return { o, w, tilt, t0, dur: tOf(o, nu1) - t0, name }; }
-function legPos(L, tau) { if (L.fn) return LM.prop(L.r, L.v, L.t0 + tau, L.mu).r; const s = at(L.o, L.t0 + tau); return rot3(s.x, s.y, L.w, L.tilt); }
+function legPos(L, tau) { if (L.pos) return L.pos(tau); if (L.fn) return LM.prop(L.r, L.v, L.t0 + tau, L.mu).r; const s = at(L.o, L.t0 + tau); return rot3(s.x, s.y, L.w, L.tilt); }
 function legVel(L, tau) { if (L.fn) return LM.prop(L.r, L.v, L.t0 + tau, L.mu).v; const s = at(L.o, L.t0 + tau); return rot3(s.vx, s.vy, L.w, L.tilt); }
 function arcPts(o, w, tilt, nu0, nu1) {
   const pts = [], N = 220;
@@ -2402,12 +2419,13 @@ function showPanels(mv) {
   gmShow(mv);
   fyShow(mv);
   mgShow(mv);
+  spShow(mv);
 }
 function runMan(keepFrac) {
   K.clear('fm');
   const mv = $('mv').value, msgs = [];
   showPanels(mv);
-  let B = $('mb').value === 'custom' && mv !== 'ipl' && mv !== 'fly' && mv !== 'mga' ? customBody(msgs) : body('mb');
+  let B = $('mb').value === 'custom' && mv !== 'ipl' && mv !== 'fly' && mv !== 'mga' && mv !== 'ion' ? customBody(msgs) : body('mb');
   manLabels(mv); $('mwhy').innerHTML = WHY[mv](B || BODIES.earth);
   let S = B ? MAN[mv](B, msgs) : null;
   const search = S && S.search ? S.search : null;
@@ -2420,12 +2438,13 @@ function runMan(keepFrac) {
   MA.S = S; MA.t = (typeof keepFrac === 'number' && S) ? Math.max(0, Math.min(S.total, keepFrac * S.total)) : 0; capMan(S, mv);
   const tm = $('mtm');
   if (!S) {
-    K.rows('mo1', []); K.rows('mo2', []); clearChart('mch'); $('mchn').textContent = '';
+    K.rows('mo1', []); K.rows('mo2', []); clearChart('mch'); clearChart('mch2'); $('mchn').textContent = '';
     tm.disabled = $('mplay').disabled = true; $('mtl').textContent = '—';
   } else {
     tm.disabled = $('mplay').disabled = false; tm.min = 0; tm.max = S.total; MA.warp = S.total / S.real;
     K.rows('mo1', S.rows1); K.rows('mo2', S.rows2);
     if (S.chart) K.chart('mch', S.chart); else clearChart('mch');
+    if (S.chart2) K.chart('mch2', S.chart2); else clearChart('mch2');
     $('mchn').textContent = S.note || '';
   }
   drawMan(); showMan();
@@ -2538,7 +2557,8 @@ function showMan() {
   if (S.target && MD.target) { const p = MD.P2(S.target(tt)); MD.target.setAttribute('cx', p[0].toFixed(1)); MD.target.setAttribute('cy', p[1].toFixed(1)); }
   (MD.arrows || []).forEach((a, i) => a.setAttribute('opacity', tt >= S.burns[i].t - 1e-9 ? 1 : 0.4));
   $('mtm').value = tt;
-  let lab = S.clock ? S.clock(tt) + ' · ' + L.name : L.name + ' · t ' + dur(tt);
+  if (S.vivo) S.vivo(tt);     // spinta continua: la freccia segue il motore
+  let lab = S.clock ? S.clock(tt) + (L.name ? ' · ' + L.name : '') : L.name + ' · t ' + dur(tt);
   if (S.revs && li === 1) lab += ' · ' + t('giro ', 'revolution ') + Math.min(S.revs.k, Math.floor((tt - S.revs.t0) / S.revs.Tp) + 1) + t(' di ', ' of ') + S.revs.k;
   $('mtl').textContent = lab;
 }
@@ -5252,6 +5272,322 @@ function tiSelfTest(ck) {
   ck('  law of cosines for the zenith distance', Math.cos(T.zx * D2R), Math.cos(T.pz * D2R) * Math.cos(T.px * D2R) + Math.sin(T.pz * D2R) * Math.sin(T.px * D2R) * Math.cos(T.P * D2R), 1e-12, true);
 }
 
+/* =====================================================================================================
+   Spinta continua. Due voci: «ele», salita a spirale fra due orbite circolari con un motore elettrico; «ion», la spinta
+   vera dei motori a ioni di cinque sonde, misurata dalle effemeridi JPL (data/spinta.json, strumenti/aggiorna_spinta.py).
+   Salita: Edelbaum 1961, nella forma di Kechichian 1997. L'orbita resta quasi circolare, la spinta sta nel piano
+   tangente e l'angolo β fuori dal piano cambia lato a 90° dai nodi; mediando su un giro, dV/ds = −cos β e
+   di/ds = 2 sin β / (πV), con s = velocità accumulata. Nel piano polare di raggio V e angolo (π/2)·i la via più breve
+   è un segmento: Δv = √(V₀² + V₁² − 2V₀V₁ cos(πΔi/2)). La massa che cala non cambia la via, cambia il tempo: dt = m ds / F.
+   Prove: selfTestSpinta(), chiamata da selfTest().
+   ===================================================================================================== */
+const ELE_MAX = 2;      // rad: oltre 2 rad (114,6°) il segmento passerebbe per V = 0
+const ELE_RCAP = 3000;  // giri: oltre, il controllo giro per giro non si fa (la media è già ottima)
+function eleVia(mu, r0, r1, di) {       // la via più economica in funzione di s (km/s)
+  const V0 = Math.sqrt(mu / r0), V1 = Math.sqrt(mu / r1), k = Math.PI / 2 * di, qx = V1 * Math.cos(k) - V0, qy = V1 * Math.sin(k), dv = Math.hypot(qx, qy), ux = dv ? qx / dv : 0, uy = dv ? qy / dv : 0;
+  const at = s => { const x = V0 + s * ux, y = s * uy, V = Math.hypot(x, y); return { V, r: mu / (V * V), i: Math.atan2(y, x) * 2 / Math.PI, cb: -(ux * x + uy * y) / V, sb: (x * uy - y * ux) / V }; };
+  const beta = s => { const q = at(s); return Math.atan2(q.sb, q.cb); };
+  return { mu, r0, r1, di, V0, V1, dv, at, b0: beta(0), b1: beta(dv) };
+}
+const eleBuio = (R, r) => r > R ? Math.asin(R / r) / Math.PI : 0.5;       // parte del giro in ombra, con il Sole nel piano dell'orbita (il caso peggiore)
+function eleTempi(via, R, m0, F, ve, buio) {     // F in N, ve in km/s → s, t (secondi) e giri fatti, a passi uguali di s (Simpson)
+  const n = 600, h = via.dv / n, Fk = F / 1000, S = new Float64Array(n + 1), T = new Float64Array(n + 1), N = new Float64Array(n + 1);
+  const f = s => { const q = via.at(s), m = m0 * Math.exp(-s / ve), dt = m / (Fk * (buio ? 1 - eleBuio(R, q.r) : 1)); return [dt, dt * q.V * q.V * q.V / (TAU * via.mu)]; };
+  let a = f(0);
+  for (let j = 1; j <= n; j++) { const s = h * j, b = f(s - h / 2), c = f(s); S[j] = s; T[j] = T[j - 1] + h / 6 * (a[0] + 4 * b[0] + c[0]); N[j] = N[j - 1] + h / 6 * (a[1] + 4 * b[1] + c[1]); a = c; }
+  return { S, T, N, t: T[n], giri: N[n], mf: m0 * Math.exp(-via.dv / ve) };
+}
+function eleTra(X, Y, x) {      // Y(x) fra i punti di due elenchi crescenti
+  let a = 0, b = X.length - 1; if (x <= X[0]) return Y[0]; if (x >= X[b]) return Y[b];
+  while (b - a > 1) { const c = (a + b) >> 1; if (X[c] <= x) a = c; else b = c; }
+  return Y[a] + (Y[b] - Y[a]) * (x - X[a]) / ((X[b] - X[a]) || 1);
+}
+/* controllo: il moto vero, giro per giro, con la stessa legge di spinta. Elementi equinoziali modificati (Walker 1985), la longitudine
+   vera L come variabile, Runge-Kutta 4 a passi uguali; il nodo fra i due piani è l'asse x, l'ombra è un cilindro. Finisce quando s = Δv. */
+function eleGiri(via, R, m0, F, ve, buio, giri) {
+  const mu = via.mu, nst = giri > 800 ? 24 : 36, h = TAU / nst, Fk = F / 1000, md = Fk / ve, y = new Float64Array(7), k1 = new Float64Array(7), k2 = new Float64Array(7), k3 = new Float64Array(7), k4 = new Float64Array(7), w = new Float64Array(7), prima = new Float64Array(7);
+  y[0] = via.r0;       // p, f, g, h, k, tempo, tempo acceso
+  const rhs = (L, q, d) => {
+    const cL = Math.cos(L), sL = Math.sin(L), p = q[0], W = 1 + q[1] * cL + q[2] * sL, r = p / W, sq = Math.sqrt(p / mu), s2 = 1 + q[3] * q[3] + q[4] * q[4], z = q[3] * sL - q[4] * cL;
+    const cS = Math.cos(L - Math.PI / 4), on = buio && cS > 0 && r * Math.sqrt(1 - cS * cS) < R ? 0 : 1, m = m0 - md * q[6], s = ve * Math.log(m0 / m), c = via.at(Math.min(s, via.dv)), a = on * Fk / m, aS = a * c.cb, aW = a * c.sb * (cL >= 0 ? 1 : -1);
+    const dt = 1 / (Math.sqrt(mu * p) * (W / p) * (W / p) + sq / W * z * aW);
+    d[0] = 2 * p / W * sq * aS * dt;
+    d[1] = sq * (((W + 1) * cL + q[1]) * aS - z * q[2] * aW) / W * dt;
+    d[2] = sq * (((W + 1) * sL + q[2]) * aS + z * q[1] * aW) / W * dt;
+    d[3] = sq * s2 / (2 * W) * cL * aW * dt; d[4] = sq * s2 / (2 * W) * sL * aW * dt; d[5] = dt; d[6] = on * dt;
+  };
+  const somma = (a, b, c) => { for (let j = 0; j < 7; j++) w[j] = a[j] + b[j] * c; return w; }, fine = m0 / md * (1 - Math.exp(-via.dv / ve));
+  let L = 0, n = 0; const max = (giri * 1.5 + 5) * nst;
+  while (y[6] < fine && n < max) {
+    prima.set(y);
+    rhs(L, y, k1); rhs(L + h / 2, somma(y, k1, h / 2), k2); rhs(L + h / 2, somma(y, k2, h / 2), k3); rhs(L + h, somma(y, k3, h), k4);
+    for (let j = 0; j < 7; j++) y[j] += h / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]);
+    n++; L = TAU * n / nst;
+    if (!(y[0] > 0) || !Number.isFinite(y[5])) return null;
+  }
+  const x = y[6] > prima[6] ? (fine - prima[6]) / (y[6] - prima[6]) : 1, q = Array.from(y, (v, j) => prima[j] + (v - prima[j]) * x), e = Math.hypot(q[1], q[2]);
+  if (!(e < 1)) return null;
+  return { a: q[0] / (1 - e * e), e, i: 2 * Math.atan(Math.hypot(q[3], q[4])), t: q[5], giri: (n - 1 + x) / nst };
+}
+/* i dati del motore: due fra spinta, potenza (con il rendimento) e durata bastano; quelli che mancano si ricavano */
+function eleMotore(msgs, serve) {       // serve(F) → durata in secondi con quella spinta (inversamente proporzionale a F)
+  const V = {}; let ok = true;
+  for (const id of ['em', 'eF', 'eP', 'eh', 'eI', 'et']) { const x = num(id); if (Number.isNaN(x)) { K.bad(id); msgs.push([NOTNUM]); return null; } V[id] = x; }
+  const nomi = { em: t('La massa', 'The mass'), eF: t('La spinta', 'The thrust'), eP: t('La potenza', 'The power'), eI: t("L'impulso specifico", 'The specific impulse'), et: t('La durata', 'The duration') };
+  for (const id in nomi) if (V[id] != null && !(V[id] > 0)) { K.bad(id); msgs.push([nomi[id] + t(' deve essere maggiore di zero.', ' must be greater than zero.')]); ok = false; }
+  if (V.eh != null && !(V.eh > 0 && V.eh <= 100)) { K.bad('eh'); msgs.push([t('Il rendimento va da 0 a 100 %.', 'The efficiency goes from 0 to 100 %.')]); ok = false; }
+  if (!ok) return null;
+  if (V.em == null || V.eI == null || V.eF == null && V.eP == null && V.et == null) { msgs.push([t('Dai la massa, l\'impulso specifico e uno fra spinta, potenza e durata.', 'Give the mass, the specific impulse and one of thrust, power and duration.'), 'info']); return null; }
+  const ve = V.eI * K.G0 / 1000, daP = (P, eta) => 2 * eta * P * 1000 / (ve * 1000);       // F = 2ηP / (g₀ Isp), P in kW
+  let F = V.eF != null ? V.eF / 1000 : V.eP != null ? daP(V.eP, (V.eh != null ? V.eh : 50) / 100) : null;
+  if (F == null) { F = serve(V.em, 1, ve) / (V.et * DAY); K.der('eF', F * 1000, F * 1000 < 10 ? 2 : 1); }
+  else if (V.eF == null) K.der('eF', F * 1000, F * 1000 < 10 ? 2 : 1);
+  if (V.eP != null && V.eF != null) {
+    const eta = F * ve * 1000 / (2 * V.eP * 1000);
+    if (V.eh == null) K.der('eh', eta * 100, 1);
+    else if (Math.abs(eta * 100 - V.eh) > 1 + 0.02 * V.eh) { K.bad('eh'); msgs.push([t('Spinta, potenza e impulso specifico danno un rendimento del ', 'Thrust, power and specific impulse give an efficiency of ') + fmt(eta * 100, 1) + ' %: ' + t('uno dei quattro valori non torna.', 'one of the four values does not match.')]); }
+    if (eta > 1) { K.bad('eP'); msgs.push([t('Con questa potenza un motore non può spingere così: il rendimento supererebbe il 100 %.', 'With this power no thruster can push that hard: the efficiency would be above 100 %.')]); }
+  } else if (V.eP == null) K.der('eP', F * ve / (2 * (V.eh != null ? V.eh : 50) / 100), 2);
+  if (V.eP == null && V.eh == null || V.eP != null && V.eF == null && V.eh == null) K.der('eh', 50, 0);
+  const tt = serve(V.em, F, ve) / DAY;
+  if (V.et == null) K.der('et', tt, tt < 10 ? 2 : 1);
+  else if (Math.abs(tt / V.et - 1) > 0.01) { K.bad('et'); msgs.push([t('Con questa spinta la manovra dura ', 'With this thrust the manoeuvre takes ') + fmt(tt, 1) + t(' giorni: svuota la durata o la spinta.', ' days: clear the duration or the thrust.')]); }
+  return { m0: V.em, F, ve, isp: V.eI };
+}
+MAN.ele = (B, msgs) => {
+  const r1 = rad('h1', 'r1', B, msgs, t("L'orbita iniziale", 'The initial orbit')), r2 = rad('h2', 'r2', B, msgs, t("L'orbita finale", 'The final orbit')), dg0 = num('di');
+  if (Number.isNaN(r1) || Number.isNaN(r2)) return null;
+  if (Number.isNaN(dg0)) { K.bad('di'); msgs.push([NOTNUM]); return null; }
+  if (r1 == null || r2 == null) { msgs.push([t("Dai la quota o il raggio dell'orbita iniziale e di quella finale.", 'Give the altitude or the radius of the initial and of the final orbit.'), 'info']); return null; }
+  const di = Math.abs(dg0 || 0) * D2R, buio = $('eo').value === 'off', mu = B.mu;
+  if (di >= ELE_MAX) { K.bad('di'); msgs.push([t('Oltre 114,6° questa soluzione non vale più: costerebbe meno allontanarsi all\'infinito, girare il piano lì e tornare.', 'Beyond 114.6° this solution no longer holds: it would be cheaper to go out to infinity, turn the plane there and come back.')]); return null; }
+  const via = eleVia(mu, r1, r2, di), u = via.dv < 1 ? 'm' : 'k', su = r2 >= r1;
+  if (via.dv < 1e-6) { msgs.push([t('Le due orbite sono uguali: non serve spingere.', 'The two orbits are the same: no push is needed.'), 'info']); return null; }
+  const M = eleMotore(msgs, (m0, F, ve) => eleTempi(via, B.R, m0, F, ve, buio).t);
+  if (!M) return null;
+  const Q = eleTempi(via, B.R, M.m0, M.F, M.ve, buio), a0 = M.F / M.m0, a1 = M.F / Q.mf, g0 = mu / (r1 * r1) * 1000, mp = M.m0 - Q.mf, T1 = TAU * Math.sqrt(r1 * r1 * r1 / mu), T2 = TAU * Math.sqrt(r2 * r2 * r2 / mu);
+  const acc = a => a < 1e-3 ? [fmt(a * 1e6, a < 1e-5 ? 2 : 1), 'µm/s²'] : [fmt(a * 1000, a < 0.01 ? 3 : 2), 'mm/s²'];
+  if (Q.giri < 5) msgs.push([t('Con questa spinta l\'orbita cambia in pochi giri (', 'With this thrust the orbit changes in a few revolutions (') + fmt(Q.giri, 1) + t('): non resta quasi circolare e il conto di Edelbaum è solo indicativo.', '): it does not stay nearly circular and Edelbaum\'s result is only indicative.')]);
+  // disegno: al massimo 24 giri (12 se il piano gira) e a non meno di 3 punti dello schermo l'uno dall'altro; gli altri si saltano
+  const nd = Math.min(Q.giri, di > 1e-6 ? 12 : Math.max(3, Math.min(24, Math.round(80 * Math.abs(r2 - r1) / Math.max(r1, r2))))), ogni = Q.giri / nd, S = { B, view: di > 1e-6 ? OBL : TOP, burns: [], total: Q.t, real: 26, unit: u };
+  const stato = n => { const q = via.at(eleTra(Q.N, Q.S, n)), a = TAU * nd * n / Q.giri; return { q, a, p: rot3(q.r * Math.cos(a), q.r * Math.sin(a), 0, q.i) }; };
+  const spira = [], np = Math.max(80, Math.ceil(nd * 72)); for (let k = 0; k <= np; k++) spira.push(stato(Q.giri * k / np).p);
+  const c1 = conic(r1, 0, mu), c2 = conic(r2, 0, mu);
+  S.curves = [full(c1, 0, 0, C.cy), { pts: spira, color: C.vi, w: 1.3 }, full(c2, 0, di, C.ic)]; if (di > 1e-6) S.curves.push(nodeLine(Math.max(r1, r2)));
+  S.legs = [{ dur: Q.t, name: '', pos: tt => stato(eleTra(Q.T, Q.N, tt)).p }];
+  S.cap = [['var(--cy)', t('orbita iniziale', 'initial orbit')], ['var(--vi)', ogni > 1.5 ? t('spirale, disegnato un giro ogni ', 'spiral, one revolution drawn every ') + fmt(ogni, 0) : t('spirale', 'spiral')], ['var(--ic)', t('orbita finale', 'final orbit')], ['var(--gr)', t('spinta', 'thrust'), 1]];
+  let fr = null;
+  S.over = o => { fr = { A: arrowMk(o.g, C.gr, 2.2), P2: o.P2 }; };
+  S.vivo = tt => {        // la freccia della spinta: in avanti (o all'indietro), con la parte fuori dal piano che cambia lato
+    if (!fr) return;
+    const x = stato(eleTra(Q.T, Q.N, tt)), c = Math.cos(x.a), s = Math.sin(x.a), lato = c >= 0 ? 1 : -1, th = rot3(-s, c, 0, x.q.i), hh = [0, -Math.sin(x.q.i), Math.cos(x.q.i)], e = x.q.r * 0.01;
+    const d = th.map((v, j) => x.q.cb * v + lato * x.q.sb * hh[j]), p = fr.P2(x.p), q = fr.P2(x.p.map((v, j) => v + e * d[j])), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, k = 40 / l;
+    arrowSet(fr.A, p[0], p[1], p[0] + dx * k, p[1] + dy * k);
+  };
+  const gg = x => fmt(x / DAY, x < 10 * DAY ? 2 : 1);
+  S.clock = tt => { const q = via.at(eleTra(Q.T, Q.S, tt)); return t('giorno ', 'day ') + fmt(tt / DAY, Q.t < 10 * DAY ? 1 : 0) + ' · ' + t('quota ', 'altitude ') + fmt(q.r - B.R, 0) + ' km' + (di > 1e-6 ? ' · Δi ' + dg(q.i * R2D, 1) + '°' : ''); };
+  const pc = x => fmt(100 * x, 1) + ' %';
+  S.rows1 = [['#', su ? t('La salita', 'The climb') : t('La discesa', 'The descent')],
+    [t('Δv totale', 'Total Δv'), ...dvs(via.dv, u), (di > 1e-6 ? '√(v₁² + v₂² − 2 v₁ v₂ cos(π Δi / 2))' : '|v₁ − v₂|') + t(', con v₁ = ', ', with v₁ = ') + fmt(via.V0, 3) + t(' e v₂ = ', ' and v₂ = ') + fmt(via.V1, 3) + ' km/s', 'key'],
+    [t('Durata', 'Duration'), gg(Q.t), t('giorni', 'days'), buio ? t('motore spento in ombra: dal ', 'thruster off in shadow: from ') + fmt(100 * eleBuio(B.R, r1), 0) + t(' al ', ' to ') + fmt(100 * eleBuio(B.R, r2), 0) + t(' % di ogni giro, con il Sole nel piano dell\'orbita', ' % of every revolution, with the Sun in the orbit plane') : t('motore sempre acceso', 'thruster always on')],
+    [t('Giri', 'Revolutions'), fmt(Q.giri, Q.giri < 100 ? 1 : 0), '', t('da ', 'from ') + dur(T1) + t(' a ', ' to ') + dur(T2) + t(' per giro', ' per revolution')],
+    [t('Propellente', 'Propellant'), fmt(mp, mp < 10 ? 2 : 1), 'kg', pc(mp / M.m0) + t(' della massa iniziale', ' of the initial mass')],
+    [t('Massa alla fine', 'Mass at the end'), fmt(Q.mf, 1), 'kg'],
+    [t('Accelerazione', 'Acceleration'), ...acc(a0), t('la gravità lassù è ', 'gravity up there is ') + sig(g0 / a0, 3) + t(' volte più forte; alla fine ', ' times stronger; at the end ') + acc(a1).join(' ')]];
+  if (di > 1e-6) S.rows1.push(['#', t('Come gira il piano', 'How the plane turns')],
+    [t('Spinta fuori dal piano, all\'inizio', 'Out-of-plane thrust, at the start') + ' β₀', dg(via.b0 * R2D, 2), '°', t('poca: vicino al pianeta girare il piano costa di più', 'small: close to the planet turning the plane costs more')],
+    [t('Alla fine', 'At the end') + ' β₁', dg(via.b1 * R2D, 2), '°', t('il lato cambia due volte per giro, a 90° dai nodi', 'the side changes twice per revolution, 90° from the nodes')]);
+  const G = r1 === r2 && di > 0 ? { opt: 2 * via.V0 * Math.sin(di / 2), H: { tt: 0 } } : di > 1e-6 ? gmSplit(mu, Math.min(r1, r2), Math.max(r1, r2), di) : { opt: hohmann(mu, r1, r2).dv, H: hohmann(mu, r1, r2) }, mc = M.m0 * (1 - Math.exp(-G.opt / (0.320 * K.G0)));
+  S.rows2 = [['#', t('Con un motore chimico', 'With a chemical engine')],
+    [r1 === r2 ? t('Un cambio di piano', 'One plane change') : di > 1e-6 ? t('Hohmann, con il piano diviso fra le due accensioni', 'Hohmann, with the plane split between the two burns') : 'Hohmann', ...dvs(G.opt, u), via.dv / G.opt < 1.02 ? t('quasi lo stesso: per un salto così piccolo la spirale non spreca niente', 'almost the same: for such a small step the spiral wastes nothing') : t('la spirale chiede ', 'the spiral asks for ') + fmt(via.dv / G.opt, 2) + t(' volte tanto, perché spinge anche dove rende poco', ' times as much, because it also pushes where it pays little')],
+    [t('Propellente', 'Propellant'), fmt(mc, mc < 10 ? 2 : 1), 'kg', t('con un impulso specifico di 320 s: ', 'with a specific impulse of 320 s: ') + (mc > mp ? fmt(mc / mp, 1) + t(' volte quello del motore elettrico', ' times that of the electric thruster') : t('meno del motore elettrico', 'less than the electric thruster'))],
+    [t('Durata', 'Duration'), G.H.tt ? dur(G.H.tt) : '—', '', G.H.tt ? t('mezza ellisse', 'half an ellipse') : t('una sola accensione', 'a single burn')]];
+  const V = Q.giri <= ELE_RCAP && Q.giri >= 0.5 ? eleGiri(via, B.R, M.m0, M.F, M.ve, buio, Q.giri) : null;
+  S.verifica = V;
+  if (V) S.rows2.push(['#', t('Controllo, giro per giro', 'Check, revolution by revolution')],
+    [t('Quota media alla fine', 'Mean altitude at the end'), km(V.a - B.R), 'km', t('integrando il moto vero con la stessa spinta; scarto ', 'integrating the real motion with the same thrust; difference ') + (V.a >= r2 ? '+' : '−') + km(Math.abs(V.a - r2)) + ' km'],
+    [t('Eccentricità alla fine', 'Eccentricity at the end'), fmt(V.e, 4), '', V.e < 0.01 ? t('l\'orbita è rimasta quasi circolare', 'the orbit has stayed nearly circular') : buio ? t('l\'ombra sempre dalla stessa parte schiaccia il cerchio: nella realtà il Sole si sposta, e il resto si corregge', 'a shadow always on the same side squashes the circle: in reality the Sun moves, and the rest is corrected') : t('l\'orbita non è più circolare: servirebbe una correzione', 'the orbit is no longer circular: a correction would be needed')],
+    di > 1e-6 ? [t('Piano girato', 'Plane turned'), dg(V.i * R2D, 3), '°', t('volevi ', 'you wanted ') + dg(di * R2D, 3) + '°'] : null);
+  else if (Q.giri > ELE_RCAP) S.rows2.push(['#', t('Controllo, giro per giro', 'Check, revolution by revolution')], [t('Non fatto', 'Not done'), '—', '', t('sono più di ', 'there are more than ') + fmt(ELE_RCAP, 0) + t(' giri: con una spinta così piccola la media sul giro è ottima', ' revolutions: with such a small thrust averaging over the revolution is excellent')]);
+  S.rows2 = S.rows2.filter(Boolean);
+  const xs = [], hh = [], ii = [], bb = [];
+  for (let k = 0; k <= 300; k++) { const tt = Q.t * k / 300, s = eleTra(Q.T, Q.S, tt), q = via.at(s); xs.push(tt / DAY); hh.push(q.r - B.R); ii.push(q.i * R2D); bb.push(Math.atan2(q.sb, q.cb) * R2D); }
+  S.chart = { title: t('Quota nel tempo', 'Altitude over time'), x: xs, series: [{ name: t('quota', 'altitude'), y: hh, color: C.cy }], xLabel: t('giorni', 'days'), yLabel: 'km', unit: 'km', xName: t('giorno', 'day') };
+  if (di > 1e-6) S.chart2 = { title: t('Piano girato e angolo della spinta', 'Plane turned and thrust angle'), x: xs, series: [{ name: t('piano girato', 'plane turned'), y: ii, color: C.vi }, { name: 'β', y: bb, color: C.ic, dash: true }], xLabel: t('giorni', 'days'), yLabel: '°', unit: '°', xName: t('giorno', 'day') };
+  S.note = su ? t('In alto la gravità è più debole: con la stessa spinta l\'orbita si allarga sempre più in fretta. L\'aria, la forma del pianeta e la Luna qui non ci sono.', 'Higher up gravity is weaker: with the same thrust the orbit widens faster and faster. Air drag, the shape of the planet and the Moon are left out.') : t('Per scendere si spinge contro il moto. L\'aria, la forma del pianeta e la Luna qui non ci sono.', 'To come down you push against the motion. Air drag, the shape of the planet and the Moon are left out.');
+  return S;
+};
+
+/* ---------- la spinta vera delle sonde ---------- */
+const SPV = { dati: null, busy: false, err: '' };
+/* m0: massa al lancio, kg; isp: impulso specifico medio, s (per ricavare massa e xeno); max: spinta dichiarata, mN; corpi: orbite disegnate; nota: che cosa si vede nel grafico; pub: numeri pubblicati */
+const SPV_S = {
+  DAWN: { it: 'Dawn', en: 'Dawn', m0: 1217.7, isp: 2900, max: 91, corpi: ['earth', 'mars', 'vesta', 'ceres'], nota: () => t('Fra novembre 2008 e giugno 2009 è rimasta spenta apposta, per il sorvolo di Marte di febbraio.', 'Between November 2008 and June 2009 it stayed off on purpose, for the Mars flyby in February.'), pub: () => [[t('Pubblicato dalla NASA', 'Published by NASA'), fmt(10.67, 2), 'km/s', t('38 400 km/h in 1 885 giorni di spinta, fino al 6 marzo 2015; comprende le manovre attorno a Vesta, che qui non ci sono', '38 400 km/h in 1 885 days of thrust, up to 6 March 2015; it includes the manoeuvres around Vesta, which are left out here')]] },
+  PSYCHE: { it: 'Psyche', en: 'Psyche', m0: 2701, isp: 1800, max: 240, corpi: ['earth', 'mars', 'psyche'], nota: () => t('Dal 1° aprile al 16 giugno 2025 i motori sono rimasti spenti: una valvola ostruiva lo xeno e la sonda è passata alla linea di riserva.', 'From 1 April to 16 June 2025 the thrusters stayed off: a valve was obstructing the xenon and the probe moved to the backup line.'),
+    pub: () => [[t('Pubblicato da JPL a ottobre 2026', 'Published by JPL in October 2026'), '1/3', '', t('dello xeno usato in tre anni, su 1 090 kg; qui ', 'of the xenon used in three years, out of 1 090 kg; here ') + fmt(100 * SPV_S.PSYCHE.m0 * (1 - Math.exp(-spvFra('PSYCHE', 0, 2461335.5) / (SPV_S.PSYCHE.isp * K.G0))) / 1090, 0) + ' %']] },
+  BEPI: { it: 'BepiColombo', en: 'BepiColombo', m0: 4100, isp: 4000, max: 250, corpi: ['earth', 'venus', 'mercury'], nota: () => t('Dal 2024 la spinta è più bassa: un guasto elettrico toglie corrente ai motori, e per questo l\'arrivo a Mercurio è passato a novembre 2026.', 'Since 2024 the thrust has been lower: an electrical fault takes power away from the thrusters, which is why the arrival at Mercury moved to November 2026.'), pub: () => [] },
+  HAY2: { it: 'Hayabusa 2', en: 'Hayabusa 2', m0: 609, isp: 2800, max: 30, corpi: ['earth', 'ryugu'], nota: () => t('Dall\'estate del 2018 alla fine del 2019 era accanto a Ryugu: lì i motori a ioni non servivano.', 'From the summer of 2018 to the end of 2019 it was next to Ryugu: there the ion thrusters were not needed.'), pub: () => [[t('Pubblicato da JAXA per il 2018', 'Published by JAXA for 2018'), '393', 'm/s', t('dall\'inizio di gennaio al 3 giugno, verso Ryugu; qui ', 'from early January to 3 June, towards Ryugu; here ') + fmt(spvFra('HAY2', 2458119.5, 2458275.5), 0) + ' m/s']] },
+  DS1: { it: 'Deep Space 1', en: 'Deep Space 1', m0: 486.3, isp: 2700, max: 92, corpi: ['earth', 'braille', 'borrelly'], nota: () => t('Il vuoto dall\'11 novembre 1999 a giugno 2000 è il guasto del sensore stellare.', 'The gap from 11 November 1999 to June 2000 is the failure of the star tracker.'), pub: () => [[t('Pubblicato dalla NASA', 'Published by NASA'), fmt(4.3, 1), 'km/s', t('in 16 265 ore di spinta, fino al 18 dicembre 2001', 'in 16 265 hours of thrust, up to 18 December 2001')]] },
+};
+/* orbite dei bersagli piccoli: elementi osculanti di JPL Horizons all'arrivo (JD TDB; UA, gradi, eclittica J2000) */
+const SPV_B = {
+  vesta: { it: 'Vesta', en: 'Vesta', o: [2455758.5, 2.361210923967, 0.08832829093, 7.134622956, 103.904307198, 149.871747812, 45.001367365] },
+  ceres: { it: 'Cerere', en: 'Ceres', o: [2457087.5, 2.767677892029, 0.07582354902, 10.592989578, 80.329019520, 72.572447357, 114.560076535] },
+  psyche: { it: 'asteroide Psyche', en: 'asteroid Psyche', o: [2462349.5, 2.920816189688, 0.13802882150, 3.104477580, 149.968474147, 229.927532946, 306.442342725] },
+  ryugu: { it: 'Ryugu', en: 'Ryugu', o: [2458296.5, 1.189565823291, 0.19028067959, 5.884020387, 251.589171531, 211.436058619, 18.896610431] },
+  braille: { it: 'Braille', en: 'Braille', o: [2451388.5, 2.341750431355, 0.43354352251, 28.948841146, 242.158366880, 355.358693968, 1.676358561] },
+  borrelly: { it: 'cometa Borrelly', en: 'comet Borrelly', o: [2452174.5, 3.611381290547, 0.62390695187, 30.324695892, 75.424534769, 353.377619570, 1.055287862] },
+};
+const spvNome = k => SPV_B[k] ? L2([SPV_B[k].it, SPV_B[k].en]) : plName(k);
+function spvPos(k, jd) {       // posizione nel piano dell'eclittica, km
+  if (!SPV_B[k]) return LM.coe2rv(LM.planetCoe(k, jd), MU_SUN).r;
+  const o = SPV_B[k].o, a = o[1] * LM.AU, M = o[6] * D2R + Math.sqrt(MU_SUN / (a * a * a)) * (jd - o[0]) * DAY, E = LM.keplerE(M, o[2]), nu = 2 * Math.atan2(Math.sqrt(1 + o[2]) * Math.sin(E / 2), Math.sqrt(1 - o[2]) * Math.cos(E / 2));
+  return LM.coe2rv({ a, e: o[2], i: o[3] * D2R, raan: o[4] * D2R, argp: o[5] * D2R, nu }, MU_SUN).r;
+}
+const spvPeriodo = k => TAU * Math.sqrt(Math.pow(SPV_B[k] ? SPV_B[k].o[1] * LM.AU : LM.planetCoe(k, 2451545).a, 3) / MU_SUN) / DAY;
+function spvLeggi(d, Q) {       // la voce di una sonda del file → accelerazioni giorno per giorno (µm/s²), massa, spinta (mN), Δv accumulato (km/s)
+  const n = d.n, a = [0, 1, 2].map(() => new Float64Array(n)), acc = new Float64Array(n), mN = new Float64Array(n), dv = new Float64Array(n + 1), ve = Q.isp * K.G0;
+  d.archi.forEach(([i, v]) => { for (let j = 0; j < v.length; j += 3) { const g = i + j / 3; if (g < n) for (let c = 0; c < 3; c++) a[c][g] = v[j + c] * 0.1; } });
+  let s = 0; for (let g = 0; g < n; g++) { acc[g] = Math.hypot(a[0][g], a[1][g], a[2][g]); mN[g] = acc[g] * 1e-3 * Q.m0 * Math.exp(-s * 1000 / ve); s += acc[g] * 1e-9 * DAY; dv[g + 1] = s; }
+  const fuori = g => d.orbita.some(o => g >= o[0] && g <= o[1]), med = new Float64Array(n);
+  for (let g = 0; g < n; g++) { if (fuori(g)) { med[g] = NaN; continue; } const w = []; for (let k = Math.max(0, g - 3); k <= Math.min(n - 1, g + 3); k++) if (!fuori(k)) w.push(mN[k]); w.sort((x, y) => x - y); med[g] = w[w.length >> 1]; }
+  const P = d.p, m = P.length / 3, U = LM.AU * 1e-4;
+  const pos = g => { const x = Math.max(0, Math.min(m - 1, g / d.ogni)), k = Math.max(0, Math.min(m - 4, Math.floor(x) - 1)), z = x - k, w = [-(z - 1) * (z - 2) * (z - 3) / 6, z * (z - 2) * (z - 3) / 2, -z * (z - 1) * (z - 3) / 2, z * (z - 1) * (z - 2) / 6]; return [0, 1, 2].map(c => U * (w[0] * P[3 * k + c] + w[1] * P[3 * k + 3 + c] + w[2] * P[3 * k + 6 + c] + w[3] * P[3 * k + 9 + c])); };
+  const dir = g => { const p = pos(g), q = pos(Math.min(n - 1, g + 0.5)), o = pos(Math.max(0, g - 0.5)), v = V3.unit(V3.sub(q, o)), h = V3.unit(V3.cross(p, v)), l = V3.cross(v, h), i = Math.max(0, Math.min(n - 1, Math.floor(g))); return [0, 1, 2].map(c => a[0][i] * v[c] + a[1][i] * l[c] + a[2][i] * h[c]); };
+  return { d, Q, n, a, acc, mN, med, dv, fuori, pos, dir, massa: g => Q.m0 * Math.exp(-dv[g] * 1000 / ve) };
+}
+function spvFra(id, j0, j1) {       // m/s fra due date (JD)
+  const d = SPV.dati && SPV.dati.sonde[id]; if (!d) return NaN;
+  let s = 0; d.archi.forEach(([i, v]) => { for (let j = 0; j < v.length; j += 3) { const g = d.da + i + j / 3; if (g >= j0 && g < j1) s += Math.hypot(v[j], v[j + 1], v[j + 2]) * 1e-7 * DAY; } });
+  return s;
+}
+function spvCarica() {
+  if (SPV.dati || SPV.busy) return; SPV.busy = true; SPV.err = '';
+  fetch('data/spinta.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => { if (j.v !== 1 || !j.sonde) throw new Error(t('file non valido', 'invalid file')); SPV.dati = j; })
+    .catch(e => { SPV.err = String(e && e.message || e); }).finally(() => { SPV.busy = false; if ($('mv').value === 'ion') { const frac = MA.S && MA.S.total > 0 ? MA.t / MA.S.total : 0; runMan(frac); } });
+}
+const annoDi = jd => { const d = LM.dateOf(jd), y = d.getUTCFullYear(), a = Date.UTC(y, 0, 1), b = Date.UTC(y + 1, 0, 1); return y + (d.getTime() - a) / (b - a); };
+const spvData = y => { const Y = Math.floor(y + 1e-9), a = Date.UTC(Y, 0, 1), b = Date.UTC(Y + 1, 0, 1), d = new Date(a + (y - Y) * (b - a) + 3600e3), m = MON[en ? 'en' : 'it'][d.getUTCMonth()]; return Math.abs(y - Y) < 1e-6 ? String(Y) : Math.abs(y * 20 - Math.round(y * 20)) < 1e-6 ? m + ' ' + Y : d.getUTCDate() + ' ' + m + ' ' + Y; };
+MAN.ion = (B0, msgs) => {
+  const id = SPV_S[$('isn').value] ? $('isn').value : 'DAWN', Q = SPV_S[id];
+  if (!SPV.dati) {
+    if (SPV.err) { msgs.push([t('I dati della spinta non si sono caricati (', 'The thrust data did not load (') + SPV.err + t('): controlla la connessione, poi scegli di nuovo la sonda.', '): check the connection, then pick the probe again.')]); SPV.err = ''; return null; }
+    spvCarica(); msgs.push([t('Carico la spinta misurata…', 'Loading the measured thrust…'), 'info']); return { pending: true };
+  }
+  const d = SPV.dati.sonde[id];
+  if (!d) { msgs.push([t('Per questa sonda i dati non ci sono ancora.', 'There are no data for this probe yet.'), 'info']); return null; }
+  const X = spvLeggi(d, Q), n = X.n, jd0 = d.da, oggi = Math.max(0, Math.min(n, LM.jdOf(new Date()) - jd0)), futuro = oggi < n - 1, g0 = Math.floor(oggi), tot = X.dv[n], fatto = X.dv[g0];
+  const S = { B: SUNB, view: TOP, helio: true, burns: [], total: (n - 1) * DAY, real: 34, unit: 'k', curves: [], jd0 };
+  const piano = p => [p[0], p[1], 0];
+  // orbite dei corpi (solo dove passano vicino alla sonda: una cometa va molto più lontano), percorso della sonda e tratti con il motore acceso (le pause fino a 3 giorni non li spezzano)
+  let lim = 0; for (let g = 0; g < n; g += 5) lim = Math.max(lim, V3.norm(X.pos(g))); lim *= 1.12;
+  Q.corpi.forEach(k => { const T = spvPeriodo(k); let pts = []; const via = () => { if (pts.length > 1) S.curves.push({ pts, color: C.tx3, w: 1, dash: '3 4', op: 0.8 }); pts = []; }; for (let j = 0; j <= 360; j++) { const p = spvPos(k, jd0 + T * j / 360); if (V3.norm(p) < lim) pts.push(piano(p)); else via(); } via(); });
+  const tratto = (a, b, o) => { const pts = [], m = Math.max(2, Math.ceil((b - a) / 1.5)); for (let j = 0; j <= m; j++) pts.push(piano(X.pos(a + (b - a) * j / m))); S.curves.push(Object.assign({ pts }, o)); };
+  tratto(0, n - 1, { color: C.cy, w: 1.3, op: 0.75 });
+  let i0 = -1, buco = 0; X.archi = [];
+  for (let g = 0; g <= n; g++) { const on = g < n && X.acc[g] > 0; if (on) { if (i0 < 0) i0 = g; buco = 0; } else if (i0 >= 0 && (++buco > 3 || g === n)) { const f = g - buco + 1; if (f - i0 >= 3) { X.archi.push([i0, f]); tratto(i0, Math.min(n - 1, f), { color: C.vi, w: 2.8 }); } i0 = -1; buco = 0; } }
+  S.legs = [{ dur: S.total, name: '', pos: tt => piano(X.pos(tt / DAY)) }];
+  S.dots = Q.corpi.map(k => ({ color: C.ic, f: tt => { const p = spvPos(k, jd0 + tt / DAY); return V3.norm(p) < lim * 1.02 ? piano(p) : [1e12, 0, 0]; }, label: spvNome(k) }));
+  S.cap = [['var(--cy)', t('percorso', 'path')], ['var(--vi)', t('motore acceso', 'thruster on')], ['var(--tx3)', t('orbite dei corpi', 'orbits of the bodies'), 0, 1], ['var(--gr)', t('sonda e spinta', 'probe and thrust'), 1]];
+  const amax = Math.max(...X.acc); let fr = null;
+  S.over = o => { fr = { A: arrowMk(o.g, C.gr, 2.4), P2: o.P2 }; const c = o.P2([0, 0, 0]); fyText(o.g, c[0] + 7, c[1] - 6, t('Sole', 'Sun'), 'sm'); };
+  S.vivo = tt => {
+    if (!fr) return;
+    const g = tt / DAY, i = Math.min(n - 1, Math.floor(g)), on = X.acc[i] > 0, A = [fr.A.l, fr.A.h];
+    A.forEach(e => e.setAttribute('visibility', on ? 'visible' : 'hidden')); if (!on) return;
+    const p = piano(X.pos(g)), v = X.dir(g), a = fr.P2(p), b = fr.P2([p[0] + v[0] * 1e4, p[1] + v[1] * 1e4, 0]), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, k = (14 + 34 * X.acc[i] / amax) / l;
+    arrowSet(fr.A, a[0], a[1], a[0] + dx * k, a[1] + dy * k);
+  };
+  S.clock = tt => { const g = Math.min(n - 1, Math.floor(tt / DAY)); return dShort(jd0 + tt / DAY) + ' · ' + (X.fuori(g) ? t('in orbita a ', 'in orbit around ') + spvNome(d.orbita.find(o => g >= o[0] && g <= o[1])[2]) : X.acc[g] > 0 ? fmt(X.mN[g], 0) + ' mN' : t('spento', 'off')) + ' · Δv ' + fmt(X.dv[g], 2) + ' km/s'; };
+  const accesi = X.acc.reduce((s, x) => s + (x > 0 ? 1 : 0), 0), xe = Q.m0 - X.massa(n), som = (c, f) => X.a[c].reduce((s, x) => s + f(x), 0) * 1e-9 * DAY, forte = Math.max(...X.med.filter(Number.isFinite)), on = Array.from(X.med).filter(x => x > 0), media = on.reduce((s, x) => s + x, 0) / (on.length || 1);
+  S.rows1 = [['#', L2([Q.it, Q.en])],
+    [t('Δv dei motori a ioni', 'Δv of the ion thrusters'), fmt(tot, 2), 'km/s', t('misurato dal ', 'measured from ') + dShort(jd0) + t(' al ', ' to ') + dShort(jd0 + n) + (futuro ? t(', con le previsioni di JPL per i giorni che mancano', ', with the JPL forecasts for the days to come') : ''), 'key'],
+    futuro ? [t('Fino a oggi', 'Up to today'), fmt(fatto, 2), 'km/s', (tot - fatto > 0.005 ? t('restano ', 'left: ') + fmt(tot - fatto, 2) + ' km/s; ' : '') + t('xeno usato finora, circa ', 'xenon used so far, about ') + fmt(Q.m0 - X.massa(g0), 0) + ' kg'] : null,
+    [t('Giorni con il motore acceso', 'Days with the thruster on'), fmt(accesi, 0), '', t('su ', 'out of ') + fmt(n, 0) + ' (' + fmt(100 * accesi / n, 0) + ' %)'],
+    [t('Spinta più forte', 'Strongest thrust'), fmt(forte, 0), 'mN', t('dichiarati ', 'declared: ') + Q.max + ' mN; ' + t('in media ', 'on average ') + fmt(media, 0) + ' mN'],
+    [t('Xeno usato, circa', 'Xenon used, about'), fmt(xe, 0), 'kg', t('su ', 'out of ') + fmt(Q.m0, 0) + t(' kg al lancio, con un impulso specifico medio di ', ' kg at launch, with a mean specific impulse of ') + fmt(Q.isp, 0) + ' s']].filter(Boolean);
+  const mf = X.massa(n), chi = mf * (Math.exp(tot * 1000 / (320 * K.G0)) - 1);
+  S.rows2 = [['#', t('Verso dove ha spinto', 'Which way it pushed')],
+    [t('In avanti, lungo il moto', 'Forwards, along the motion'), fmt(som(0, x => x > 0 ? x : 0), 2), 'km/s'], [t('All\'indietro, per frenare', 'Backwards, to brake'), fmt(som(0, x => x < 0 ? -x : 0), 2), 'km/s'],
+    [t('Di lato, nel piano dell\'orbita', 'Sideways, in the orbit plane'), fmt(som(1, Math.abs), 2), 'km/s'], [t('Fuori dal piano dell\'orbita', 'Out of the orbit plane'), fmt(som(2, Math.abs), 2), 'km/s', t('le quattro parti non si sommano: sono i lati della stessa spinta', 'the four parts do not add up: they are the sides of the same thrust')],
+    ['#', t('Confronto', 'Comparison')], ...Q.pub(),
+    [t('Con un motore chimico', 'With a chemical engine'), chi >= 1e4 ? fmt(chi / 1000, 1) : fmt(chi, 0), chi >= 1e4 ? 't' : 'kg', t('di propellente con 320 s, per portare la stessa massa finale di ', 'of propellant at 320 s, to carry the same final mass of ') + fmt(mf, 0) + ' kg']];
+  const xs = [], past = [], fut = [], ds = [], cut = Math.ceil(oggi);
+  for (let g = 0; g < n; g++) { xs.push(annoDi(jd0 + g + 0.5)); past.push(g <= cut ? X.med[g] : NaN); fut.push(g >= cut ? X.med[g] : NaN); ds.push(V3.norm(X.pos(g + 0.5)) / LM.AU); }
+  const sor = d.vicino.filter(v => v[0] > 3 && !d.orbita.some(o => Math.abs(o[0] - v[0]) < 60)), marks = sor.map((v, k) => { const fine = v[0] > n - 30, q = sor.filter(w => w[1] === v[1] && w[0] <= n - 30).length, primo = sor.findIndex(w => w[1] === v[1]) === k; return { x: annoDi(jd0 + v[0]), label: fine ? t('arrivo', 'arrival') : primo ? spvNome(v[1]) + (q > 1 ? ' ×' + q : '') : '', color: C.tx3, dy: sor.length > 4 ? 13 * (k % 4) : 0 }; });
+  if (futuro) marks.push({ x: annoDi(jd0 + oggi), label: t('oggi', 'today'), color: C.gr, dy: 13 });
+  const bands = d.orbita.map(o => ({ x0: annoDi(jd0 + o[0]), x1: annoDi(jd0 + o[1]), color: C.ic, op: 0.12 }));
+  d.orbita.forEach(o => marks.push({ x: annoDi(jd0 + o[0]), label: spvNome(o[2]), color: C.tx3 }));
+  S.chart = { title: t('Spinta nel tempo', 'Thrust over time'), x: xs, series: [{ name: t('misurata', 'measured'), y: past, color: C.cy }].concat(futuro ? [{ name: t('prevista da JPL', 'forecast by JPL'), y: fut, color: C.vi }] : []), yLabel: 'mN', unit: 'mN', xFmt: spvData, yFmt: v => fmt(v, 0), yMin: 0, yMax: Math.max(forte, 1) * (marks.length ? 1.4 : 1.08), marks, bands };
+  S.chart2 = { title: t('Distanza dal Sole', 'Distance from the Sun'), x: xs, series: [{ name: t('distanza', 'distance'), y: ds, color: C.ic }], yLabel: t('UA', 'AU'), unit: t('UA', 'AU'), xFmt: spvData, yFmt: v => fmt(v, 2), h: 180, bands };
+  S.note = t('Il grafico segue la mediana su 7 giorni: le pause settimanali per girare l\'antenna verso la Terra non si vedono. Più la sonda è lontana dal Sole, meno corrente danno i pannelli e meno può spingere. ', 'The chart follows the 7-day median: the weekly pauses to turn the antenna towards the Earth do not show. The farther the probe is from the Sun, the less power its panels give and the less it can push. ') + Q.nota();
+  S.X = X;
+  return S;
+};
+
+/* ---------- campi, descrizioni, esempi ---------- */
+MROWS.ele = ['h1', 'r1', 'h2', 'r2', 'di'];
+Object.assign(WHY, {
+  ele: () => t('Un motore elettrico spinge pochissimo, ma per mesi: a ogni giro l\'orbita si allarga un po\' e disegna una spirale. Qui trovi quanto dura, quanti giri fa e quanto propellente usa, anche girando il piano mentre sale (soluzione di Edelbaum).', 'An electric thruster pushes very little, but for months: at every revolution the orbit widens a bit and draws a spiral. Here you find how long it takes, how many revolutions and how much propellant, even while turning the plane on the way (Edelbaum\'s solution).'),
+  ion: () => t('Qui la spinta è misurata. Dalle posizioni vere della sonda, giorno per giorno (JPL Horizons), si toglie la gravità del Sole, dei pianeti e degli asteroidi grandi: quello che resta è il motore a ioni.', 'Here the thrust is measured. From the real positions of the probe, day by day (JPL Horizons), the gravity of the Sun, the planets and the large asteroids is taken away: what is left is the ion thruster.'),
+});
+function spShow(mv) {       // chiamata da showPanels
+  const ion = mv === 'ion'; $('mex').closest('.acts').hidden = $('mexn').hidden = ion;       // qui c'è solo la sonda da scegliere
+  if (ion) { $('mb').closest('.f').hidden = true; document.querySelector('[data-mb]').hidden = true; }
+}
+function buildSpPanels() {
+  const s = x => ' <span class="sy">' + x + '</span>';
+  const ele = '<div class="pnl" data-mv="ele"><h2>' + t('Il motore', 'The thruster') + '</h2><p class="why">' + t('Massa, impulso specifico e uno fra spinta, potenza e durata: il resto lo ricava la pagina.', 'Mass, specific impulse and one of thrust, power and duration: the page works out the rest.') + '</p>' +
+    fld('em', t('Massa iniziale', 'Initial mass') + s('m₀'), 'kg') + fld('eI', t('Impulso specifico', 'Specific impulse') + s('I<sub>sp</sub>'), 's') + fld('eF', t('Spinta', 'Thrust') + s('F'), 'mN') +
+    fld('eP', t('Potenza elettrica', 'Electric power') + s('P'), 'kW') + fld('eh', t('Rendimento', 'Efficiency') + s('η'), '%', '50') + fld('et', t('Durata', 'Duration') + s('t'), t('giorni', 'days')) +
+    '<div class="f nou wsel"><label for="eo">' + t('In ombra', 'In shadow') + '</label><select id="eo"><option value="on">' + t('continua a spingere', 'keeps pushing') + '</option><option value="off">' + t('si spegne', 'switches off') + '</option></select></div></div>';
+  const ion = '<div class="pnl" data-mv="ion"><h2>' + t('Sonda', 'Probe') + '</h2><div class="f nou wsel"><label for="isn">' + t('Quale', 'Which one') + '</label><select id="isn">' + Object.keys(SPV_S).map(k => '<option value="' + k + '">' + L2([SPV_S[k].it, SPV_S[k].en]) + '</option>').join('') + '</select></div></div>';
+  $('mexn').closest('form').querySelector('.acts').insertAdjacentHTML('beforebegin', ele + ion);
+  Object.assign(SELS, { eo: 'on', isn: 'DAWN' });
+  MFIELDS.push('em', 'eF', 'eP', 'eh', 'eI', 'et');
+}
+Object.assign(NEED, { ele: ['h1|r1', 'h2|r2', 'em', 'eF|eP|et', 'eI'], ion: ['isn'] });
+Object.assign(MEX, {
+  ele: [{ it: 'Starlink V2 Mini, da 370 a 530 km: 800 kg, 170 mN, 2 500 s e 4,2 kW, i numeri di SpaceX', en: 'Starlink V2 Mini, from 370 to 530 km: 800 kg, 170 mN, 2 500 s and 4.2 kW, the SpaceX figures', v: { h1: '370', h2: '530', em: '800', eF: '170', eP: '4.2', eI: '2500', eo: 'on' } },
+    { it: 'da un\'orbita bassa a 28,5° alla geostazionaria, con 350 mN per 1 000 kg', en: 'from a low orbit at 28.5° to geostationary, with 350 mN for 1 000 kg', v: { r1: '7000', r2: '42166', di: '28.5', em: '1000', eF: '350', eI: '3300', eo: 'on' } },
+    { it: 'Dawn attorno a Cerere, 23 ottobre – 7 dicembre 2015: da 1 470 a 385 km in 45 giorni. La NASA contò 118 giri', en: 'Dawn around Ceres, 23 October – 7 December 2015: from 1 470 to 385 km in 45 days. NASA counted 118 revolutions', v: { mb: 'custom', mmu: '62.628', mR: '470', h1: '1470', h2: '385', em: '800', et: '45', eI: '1900', eo: 'on' } },
+    { it: 'portare giù un satellite da 150 kg a fine vita, da 1 200 a 300 km, con il motore spento in ombra', en: 'bringing a 150 kg satellite down at the end of its life, from 1 200 to 300 km, with the thruster off in shadow', v: { h1: '1200', h2: '300', em: '150', eF: '15', eI: '1500', eo: 'off' } }],
+  ion: Object.keys(SPV_S).map(k => ({ it: SPV_S[k].it, en: SPV_S[k].en, v: { isn: k } })),
+});
+
+/* ---------- prova interna della spinta continua (da selfTest) ---------- */
+function selfTestSpinta(ck) {
+  const mu = 398601.3, D = 28.5 * D2R;
+  // Kechichian 1997: da 7 000 km e 28,5° alla geostazionaria con 3,5·10⁻⁷ km/s² costanti
+  let V = eleVia(mu, 7000, 42166, D);
+  ck('Edelbaum, Kechichian 1997 (7000 km, 28.5° → 42166 km): Δv [km/s]', V.dv, 5.78378, 2e-5); ck('  time at 3.5e-7 km/s² [days]', V.dv / 3.5e-7 / DAY, 191.26295, 2e-5);
+  ck('  first yaw angle β₀ [deg]', V.b0 * R2D, 21.98, 0.02, true);
+  const f = V.at(V.dv); ck('  final radius [km]', f.r, 42166, 1e-9); ck('  final Δi [deg]', f.i * R2D, 28.5, 1e-9, true);
+  let Q = eleTempi(V, 6378.14, 1000, 0.35, 1e9, false); ck('  time by quadrature, constant mass [days]', Q.t / DAY, 191.26295, 2e-5);
+  const ve = 30, E = eleTempi(V, 6378.14, 1000, 0.35, ve, false); ck('  with the mass going down: t = (m₀ v_e / F)(1 − e^(−Δv/v_e)) [days]', E.t / DAY, 1000 * ve / 0.35e-3 * (1 - Math.exp(-V.dv / ve)) / DAY, 1e-9);
+  // senza cambio di piano i giri hanno una forma chiusa: (v₀⁴ − v₁⁴) / (8π μ f)
+  V = eleVia(mu, 7000, 9000, 0); Q = eleTempi(V, 6378.14, 1000, 0.35, 1e9, false); ck('coplanar spiral: revolutions, closed form', Q.giri, (Math.pow(V.V0, 4) - Math.pow(V.V1, 4)) / (8 * Math.PI * mu * 3.5e-7), 1e-6);
+  ck('  Δv = v₀ − v₁ [km/s]', V.dv, V.V0 - V.V1, 1e-12);
+  // il moto vero: la media di Edelbaum contro l'integrazione giro per giro
+  let G = eleGiri(V, 6378.14, 1000, 0.35, 30, false, eleTempi(V, 6378.14, 1000, 0.35, 30, false).giri); ck('  revolution by revolution: final a [km]', G.a, 9000, 2e-3); ck('  final e', G.e, 0, 2e-3, true);
+  V = eleVia(mu, 7000, 42166, D); Q = eleTempi(V, 6378.14, 1000, 0.35, 30, false); G = eleGiri(V, 6378.14, 1000, 0.35, 30, false, Q.giri);
+  ck('LEO → GEO revolution by revolution: final a [km]', G.a, 42166, 0.01); ck('  final Δi [deg]', G.i * R2D, 28.5, 0.15, true); ck('  revolutions', G.giri, Q.giri, 5e-3); ck('  time [days]', G.t / DAY, Q.t / DAY, 1e-6);
+  // con l'ombra: il tempo acceso è lo stesso, quello totale cresce come dice la media
+  V = eleVia(mu, 7000, 9000, 0); Q = eleTempi(V, 6378.14, 1000, 0.35, 30, true); G = eleGiri(V, 6378.14, 1000, 0.35, 30, true, Q.giri); ck('  thruster off in shadow: time [days]', G.t / DAY, Q.t / DAY, 0.02);
+  // Dawn attorno a Cerere: 118 giri contati dalla NASA fra il 23 ottobre e il 7 dicembre 2015
+  V = eleVia(62.628, 1940, 855, 0); Q = eleTempi(V, 470, 800, 0.0187, 18.63, false); ck('Dawn at Ceres, HAMO → LAMO in 45 days: revolutions (NASA: 118)', eleTempi(V, 470, 800, 0.0187 * Q.t / (45 * DAY), 18.63, false).giri, 118, 2, true);
+  // la spinta vera
+  return fetch('data/spinta.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status + ' for spinta.json'); return r.json(); }).then(j => {
+    SPV.dati = SPV.dati || j;
+    const Z = k => spvLeggi(j.sonde[k], SPV_S[k]), forte = x => Math.max(...x.med.filter(Number.isFinite));
+    ck('ion thrust measured from Horizons, Deep Space 1: Δv [km/s] (NASA: 4.3)', Z('DS1').dv[Z('DS1').n], 4.3, 0.1, true);
+    ck('  Hayabusa 2, January – June 2018 [m/s] (JAXA: 393)', spvFra('HAY2', 2458119.5, 2458275.5), 393, 6, true);
+    ck('  Dawn, strongest thrust [mN] (NASA: 91)', forte(Z('DAWN')), 91, 2, true); ck('  Psyche [mN] (JPL: 240)', forte(Z('PSYCHE')), 240, 8, true); ck('  BepiColombo [mN] (ESA: 250)', forte(Z('BEPI')), 250, 8, true); ck('  Hayabusa 2 [mN] (JAXA: 30)', forte(Z('HAY2')), 30, 1.5, true);
+    ck('  Dawn meets Vesta: distance on 2011-08-15 [AU]', LM.norm(LM.sub(Z('DAWN').pos(2455788.5 - j.sonde.DAWN.da), spvPos('vesta', 2455788.5))) / LM.AU, 0, 0.001, true);
+    ck('  Hayabusa 2 meets Ryugu: distance on 2018-07-15 [AU]', LM.norm(LM.sub(Z('HAY2').pos(2458314.5 - j.sonde.HAY2.da), spvPos('ryugu', 2458314.5))) / LM.AU, 0, 0.001, true);
+  });
+}
+
 /* ---------- prova interna: ?test ---------- */
 function selfTest() {
   let all = true;
@@ -5330,7 +5666,7 @@ function selfTest() {
     ck('  arrival, days after 2003-12-27 00:00', Rm.p[1] - jdM(2003, 12, 27), 0.71, 0.6, true);
     selfTestMga(ck);
     return selfTestAst(ck);
-  }).catch(e => ck('self-test with the JPL files: ' + (e && e.message || e), NaN, 0, 0, true)).then(() => console.info('selfTest', all ? 'ALL OK' : 'SOME CHECKS FAILED'));
+  }).then(() => selfTestSpinta(ck)).catch(e => ck('self-test with the JPL files: ' + (e && e.message || e), NaN, 0, 0, true)).then(() => console.info('selfTest', all ? 'ALL OK' : 'SOME CHECKS FAILED'));
 }
 
 /* ---------- avvio ---------- */
@@ -5338,6 +5674,7 @@ buildLamPanels();
 buildGmPanels();
 buildFyPanels();
 buildMgPanels();
+buildSpPanels();
 const LFIELDS = ['l1', 'l2', 'o1', 'o2'].flatMap(PT_IDS).filter(id => !/f$/.test(id)).concat(['ldt', 'lN', 'tt1', 'tt2', 'tdt', 'tw0', 'tw1', 'tf0', 'tf1', 'tdv1', 'tN', 'pd0', 'pd1', 'pa0', 'pa1', 'pvmax', 'pvamax', 'ph1', 'ph2', 'mmu', 'mR']);
 MFIELDS.push(...LFIELDS);
 const KEEP = ['body'].concat(SH, ['inc', 'raan', 'argp', 'nu'], Object.keys(SELS).filter(k => k !== 'body'), ['mv'], MFIELDS);
@@ -5355,7 +5692,7 @@ if (oskyBtn) oskyBtn.onclick = () => {
 };
 const st = K.keep(KEEP);
 if (!st || !SH.some(id => st.has(id))) fillOrb(OEX[0]);
-if (!st || !MFIELDS.some(id => st.has(id))) fillMan(MEX[$('mv').value][0]);
+if (!st || !MFIELDS.concat('isn').some(id => st.has(id))) { fillMan(MEX[$('mv').value][0]); mexI[$('mv').value] = 0; }
 if (st && /^(2d|gt)$/.test(st.get('v') || '')) VIEW = st.get('v');
 syncSel();
 playBtn('oplay', AN.play); playBtn('mplay', MA.play);

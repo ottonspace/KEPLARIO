@@ -812,3 +812,55 @@ pagina lo scrive.
 **Prove.** `prova_volo.py` rifà tutto da capo in Python, senza una riga in comune: Clohessy e Wiltshire contro l'esponenziale della matrice (10⁻⁷ m), ogni tappa senza motori con due
 corpi in assi fermi (21 m su 7 km dove la pagina usa le formule semplificate, meno di 20 cm altrove), il rientro in coordinate sferiche che girano con la Terra e con un'atmosfera integrata
 dall'equilibrio idrostatico (stessa decelerazione al centesimo di g, punto d'atterraggio entro 100 m). Con `?test` la pagina controlla da sola i voli della tabella.
+
+## 36. Spinta elettrica (23 dic 2026)
+
+Nella pagina Orbite e manovre ci sono due manovre con la spinta continua.
+
+**Spirale con un motore elettrico.** È la soluzione di Edelbaum fra due orbite circolari, con la legge di guida di Kechichian: la spinta è sempre tangente o inclinata fuori dal
+piano dell'angolo che costa meno, e cambia lato a metà di ogni mezzo giro. Durata e giri si ottengono integrando la massa che cala; con «il motore si spegne in ombra» si toglie da
+ogni giro la parte in cui la Terra copre il Sole. Subito dopo la pagina rifà la stessa manovra giro per giro, con gli elementi equinoziali modificati, e scrive dove si arriva davvero.
+
+| Caso | Pagina | Riferimento |
+| --- | --- | --- |
+| Da 7 000 a 42 166 km con 28,5° di piano: Δv | 5,78378 km/s | 5,78378 (Kechichian 1997) |
+| Lo stesso, a 3,5·10⁻⁷ km/s²: durata, primo angolo della spinta | 191,2626 giorni, 21,98° | 191,26295 giorni, 21,98° |
+| Dawn attorno a Cerere, da 1 470 a 385 km in 45 giorni: giri | 117 | 118 (NASA) |
+| Starlink V2 Mini, 170 mN, 2 500 s, 4,2 kW: rendimento | 49,6 % | 50 % (SpaceX) |
+
+**Quanto hanno spinto le sonde vere.** Horizons non dà la spinta. `aggiorna_spinta.py` parte ogni giorno dalla posizione e dalla velocità di JPL, va avanti di un giorno con la sola
+gravità (Sole, pianeti, Luna, Vesta e Cerere) e guarda quanta velocità manca: quella l'ha messa il motore. La pagina la moltiplica per la massa, che cala con lo xeno consumato.
+
+| Sonda | Pagina | Pubblicato |
+| --- | --- | --- |
+| Deep Space 1: Δv in tutto | 4,24 km/s | 4,3 km/s (NASA) |
+| Dawn: Δv fino a Vesta | 6,72 km/s | 6,7 km/s (NASA) |
+| Dawn: spinta più forte | 91,4 mN | 91 mN (NASA) |
+| Hayabusa 2: Δv fra gennaio e giugno 2018 | 392 m/s | 393 m/s (JAXA) |
+| Hayabusa 2: spinta più forte | 30,2 mN | 30 mN (JAXA) |
+| BepiColombo: spinta più forte | 253 mN | 250 mN (ESA) |
+| Psyche: spinta più forte | 236 mN | fino a 250 mN (JPL) |
+
+La prova più severa rifà il viaggio al contrario di come è nato il file: da un punto della traiettoria di JPL si va avanti con la gravità e con la spinta misurata, e si guarda dove si
+arriva.
+
+| Sonda | Giorni | Scarto da JPL con la spinta | Senza la spinta |
+| --- | --- | --- | --- |
+| Dawn, dal settembre 2009 | 74 | 250 km | 1 520 000 km |
+| Dawn, dal febbraio 2014 | 145 | 600 km | 4 010 000 km |
+| Psyche, dal novembre 2024 | 48 | 570 km | 484 000 km |
+| Hayabusa 2, dal gennaio 2018 | 62 | 90 km | 270 000 km |
+| BepiColombo, dall'agosto 2023 | 24 | 60 km | 126 000 km |
+| Deep Space 1, dall'agosto 2000 | 45 | 180 km | 558 000 km |
+
+Questa prova ha corretto un errore del file: gli assi (avanti, di lato, fuori dal piano) erano quelli di mezzanotte, e vicino a Mercurio in mezza giornata girano di qualche grado. Con
+gli assi di mezzogiorno lo scarto di BepiColombo è sceso da 2 400 a 60 km.
+
+**Dove sbaglia.** La spirale vale finché l'orbita resta quasi circolare: se i giri sono pochi la pagina avvisa, e con il motore spento in ombra l'eccentricità cresce (0,036 scendendo da
+1 200 a 600 km). L'ombra è quella di un Sole che sta nel piano dell'orbita, il caso peggiore. Nelle sonde la pressione della luce e le piccole correzioni restano nel conto come un fondo sotto 1 µm/s²
+(i motori ne danno da 15 a 150). Dove JPL unisce due ricostruzioni il percorso salta (39 000 km il 7 marzo 2018 per Hayabusa 2, 9 000 km il 21 agosto 2000 per Deep Space 1): lì il
+giorno prende il valore dei vicini oppure resta spento. Vicino a un pianeta la spinta non si misura.
+
+**Prove.** `prova_spinta.py` integra la spirale in assi fermi con un'altra formula per l'angolo della spinta (semiasse entro 50 m, giri entro lo 0,3 %, propellente entro 60 g), controlla che
+il Δv stia fra Hohmann e la spirale ad angolo fisso, i dati del motore ricavati l'uno dall'altro, gli avvisi, 120 combinazioni a caso e la tabella qui sopra. `aggiorna_spinta.py --prova`
+ritrova senza rete una spinta nota messa su una sonda finta (entro 0,02 µm/s² su 60) e toglie salti e giorni impossibili. Con `?test` la pagina controlla i numeri pubblicati.

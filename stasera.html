@@ -178,6 +178,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .out{margin-top:16px}
 .out h3{font-size:13px;font-weight:700;color:var(--tx2);margin:18px 0 4px}
 .out h3:first-child{margin-top:0}
+@media(max-width:579px){.out.cols>*+*>h3:first-child{margin-top:18px}}   /* una colonna sola: il titolo della seconda parte non resta attaccato alla prima */
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13px}
 .row > span:first-child{color:var(--tx2)}
 .row .v{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--gr);text-align:right;white-space:nowrap}
