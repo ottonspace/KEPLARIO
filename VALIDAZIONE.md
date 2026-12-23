@@ -19,7 +19,7 @@ Verifica del 14 novembre 2026, sulla versione con atmosfera NRLMSISE-00, forme v
 | Evoluzione mediata delle orbite | integrazione diretta (Cowell) con le stesse forze | vedi tabella sotto |
 | Passaggi visibili da Roma | Skyfield 1.55 | 0,5 s sugli orari, 0,003° sull'elevazione, visibilità 21 su 21 |
 | Gravità in armoniche sferiche (EGM2008 120×120, GRGM900C, GMM-2B, MGNP180U) | SHTOOLS 4.14 (pyshtools) | 7·10⁻¹⁵ (relativo) |
-| Propagatore numerico, 5 orbite da 1 a 3 giorni, stessi dati d'ingresso | riferimento indipendente in Python (SHTOOLS, ERFA, DE421, SciPy DOP853) | da 0,7 mm a 0,9 m |
+| Propagatore numerico, 5 orbite da 1 a 3 giorni, stessi dati d'ingresso | riferimento indipendente in Python (SHTOOLS, ERFA, DE421, SciPy DOP853) | da 0,04 mm a 0,42 m |
 | Propagatore numerico con le effemeridi della pagina | stesso riferimento con DE421 ed ERFA | da 0,16 a 1,06 m |
 | Vita orbitale con il metodo a inviluppo, 4 casi da 7 giorni a 3 anni | integrazione diretta (Cowell) giro per giro | da 0,03 % a 0,22 % sulla data di rientro |
 | Problema di Lambert (Izzo), 1 722 casi casuali | propagazione a due corpi dell'arco trovato | 1,7 mm all'arrivo |
@@ -123,17 +123,17 @@ Il propagatore della scheda Ingegneria integra le equazioni del moto di Cowell i
 
 - **Orekit 14.0**, la libreria di CS GROUP (`orekit/Confronto.java`): tutti i modelli sono i suoi, compresi rotazione IERS 2010, effemeridi JPL DE440 e maree;
 - **GMAT R2026a**, il programma della NASA (`gmat/rif_gmat.py`): senza maree, che tratta con un altro modello, e con gli assi terrestri del 1980 (sezione 37);
-- un riferimento scritto da capo in Python (`rif_propagatore.py`): gravità con SHTOOLS, rotazione IAU 2006/2000A con ERFA (`c2t06a`), effemeridi JPL DE421 con `jplephem`, densità con `pymsis`, integratore DOP853 di SciPy con tolleranza 10⁻¹³; relatività, maree e ombra conica riscritte dalle formule pubblicate.
+- un riferimento scritto da capo in Python (`rif_propagatore.py`): gravità con SHTOOLS, rotazione IAU 2006/2000A con ERFA (`c2t06a`), effemeridi JPL DE421 con `jplephem`, densità con `pymsis`, integratore DOP853 di SciPy con tolleranza 10⁻¹³, che ai bordi dell'ombra si ferma, rifà il passo fino al bordo e riparte; relatività, maree e ombra conica riscritte dalle formule pubblicate.
 
 | Caso | Durata | Orekit | GMAT | Python | Con Sole e Luna della pagina |
 |---|---|---|---|---|---|
 | Orbita bassa 400 km, 51,6°, EGM2008 70×70, Sole, Luna, relatività, maree | 1 giorno | 0,1 mm | 2,7 mm | 0,2 mm | 7,6 mm |
 | Orbita bassa 400 km, EGM2008 120×120, Sole, Luna, Venere, Marte, Giove, Saturno, relatività, maree | 1 giorno | 0,05 mm | 2,6 mm | 0,04 mm | 4,8 mm |
-| Orbita bassa 300 km eliosincrona, 20×20, resistenza NRLMSISE-00 e radiazione con ombra | 1 giorno | 3,4 cm | 1,4 mm | 0,49 m | 0,49 m |
-| GPS, 26 560 km, 12×12, Sole, Luna, Giove, relatività, maree, radiazione con ombra | 2 giorni | 0,4 mm | 0,5 mm | 3,1 mm | 0,20 m |
+| Orbita bassa 300 km eliosincrona, 20×20, resistenza NRLMSISE-00 e radiazione con ombra | 1 giorno | 3,4 cm | 1,4 mm | 0,42 m | 0,42 m |
+| GPS, 26 560 km, 12×12, Sole, Luna, Giove, relatività, maree, radiazione con ombra | 2 giorni | 0,4 mm | 0,5 mm | 0,4 mm | 0,21 m |
 | Geostazionaria, 8×8, Sole, Luna, relatività, radiazione | 3 giorni | 0,7 mm | 1,0 mm | 0,7 mm | 1,05 m |
 
-Sono gli scarti massimi di posizione. Nelle prime tre colonne il motore della pagina riceve le effemeridi JPL e la rotazione ERFA campionate dal riferimento, così resta solo la differenza fra i programmi. Per GMAT conta lo scarto di traverso: lungo la traccia ci sono fino a 5 µs di ritardo (3,7 cm in orbita bassa), perché GMAT conta il tempo a passi di qualche microsecondo, come avverte il suo manuale. Nel caso con resistenza il mezzo metro del Python è tutto di `pymsis`, che lavora in precisione semplice (5·10⁻⁵ sulla densità, su un decadimento di circa 150 km lungo la traccia in un giorno). L'ultima colonna è la pagina com'è, contro il riferimento in Python: il Sole e la Luna di Astronomy Engine distano da DE421 circa 600 km e 12 km, e in orbita alta questo pesa più di tutto il resto.
+Sono gli scarti massimi di posizione. Nelle prime tre colonne il motore della pagina riceve le effemeridi JPL e la rotazione ERFA campionate dal riferimento, così resta solo la differenza fra i programmi. Per GMAT conta lo scarto di traverso: lungo la traccia ci sono fino a 5 µs di ritardo (3,7 cm in orbita bassa), perché GMAT conta il tempo a passi di qualche microsecondo, come avverte il suo manuale. Nel caso con resistenza lo scarto del Python è tutto di `pymsis`, che lavora in precisione semplice (5·10⁻⁵ sulla densità, su un decadimento di circa 150 km lungo la traccia in un giorno). L'ultima colonna è la pagina com'è, contro il riferimento in Python: il Sole e la Luna di Astronomy Engine distano da DE421 circa 600 km e 12 km, e in orbita alta questo pesa più di tutto il resto.
 
 `prova_motore.js` ripete i confronti a ogni modifica con i risultati salvati nel repository, quindi senza Java, GMAT o Python.
 

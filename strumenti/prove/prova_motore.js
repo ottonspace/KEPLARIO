@@ -54,7 +54,7 @@ const hyp = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
     if (cambia) cambia(J);
     const P = M.newProp({ force: J, y0: c.y0, t1: c.durata_s, rtol: 1e-13, atol: 1e-10, out: c.passo_uscita_s }); M.runProp(P, 1e9); return P.out.y; };
   const scarto = (Y, Z) => { let mx = Y.length === Z.length ? 0 : NaN; Z.forEach((z, i) => { mx = Math.max(mx, hyp(Y[i][0] - z[0], Y[i][1] - z[1], Y[i][2] - z[2]) * 1000); }); return mx; };
-  const LIM = { LEO_400km_70x70: [0.005, 0.03], LEO_400km_120x120_tutto: [0.005, 0.03], LEO_300km_drag_srp: [0.8, 0.8], GPS_2giorni_srp: [0.01, 0.5], GEO_3giorni: [0.005, 1.5] };
+  const LIM = { LEO_400km_70x70: [0.005, 0.03], LEO_400km_120x120_tutto: [0.005, 0.03], LEO_300km_drag_srp: [0.8, 0.8], GPS_2giorni_srp: [0.005, 0.5], GEO_3giorni: [0.005, 1.5] };
   for (const c of casi) { const g = ' in ' + c.durata_s / 86400 + (c.durata_s > 86400 ? ' giorni' : ' giorno'), L = LIM[c.nome];
     prova('orbita ' + c.nome + ', stessi dati d\'ingresso', scarto(corri(c, true), rif[c.nome].y), L[0], 'm', g);
     prova('orbita ' + c.nome + ', effemeridi della pagina', scarto(corri(c, false), rif[c.nome].y), L[1], 'm', g);
