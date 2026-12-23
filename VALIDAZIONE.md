@@ -1046,3 +1046,70 @@ circa 4″ (3,6″ in media rispetto all'orbita trovata; contro la posizione di 
 
 **Dove sbaglia.** La rifrazione dell'aria (5′ a 10° di altezza) va tolta prima dalle misure di azimut e altezza; con ascensione retta e declinazione non serve. Gli strumenti simulati sbagliano a caso, quelli veri anche sempre nello stesso verso. SGP4 è giusto
 entro circa un chilometro: con misure al metro su molti giorni gli scarti sono del modello. Per riconoscere un satellite servono elementi di quei giorni: la pagina ha solo quelli di oggi, e avverte se sono passati più di dieci giorni.
+
+## 40. Le costellazioni (23 dic 2026)
+
+La scheda «Costellazione» di `comunicazioni.html` fa girare i satelliti veri di nove costellazioni, oppure lo schema con cui sono nate o uno scritto a mano, e conta per un giorno quanti se ne vedono da ogni punto della Terra, dove resta il
+buco più lungo e com'è la geometria per chi deve calcolare la propria posizione. La seconda parte dice quanti satelliti servono, da una quota, perché non resti nessun buco.
+
+**Come calcola.** I satelliti veri partono dagli elementi medi del catalogo, con le derive secolari e le oscillazioni di J₂, J₃ e J₄ scritte come in SGP4 e la variazione del moto medio del TLE; mancano la resistenza dell'aria con il coefficiente B* e,
+in orbita media e alta, l'attrazione del Sole e della Luna. Quelli di uno schema hanno orbite circolari con le derive di J₂. Contano solo i satelliti alla quota di lavoro: chi sta salendo, scendendo o è di riserva più in basso resta fuori, e la pagina dice
+quanti sono. Il suolo sta sull'ellissoide WGS-84. La copertura si conta ogni minuto su una griglia di 1° (2° con centinaia di satelliti, 3° con migliaia), pesata con la superficie vera di ogni fascia; il buco più lungo si cerca fra 60° sud e 60° nord e poi
+se ne trovano l'inizio e la fine al secondo.
+
+| Posizione rispetto a SGP4, 24 ore, km | Mediana | 95% | Massimo |
+|---|---|---|---|
+| Galileo | 24 | 35 | 53 |
+| GPS | 14 | 28 | 30 |
+| GLONASS | 13 | 16 | 17 |
+| BeiDou | 14 | 55 | 77 |
+| Iridium | 0,1 | 0,2 | 0,2 |
+| OneWeb | 0,1 | 0,2 | 5 |
+| Starlink | 1,5 | 2,7 | |
+| Amazon Leo | 1,2 | 2,0 | 13 |
+
+Venti chilometri a 23.000 km di quota sono cinque centesimi di grado nel cielo. Un solo satellite di Starlink sbaglia di migliaia di chilometri, perché il suo TLE dice che stava scendendo a forza di motori.
+
+**Un secondo calcolo.** `prova_costellazioni.py` rifà tutto con NumPy e python-sgp4, senza usare niente della pagina.
+
+| Che cosa | Pagina | Secondo calcolo |
+|---|---|---|
+| Galileo, 30 satelliti in servizio: Terra che ne vede almeno quattro sopra 5° | 100 % | 100 % |
+| Globalstar, 24 satelliti: Terra che ne vede uno sopra 10° | 91,0 % | 91,0 % |
+| Iridium, 67 satelliti: Terra che ne vede uno sopra 8,2° | 100 % | 100 % |
+| Satelliti in vista in media, a nove latitudini | | entro 0,003 |
+| Minuti del giorno in cui da Roma il conto è diverso | | meno di venti su 1.441 per Galileo, nessuno per Globalstar e Iridium |
+| PDOP del GPS in più di cento casi | | entro lo 0,15 % |
+| Schema 6/3/1 a 50° e 1.200 km, uno sopra 10° | 23,31 % | 23,29 % |
+| Schema 12/4/2 a 70° e 1.400 km, uno sopra 5° | 59,01 % | 58,97 % |
+| Schema 24/3/1 a 56° e 23.222 km, quattro sopra 5° | 100 % | 100 % |
+
+**Quanti satelliti servono.** In uno schema di Walker T/P/F contano solo tre numeri interi e l'inclinazione. Il raggio R è la distanza, vista dal centro della Terra, fra il punto messo peggio e il suo satellite più vicino nel momento peggiore
+(o il secondo, o il quarto): la costellazione non ha buchi se ogni satellite vede una zona di raggio almeno R. `strumenti/walker/schemi.c` lo cerca per tutti i T fino a 240 e per un centinaio di T più grandi (fino a 1000), con al massimo 60 piani, tutti gli F e
+tutte le inclinazioni. Il punto e il momento peggiori si cercano insieme: il massimo di tante distanze ha spigoli, dove una discesa normale si ferma troppo presto, quindi il conto usa un massimo smussato che diventa via via più netto. Per non
+farsi sfuggire il posto peggiore ogni raggio è il più grande che esce partendo da tre griglie diverse: la seconda e la terza ne hanno corretti 9 su 7.163, al massimo di 0,04°. La tabella della pagina ha 5.514 schemi.
+
+| Schema (Ballard 1980) | Pagina | Pubblicato |
+|---|---|---|
+| 5/5/1 | 69,16° | 69,15° |
+| 6/6/4 | 66,42° | 66,42° |
+| 7/7/5 | 60,26° | 60,26° |
+| 8/8/6 | 56,52° | 56,52° |
+| 9/9/7 | 54,81° | 54,81° |
+| 10/10/7 | 51,54° | 51,53° |
+| 11/11/4 | 47,61° | 47,62° |
+| 12/3/1 | 47,90° | 47,90° |
+| 13/13/5 | 43,77° | 43,76° |
+| 14/7/4 | 41,96° | 41,96° |
+| 15/3/1 | 42,13° | 42,13° |
+
+Le «stelle» polari di Walker (1970): 6 satelliti in 2 piani 66,73° (pubblicato 66,7°), 24 in 4 piani 33,57° (33,5°). Sotto il limite di Fejes Tóth, che vale per qualsiasi disposizione, la pagina risponde che è impossibile: per 4, 6 e 12 punti il limite coincide
+con tetraedro, ottaedro e icosaedro (70,53°, 54,74°, 37,38°).
+
+**Iridium.** A 780 km con 8,2° di elevazione minima la ricerca, che di Iridium non sa niente, trova 66 satelliti in 6 piani polari da 11: è la costellazione vera. Ogni satellite vede 19,93° e la stella ne chiede 19,91.
+
+**Distanze fra i satelliti.** Uno schema con lo sfasamento sbagliato fa passare i satelliti uno accanto all'altro agli incroci. La distanza più piccola della pagina coincide con quella calcolata qui per tutto un giro, e con i valori pubblicati (arXiv 2109.13994): 61,8 km
+per 22 × 72 a 550 km e 53°, 55,9 km per 36 × 36 a 610 km e 42°.
+
+**Dove sbaglia.** Conta come «in vista» ogni satellite sopra l'elevazione minima: per Starlink non basta, perché ogni satellite serve solo alcune zone alla volta, e montagne e palazzi non ci sono. Le elevazioni minime sono quelle dichiarate dagli
+operatori, quando ci sono, e si possono cambiare. Gli schemi con meno satelliti sono i migliori fra quelli regolari di Walker e le stelle polari: disposizioni irregolari, come quella vera del GPS, possono fare un po' meglio con gli stessi satelliti.

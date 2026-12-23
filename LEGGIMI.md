@@ -106,6 +106,7 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Orientamento della Terra (UT1 − UTC, polo) | `data/eop.json` | IERS: serie C04 (Osservatorio di Parigi) e Bollettino A (USNO) | `strumenti/aggiorna_eop.py`, ogni giorno |
 | Asteroidi del laboratorio (sorvoli multipli) | `data/asteroidi/<ID>.json`, `data/asteroidi/indice.json` | JPL Horizons | `strumenti/aggiorna_asteroidi.py`, un file si rifà quando JPL pubblica una soluzione nuova dell'orbita (controllo settimanale) |
 | Pianeti del laboratorio (Tra pianeti, sorvoli) | `data/pianeti/<pianeta>_<anno>.json`, `data/pianeti/indice.json` | JPL DE440 | `strumenti/aggiorna_pianeti.py`, a mano: DE440 non cambia |
+| Schemi di costellazione con meno satelliti (Comunicazioni) | dentro `sorgente/laboratorio/comunicazioni.html`, costante `WT` | calcolo nostro, `strumenti/walker/schemi.c` | `strumenti/walker/tabella.py`, a mano: circa tre ore, non cambia |
 | Pianeti e lune del Cielo | calcolati nella pagina | Astronomy Engine | niente da aggiornare |
 | Stelle, texture | `data/stars.json`, `tex/` | fissi | niente da aggiornare |
 | Figure delle costellazioni | `data/costellazioni.json` | d3-celestial di O. Frohn | fisso (`strumenti/genera_costellazioni.py`) |
@@ -145,6 +146,7 @@ python3 strumenti/aggiorna_pianeti.py --bsp de440.bsp   # rifà i 64 file dei pi
 python3 strumenti/aggiorna_pianeti.py --verifica --bsp de440.bsp   # ricontrolla i file contro DE440 in istanti nuovi
 python3 strumenti/aggiorna_pianeti.py --horizons 80   # confronta i file con JPL Horizons in 80 istanti per pianeta
 python3 strumenti/aggiorna_pianeti.py --prova    # prova senza rete: adattamento e controllo dei file in data/pianeti/
+python3 strumenti/walker/tabella.py --prova 25    # ricalcola uno schema ogni 25 della tabella delle costellazioni (serve un compilatore C)
 ```
 
 Dei satelliti che non lavorano più CelesTrak non tiene un elenco: `strumenti/aggiorna_spenti.py` li ricava dal SATCAT (carichi utili ancora in
@@ -373,6 +375,7 @@ python3 strumenti/prove/prova_lagrange.py . /tmp/schermate   # tre corpi: punti,
 python3 strumenti/prove/prova_lancio.py . /tmp/schermate     # salita di otto razzi contro un secondo calcolo, Apollo 11, manuali e carichi dichiarati (serve Playwright)
 python3 strumenti/prove/prova_volo.py . /tmp/schermate       # avvicinamento alla Stazione e rientro contro un calcolo indipendente e contro i voli veri (servono Playwright e numpy)
 python3 strumenti/prove/prova_osservazioni.py . /tmp/schermate # orbite ricavate da misure fatte con un calcolo indipendente, incertezze, riconoscimento, Cerere (servono Playwright, numpy e sgp4)
+python3 strumenti/prove/prova_costellazioni.py . /tmp/schermate # costellazioni vere contro python-sgp4, tabella degli schemi rifatta punto per punto, PDOP, telefono (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_spinta.py . /tmp/schermate     # spirale con il motore elettrico e spinta vera delle sonde contro un calcolo indipendente e contro i percorsi di JPL (serve Playwright)
 python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
@@ -426,7 +429,7 @@ una per materia, che partono dai numeri che hai oppure da un satellite reale del
 | `assetto.html` | Assetto e controllo (rotazione libera con gli ellissoidi della polodia, stabilità a gradiente di gravità e di rotazione, coppie di disturbo, determinazione dell'assetto (TRIAD, q-method, QUEST, SVD, prova statistica), dimensionamento di ruote, magnetotorquer e propulsori, configurazioni di ruote e CMG (inviluppo del momento, pseudo-inversa, guasti, superfici singolari), propulsori on/off (trigger di Schmitt, PWPF, ciclo limite), controllo in anello chiuso (B-dot, manovra, puntamento con PD, poli o LQR, scarico delle ruote, analisi statistica), despin con yo-yo, smorzamento della nutazione, quaternioni, 12 sequenze di Eulero, Gibbs e Rodrigues modificati) |
 | `propulsione.html` | Propulsione e lanciatori (equazione del razzo, stadi, ugello) |
 | `strutture.html` | Strutture e materiali (carichi del lancio, frequenze proprie, instabilità, materiali) |
-| `comunicazioni.html` | Comunicazioni e navigazione (bilancio del collegamento, copertura, GNSS) |
+| `comunicazioni.html` | Comunicazioni e navigazione (bilancio del collegamento; copertura di un satellite; costellazioni: Galileo, GPS, GLONASS, BeiDou, Iridium, Globalstar, OneWeb, Starlink e Amazon Leo con i satelliti veri di oggi o con il loro schema, quanta Terra coprono e dove resta il buco più lungo, quanti satelliti servono da una quota; GNSS) |
 | `sistemi.html` | Sistemi e missione (pannelli e batterie, termica, bilanci di massa, Δv e potenza) |
 | `lagrange.html` | Tre corpi e punti di Lagrange (i cinque punti e le zone vietate secondo l'energia, orbite halo e di Lissajous accanto al percorso vero delle sonde, vie d'arrivo gratuite, ritorno libero dalla Luna, orbita retrograda lontana, Troiani e ferri di cavallo) |
 | `volo.html` | Dal lancio al rientro (la salita di otto razzi veri o di uno tuo: tappe, propellente, carico più grande, dove ricadono gli stadi; dalla prima orbita all'attracco con la Stazione, il moto relativo, le spinte fra due punti; il rientro di una capsula con decelerazione, calore, corridoio e punto di atterraggio) |
