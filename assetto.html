@@ -1458,6 +1458,7 @@ const K = (() => {
     ['comunicazioni', 'Comunicazioni', 'Communications', 'Comunicazioni e navigazione', 'Communications and navigation'],
     ['sistemi', 'Sistemi', 'Systems', 'Sistemi e missione', 'Systems and mission'],
     ['lagrange', 'Tre corpi', 'Three bodies', 'Tre corpi e punti di Lagrange', 'Three bodies and Lagrange points'],
+    ['volo', 'Volo', 'Flight', 'Avvicinamento e rientro', 'Rendezvous and re-entry'],
   ];
   // quello che arriva dal Cielo (satellite, orbita, massa, nome) e la lingua passano da una pagina all'altra
   function passo() {
@@ -1924,7 +1925,7 @@ const K = (() => {
     return { out, step };
   }
   function tickFmt(v, step) { const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? sig(v, 2) : fmt(v, Math.min(d, 6)); }
-  // o = { title, x: [...], series: [{ name, y: [...], color, dash }], xLabel, yLabel, yFmt(v), xFmt(v), marks: [{ x, label }], yMin, yMax, h }
+  // o = { title, x: [...], series: [{ name, y: [...], color, dash }], xLabel, yLabel, yFmt(v), xFmt(v), marks: [{ x, label, color, dy }], yMin, yMax, h }
   function chart(host, o) {
     host = $(host); host.classList.add('chart');
     const ser = o.series || [];
@@ -1945,7 +1946,8 @@ const K = (() => {
       tx.out.forEach(v => { if (v < x0 || v > x1) return; s += '<line class="gd" y1="' + T + '" y2="' + (H - B) + '" x1="' + X(v) + '" x2="' + X(v) + '" opacity=".6"/><text x="' + X(v) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + (o.xFmt ? o.xFmt(v) : tickFmt(v, tx.step)) + '</text>'; });
       s += '<line class="ax" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/>';
       if (o.xLabel) s += '<text x="' + (W - Rm) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(o.xLabel) + '</text>';
-      (o.marks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; s += '<line x1="' + X(m.x) + '" x2="' + X(m.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + (m.color || C.tx3) + '" stroke-dasharray="3 3"/><text x="' + (X(m.x) + 4) + '" y="' + (T + 11) + '" style="fill:' + (m.color || C.tx3) + '">' + esc(m.label || '') + '</text>'; });
+      (o.marks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; const sx = X(m.x) + 10 + 7 * (m.label || '').length > W;      // vicino al bordo destro la scritta va a sinistra della riga
+        s += '<line x1="' + X(m.x) + '" x2="' + X(m.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + (m.color || C.tx3) + '" stroke-dasharray="3 3"/><text x="' + (X(m.x) + (sx ? -4 : 4)) + '"' + (sx ? ' text-anchor="end"' : '') + ' y="' + (T + 11 + (m.dy || 0)) + '" style="fill:' + (m.color || C.tx3) + '">' + esc(m.label || '') + '</text>'; });
       (o.bands || []).forEach(b => {
         const bx0 = Math.max(L, Math.min(W - Rm, X(b.x0))), bx1 = Math.max(L, Math.min(W - Rm, X(b.x1)));
         if (bx1 > bx0) s += '<rect x="' + bx0.toFixed(1) + '" width="' + (bx1 - bx0).toFixed(1) + '" y="' + T + '" height="' + (H - T - B) + '" fill="' + (b.color || C.ic) + '" opacity="' + (b.op || 0.06) + '"/>';

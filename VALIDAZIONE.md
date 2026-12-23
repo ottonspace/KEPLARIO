@@ -774,3 +774,41 @@ Lo scarto che resta è quello che al modello manca: l'orbita della Terra non è 
 
 **Prove.** La costante di Jacobi cambia meno di 10⁻¹⁰ lungo il ritorno libero e l'orbita retrograda. Le famiglie di orbite sono chiuse entro 5 km su 670 000. Con
 `?test` la pagina controlla da sola i valori della prima tabella. Un passaggio aperto dice che l'energia basta, non che il percorso esiste in poco tempo: la pagina lo scrive.
+
+## 35. Avvicinamento alla Stazione e rientro (23 dic 2026)
+
+`volo.html` ha due calcoli.
+
+**Avvicinamento.** Le due orbite d'attesa e la Stazione sono cerchi attorno alla Terra, con la sola gravità di un corpo; gli ultimi chilometri usano le formule di Clohessy e
+Wiltshire. Le accensioni sono istantanee. Alla nave si danno solo la quota d'inserimento, l'angolo che la separa dalla Stazione e l'attracco.
+
+| Crew-5 (5–6 ottobre 2022) | Pagina | Piano di volo o volo vero |
+| --- | --- | --- |
+| Distanza a cui parte l'accensione d'arrivo | 7,3 km | 7,5 km |
+| Da lì a 400 m sotto la Stazione | 46 min | 45 min |
+| Dal lancio all'attracco (la pagina più 9 minuti di salita) | 29 h 0 min | 29 h 1 min |
+
+Soyuz MS-17 (14 ottobre 2020): 3 h 2 min contro 3 h 3 min, con lo stesso criterio.
+
+**Rientro.** Tre equazioni del moto attorno alla Terra vera (WGS-84, J₂, aria che gira con lei), atmosfera standard 1976, coefficienti aerodinamici costanti. Calore nel punto
+più esposto: Sutton e Graves per l'aria che scorre, Tauber e Sutton per la luce dell'aria rovente. Con la guida, la portanza tiene la decelerazione scelta.
+
+| Volo | Che cosa | Pagina | Misurato |
+| --- | --- | --- | --- |
+| Soyuz MS-05 | dalla frenata a terra | 54,7 min (con mezza accensione) | 53 min 29 s |
+| Soyuz MS-05 | decelerazione massima | 3,7 g | 4,1 g |
+| Soyuz in caduta balistica | decelerazione massima | 8,4 g | 8–9 g |
+| Apollo 11 | decelerazione massima | 6,3 g | 6,56 g |
+| Apollo 11 | dall'ingresso all'ammaraggio | 15 min | 15 min e mezzo |
+| Artemis II | decelerazione massima | 3,8 g | fino a 3,9 g |
+| Stardust | decelerazione massima | 31,9 g | 32,9 g |
+| Stardust | dall'ingresso al paracadute | 138 s | 137,9 s |
+| Shuttle | decelerazione massima, temperatura | 1,5 g, 1 496 °C | meno di 2 g, 1 477 °C |
+
+**Dove sbaglia.** Il calore di Stardust esce più basso dei calcoli fluidodinamici della NASA: 810 W/cm² contro 942–1 200, e 23 kJ/cm² in tutto contro 36: le formule valgono per un
+gas in equilibrio e uno scudo che non si consuma. La distanza percorsa da Apollo 11 è 2 250 km contro 2 770: quella guida lo faceva risalire per allungare la strada, questa no. La
+pagina lo scrive.
+
+**Prove.** `prova_volo.py` rifà tutto da capo in Python, senza una riga in comune: Clohessy e Wiltshire contro l'esponenziale della matrice (10⁻⁷ m), ogni tappa senza motori con due
+corpi in assi fermi (21 m su 7 km dove la pagina usa le formule semplificate, meno di 20 cm altrove), il rientro in coordinate sferiche che girano con la Terra e con un'atmosfera integrata
+dall'equilibrio idrostatico (stessa decelerazione al centesimo di g, punto d'atterraggio entro 100 m). Con `?test` la pagina controlla da sola i voli della tabella.

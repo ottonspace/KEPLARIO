@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Rendezvous and re-entry · Keplario">Avvicinamento e rientro · Keplario</title>
+<meta name="description" content="Porta una nave fino alla Stazione Spaziale e riportala a terra: tappe, accensioni, decelerazione, calore e punto di atterraggio, con i voli veri per confronto." data-en-content="Take a ship to the Space Station and bring it back to the ground: steps, burns, deceleration, heat and landing point, with real flights for comparison.">
+<link rel="canonical" href="https://ottonspace.github.io/KEPLARIO/volo.html">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Avvicinamento e rientro · Keplario","description":"Porta una nave fino alla Stazione Spaziale e riportala a terra: tappe, accensioni, decelerazione, calore e punto di atterraggio, con i voli veri per confronto.","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"https://ottonspace.github.io/KEPLARIO/volo.html","inLanguage":["it","en"],"isAccessibleForFree":true,"isPartOf":{"@type":"WebApplication","name":"Keplario","url":"https://ottonspace.github.io/KEPLARIO/"}}</script>
+<!--KIT:CSS-->
+<style>
+/* volo: solo quello che il kit non ha */
+.view.wide{aspect-ratio:16/10}
+.view canvas.due{touch-action:pan-y}
+.l3{position:absolute;left:0;top:0;font-size:12px;line-height:1.2;color:var(--tx);white-space:nowrap;pointer-events:none;background:rgba(8,10,13,.72);border-radius:var(--r);padding:2px 5px}
+.ora{position:absolute;left:12px;top:10px;display:grid;gap:2px;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;color:var(--tx);pointer-events:none;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
+.ora small{color:var(--tx3);font-size:12px;margin-left:5px}
+.f.tre{grid-template-columns:minmax(0,1fr) 116px 54px}
+.pnl h3{font-size:13px;font-weight:400;color:var(--tx3);margin:12px 0 2px}
+.tbl td.az{white-space:normal}
+.tbl .n2{display:block;font-size:12px;color:var(--tx3)}
+@media (min-width:361px){.f.nou.lg{grid-template-columns:76px minmax(0,1fr)}}
+@media (max-width:900px){.bar.str{gap:8px 10px}.bar.str .t{min-width:86px}.bar.str input[type=range]{min-width:120px}}
+#m-info{max-width:860px}
+#m-info .pnl p,#m-info .pnl li{max-width:78ch;color:var(--tx2);font-size:15px}
+#m-info .pnl ul{margin:6px 0 0;padding-left:20px}
+#m-info .pnl li{margin:4px 0}
+.eq{font-family:var(--num);color:var(--tx)!important;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:9px 12px;margin:10px 0;line-height:1.9;overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+  <div class="ph">
+    <div>
+      <h1 data-en="Rendezvous and re-entry">Avvicinamento e rientro</h1>
+      <p class="lead" data-en="Take a ship to the Station, then bring it home. See which burns it takes, why speeding up moves you away and what a capsule goes through when it meets the air.">Porta una nave fino alla Stazione, poi riportala a casa. Guarda quali accensioni servono, perché accelerando ti allontani e che cosa passa una capsula quando incontra l'aria.</p>
+    </div>
+  </div>
+
+  <div class="seg" role="tablist" id="seg" aria-label="Cosa calcolare" data-en-aria-label="What to calculate">
+    <button role="tab" data-m="avv" aria-controls="m-avv" aria-selected="true" data-en="Rendezvous">Avvicinamento</button>
+    <button role="tab" data-m="rie" aria-controls="m-rie" aria-selected="false" data-en="Re-entry">Rientro</button>
+    <button role="tab" data-m="info" aria-controls="m-info" aria-selected="false" data-en="How it works">Come funziona</button>
+  </div>
+
+  <!-- ===================== Avvicinamento ===================== -->
+  <section id="m-avv" class="lab">
+    <form class="stack" id="fa" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="What to try">Che cosa provare</h2>
+        <div class="f nou lg"><label for="mo" data-en="Try">Prova</label><select id="mo">
+          <option value="arr" data-en="From orbit to docking">Dall'orbita all'attracco</option>
+          <option value="spi" data-en="A push and nothing else">Una spinta e basta</option>
+          <option value="tap" data-en="From one point to another">Da un punto a un altro</option>
+        </select></div>
+        <p class="hint" id="moN"></p>
+        <div class="f"><label for="hs" data-en="Station altitude">Quota della Stazione</label><input id="hs" inputmode="decimal" value="418"><span class="u">km</span></div>
+      </div>
+      <div class="pnl" id="pArr">
+        <h2 data-en="The ship">La nave</h2>
+        <div class="f nou lg"><label for="na" data-en="Like">Come</label><select id="na">
+          <option value="dragon" data-en="Crew Dragon, one day">Crew Dragon, un giorno</option>
+          <option value="soyuz" data-en="Soyuz, three hours">Soyuz, tre ore</option>
+          <option value="progress" data-en="Progress, two days">Progress, due giorni</option>
+          <option value="cygnus" data-en="Cygnus, taken by the arm">Cygnus, presa dal braccio</option>
+        </select></div>
+        <div class="f"><label for="hi" data-en="First orbit, altitude">Prima orbita, quota</label><input id="hi" inputmode="decimal" value="200"><span class="u">km</span></div>
+        <div class="f"><label for="fs" data-en="The Station is ahead by">La Stazione è più avanti di</label><input id="fs" inputmode="decimal" value="276"><span class="u">°</span></div>
+        <div class="f nou"><label for="po" data-en="It arrives">Arriva</label><select id="po"><option value="d" data-en="In front">Da davanti</option><option value="i" data-en="From behind">Da dietro</option><option value="s" data-en="From below">Da sotto</option></select></div>
+      </div>
+      <div class="pnl" id="pDa">
+        <h2 data-en="Where it starts">Da dove parte</h2>
+        <p class="why" data-en="Measured from the Station. Minus means behind, below or to the right.">Misure dalla Stazione. Il meno vuol dire dietro, sotto o a destra.</p>
+        <div class="f"><label for="y0" data-en="In front">Davanti</label><input id="y0" inputmode="decimal" value="−1000"><span class="u">m</span></div>
+        <div class="f"><label for="x0" data-en="Above">Sopra</label><input id="x0" inputmode="decimal" value="0"><span class="u">m</span></div>
+        <div class="f"><label for="z0" data-en="To the left">A sinistra</label><input id="z0" inputmode="decimal" value="0"><span class="u">m</span></div>
+      </div>
+      <div class="pnl" id="pSpi">
+        <h2 data-en="The push">La spinta</h2>
+        <div class="f"><label for="uy" data-en="Forward">In avanti</label><input id="uy" inputmode="decimal" value="0,5"><span class="u">m/s</span></div>
+        <div class="f"><label for="ux" data-en="Upward">Verso l'alto</label><input id="ux" inputmode="decimal" value="0"><span class="u">m/s</span></div>
+        <div class="f"><label for="uz" data-en="To the left">Verso sinistra</label><input id="uz" inputmode="decimal" value="0"><span class="u">m/s</span></div>
+        <div class="f"><label for="gi" data-en="Watch for">Guarda per</label><input id="gi" inputmode="decimal" value="2"><span class="u" data-en="orbits">giri</span></div>
+      </div>
+      <div class="pnl" id="pTap">
+        <h2 data-en="Where it arrives">Dove arriva</h2>
+        <div class="f"><label for="y1" data-en="In front">Davanti</label><input id="y1" inputmode="decimal" value="200"><span class="u">m</span></div>
+        <div class="f"><label for="x1" data-en="Above">Sopra</label><input id="x1" inputmode="decimal" value="0"><span class="u">m</span></div>
+        <div class="f"><label for="z1" data-en="To the left">A sinistra</label><input id="z1" inputmode="decimal" value="0"><span class="u">m</span></div>
+        <div class="f"><label for="tt" data-en="In how long">In quanto tempo</label><input id="tt" inputmode="decimal" value="30"><span class="u">min</span></div>
+      </div>
+    </form>
+    <div>
+      <div id="msgA"></div>
+      <div class="view wide" id="vA"><canvas class="due" id="cA" role="img" aria-label="La nave vista dalla Stazione" data-en-aria-label="The ship seen from the Station"></canvas>
+        <div class="tl"><button class="btn sm" type="button" id="off" aria-pressed="false" data-en="Engines off">Motori spenti</button></div>
+        <div class="cap" id="capA"></div></div>
+      <div class="bar str"><button class="btn sm" type="button" id="plA" aria-pressed="false" data-en="Play">Avvia</button><label for="tA" class="vh" data-en="Time">Tempo</label><input id="tA" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="tAT"></span></div>
+      <div class="out" id="outA"></div>
+      <div id="tabA"></div>
+      <div id="chA"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Rientro ===================== -->
+  <section id="m-rie" class="lab" hidden>
+    <form class="stack" id="fr" novalidate autocomplete="off">
+      <div class="pnl">
+        <h2 data-en="What comes back">Che cosa rientra</h2>
+        <div class="f nou lg"><label for="ve" data-en="Craft">Veicolo</label><select id="ve">
+          <option value="soyuz" data-en="Soyuz, from the Station">Soyuz, dalla Stazione</option>
+          <option value="dragon" data-en="Crew Dragon, from the Station">Crew Dragon, dalla Stazione</option>
+          <option value="shuttle" data-en="Space Shuttle, from the Station">Space Shuttle, dalla Stazione</option>
+          <option value="apollo" data-en="Apollo 11, from the Moon">Apollo 11, dalla Luna</option>
+          <option value="orion" data-en="Orion (Artemis II), from the Moon">Orion (Artemis II), dalla Luna</option>
+          <option value="stardust" data-en="Stardust, from a comet">Stardust, da una cometa</option>
+          <option value="mio" data-en="Your own">Uno tuo</option>
+        </select></div>
+        <p class="hint" id="veN"></p>
+        <div id="pVe">
+          <div class="f"><label for="ma" data-en="Mass">Massa</label><input id="ma" inputmode="decimal"><span class="u">kg</span></div>
+          <div class="f"><label for="di" data-en="Diameter">Diametro</label><input id="di" inputmode="decimal"><span class="u">m</span></div>
+          <div class="f"><label for="cd" data-en="Drag coefficient">Coefficiente di resistenza</label><input id="cd" inputmode="decimal"><span class="u"></span></div>
+          <div class="f"><label for="ld" data-en="Lift over drag">Portanza su resistenza</label><input id="ld" inputmode="decimal"><span class="u"></span></div>
+          <div class="f"><label for="rn" data-en="Radius of the nose">Raggio del muso</label><input id="rn" inputmode="decimal"><span class="u">m</span></div>
+        </div>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Where it comes from">Da dove arriva</h2>
+        <div class="f nou lg"><label for="da" data-en="From">Da</label><select id="da"><option value="o" data-en="An orbit around the Earth">Un'orbita attorno alla Terra</option><option value="d" data-en="Farther out, straight in">Più lontano, entra diretta</option></select></div>
+        <div class="f sOrb"><label for="qo" data-en="Altitude">Quota</label><input id="qo" inputmode="decimal"><span class="u">km</span></div>
+        <div class="f sOrb"><label for="fr0" data-en="Braking burn">Frenata</label><input id="fr0" inputmode="decimal"><span class="u">m/s</span></div>
+        <div class="f sDir"><label for="vi" data-en="Speed at 122 km">Velocità a 122 km</label><input id="vi" inputmode="decimal"><span class="u">km/s</span></div>
+        <div class="f sDir"><label for="an" data-en="Angle below the horizon">Angolo sotto l'orizzonte</label><input id="an" inputmode="decimal"><span class="u">°</span></div>
+        <div class="f"><label for="io" data-en="Inclination">Inclinazione</label><input id="io" inputmode="decimal"><span class="u">°</span></div>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Where it lands">Dove atterra</h2>
+        <div class="f nou lg"><label for="lu" data-en="Place">Luogo</label><select id="lu"></select></div>
+        <div id="pLu">
+          <div class="f"><label for="la" data-en="Latitude">Latitudine</label><input id="la" inputmode="decimal"><span class="u">°</span></div>
+          <div class="f"><label for="lo" data-en="Longitude">Longitudine</label><input id="lo" inputmode="decimal"><span class="u">°</span></div>
+        </div>
+        <div class="f nou"><label for="ve2" data-en="It arrives from">Arriva da</label><select id="ve2"><option value="1" data-en="The south">Sud</option><option value="-1" data-en="The north">Nord</option></select></div>
+      </div>
+      <div class="pnl" id="pPo">
+        <h2 data-en="Lift">Portanza</h2>
+        <div class="f nou lg"><label for="pp" data-en="How">Come</label><select id="pp"><option value="g" data-en="Guided: holds the deceleration">Guidata: tiene la decelerazione</option><option value="f" data-en="Always tilted the same">Sempre inclinata uguale</option><option value="n" data-en="None: it falls like a stone">Nessuna: cade come un sasso</option></select></div>
+        <div class="f" id="fGt"><label for="gt" data-en="Deceleration to hold">Decelerazione da tenere</label><input id="gt" inputmode="decimal"><span class="u">g</span></div>
+        <div class="f" id="fSu"><label for="su" data-en="Share that points up">Quanta va verso l'alto</label><input id="su" inputmode="decimal"><span class="u">%</span></div>
+      </div>
+      <div class="acts"><button class="btn" type="button" id="cop" data-en="Change these numbers">Cambia questi numeri</button></div>
+    </form>
+    <div>
+      <div id="msgR"></div>
+      <div class="view wide" id="vR"><div class="ora" id="ora"></div><div class="tl"><button class="btn sm" type="button" id="rv" aria-pressed="false" data-en="Close-up">Da vicino</button></div><div class="cap" id="capR"></div></div>
+      <div class="bar str"><button class="btn sm" type="button" id="plR" aria-pressed="false" data-en="Play">Avvia</button><label for="tR" class="vh" data-en="Time">Tempo</label><input id="tR" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="tRT"></span></div>
+      <div class="out" id="outR"></div>
+      <div id="chR1"></div>
+      <div id="chR2"></div>
+      <div id="chR3"></div>
+      <div id="chR4"></div>
+    </div>
+  </section>
+
+  <!-- ===================== Come funziona ===================== -->
+  <section id="m-info" hidden>
+    <div class="stack">
+      <div class="pnl">
+        <h2 data-en="Why you brake to catch up">Perché per raggiungerla si frena</h2>
+        <p data-en="In orbit, going up means going slower. If you push forward your orbit gets longer: you climb, take more time to go round and drop back. If you brake you come down, go round faster and gain ground. That is why every ship reaches the Station from below: it waits on a lower orbit, and with every lap it moves a little closer.">In orbita salire vuol dire andare più piano. Se spingi in avanti la tua orbita si allunga: sali, ci metti di più a fare il giro e resti indietro. Se freni scendi, giri più in fretta e recuperi. Per questo ogni nave raggiunge la Stazione da sotto: aspetta su un'orbita più bassa, e a ogni giro è un po' più vicina.</p>
+        <p data-en="It also explains the launch time. The ship must reach orbit when the Station is ahead by the right angle: a Soyuz gets there in three hours only if the angle is about 13 degrees, otherwise it waits.">Spiega anche l'ora del lancio. La nave deve arrivare in orbita quando la Stazione è più avanti dell'angolo giusto: una Soyuz ci arriva in tre ore solo se l'angolo è di circa 13 gradi, altrimenti aspetta.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="The last kilometres">Gli ultimi chilometri</h2>
+        <ul>
+          <li data-en="2.5 km below the Station the ship already moves in its direction by itself, 15 km every hour. From there half an orbit takes it 400 m below.">2,5 km più in basso della Stazione la nave si avvicina già da sola, 15 km ogni ora. Da lì mezzo giro la porta 400 m sotto.</li>
+          <li data-en="Holding still costs nothing in front or behind, because the orbit is the same. Below it does: at 250 m you have to spend 3.4 m/s every hour not to slide away.">Stare fermi davanti o dietro non costa niente, perché l'orbita è la stessa. Sotto invece costa: a 250 m servono 3,4 m/s ogni ora per non scivolare via.</li>
+          <li data-en="Two rules protect the Station: until the go-ahead the ship must stay out of an ellipsoid 4 km long and 2 km wide, and out of a sphere of 200 m radius. “Engines off” shows where the ship would go if nothing worked any more: on a good path it misses the Station.">Due regole proteggono la Stazione: senza il via libera la nave deve restare fuori da un ellissoide lungo 4 km e largo 2, e da una sfera di 200 m di raggio. «Motori spenti» mostra dove andrebbe la nave se non funzionasse più niente: su un buon percorso la Stazione la manca.</li>
+        </ul>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Coming back down">Tornare giù</h2>
+        <p data-en="To come back you brake very little, about 1.5% of the speed: it is enough to dip into the air. The air does the rest, and turns into heat an energy equal to that of a car at 28,000 km/h. The hot gas forms in front of the shield and flows around it: a blunt nose keeps it farther away, which is why capsules are round and not pointed.">Per tornare si frena pochissimo, circa l'1,5% della velocità: basta per infilarsi nell'aria. Il resto lo fa lei, che trasforma in calore l'energia di chi viaggia a 28 000 km/h. Il gas rovente si forma davanti allo scudo e gli scorre attorno: un muso largo lo tiene più lontano, ed è per questo che le capsule sono tonde e non a punta.</p>
+        <ul>
+          <li data-en="Too steep and the air slows you down all at once: many g. Too shallow and you bounce off, back to space. From the Moon the good corridor is about two degrees wide.">Troppo ripido e l'aria ti frena tutto in una volta: molti g. Troppo di striscio e rimbalzi, di nuovo nello spazio. Dalla Luna il corridoio buono è largo circa due gradi.</li>
+          <li data-en="A capsule is not a stone: it flies slightly tilted and so has some lift, up to a third of the drag. By rolling, it points it up, down or sideways: that is how it steers and halves the deceleration.">Una capsula non è un sasso: vola un po' inclinata e così ha un po' di portanza, fino a un terzo della resistenza. Girando su sé stessa la rivolge in su, in giù o di lato: così guida e dimezza la decelerazione.</li>
+          <li data-en="Above 9 km/s the air in front of the shield glows so much that its light heats too: for Apollo it was more than half of the peak.">Sopra i 9 km/s l'aria davanti allo scudo splende così tanto che scalda anche con la luce: per Apollo era più della metà del massimo.</li>
+        </ul>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Formulas">Formule</h2>
+        <p data-en="Motion near the Station (Clohessy and Wiltshire): x up, y ahead along the orbit, z to the left, n = 2π divided by the period.">Moto vicino alla Stazione (Clohessy e Wiltshire): x verso l'alto, y in avanti lungo l'orbita, z a sinistra, n = 2π diviso il periodo.</p>
+        <p class="eq">ẍ = 3n²x + 2nẏ<br>ÿ = −2nẋ<br>z̈ = −n²z</p>
+        <p data-en="They hold for distances that are small compared with the orbit; far away the page uses the exact orbits, and it always tells you the error. The two burns come from solving them backwards, and the straight last stretch from the thrust needed to cancel the right-hand sides.">Valgono per distanze piccole rispetto all'orbita; da lontano la pagina usa le orbite esatte, e l'errore te lo dice sempre. Le due accensioni vengono risolvendole al contrario, l'ultimo tratto dritto dalla spinta che serve per annullare i termini a destra.</p>
+        <p data-en="In the air, relative to an atmosphere that turns with the Earth:">Nell'aria, rispetto a un'atmosfera che gira con la Terra:</p>
+        <p class="eq">D = ½ρv²C<sub>D</sub>S &nbsp; L = D·(L/D)<br>q̇ = 1,7415·10⁻⁴ √(ρ/R) v³ &nbsp; <span data-en="(W/m², flowing gas)">(W/m², gas che scorre)</span><br>q̇ = 4,736·10⁴ Rᵃ ρ¹·²² f(v) &nbsp; <span data-en="(W/cm², glowing gas)">(W/cm², gas che splende)</span></p>
+        <p data-en="ρ comes from the 1976 standard atmosphere, gravity includes the flattening of the Earth and the integration follows the craft every fraction of a second. The landing place is found by moving the orbit and the braking point until the descent ends there.">ρ viene dall'atmosfera standard del 1976, la gravità tiene conto dello schiacciamento della Terra e il calcolo segue il veicolo a frazioni di secondo. Il luogo di atterraggio si trova spostando l'orbita e il punto della frenata finché la discesa finisce lì.</p>
+      </div>
+      <div class="pnl">
+        <h2 data-en="What is left out">Che cosa manca</h2>
+        <ul>
+          <li data-en="Burns are instantaneous. The real ones last from seconds to minutes: that of a Soyuz coming home lasts 4 minutes and 40 seconds.">Le accensioni sono istantanee. Quelle vere durano da qualche secondo a qualche minuto: quella di una Soyuz che torna dura 4 minuti e 40 secondi.</li>
+          <li data-en="The real climb is split into more burns, to correct the errors of the previous ones: Crew Dragon uses five.">La salita vera è divisa in più accensioni, per correggere gli errori di quelle prima: Crew Dragon ne fa cinque.</li>
+          <li data-en="The drag coefficient is a constant and there is no wind. The heat is an estimate: for Stardust these formulas give about a third less than NASA's detailed calculations.">Il coefficiente di resistenza è costante e non c'è vento. Il calore è una stima: per Stardust queste formule danno circa un terzo in meno dei calcoli dettagliati della NASA.</li>
+          <li data-en="The guidance here only holds the deceleration. The real one also steers towards the landing place, and corrects during the descent the errors of the burn.">Qui la guida tiene solo la decelerazione. Quella vera guida anche verso il posto dell'atterraggio, e durante la discesa corregge gli errori della frenata.</li>
+        </ul>
+      </div>
+      <div class="pnl">
+        <h2 data-en="Sources">Fonti</h2>
+        <ul>
+          <li>W. H. Clohessy, R. S. Wiltshire, «Terminal guidance system for satellite rendezvous», <i>Journal of the Aerospace Sciences</i> 27, 1960.</li>
+          <li>W. Fehse, <i>Automated Rendezvous and Docking of Spacecraft</i>, Cambridge University Press, 2003.</li>
+          <li><i>U.S. Standard Atmosphere, 1976</i>, NOAA, NASA, USAF.</li>
+          <li>K. Sutton, R. A. Graves, NASA TR R-376, 1971; M. E. Tauber, K. Sutton, <i>Journal of Spacecraft and Rockets</i> 28, 1991.</li>
+          <li>H. J. Allen, A. J. Eggers, NACA Report 1381, 1958.</li>
+          <li data-en="Real flights: Crew-5 (NASA, Spaceflight Now), Soyuz MS-05 (Spaceflight101, RussianSpaceWeb), Apollo (NASA SP-4029), Stardust (NASA, Desai and others), Artemis II and Crew Dragon (NASA), Shuttle (FAA).">Voli veri: Crew-5 (NASA, Spaceflight Now), Soyuz MS-05 (Spaceflight101, RussianSpaceWeb), Apollo (NASA SP-4029), Stardust (NASA, Desai e altri), Artemis II e Crew Dragon (NASA), Shuttle (FAA).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<!--KIT:JS-->
+<script>
+'use strict';
+K.init('volo');
+const { $, t, num, fmt, sig } = K, TAU = 2 * Math.PI, D2R = K.D2R, L_ = a => t(a[0], a[1]);
+
+/* ---------- moto attorno a un'orbita circolare: x verso l'alto, y nel verso del moto lungo l'orbita, z a sinistra; km, km/s, s ---------- */
+const CW = (() => {
+  const MU = 398600.4418, nor = a => Math.hypot(a[0], a[1], a[2]);
+  const n = a => Math.sqrt(MU / (a * a * a));
+  // Clohessy e Wiltshire: dallo stato (r, v) a dopo t secondi
+  function va(n, r, v, t) {
+    const s = Math.sin(n * t), c = Math.cos(n * t), [x, y, z] = r, [u, w, q] = v;
+    return [[(4 - 3 * c) * x + s / n * u + 2 * (1 - c) / n * w, 6 * (s - n * t) * x + y - 2 * (1 - c) / n * u + (4 * s - 3 * n * t) / n * w, c * z + s / n * q],
+      [3 * n * s * x + c * u + 2 * s * w, 6 * n * (c - 1) * x - 2 * s * u + (4 * c - 3) * w, -n * s * z + c * q]];
+  }
+  // la velocità che da r0 porta in r1 in t secondi (null se la geometria non lo permette)
+  function serve(n, r0, r1, t) {
+    const s = Math.sin(n * t), c = Math.cos(n * t), a = s / n, b = 2 * (1 - c) / n, e = (4 * s - 3 * n * t) / n, D = a * e + b * b, dx = r1[0] - (4 - 3 * c) * r0[0], dy = r1[1] - r0[1] - 6 * (s - n * t) * r0[0], dz = r1[2] - c * r0[2];
+    if (Math.abs(D) * n * n < 1e-6 || (Math.abs(s) < 1e-6 && Math.abs(dz) > 1e-9)) return null;
+    return [(e * dx - b * dy) / D, (a * dy + b * dx) / D, Math.abs(s) < 1e-6 ? 0 : dz * n / s];
+  }
+  // lo stesso moto senza approssimazioni: gravità di un corpo solo, bersaglio su un'orbita circolare di raggio a. N punti [t, x, y, z] e lo stato finale
+  function esatto(a, r, v, T, N) {
+    const w = n(a), R = a + r[0], th = r[1] / a, co = Math.cos(th), si = Math.sin(th), vt = R * (w + v[1] / a), s = [R * co, R * si, r[2], v[0] * co - vt * si, v[0] * si + vt * co, v[2]], P = [[0, r[0], r[1], r[2]]], M = Math.max(1, Math.ceil(T / N / 6)), h = T / N / M, k = [[], [], [], []], q = [];
+    const f = (p, d) => { const g = -MU / Math.pow(p[0] * p[0] + p[1] * p[1] + p[2] * p[2], 1.5); d[0] = p[3]; d[1] = p[4]; d[2] = p[5]; d[3] = g * p[0]; d[4] = g * p[1]; d[5] = g * p[2]; };
+    let g0 = th, fin;
+    for (let i = 1; i <= N; i++) {
+      for (let m = 0; m < M; m++) { f(s, k[0]); for (let j = 1; j < 4; j++) { const l = j < 3 ? h / 2 : h; for (let e = 0; e < 6; e++) q[e] = s[e] + l * k[j - 1][e]; f(q, k[j]); } for (let e = 0; e < 6; e++) s[e] += h / 6 * (k[0][e] + 2 * k[1][e] + 2 * k[2][e] + k[3][e]); }
+      const t = i * T / N, R1 = Math.hypot(s[0], s[1]); let d = Math.atan2(s[1], s[0]) - w * t - g0; g0 += Math.atan2(Math.sin(d), Math.cos(d)); P.push([t, R1 - a, a * g0, s[2]]);
+      if (i === N) { const c = s[0] / R1, e = s[1] / R1; fin = [[R1 - a, a * g0, s[2]], [s[3] * c + s[4] * e, a * ((s[4] * c - s[3] * e) / R1 - w), s[5]]]; }
+    }
+    return { P, fin };
+  }
+  return { MU, n, va, serve, esatto, nor };
+})();
+
+/* ---------- dall'orbita d'inserimento all'attracco ---------- */
+// posti della Stazione, in metri dal suo centro: davanti (Harmony), dietro (Zvezda), sotto (Rassvet) e dove il braccio prende le navi
+const PORTE = { d: { y: 16, x: 0 }, i: { y: -35, x: 0 }, s: { y: -12, x: -8 }, b: { y: 8, x: -14 } };
+// dc: a quanti km dalla Stazione arriva sull'orbita d'attesa; v1, v2: velocità dell'ultimo tratto e del contatto (m/s); sosta in s
+const NAVI = {
+  dragon: { n: 'Crew Dragon', hi: 200, fs: 276, po: 'd', dc: 57, v1: 0.3, v2: 0.067, sosta: 300 },
+  soyuz: { n: 'Soyuz', hi: 200, fs: 13, po: 's', dc: 12, v1: 0.5, v2: 0.15, sosta: 120 },
+  progress: { n: 'Progress', hi: 280, fs: 330, po: 'i', dc: 40, v1: 0.4, v2: 0.15, sosta: 120 },
+  cygnus: { n: 'Cygnus', hi: 250, fs: 330, po: 's', dc: 57, v1: 0.12, v2: 0.03, sosta: 600, braccio: true },
+};
+const SOTTO = 2.5, WP0 = 0.4;            // km sotto la Stazione: orbita d'attesa e punto dove finisce l'avvicinamento
+function missione(o) {                   // o: hs, hi (km), fase (rad), porta, nave
+  const a = K.RE + o.hs, n = CW.n(a), r0 = K.RE + o.hi, n0 = CW.n(r0), rc = a - SOTTO, nc = CW.n(rc), at = (r0 + rc) / 2, nt = CW.n(at), tH = Math.PI / nt, F = [], E = [], N = o.nave, dc = N.dc, p = PORTE[o.porta === 's' && N.braccio ? 'b' : o.porta], v0 = Math.sqrt(CW.MU / r0), vc = Math.sqrt(CW.MU / rc);
+  const dv1 = v0 * (Math.sqrt(2 * rc / (r0 + rc)) - 1), dv2 = vc * (1 - Math.sqrt(2 * r0 / (r0 + rc))), psi = Math.PI - n * tH + dc / a, rate = n0 - n;
+  let att = (o.fase - psi) % TAU; if (att < 0) att += TAU; const tW = att / rate, giriPersi = o.fase < psi;
+  const ph = (nome, T, peso, f, x) => { const t0 = F.length ? F[F.length - 1].t1 : 0, q = Object.assign({ nome, t0, t1: t0 + T, peso, f }, x); F.push(q); return q; }, ev = (nome, t, dv, d) => E.push({ nome, t, dv, d });
+  const giro = psi + att;                 // quanto è avanti la Stazione all'inizio
+  ph('att', tW, tW > 60 ? 1.6 : 0, s => [[r0 - a, -a * (giro - rate * s), 0], [0, a * rate, 0]]);
+  ph('sal', tH, 1.4, s => { const M = nt * s, e = (rc - r0) / (r0 + rc); let Q = M; for (let k = 0; k < 9; k++) Q -= (Q - e * Math.sin(Q) - M) / (1 - e * Math.cos(Q)); const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(Q / 2), Math.sqrt(1 - e) * Math.cos(Q / 2)), r = at * (1 - e * Math.cos(Q)), h = Math.sqrt(CW.MU * at * (1 - e * e)); return [[r - a, -a * (psi + n * s - (nu < 0 ? nu + TAU : nu)), 0], [CW.MU / h * e * Math.sin(nu), a * (h / r / r - n), 0]]; });
+  // mezzo giro porta avanti di 1,5π volte la quota media sotto la Stazione: da lì si ricava dove cominciare. Da dietro si va dritti sull'asse dell'attracco, dagli altri lati si passa 400 m sotto
+  const m = 1e-3, P = [p.x * m, p.y * m, 0], dietro = o.porta === 'i', q1 = dietro ? [0, P[1] - 400 * m, 0] : [-WP0, 0, 0], L = 1.5 * Math.PI * (SOTTO - q1[0]) / 2 - q1[1], tC = Math.max(0, (dc - L) / (a * (nc - n)));
+  ph('dri', tC, 1.4, s => [[-SOTTO, -dc + a * (nc - n) * s, 0], [0, a * (nc - n), 0]]);
+  const cw = (nome, r, r1, T, peso, vin) => { const v = CW.serve(n, r, r1, T), fin = CW.va(n, r, v, T), q = ph(nome, T, peso, s => CW.va(n, r, v, s)); q.dv = CW.nor([v[0] - vin[0], v[1] - vin[1], v[2] - vin[2]]); q.vf = fin[1]; q.fin = r1; return q; };
+  const A = cw('avv', [-SOTTO, -L, 0], q1, Math.PI / n, 1.9, [0, a * (nc - n), 0]);
+  // ultimo tratto: sempre in linea retta, con i motori che correggono la deriva
+  const dritto = (nome, r, r1, v, peso) => { const d = [r1[0] - r[0], r1[1] - r[1], 0], l = CW.nor(d), T = l / v, u = d.map(x => x / l * v), q = ph(nome, T, peso, s => [[r[0] + u[0] * s, r[1] + u[1] * s, 0], u]); q.forza = true; let c = 0; for (let i = 0; i < 40; i++) { const x = r[0] + u[0] * T * (i + 0.5) / 40; c += Math.hypot(3 * n * n * x + 2 * n * u[1], 2 * n * u[0]) * T / 40; } q.costo = c; q.v = v; return q; };
+  const fermo = (r, T) => { const q = ph('sos', T, 0.35, () => [r, [0, 0, 0]]); q.forza = true; q.costo = 3 * n * n * Math.abs(r[0]) * T; return q; };
+  let B = null, da = q1; if (o.porta === 'd') { da = [0, P[1] + 200 * m, 0]; B = cw('gir', q1, da, 24 * 60, 1.7, A.vf); }
+  const q2 = o.porta === 's' ? [P[0] - 20 * m, P[1], 0] : [0, P[1] + (dietro ? -20 : 20) * m, 0], C = dritto('ret', da, q2, N.v1 * m, o.porta === 's' ? 2.2 : 1.4), H = fermo(q2, N.sosta), G = dritto('ult', q2, P, N.v2 * m, 1.1);
+  ev('ins', 0, 0, a * giro); ev('sal', F[1].t0, dv1, a * psi); ev('qua', F[1].t1, dv2, Math.hypot(dc, SOTTO)); ev('avv', A.t0, A.dv, Math.hypot(L, SOTTO));
+  if (B) ev('gir', B.t0, B.dv, WP0); ev(o.porta === 's' ? 'rbar' : dietro ? 'vbar' : 'ret', C.t0, CW.nor((B || A).vf) + C.v + C.costo, B ? 0.2 : 0.4);
+  ev('sos', H.t0, C.v + H.costo, 0.02); ev('ult', G.t0, G.v + G.costo, 0.02); ev(o.porta === 's' && N.braccio ? 'bra' : 'fin', G.t1, 0, 0);
+  const S = { a, n, T: G.t1, F, E, vf: N.v2, dv: E.reduce((s, e) => s + e.dv, 0), dv1, dv2, attesa: tW, persi: giriPersi, rate, psi, L, porta: o.porta, muso: P };
+  const W = F.reduce((s, q) => s + q.peso, 0); let c = 0; F.forEach(q => { q.u0 = c / W; c += q.peso; q.u1 = c / W; });
+  S.tempo = u => { const q = F.find(q => q.peso && u <= q.u1 + 1e-12) || F[F.length - 1]; return q.t0 + (u - q.u0) / (q.u1 - q.u0) * (q.t1 - q.t0); };
+  S.stato = s => { const q = F.find(q => s <= q.t1 && q.t1 > q.t0) || F[F.length - 1]; return { q, s: q.f(Math.max(0, Math.min(q.t1 - q.t0, s - q.t0))) }; };
+  return S;
+}
+/* ---------- rientro nell'atmosfera: assi fermi, gravità con lo schiacciamento J2, aria che ruota con la Terra, atmosfera standard del 1976; m, kg, s ---------- */
+const RIE = (() => {
+  const MU = 398600.4418e9, RE = 6378137, FL = 1 / 298.257223563, J2 = 1.08262668e-3, OM = 7.2921159e-5, G0 = 9.80665;
+  // U.S. Standard Atmosphere 1976: fino a 86 km le formule a strati, sopra i valori della tabella (kg/m³), interpolati sul logaritmo
+  const R = 287.05287, HB = [0, 11000, 20000, 32000, 47000, 51000, 71000, 84852], LB = [-0.0065, 0, 0.001, 0.0028, 0, -0.0028, -0.002], TB = [288.15], PB = [101325];
+  for (let i = 0; i < 7; i++) { const d = HB[i + 1] - HB[i], T = TB[i] + LB[i] * d; TB.push(T); PB.push(LB[i] ? PB[i] * Math.pow(TB[i] / T, G0 / (R * LB[i])) : PB[i] * Math.exp(-G0 * d / (R * TB[i]))); }
+  const ZA = [86, 90, 95, 100, 105, 110, 115, 120, 130, 140, 150, 160, 180, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000], LA = [6.958e-6, 3.416e-6, 1.393e-6, 5.604e-7, 2.325e-7, 9.708e-8, 4.289e-8, 2.222e-8, 8.152e-9, 3.831e-9, 2.076e-9, 1.233e-9, 5.194e-10, 2.541e-10, 6.073e-11, 1.916e-11, 7.014e-12, 2.803e-12, 1.184e-12, 5.215e-13, 1.137e-13, 3.070e-14, 1.136e-14, 3.561e-15].map(Math.log);
+  function aria(z) {                   // quota in m: densità in kg/m³ e velocità del suono in m/s
+    if (z < 86000) { const h = 6356766 * z / (6356766 + z); let i = 0; while (i < 6 && h >= HB[i + 1]) i++; const T = TB[i] + LB[i] * (h - HB[i]), p = LB[i] ? PB[i] * Math.pow(TB[i] / T, G0 / (R * LB[i])) : PB[i] * Math.exp(-G0 * (h - HB[i]) / (R * TB[i])); return [p / (R * T), Math.sqrt(1.4 * R * T)]; }
+    const k = z / 1000; if (k >= 1000) return [0, 274]; let i = 0; while (k >= ZA[i + 1]) i++; return [Math.exp(LA[i] + (k - ZA[i]) / (ZA[i + 1] - ZA[i]) * (LA[i + 1] - LA[i])), 274];
+  }
+  const raggio = s => RE * (1 - FL) / Math.sqrt((1 - FL) ** 2 * (1 - s * s) + s * s);         // dell'ellissoide, dal seno della latitudine geocentrica
+  // quota sull'ellissoide: distanza lungo il raggio, corretta per la verticale (meglio di 1 m fino a 400 km)
+  function quota(x, y, z, r) { const re = raggio(z / r), d = 2 * FL * z * Math.sqrt(x * x + y * y) / (r * r); return (r - re) * (1 - 0.5 * d * d * re / r); }
+  const gc = lat => Math.atan((1 - FL) ** 2 * Math.tan(lat)), gd = lat => Math.atan(Math.tan(lat) / (1 - FL) ** 2);        // latitudine geocentrica e geodetica
+  // flusso di calore nel punto più esposto, W/cm²: gas che scorre (Sutton e Graves) e, sopra i 9 km/s, gas che splende (Tauber e Sutton)
+  const VT = [9000, 9250, 9500, 9750, 10000, 10250, 10500, 10750, 11000, 11500, 12000, 12500, 13000, 13500, 14000, 14500, 15000, 15500, 16000], FT = [1.5, 4.3, 9.7, 19.5, 35, 55, 81, 115, 151, 238, 359, 495, 660, 850, 1065, 1313, 1550, 1780, 2040];
+  function calore(rho, v, rn) {
+    const c = 1.7415e-8 * Math.sqrt(rho / rn) * v * v * v; if (v < 9000 || !(rho > 0)) return [c, 0];
+    const w = Math.min(v, 15999); let i = 0; while (w >= VT[i + 1]) i++;
+    return [c, 4.736e4 * Math.pow(rn, Math.min(rn > 2 ? 0.5 : rn > 1 ? 0.6 : 1, 1.072e6 * Math.pow(v, -1.88) * Math.pow(rho, -0.325))) * Math.pow(rho, 1.22) * (FT[i] + (w - VT[i]) / (VT[i + 1] - VT[i]) * (FT[i + 1] - FT[i]))];
+  }
+  // accelerazione: s = [x, y, z, vx, vy, vz] in m e m/s, V = { m, S, cd, ld, su }; su = parte della portanza rivolta verso l'alto (numero o funzione). Riempie o
+  function forza(s, V, o) {
+    const x = s[0], y = s[1], z = s[2], r2 = x * x + y * y + z * z, r = Math.sqrt(r2), k = -MU / (r2 * r), j = 1.5 * J2 * RE * RE / r2, q = 5 * z * z / r2;
+    let ax = k * x * (1 + j * (1 - q)), ay = k * y * (1 + j * (1 - q)), az = k * z * (1 + j * (3 - q));
+    const h = quota(x, y, z, r), A = aria(Math.max(0, h)), u = s[3] + OM * y, v = s[4] - OM * x, w = s[5], W = Math.sqrt(u * u + v * v + w * w), D = 0.5 * A[0] * W * V.S * V.cd / V.m;
+    ax -= D * u; ay -= D * v; az -= D * w; o.h = h; o.v = W; o.rho = A[0]; o.c = A[1]; o.D = D * W; o.r = r; o.g = MU / r2; o.hd = (x * s[3] + y * s[4] + z * s[5]) / r; o.V2 = s[3] * s[3] + s[4] * s[4] + s[5] * s[5]; o.L = 0; o.su = 0;
+    if (V.ld && W > 1) {
+      const c = (x * u + y * v + z * w) / (r * W); let nx = x / r - c * u / W, ny = y / r - c * v / W, nz = z / r - c * w / W; const n = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      o.L = o.D * V.ld; o.su = typeof V.su === 'function' ? V.su(o) : V.su; const L = o.L * o.su / n; ax += L * nx; ay += L * ny; az += L * nz;
+    }
+    o.ax = ax; o.ay = ay; o.az = az;
+  }
+  // Runge–Kutta del quarto ordine con il passo legato a quanto in fretta cambia l'aria; passo(t, s, o) prima di ogni passo: vero per fermare
+  function vola(s0, V, T, passo) {
+    const s = Float64Array.from(s0), w = new Float64Array(6), k = [0, 1, 2, 3].map(() => new Float64Array(6)), o = {}, f = (q, d) => { forza(q, V, o); d[0] = q[3]; d[1] = q[4]; d[2] = q[5]; d[3] = o.ax; d[4] = o.ay; d[5] = o.az; }; let t = 0;
+    for (let n = 0; n < 40000 && t < T; n++) {
+      f(s, k[0]); if (passo && passo(t, s, o)) break;
+      let h = o.h > 130e3 ? Math.max(0.1, Math.min(o.h > 250e3 ? 20 : 8, (o.h - 120e3) / Math.max(1, -3 * o.hd))) : Math.max(0.05, Math.min(4, 0.02 * o.v / Math.max(0.5, o.D + o.L), 840 / Math.max(50, Math.abs(o.hd)))); if (t + h > T) h = T - t;
+      for (let j = 1; j < 4; j++) { const a = j < 3 ? h / 2 : h; for (let i = 0; i < 6; i++) w[i] = s[i] + a * k[j - 1][i]; f(w, k[j]); }
+      for (let i = 0; i < 6; i++) s[i] += h / 6 * (k[0][i] + 2 * k[1][i] + 2 * k[2][i] + k[3][i]); t += h;
+    }
+    return { t, s };
+  }
+  // guida semplice: tutta la portanza verso l'alto finché la discesa rallenta, poi l'inclinazione che tiene la decelerazione al valore scelto (in g).
+  // Chi plana bene (portanza sopra 0,6 della resistenza, come lo Shuttle) prima segue la planata in equilibrio e arriva a quel valore solo quando rallenta
+  function guida(gt, ld) {
+    let on = false; const H = 7000, Dm = gt * G0 / Math.sqrt(1 + ld * ld), w = 0.05;
+    return o => {
+      if (!on) { if ((o.D + o.L) > 0.4 && o.hd > -150) on = true; else return 1; }
+      if (o.v < 600) return 1;
+      const vh2 = o.V2 - o.hd * o.hd, Dt = ld > 0.6 ? Math.min(Dm, Math.max(0.5, (o.g - vh2 / o.r) / (0.6 * ld))) : Dm, a = 1.8 * w * (-2 * H * Dt / o.v - o.hd) + w * w * H * Math.log(Math.max(1e-3, o.D / Dt));
+      return Math.max(-1, Math.min(1, (o.g - vh2 / o.r + a) / Math.max(o.L, 0.05)));
+    };
+  }
+  // un rientro intero fino alla quota V.fine; ogni = secondi fra i punti tenuti per i grafici (0: solo i numeri)
+  function rientra(s0, V, ogni) {
+    const R = { g: 0, q: 0, Q: 0, pd: 0, P: [] }, W = Object.assign({}, V, { su: V.gt ? guida(V.gt, V.ld) : V.su == null ? 1 : V.su }); let tp = 0, qp = null, tu = -1e9;
+    const E = vola(s0, W, V.tmax || 40000, (t, s, o) => {
+      const g = Math.sqrt(o.D * o.D + o.L * o.L) / G0, c = calore(o.rho, o.v, V.rn), q = c[0] + c[1], pd = 0.5 * o.rho * o.v * o.v;
+      if (qp != null) R.Q += (q + qp) / 2 * (t - tp); tp = t; qp = q;
+      if (!R.ei && o.h < 121920) R.ei = { t, v: Math.sqrt(o.V2), vr: o.v, gam: Math.asin(o.hd / Math.sqrt(o.V2)), gr: Math.asin(Math.max(-1, Math.min(1, o.hd / o.v))), s: Array.from(s) };
+      if (g > R.g) { R.g = g; R.gh = o.h; R.gt = t; R.gv = o.v; } if (q > R.q) { R.q = q; R.qh = o.h; R.qt = t; R.qv = o.v; R.qr = c[1]; } if (pd > R.pd) R.pd = pd;
+      const fine = o.h <= V.fine, via = R.ei && o.h > 150e3 && o.hd > 0;
+      if (ogni && (t - tu >= (o.h < 125e3 ? ogni : 20) || fine || via)) { tu = t; R.P.push({ t, x: s[0], y: s[1], z: s[2], h: o.h, v: o.v, g, q, su: o.su, m: o.v / o.c }); }
+      R.h = o.h; R.v = o.v; R.mach = o.v / o.c; R.hd = o.hd; if (via) R.via = true; return fine || via;
+    });
+    R.t = E.t; R.s = E.s; R.giu = R.h <= V.fine; return R;
+  }
+  // piano dell'orbita: nodo e inclinazione → versori verso il nodo, 90° avanti e normale
+  const piano = (O, i) => { const cO = Math.cos(O), sO = Math.sin(O), ci = Math.cos(i), si = Math.sin(i); return { p: [cO, sO, 0], q: [-sO * ci, cO * ci, si], n: [sO * si, -cO * si, ci] }; };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  function stato(B, u, r, vt, vr) { const c = Math.cos(u), s = Math.sin(u), o = []; for (let k = 0; k < 3; k++) o[k] = r * (B.p[k] * c + B.q[k] * s); for (let k = 0; k < 3; k++) o[k + 3] = vr * (B.p[k] * c + B.q[k] * s) + vt * (B.q[k] * c - B.p[k] * s); return o; }
+  const verso = (lat, lon, T) => { const f = gc(lat), l = lon + OM * T; return [Math.cos(f) * Math.cos(l), Math.cos(f) * Math.sin(l), Math.sin(f)]; };
+  // trova il piano e il punto dell'orbita da cui partire per finire su un luogo; al tempo zero Greenwich è sull'asse x. parte(u, B) → stato, corri(stato) → rientro
+  function punta(lat, lon, i, sale, parte, corri) {
+    if (Math.abs(gc(lat)) > Math.min(i, Math.PI - i) - 1e-5) return null;
+    let T = 2000, c = 0, du = 2.6, B, u0, q, err;
+    for (let k = 0; k < 14; k++) {
+      const s = verso(lat, lon, T), a = Math.asin(Math.max(-1, Math.min(1, (c - Math.cos(i) * s[2]) / (Math.sin(i) * Math.hypot(s[0], s[1]))))); B = piano(Math.atan2(s[1], s[0]) + (sale ? a : Math.PI - a), i);
+      u0 = Math.atan2(dot(s, B.q), dot(s, B.p)) - du; q = corri(parte(u0, B)); T = q.t; const m = Math.hypot(q.s[0], q.s[1], q.s[2]), F = [q.s[0] / m, q.s[1] / m, q.s[2] / m];
+      c = dot(F, B.n); du = Math.atan2(dot(F, B.q), dot(F, B.p)) - u0; du = (du % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); err = Math.acos(Math.min(1, dot(F, verso(lat, lon, T)))) * 6371; if (err < 0.5) break;
+    }
+    q.B = B; q.u0 = u0; q.err = err; q.du = du; return q;
+  }
+  const luogo = (s, t) => { const r = Math.hypot(s[0], s[1], s[2]); let l = Math.atan2(s[1], s[0]) - OM * t; l = Math.atan2(Math.sin(l), Math.cos(l)); return [gd(Math.asin(s[2] / r)), l]; };
+  const distanza = (a, b) => { const f = gc(a[0]), g = gc(b[0]); return 6371 * Math.acos(Math.max(-1, Math.min(1, Math.sin(f) * Math.sin(g) + Math.cos(f) * Math.cos(g) * Math.cos(a[1] - b[1])))); };
+  // discesa con il paracadute, in secondi: da h0 a h1 (m) quello che frena, poi il principale; vd e vf (m/s) sono le velocità al livello del mare, più in alto crescono come 1/√ρ
+  function paracadute(h0, h1, vd, vf) { let t = 0; for (let h = h0; h > 0; h -= 50) t += 50 / ((h > h1 ? vd : vf) * Math.sqrt(1.225 / aria(Math.max(0, h - 25))[0])); return t; }
+  return { MU, RE, FL, J2, OM, G0, aria, quota, raggio, gc, gd, calore, vola, rientra, piano, stato, punta, luogo, distanza, paracadute };
+})();
+
+/* ---------- disegno in due dimensioni ---------- */
+function tela(cv) {              // canvas grande quanto la vista, alla risoluzione dello schermo
+  const h = cv.parentElement, w = h.clientWidth, H = h.clientHeight, d = Math.min(3, window.devicePixelRatio || 1); if (!w || !H) return null;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(w * d); cv.height = Math.round(H * d); }
+  const r = K.room(h) || { top: 0, bottom: 0 }, c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return { c, w, h: H, d, su: r.top, giu: r.bottom };
+}
+function scritta(c, s, x, y, col, al, px) { c.font = (px || 12) + 'px B612, sans-serif'; c.textAlign = al || 'left'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#000'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
+function disco(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+const metri = d => d >= 1e5 ? fmt(d / 1e3, 0) + ' km' : d >= 1e3 ? fmt(d / 1e3, d < 1e4 ? 1 : 0) + ' km' : fmt(d, d < 10 ? 1 : 0) + ' m';
+const ore = s => { if (s < 600 && s > 0) { const q = Math.round(s); return q < 60 ? q + ' s' : Math.floor(q / 60) + ' min' + (q % 60 ? ' ' + String(q % 60).padStart(2, '0') + ' s' : ''); } const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
+const divisa = s => String(s).replace(/ (h|min|km|m|s)\b/g, '<small>$1</small> ');      // unità più piccole, come nelle altre righe
+// la Stazione vista di lato, in metri: [avanti0, su0, avanti1, su1, colore]
+const ISS = [[-35, -2.1, -22, 2.1, '#aeb7c0'], [-22, -2, -9.5, 2, '#c3cad1'], [-9.5, -0.9, -7.5, 0.9, '#8b949d'], [-7.5, -2.3, -2, 2.3, '#c9d0d7'], [-2, -2.1, 6.5, 2.1, '#d5dbe1'], [6.5, -2.2, 13.7, 2.2, '#c9d0d7'], [13.7, -0.9, 16, 0.9, '#8b949d'], [-33, -15, -28.8, -2.1, '#b7bfc7'], [-13.3, -8, -10.7, -2, '#a4adb6'], [-30, 2.1, -27.4, 6, '#a4adb6'], [1, 2.1, 2, 5, '#8b949d'], [-1, 5, 3.5, 9.5, '#97a0a9'], [-24, 7, -1, 7.5, '#dfe4e9']];
+function stazione(c, X, Y, sc) {        // sc: pixel per km
+  const m = sc / 1e3; if (m * 51 < 12) { c.fillStyle = '#cfe3f5'; c.fillRect(X(0) - 3.5, Y(0) - 3.5, 7, 7); return false; }
+  for (const [a, b, d, e, col] of ISS) { c.fillStyle = col; c.fillRect(X(a / 1e3), Y(e / 1e3), Math.max(1, (d - a) * m), Math.max(1, (e - b) * m)); }
+  disco(c, X(-30.9e-3), Y(-16.6e-3), 1.7 * m, '#a4adb6');
+  c.strokeStyle = '#5d7fb5'; c.lineWidth = Math.max(1.5, 0.5 * m); const k = 35 * D2R, l = 17.5e-3, y0 = 1.2e-3, x0 = 7.2e-3; c.beginPath(); c.moveTo(X(y0 - l * Math.cos(k)), Y(x0 - l * Math.sin(k))); c.lineTo(X(y0 + l * Math.cos(k)), Y(x0 + l * Math.sin(k))); c.stroke();
+  return true;
+}
+// la nave in scala: (x, y) è il muso, d il verso in cui guarda; m pixel per metro
+function nave(c, x, y, d, m, tipo) {
+  if (m * 7 < 9) { disco(c, x, y, 4.5, '#58e07f'); c.strokeStyle = '#000'; c.lineWidth = 1.5; c.stroke(); return; }
+  c.save(); c.translate(x, y); c.rotate(Math.atan2(d[1], d[0])); c.scale(m, m); const R = (a, b, h, col) => { c.fillStyle = col; c.fillRect(-b, -h / 2, b - a, h); }, P = (p, col) => { c.fillStyle = col; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(-q[0], q[1]) : c.moveTo(-q[0], q[1])); c.closePath(); c.fill(); };
+  if (tipo === 'dragon') { P([[0, -0.9], [4.4, -2], [4.4, 2], [0, 0.9]], '#eef1f4'); R(4.4, 8.1, 3.7, '#59636d'); R(1.6, 2.4, 1.1, '#2b323a'); }
+  else if (tipo === 'cygnus') { R(0, 5.1, 3.07, '#c9d0d7'); R(5.1, 6.4, 3.2, '#8c7f68'); R(5.6, 5.9, 11, '#5d7fb5'); }
+  else { R(0, 0.5, 1, '#8b949d'); R(0.5, 2.6, 2.2, '#a8b0a4'); P([[2.6, -0.8], [4.7, -1.09], [4.7, 1.09], [2.6, 0.8]], '#7d8579'); R(4.7, 7, 2.3, '#a8b0a4'); R(5.7, 6, 10.6, '#5d7fb5'); }
+  c.restore();
+}
+function scala(c, w, h, sc) {            // segmento con la lunghezza vera, in basso a destra
+  const l = 0.22 * w / sc * 1e3, p = Math.pow(10, Math.floor(Math.log10(l))), v = [5, 2, 1].find(k => k * p <= l) * p, L = v / 1e3 * sc, x = w - 14, y = h - 12;
+  c.strokeStyle = '#85919d'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - L, y - 4); c.lineTo(x - L, y); c.lineTo(x, y); c.lineTo(x, y - 4); c.stroke(); scritta(c, metri(v), x, y - 9, '#9aa5b1', 'right');
+}
+// la Terra con le due orbite, in assi che girano con la Stazione: lei sta ferma in alto e la nave la raggiunge da dietro
+function terra(c, cx, cy, R, S, r) {
+  const k = R / S.a, th = r[1] / S.a, rs = R, rn = (S.a + r[0]) * k, P = (a, q) => [cx + q * Math.sin(a), cy - q * Math.cos(a)];
+  disco(c, cx, cy, K.RE * k, '#17344f'); c.lineWidth = 1; c.strokeStyle = '#4b5a68'; c.beginPath(); c.arc(cx, cy, rs, 0, TAU); c.stroke();
+  c.strokeStyle = 'rgba(53,212,242,.75)'; c.lineWidth = 1.8; c.beginPath(); c.arc(cx, cy, rn, -Math.PI / 2 + th, -Math.PI / 2, false); c.stroke();
+  const s = P(0, rs), n = P(th, rn); c.fillStyle = '#cfe3f5'; c.fillRect(s[0] - 3, s[1] - 3, 6, 6); disco(c, n[0], n[1], 4.5, '#58e07f');
+  scritta(c, t('Stazione', 'Station'), s[0], s[1] - 9, '#cfe3f5', 'center'); const de = n[0] >= cx; scritta(c, S.nome, n[0] + (de ? 9 : -9), n[1] + 4, '#58e07f', de ? 'left' : 'right'); scritta(c, t('Terra', 'Earth'), cx, cy + 4, '#9aa5b1', 'center');
+}
+
+/* ===================== Avvicinamento ===================== */
+const AV = { S: null, f: 0, off: false, on: false };
+const NOTE = {
+  arr: ['La nave parte da un\'orbita più bassa, dove si gira più in fretta, e recupera. Poi sale in due accensioni e arriva dal basso.', 'The ship starts on a lower orbit, where one goes round faster, and catches up. Then it climbs with two burns and arrives from below.'],
+  spi: ['Parti ferma dietro la Stazione e spingi verso di lei: sali su un\'orbita più lunga, fai il giro più piano e resti indietro. Per raggiungerla devi spingere al contrario.', 'You are still behind the Station and push towards it: you climb to a longer orbit, go round more slowly and drop back. To catch up you have to push the other way.'],
+  tap: ['Due accensioni: la prima dà la velocità giusta, la seconda ti ferma all\'arrivo. In mezzo la nave cade libera.', 'Two burns: the first gives the right speed, the second stops you on arrival. In between the ship falls freely.'],
+};
+const EV = {
+  ins: [['Arrivo in orbita', 'Arrival in orbit'], ['comincia l\'inseguimento', 'the chase begins']],
+  sal: [['Comincia a salire', 'Starts climbing'], ['accensione in avanti', 'burn forward']],
+  qua: [['2,5 km più in basso della Stazione', '2.5 km below the Station'], ['seconda accensione, poi si avvicina da sola', 'second burn, then it drifts closer by itself']],
+  avv: [['Via libera all\'avvicinamento', 'Go for the approach'], ['mezzo giro per arrivarle accanto', 'half an orbit to get next to it']],
+  gir: [['400 m sotto la Stazione', '400 m below the Station'], ['si porta sull\'asse dell\'attracco', 'moves to the docking axis']],
+  ret: [['200 m dal portello', '200 m from the port'], ['da qui va dritta, con i motori che correggono', 'from here it goes straight, engines correcting']],
+  vbar: [['400 m dietro la Stazione', '400 m behind the Station'], ['da qui va dritta, con i motori che correggono', 'from here it goes straight, engines correcting']],
+  rbar: [['400 m sotto la Stazione', '400 m below the Station'], ['sale dritta, con i motori che correggono', 'climbs straight up, engines correcting']],
+  sos: [['Sosta a 20 m', 'Hold at 20 m'], ['controlli prima dell\'ultimo tratto', 'checks before the last stretch']],
+  ult: [['Ultimi 20 m', 'Last 20 m'], ['', '']],
+  fin: [['Attracco', 'Docking'], ['', '']], bra: [['Il braccio la prende', 'The arm grabs it'], ['', '']],
+};
+const okNum = (id, min, max, msg) => { const v = num(id); if (v == null || !(v >= min && v <= max)) { K.bad(id); throw new Error(msg); } return v; };
+function runA() {
+  const mo = $('mo').value; $('pArr').hidden = mo !== 'arr'; $('pDa').hidden = mo === 'arr'; $('pSpi').hidden = mo !== 'spi'; $('pTap').hidden = mo !== 'tap'; $('moN').textContent = L_(NOTE[mo]);
+  $('fa').querySelectorAll('input').forEach(e => e.classList.remove('bad')); K.msg('msgA', '');
+  try {
+    const hs = okNum('hs', 150, 36000, t('La quota della Stazione deve stare fra 150 e 36 000 km.', 'The Station altitude must be between 150 and 36,000 km.')), a = K.RE + hs, n = CW.n(a), T = TAU / n;
+    if (mo === 'arr') arrivo(hs); else {
+      const G = 2e6, gr = t('Scrivi un numero di metri fra −2 e +2 milioni.', 'Write a number of metres between −2 and +2 million.'), r = [okNum('x0', -G, G, gr) / 1e3, okNum('y0', -G, G, gr) / 1e3, okNum('z0', -G, G, gr) / 1e3];
+      if (mo === 'spi') spinta(a, n, T, r); else tappa(a, n, T, r);
+    }
+  } catch (e) { K.msg('msgA', e.message); AV.S = null; K.rows('outA', []); $('tabA').innerHTML = ''; K.unchart('chA'); }
+  $('capA').innerHTML = !AV.S ? '' : '<span style="color:var(--cy)"><i></i><span>' + t('percorso', 'path') + '</span></span><span style="color:var(--gr)"><i class="dot"></i><span>' + t('nave', 'ship') + '</span></span><span style="color:var(--ic)"><i class="dot"></i><span>' + t('Stazione', 'Station') + '</span></span>' + (AV.off ? '<span style="color:var(--vi)"><i></i><span>' + t('motori spenti', 'engines off') + '</span></span>' : '');
+  if (AV.S && AV.ult !== mo) { AV.f = 0; AV.ult = mo; } $('tA').value = AV.f * 1000; disegnaA(); salva();
+}
+function arrivo(hs) {
+  const N = NAVI[$('na').value], po = $('po').value, hi = okNum('hi', 120, 36000, t('La prima orbita deve stare sopra i 120 km.', 'The first orbit must be above 120 km.')), fs = okNum('fs', 0, 360, t('L\'angolo deve stare fra 0 e 360°.', 'The angle must be between 0 and 360°.'));
+  if (hi > hs - 10) { K.bad('hi'); throw new Error(t('La prima orbita deve stare almeno 10 km più in basso della Stazione: è da sotto che la nave recupera.', 'The first orbit must be at least 10 km below the Station: it is from below that the ship catches up.')); }
+  const S = missione({ hs, hi, fase: fs * D2R, porta: po, nave: N }); S.nome = N.n; S.tipo = $('na').value; S.mo = 'arr'; AV.S = S;
+  S.punti = S.F.map(q => { const T = q.t1 - q.t0, l = []; if (T > 0) for (let i = 0; i <= 90; i++) { const s = q.f(T * i / 90)[0]; l.push(s); } return l; });
+  const giroIntero = TAU / S.rate, psi = S.psi / D2R, da = S.F[3];
+  K.rows('outA', [
+    ['#', t('Il viaggio', 'The trip')],
+    [t('Dall\'arrivo in orbita all\'attracco', 'From orbit to docking'), divisa(ore(S.T)), '', S.attesa > 5400 ? t('di cui ' + ore(S.attesa) + ' ad aspettare sull\'orbita bassa', ore(S.attesa) + ' of them waiting on the low orbit') : '', 'key'],
+    [t('Δv in tutto', 'Total Δv'), fmt(S.dv * 1e3, 1), 'm/s', fmt((S.dv1 + S.dv2) * 1e3, 1) + t(' per salire, ', ' to climb, ') + fmt((S.dv - S.dv1 - S.dv2) * 1e3, 1) + t(' per arrivare', ' to arrive')],
+    [t('Recupera ogni ora', 'It gains every hour'), fmt(S.rate / D2R * 3600, 1) + '°', '', t('un giro intero in ', 'a full lap in ') + ore(giroIntero)],
+    [t('La Stazione deve essere avanti di almeno', 'The Station must be ahead by at least'), fmt(psi, 1) + '°', '', t('se è più vicina hai perso l\'appuntamento, e serve un altro giro intero', 'if it is closer you missed it, and you need another full lap')],
+  ]);
+  if (S.persi) K.msg('msgA', t('La Stazione è troppo vicina per raggiungerla subito: la nave deve recuperare un giro intero, e ci mette ' + ore(giroIntero) + ' in più.', 'The Station is too close to catch at once: the ship has to gain a full lap, which takes ' + ore(giroIntero) + ' more.'), 'info');
+  $('tabA').innerHTML = '<div class="tblw"><table class="tbl"><thead><tr><th class="num">' + t('Dopo, h:min', 'After, h:min') + '</th><th>' + t('Che cosa', 'What') + '</th><th class="num">' + t('Distanza', 'Distance') + '</th><th class="num">Δv, m/s</th></tr></thead><tbody>' + S.E.map(e => '<tr><td class="num">' + Math.floor(Math.round(e.t / 60) / 60) + ':' + String(Math.round(e.t / 60) % 60).padStart(2, '0') + '</td><td class="az">' + L_(EV[e.nome][0]) + (L_(EV[e.nome][1]) ? '<span class="n2">' + L_(EV[e.nome][1]) + '</span>' : '') + '</td><td class="num">' + (e.d ? metri(e.d * 1e3) : '') + '</td><td class="num">' + (e.dv ? fmt(e.dv * 1e3, 1) : '') + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<p class="note">' + (S.tipo === 'dragon' ? t('Per confronto, Crew-5 (5 e 6 ottobre 2022) è arrivata 29 ore dopo il lancio, 9 minuti dei quali per salire in orbita. Nel suo piano di volo l\'avvicinamento cominciava a 7,5 km e 45 minuti dopo era a 400 m sotto la Stazione: qui esce ' + metri(S.E[3].d * 1e3) + ' e ' + ore(da.t1 - da.t0) + '.', 'For comparison, Crew-5 (5 and 6 October 2022) arrived 29 hours after launch, 9 minutes of which to climb to orbit. In its flight plan the approach started at 7.5 km and 45 minutes later it was 400 m below the Station: here it comes out as ' + metri(S.E[3].d * 1e3) + ' and ' + ore(da.t1 - da.t0) + '.') : S.tipo === 'soyuz' ? t('Per confronto, Soyuz MS-17 (14 ottobre 2020) è arrivata in 3 ore e 3 minuti dal lancio, 9 dei quali per salire in orbita.', 'For comparison, Soyuz MS-17 (14 October 2020) took 3 hours and 3 minutes from launch, 9 of them to climb to orbit.') : t('Al contatto la nave va a ' + fmt(S.vf * 100, 0) + ' cm al secondo.', 'At contact the ship moves at ' + fmt(S.vf * 100, 0) + ' cm per second.')) + '</p>';
+  const xs = [], ys = []; for (let i = 0; i <= 360; i += 2) { let d = i * D2R - S.psi; if (d < 0) d += TAU; xs.push(i); ys.push((S.T - S.attesa + d / S.rate) / 3600); }
+  K.chart('chA', { title: t('Quanto dura, a seconda di dov\'è la Stazione', 'How long it takes, by where the Station is'), x: xs, series: [{ name: t('durata', 'duration'), y: ys, color: K.C.cy }], xLabel: t('Stazione più avanti di, gradi', 'Station ahead by, degrees'), yLabel: t('ore', 'hours'), yMin: 0, marks: [{ x: fs, label: fmt(S.T / 3600, 1) + ' h', color: K.C.gr }] });
+}
+function vicino(P) { let m = [1e99, 0]; for (const p of P) { const d = Math.hypot(p[1], p[2], p[3]); if (d < m[0]) m = [d, p[0]]; } return m; }
+function spinta(a, n, T, r) {
+  const g = t('La spinta deve stare fra −500 e 500 m/s.', 'The push must be between −500 and 500 m/s.'), v = ['ux', 'uy', 'uz'].map(i => okNum(i, -500, 500, g) / 1e3), gi = okNum('gi', 0.05, 30, t('I giri devono stare fra 0,05 e 30.', 'The orbits must be between 0.05 and 30.'));
+  const N = Math.min(1500, Math.max(120, Math.round(160 * gi))), E = CW.esatto(a, r, v, gi * T, N), c = CW.va(n, r, v, gi * T)[0], uno = CW.esatto(a, r, v, T, 80), d = (uno.fin[0][1] - r[1]) * 1e3, S = { a, n, T: gi * T, mo: 'spi', nome: t('nave', 'ship'), tipo: 'dragon', P: E.P };
+  S.tempo = u => u * S.T; S.stato = s => { const e = s <= 0 ? [r, v] : CW.esatto(a, r, v, s, Math.max(2, Math.ceil(s / T * 60))).fin; return { q: {}, s: e }; }; AV.S = S;
+  const mi = vicino(E.P), xs = E.P.map(p => p[1] * 1e3), hi = Math.max(...xs), lo = Math.min(...xs), zz = Math.max(...E.P.map(p => Math.abs(p[3]))) * 1e3, er = CW.nor([0, 1, 2].map(i => E.fin[0][i] - c[i])) * 1e3;
+  K.rows('outA', [
+    ['#', t('Dopo la spinta', 'After the push')],
+    [t('In un giro si sposta di', 'In one lap it shifts by'), divisa(metri(Math.abs(d))), '', Math.abs(d) < 0.5 ? t('torna dov\'era', 'it comes back where it was') : d < 0 ? t('all\'indietro, ogni ' + ore(T), 'backwards, every ' + ore(T)) : t('in avanti, ogni ' + ore(T), 'forwards, every ' + ore(T)), 'key'],
+    [t('Fin dove sale e scende', 'How far up and down it goes'), '+' + fmt(Math.max(0, hi), 0) + ' / ' + (lo < -0.5 ? '−' + fmt(-lo, 0) : '0'), 'm', t('rispetto alla quota della Stazione', 'from the altitude of the Station')],
+    zz > 0.5 && [t('Di lato', 'Sideways'), '±' + fmt(zz, 0), 'm', t('oscilla da una parte all\'altra una volta per giro', 'it swings from side to side once per lap')],
+    [t('Più vicina alla Stazione', 'Closest to the Station'), divisa(metri(mi[0] * 1e3)), '', mi[1] < 1 ? t('alla partenza', 'at the start') : t('dopo ', 'after ') + ore(mi[1]), mi[0] < 0.06 ? 'warn' : ''],
+    ['#', t('Controllo', 'Check')],
+    [t('Scarto delle formule semplici', 'Error of the simple formulas'), divisa(metri(er)), '', t('fra Clohessy e Wiltshire e il moto esatto, alla fine', 'between Clohessy–Wiltshire and the exact motion, at the end')],
+  ]);
+  if (mi[0] < 0.06) K.msg('msgA', t('Passa a ' + metri(mi[0] * 1e3) + ' dal centro della Stazione, che è lunga più di 100 m: la colpirebbe.', 'It passes ' + metri(mi[0] * 1e3) + ' from the centre of the Station, which is more than 100 m long: it would hit it.'));
+  $('tabA').innerHTML = ''; K.unchart('chA');
+}
+function tappa(a, n, T, r) {
+  const G = 2e6, gr = t('Scrivi un numero di metri fra −2 e +2 milioni.', 'Write a number of metres between −2 and +2 million.'), r1 = [okNum('x1', -G, G, gr) / 1e3, okNum('y1', -G, G, gr) / 1e3, okNum('z1', -G, G, gr) / 1e3], tt = okNum('tt', 0.5, 6000, t('Il tempo deve stare fra 0,5 e 6 000 minuti.', 'The time must be between 0.5 and 6,000 minutes.')) * 60;
+  // la nave parte ferma rispetto alla Stazione se è alla sua quota, altrimenti sull'orbita circolare di quella quota
+  const fermo = x => [0, -1.5 * n * x, 0], v0 = fermo(r[0]), vA = fermo(r1[0]), costo = s => { const v = CW.serve(n, r, r1, s); if (!v) return null; const f = CW.va(n, r, v, s)[1], d1 = [0, 1, 2].map(i => v[i] - v0[i]), d2 = [0, 1, 2].map(i => vA[i] - f[i]); return { v, d1, d2, tot: CW.nor(d1) + CW.nor(d2) }; };
+  const A = costo(tt); if (!A) throw new Error(t('In un tempo così preciso (un mezzo giro o un giro intero) lo spostamento di lato non si può correggere: cambia di poco il tempo.', 'With exactly this time (half an orbit or a full one) the sideways offset cannot be corrected: change the time slightly.'));
+  const S = { a, n, T: tt, mo: 'tap', nome: t('nave', 'ship'), tipo: 'dragon', P: [], r1 }; for (let i = 0; i <= 200; i++) S.P.push([tt * i / 200].concat(CW.va(n, r, A.v, tt * i / 200)[0]));
+  S.tempo = u => u * tt; S.stato = s => ({ q: {}, s: CW.va(n, r, A.v, s) }); AV.S = S;
+  const Tm = Math.max(1.6 * T, 1.25 * tt), xs = [], ys = []; let best = [1e9, 0]; for (let i = 1; i <= 240; i++) { const s = Tm * i / 240, q = costo(s); xs.push(s / 60); ys.push(q ? q.tot * 1e3 : null); if (q && q.tot < best[0]) best = [q.tot, s]; }
+  const cap = Math.min(A.tot * 1e3, best[0] * 1e3 * 40), ymax = Math.max(best[0] * 1e3 * 6, cap * 1.3), er = CW.esatto(a, r, A.v, tt, 60).fin[0], e = CW.nor([0, 1, 2].map(i => er[i] - r1[i])) * 1e3;
+  for (let i = 0; i < ys.length; i++) if (ys[i] > ymax) ys[i] = null;
+  const verso = d => [[d[1], t('avanti', 'forward'), t('indietro', 'backward')], [d[0], t('in su', 'up'), t('in giù', 'down')], [d[2], t('a sinistra', 'left'), t('a destra', 'right')]].filter(q => Math.abs(q[0]) > 5e-6).map(q => fmt(Math.abs(q[0]) * 1e3, 2) + ' ' + (q[0] > 0 ? q[1] : q[2])).join(', ');
+  K.rows('outA', [
+    ['#', t('Due accensioni', 'Two burns')],
+    [t('Δv in tutto', 'Total Δv'), fmt(A.tot * 1e3, 2), 'm/s', '', 'key'],
+    [t('Per partire', 'To leave'), fmt(CW.nor(A.d1) * 1e3, 2), 'm/s', verso(A.d1)],
+    [t('Per fermarsi', 'To stop'), fmt(CW.nor(A.d2) * 1e3, 2), 'm/s', verso(A.d2)],
+    [t('Il tempo che costa meno', 'The cheapest time'), divisa(ore(best[1])), '', fmt(best[0] * 1e3, 2) + ' m/s' + t(', fino a ', ', up to ') + ore(Tm)],
+    ['#', t('Controllo', 'Check')],
+    [t('Errore all\'arrivo', 'Error on arrival'), divisa(metri(e)), '', t('se la gravità è quella vera e non quella semplificata', 'with the real gravity instead of the simplified one')],
+  ]);
+  $('tabA').innerHTML = '';
+  K.chart('chA', { title: t('Quanto costa, a seconda del tempo', 'What it costs, by the time it takes'), x: xs, series: [{ name: 'Δv', y: ys, color: K.C.cy }], xLabel: 'min', yLabel: 'Δv, m/s', yMin: 0, yMax: ymax, unit: 'm/s', marks: [{ x: tt / 60, label: fmt(A.tot * 1e3, 1) + ' m/s', color: K.C.gr }] });
+}
+function disegnaA() {
+  const q = tela($('cA')); if (!q) return; const { c, w, h } = q, S = AV.S; c.clearRect(0, 0, w, h); if (!S) { $('tAT').textContent = ''; return; }
+  const H = h - q.giu, s = S.tempo(AV.f), E = S.stato(s), r = E.s[0], v = E.s[1], d = CW.nor(r), arr = S.mo === 'arr'; c.lineJoin = 'round';
+  $('tAT').textContent = ore(s);
+  let D = null, passa = 0; if (AV.off) { D = CW.esatto(S.a, r, v, 3 * TAU / S.n, 720).P; passa = vicino(D)[0]; }
+  if (arr && Math.abs(r[1]) > 2600) { terra(c, w / 2, H / 2 + 8, Math.min(w * 0.4, H / 2 - 26), S, r); return; }
+  // inquadratura: la Stazione e la nave, più vicino man mano che si avvicinano; negli altri casi tutto il percorso
+  let b; if (arr) { const y = AV.off ? Math.min(d, 2600) : d, m = 0.052 + 0.05 * y; b = [Math.min(0, r[1]) - m, Math.max(0, r[1]) + m, Math.min(0, r[0]) - m * 0.7, Math.max(0, r[0]) + m * 0.7]; if (AV.off) for (let i = 0; i <= 240; i++) { const p = D[i], l = 1.4 * d + 0.3; if (Math.hypot(p[1], p[2]) > l) break; b = [Math.min(b[0], p[2]), Math.max(b[1], p[2]), Math.min(b[2], p[1]), Math.max(b[3], p[1])]; } }
+  else { b = [0, 0, 0, 0]; for (const p of S.P) b = [Math.min(b[0], p[2]), Math.max(b[1], p[2]), Math.min(b[2], p[1]), Math.max(b[3], p[1])]; const m = Math.max(0.03, 0.04 * Math.max(b[1] - b[0], b[3] - b[2])); b = [b[0] - m, b[1] + m, b[2] - m, b[3] + m]; }
+  const L = 16, R = 16, su = Math.max(q.su, 44), gi = 26, sc = Math.min((w - L - R) / (b[1] - b[0]), (H - su - gi) / (b[3] - b[2])), y0 = (b[0] + b[1]) / 2, x0 = (b[2] + b[3]) / 2, X = y => L + (w - L - R) / 2 + (y - y0) * sc, Y = x => su + (H - su - gi) / 2 - (x - x0) * sc;
+  // zone della Stazione: 4 × 2 km per l'ellissoide di avvicinamento, 200 m di raggio per la sfera dove si entra solo con il permesso
+  c.lineWidth = 1; c.strokeStyle = '#35414d'; c.setLineDash([4, 4]); for (const [p, e, nm] of [[2, 1, t('zona di avvicinamento', 'approach zone')], [0.2, 0.2, '200 m']]) { const rx = p * sc, ry = e * sc; if (rx < 16 || rx > 2.2 * w) continue; c.beginPath(); c.ellipse(X(0), Y(0), rx, ry, 0, 0, TAU); c.stroke(); if (ry > 20 && Y(0) - ry > su - 8) scritta(c, nm, X(0), Y(0) - ry - 5, '#85919d', 'center'); } c.setLineDash([]);
+  // l'orbita della Stazione
+  c.strokeStyle = '#2a333c'; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(w, Y(0)); c.stroke();
+  const traccia = (P, i, j, col, lw) => { if (!P.length) return; c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); for (let k = i; k <= j; k++) { const p = P[k]; k === i ? c.moveTo(X(p[1]), Y(p[0])) : c.lineTo(X(p[1]), Y(p[0])); } c.stroke(); };
+  if (arr) S.punti.forEach((P, k) => { const f = S.F[k], fatto = s >= f.t1, ora = !fatto && s >= f.t0; if (!P.length) return; const i = ora ? Math.min(90, Math.floor((s - f.t0) / (f.t1 - f.t0) * 90)) : 0; if (fatto) traccia(P, 0, 90, '#35d4f2', 1.8); else { if (ora) { traccia(P.slice(0, i + 1).concat([r]), 0, i + 1, '#35d4f2', 1.8); traccia([r].concat(P.slice(i + 1)), 0, 90 - i, 'rgba(53,212,242,.42)', 1.4); } else traccia(P, 0, 90, 'rgba(53,212,242,.42)', 1.4); } });
+  else { const P = S.P.map(p => [p[1], p[2]]), i = Math.floor(AV.f * (P.length - 1)); traccia(P, 0, P.length - 1, 'rgba(53,212,242,.42)', 1.4); traccia(P.slice(0, i + 1).concat([r]), 0, i + 1, '#35d4f2', 1.8); }
+  if (D) { c.setLineDash([6, 4]); traccia(D.map(p => [p[1], p[2]]), 0, D.length - 1, '#a995ff', 1.6); c.setLineDash([]); }
+  const vera = stazione(c, X, Y, sc), m = sc / 1e3; if (!vera) scritta(c, t('Stazione', 'Station'), Math.min(w - 30, Math.max(30, X(0))), Y(0) < su + 22 && X(0) > w - 170 ? Y(0) + 19 : Y(0) - 10, '#cfe3f5', 'center');
+  const vp = arr && d < 1 ? (S.porta === 'd' ? [-1, 0] : S.porta === 'i' ? [1, 0] : [0, -1]) : [1, 0]; nave(c, X(r[1]), Y(r[0]), vp, m, S.tipo);
+  if (S.mo === 'tap' && AV.f < 1) { c.strokeStyle = '#cfe3f5'; c.lineWidth = 1.5; c.beginPath(); c.arc(X(S.r1[1]), Y(S.r1[0]), 5, 0, TAU); c.stroke(); }
+  scala(c, w, H, sc);
+  const vr = CW.nor(v) * 1e3, dp = arr ? CW.nor([r[0] - S.muso[0], r[1] - S.muso[1], 0]) : d; scritta(c, metri(dp * 1e3), 12, 22, '#eef2f6', 'left', 13); scritta(c, fmt(vr, vr < 10 ? 2 : 0) + ' m/s', 12, 40, '#9aa5b1', 'left', 13);
+  if (D && d < 60) scritta(c, t('a motori spenti passa a ', 'engines off, it passes at ') + metri(passa * 1e3), 12, 58, passa < 0.06 ? '#ffb224' : '#a995ff', 'left', 12);
+}
+
+/* ===================== Rientro ===================== */
+const LUOGHI = { kaz: [['Kazakistan', 'Kazakhstan'], 47.36, 69.6], cal: [['Pacifico, San Diego', 'Pacific, San Diego'], 32.5, -117.9], mes: [['Golfo del Messico, Pensacola', 'Gulf of Mexico, Pensacola'], 29.8, -87.4], ken: [['Kennedy, Florida', 'Kennedy, Florida'], 28.61, -80.69], uta: [['Deserto dello Utah', 'Utah desert'], 40.4, -113.5], pac: [['Pacifico centrale', 'Central Pacific'], 13.3, -169.15], nem: [['Punto Nemo, Pacifico del sud', 'Point Nemo, South Pacific'], -48.88, -123.39], mio: [['Un altro posto', 'Another place'], null, null] };
+// massa kg, diametro m, resistenza, portanza/resistenza, raggio del muso m; fine: quota in m dove finisce il calcolo; p: paracadute [apertura, principale, m/s, m/s]
+const VEI = {
+  soyuz: { ma: 2900, di: 2.17, cd: 1.26, ld: 0.26, rn: 2.235, da: 'o', qo: 410, fr0: 128, io: 51.64, lu: 'kaz', ve2: 1, pp: 'g', gt: 4, su: 60, fine: 10700, p: [10700, 7500, 50, 7.2] },
+  dragon: { ma: 9600, di: 4, cd: 1.3, ld: 0.18, rn: 4.8, da: 'o', qo: 410, fr0: 110, io: 51.64, lu: 'cal', ve2: 1, pp: 'g', gt: 3.5, su: 60, fine: 5500, p: [5500, 1830, 50, 7] },
+  shuttle: { ma: 93000, di: 17.84, cd: 0.84, ld: 1.05, rn: 0.8, da: 'o', qo: 350, fr0: 95, io: 51.64, lu: 'ken', ve2: 1, pp: 'g', gt: 1.4, su: 55, fine: 25000, ala: true },
+  apollo: { ma: 5500, di: 3.912, cd: 1.29, ld: 0.3, rn: 4.69, da: 'd', vi: 11.032, an: 6.48, io: 40, lu: 'pac', ve2: 1, pp: 'g', gt: 3, su: 60, fine: 7300, p: [7300, 3300, 60, 8.5] },
+  orion: { ma: 9300, di: 5.02, cd: 1.35, ld: 0.27, rn: 6.03, da: 'd', vi: 11, an: 5.9, io: 40, lu: 'cal', ve2: 1, pp: 'g', gt: 3.9, su: 60, fine: 6700, p: [6700, 1830, 55, 8.9] },
+  stardust: { ma: 45.8, di: 0.827, cd: 1.5, ld: 0, rn: 0.22, da: 'd', vi: 12.91, an: 7.63, io: 42, lu: 'uta', ve2: -1, pp: 'n', gt: 4, su: 60, fine: 31000 },
+};
+const VERO = {
+  soyuz: ['Per confronto, Soyuz MS-05 (14 dicembre 2017): 128 m/s di frenata, 53 minuti e mezzo dall\'accensione a terra, 4,1 g al massimo. In caduta balistica le Soyuz sono arrivate a 8–9 g.', 'For comparison, Soyuz MS-05 (14 December 2017): a 128 m/s burn, 53 and a half minutes from ignition to the ground, 4.1 g at most. In a ballistic fall Soyuz capsules reached 8–9 g.'],
+  dragon: ['Per confronto, la NASA dà per Crew Dragon paracadute a 5,5 km e poi circa quattro minuti fino all\'acqua, con lo scudo fino a 1 900 °C circa.', 'For comparison, NASA gives for Crew Dragon parachutes at 5.5 km and then about four minutes to the water, with the shield up to about 1,900 °C.'],
+  shuttle: ['Per confronto, la FAA dà per lo Shuttle fino a 1 477 °C sulla superficie, meno di 2 g e più di 6 400 km fra l\'ingresso e la pista.', 'For comparison, the FAA gives for the Shuttle up to 1,477 °C on the surface, less than 2 g and more than 6,400 km from entry to the runway.'],
+  apollo: ['Per confronto, il volo vero di Apollo 11: 6,56 g al massimo, 2 770 km dall\'ingresso all\'acqua, 15 minuti e mezzo.', 'For comparison, the real Apollo 11 flight: 6.56 g at most, 2,770 km from entry to the water, 15 and a half minutes.'],
+  orion: ['Per confronto, per Artemis II (10 aprile 2026) la NASA prevedeva fino a 3,9 g e 14 minuti dall\'ingresso all\'acqua.', 'For comparison, for Artemis II (10 April 2026) NASA expected up to 3.9 g and 14 minutes from entry to the water.'],
+  stardust: ['Per confronto, i calcoli della NASA per Stardust (15 gennaio 2006): 8,2° a 134 km di quota, che a 122 diventano 7,6, 32,9 g al massimo e paracadute dopo 138 secondi. È il rientro più veloce mai fatto da un oggetto costruito dall\'uomo.', 'For comparison, NASA\'s own figures for Stardust (15 January 2006): 8.2° at 134 km altitude, which become 7.6 at 122, 32.9 g at most and parachute after 138 seconds. It is the fastest re-entry ever made by a man-made object.'],
+};
+const RI = { S: null, f: 0, on: false, vicino: false };
+$('lu').innerHTML = Object.keys(LUOGHI).map(k => '<option value="' + k + '">' + L_(LUOGHI[k][0]) + '</option>').join('');
+const CAMPI = ['ma', 'di', 'cd', 'ld', 'rn', 'da', 'qo', 'fr0', 'vi', 'an', 'io', 'lu', 've2', 'pp', 'gt', 'su'], CIFRE = { ma: 1, di: 3, cd: 2, ld: 2, rn: 3, qo: 0, fr0: 0, vi: 3, an: 2, io: 2, gt: 1, su: 0 };
+function metti(k) { const V = VEI[k]; if (!V) return; for (const c of CAMPI) if (V[c] != null) $(c).value = typeof V[c] === 'string' || c === 've2' ? String(V[c]) : K.plain(V[c], Number.isInteger(V[c]) ? 0 : CIFRE[c]); if (V.vi == null) { $('vi').value = K.plain(11, 1); $('an').value = K.plain(6, 0); } if (V.qo == null) { $('qo').value = '400'; $('fr0').value = '120'; } }
+const gradi = (x, a, b) => fmt(Math.abs(x) / D2R, 1) + '° ' + (x < 0 ? b : a), coord = p => gradi(p[0], 'N', 'S') + ', ' + gradi(p[1], 'E', K.en ? 'W' : 'O');
+let corTimer = 0;
+function runR() {
+  const mio = $('ve').value === 'mio', dir = $('da').value === 'd', pp = $('pp').value; clearTimeout(corTimer);
+  $('pVe').hidden = !mio; $('m-rie').querySelectorAll('.sOrb').forEach(e => e.hidden = dir); $('m-rie').querySelectorAll('.sDir').forEach(e => e.hidden = !dir); $('pLu').hidden = $('lu').value !== 'mio'; $('fGt').hidden = pp !== 'g'; $('fSu').hidden = pp !== 'f';
+  $('fr').querySelectorAll('input').forEach(e => e.classList.remove('bad')); K.msg('msgR', '');
+  const ko = m => { K.msg('msgR', m); RI.S = null; K.rows('outR', []); ['chR1', 'chR2', 'chR3', 'chR4'].forEach(c => K.unchart(c)); $('capR').innerHTML = ''; $('ora').textContent = ''; $('tRT').textContent = ''; disegnaR(true); salva(); };
+  const X = VEI[$('ve').value] || {}; $('veN').hidden = mio; $('veN').textContent = mio ? '' : fmt(X.ma, X.ma < 100 ? 1 : 0) + ' kg, ' + (X.ala ? t('250 m² di ali, ', '250 m² of wings, ') : fmt(X.di, 2) + t(' m di diametro, ', ' m across, ')) + (X.ld ? t('portanza ' + fmt(100 * X.ld, 0) + '% della resistenza.', 'lift ' + fmt(100 * X.ld, 0) + '% of the drag.') : t('senza portanza.', 'no lift.')); let V, i, lat, lon, sale = $('ve2').value === '1', nomeL;
+  try {
+    const p = t('Serve un numero maggiore di zero.', 'A number greater than zero is needed.');
+    const ma = okNum('ma', 0.01, 1e7, p), di = okNum('di', 0.01, 200, p), cd = okNum('cd', 0.05, 5, t('Il coefficiente di resistenza sta fra 0,05 e 5.', 'The drag coefficient is between 0.05 and 5.')), ld = okNum('ld', 0, 5, t('Portanza su resistenza sta fra 0 e 5.', 'Lift over drag is between 0 and 5.')), rn = okNum('rn', 0.001, 50, p);
+    V = { m: ma, S: Math.PI / 4 * di * di, cd, ld: pp === 'n' ? 0 : ld, rn, fine: X.fine || 10000, gt: 0, su: 0 };
+    if (pp === 'g' && ld > 0) V.gt = okNum('gt', 0.3, 30, t('La decelerazione da tenere deve stare fra 0,3 e 30 g.', 'The deceleration to hold must be between 0.3 and 30 g.')); else if (pp === 'f') V.su = okNum('su', -100, 100, t('La parte di portanza verso l\'alto sta fra −100 e 100%: sotto lo zero spinge in giù.', 'The share of lift pointing up is between −100 and 100%: below zero it pushes down.')) / 100;
+    i = okNum('io', 0, 180, t('L\'inclinazione sta fra 0 e 180°.', 'The inclination is between 0 and 180°.')) * D2R;
+    if ($('lu').value === 'mio') { lat = okNum('la', -89, 89, t('La latitudine sta fra −89 e 89°.', 'The latitude is between −89 and 89°.')) * D2R; lon = okNum('lo', -180, 360, t('La longitudine sta fra −180 e 360°.', 'The longitude is between −180 and 360°.')) * D2R; nomeL = coord([lat, Math.atan2(Math.sin(lon), Math.cos(lon))]); } else { const l = LUOGHI[$('lu').value]; nomeL = L_(l[0]); lat = l[1] * D2R; lon = l[2] * D2R; }
+    if (dir) { V.v = okNum('vi', 1, 30, t('La velocità deve stare fra 1 e 30 km/s.', 'The speed must be between 1 and 30 km/s.')) * 1e3; V.an = okNum('an', 0.1, 89, t('L\'angolo deve stare fra 0,1 e 89°.', 'The angle must be between 0.1 and 89°.')) * D2R; }
+    else { V.q = okNum('qo', 140, 36000, t('La quota deve stare fra 140 e 36 000 km.', 'The altitude must be between 140 and 36,000 km.')) * 1e3; V.dv = okNum('fr0', 0, 7000, t('La frenata deve stare fra 0 e 7 000 m/s.', 'The braking burn must be between 0 and 7,000 m/s.')); }
+  } catch (e) { return ko(e.message); }
+  if (Math.abs(RIE.gc(lat)) > Math.min(i, Math.PI - i) - 1e-5) { K.bad('io'); return ko(t('Con un\'inclinazione di ' + fmt(i / D2R, 1) + '° non passi mai sopra la latitudine di ' + nomeL + ': serve almeno ' + fmt(Math.abs(RIE.gc(lat)) / D2R + 0.05, 1) + '°.', 'With an inclination of ' + fmt(i / D2R, 1) + '° you never pass over the latitude of ' + nomeL + ': you need at least ' + fmt(Math.abs(RIE.gc(lat)) / D2R + 0.05, 1) + '°.')); }
+  // da un'orbita: circolare, con la quota misurata sull'equatore; ingresso diretto: a 122 km esatti sopra il punto dove passa
+  const r0 = RIE.RE + (dir ? 0 : V.q), vc = Math.sqrt(RIE.MU / r0), parte = (u, B, x) => dir ? RIE.stato(B, u, RIE.raggio(B.q[2] * Math.sin(u)) + 121920, V.v * Math.cos(V.an + (x || 0)), -V.v * Math.sin(V.an + (x || 0))) : RIE.stato(B, u, r0, vc - V.dv - (x || 0), 0);
+  if (!dir) V.tmax = 1.35 * TAU * Math.sqrt(r0 * r0 * r0 / RIE.MU);
+  const prova = RIE.rientra(parte(0, RIE.piano(0, i)), V, 0);
+  if (prova.via) { K.bad('an'); ko(t('Rimbalza: entra troppo di striscio e torna nello spazio prima di rallentare abbastanza. Serve un angolo più ripido.', 'It bounces off: it enters too shallow and goes back to space before slowing down enough. It needs a steeper angle.')), corTimer = setTimeout(() => corridoio(V, i, parte, dir, r0, vc), 0); return; }
+  if (!prova.giu) { K.bad('fr0'); ko(t('Con questa frenata non scende al primo passaggio: resta troppo in alto. Prova con di più.', 'With this burn it does not come down on the first pass: it stays too high. Try a stronger one.')), corTimer = setTimeout(() => corridoio(V, i, parte, dir, r0, vc), 0); return; }
+  const Q = RIE.punta(lat, lon, i, sale, (u, B) => parte(u, B), s => RIE.rientra(s, V, 0)), R = RIE.rientra(parte(Q.u0, Q.B), V, 1), E = R.ei, a0 = RIE.luogo(parte(Q.u0, Q.B), 0), aE = RIE.luogo(E.s, E.t), fin = RIE.luogo(R.s, R.t);
+  const S = { R, V, dir, X, nomeL, a0, aE, fin, i }; RI.S = S;
+  // da dove arriva: per un ingresso diretto, un quarto d'ora all'indietro senz'aria
+  if (dir) { const s = parte(Q.u0, Q.B), l = []; RIE.vola([s[0], s[1], s[2], -s[3], -s[4], -s[5]], { m: 1, S: 0, cd: 0 }, 900, (t, q, o) => { if (t > 0) l.push({ t: -t, x: q[0], y: q[1], z: q[2], h: o.h, v: Math.hypot(q[3] - RIE.OM * q[1], q[4] + RIE.OM * q[0], q[5]), g: 0, q: 0, su: 0 }); return false; }); S.P = l.reverse().concat(R.P); } else S.P = R.P;
+  // cursore: l'aria conta più del viaggio per arrivarci
+  let c = 0; const tA = (R.t - E.t) || 1, t0 = S.P[0].t, tB = (E.t - t0) || 1; S.P.forEach((p, k) => { if (k) { const d = p.t - S.P[k - 1].t; c += p.t <= E.t ? 0.25 * d / tB : 0.75 * d / tA; } p.u = c; }); S.P.forEach(p => { p.u /= c || 1; });
+  const g1 = RIE.rientra(parte(Q.u0, Q.B, dir ? -0.1 * D2R : -1), V, 0), sh = g1.via || !g1.giu ? null : RIE.distanza(fin, RIE.luogo(g1.s, g1.t)), tz = X.p ? R.t + RIE.paracadute(...X.p) : null, T4 = Math.pow(R.q * 1e4 / 0.85 / 5.670374e-8, 0.25) - 273.15, corsa = RIE.distanza(aE, fin);
+  const kg = 75;
+  K.rows('outR', [
+    ['#', t('Il rientro', 'The re-entry')],
+    dir ? [X.p ? t('Dall\'ingresso a terra', 'From entry to the ground') : t('Dall\'ingresso a ' + fmt(V.fine / 1e3, 0) + ' km di quota', 'From entry to ' + fmt(V.fine / 1e3, 0) + ' km altitude'), divisa(ore(((tz || R.t) - E.t))), '', t('a 122 km va a ', 'at 122 km it moves at ') + fmt(E.vr / 1e3, 2) + t(' km/s rispetto all\'aria', ' km/s relative to the air'), 'key']
+      : [X.p ? t('Dalla frenata a terra', 'From the burn to the ground') : t('Dalla frenata a ' + fmt(V.fine / 1e3, 0) + ' km di quota', 'From the burn to ' + fmt(V.fine / 1e3, 0) + ' km altitude'), divisa(ore(tz || R.t)), '', t('tocca l\'aria dopo ', 'it meets the air after ') + ore(E.t), 'key'],
+    !dir && [t('Dove frena', 'Where it brakes'), coord(a0), '', fmt(RIE.distanza(a0, fin), 0) + t(' km prima dell\'atterraggio', ' km before the landing')],
+    !dir && [t('Ingresso a 122 km', 'Entry at 122 km'), fmt(E.vr / 1e3, 2), 'km/s', t('rispetto all\'aria, ', 'relative to the air, ') + fmt(-E.gr / D2R, 2) + t('° sotto l\'orizzonte', '° below the horizon')],
+    [t('Dall\'ingresso all\'arrivo', 'From entry to arrival'), fmt(corsa, 0), 'km', t('sopra ', 'above ') + coord(aE) + t(' comincia l\'aria', ' the air begins')],
+    ['#', t('Il momento peggiore', 'The worst moment')],
+    [t('Decelerazione massima', 'Peak deceleration'), fmt(R.g, 1), 'g', t('a ' + fmt(R.gh / 1e3, 0) + ' km e ' + fmt(R.gv / 1e3, 1) + ' km/s: chi pesa ' + kg + ' kg se ne sente addosso ' + fmt(kg * R.g, 0), 'at ' + fmt(R.gh / 1e3, 0) + ' km and ' + fmt(R.gv / 1e3, 1) + ' km/s: someone weighing ' + kg + ' kg feels ' + fmt(kg * R.g, 0))],
+    [t('Calore massimo', 'Peak heating'), fmt(R.q, 0), 'W/cm²', t('a ' + fmt(R.qh / 1e3, 0) + ' km; una superficie che lo irradia tutto arriva a ' + fmt(T4, 0) + ' °C', 'at ' + fmt(R.qh / 1e3, 0) + ' km; a surface that radiates it all reaches ' + fmt(T4, 0) + ' °C') + (R.qr > 0.05 * R.q ? t('. Il ' + fmt(100 * R.qr / R.q, 0) + '% viene dalla luce dell\'aria rovente', '. ' + fmt(100 * R.qr / R.q, 0) + '% comes from the light of the glowing air') : '')],
+    [t('Calore in tutto', 'Total heat'), fmt(R.Q / 1e3, 1), 'kJ/cm²'],
+    [t('Pressione dell\'aria', 'Air pressure'), fmt(R.pd / 1e3, 1), 'kPa', t('la massima sullo scudo, dovuta alla velocità', 'the highest on the shield, due to speed')],
+    ['#', t('L\'arrivo', 'The arrival')],
+    [X.ala ? t('Comincia la planata finale', 'Final glide begins') : X.fine ? t('Apre il paracadute', 'Parachute opens') : t('Velocità a 10 km', 'Speed at 10 km'), X.fine ? fmt(V.fine / 1e3, 1) : fmt(R.v, 0), X.fine ? 'km' : 'm/s', t('dopo ', 'after ') + ore(R.t - (dir ? E.t : 0)) + (X.fine ? t(', a ', ', at ') + fmt(R.v, 0) + ' m/s' : '')],
+    [dir ? t('Se entri 0,1° più di striscio', 'If you enter 0.1° shallower') : t('Se freni 1 m/s di meno', 'If you brake 1 m/s less'), sh == null ? t('non rientra', 'no re-entry') : fmt(sh, 0), sh == null ? '' : 'km', sh == null ? '' : t('più lontano, senza correzioni durante la discesa', 'farther, with no corrections on the way down')],
+  ]);
+  if (VERO[$('ve').value]) $('outR').insertAdjacentHTML('beforeend', '<p class="note">' + L_(VERO[$('ve').value]) + '</p>');
+  if (R.g > 10 && ['soyuz', 'dragon', 'shuttle', 'apollo', 'orion'].includes($('ve').value)) K.msg('msgR', t('Più di 10 g: per chi sta a bordo è molto pericoloso.', 'More than 10 g: very dangerous for whoever is on board.'));
+  const A = S.P.filter(p => p.t >= E.t - 1), M = Math.max(1, Math.ceil(A.length / 260)), G = A.filter((p, k) => k % M === 0 || k === A.length - 1), xs = G.map(p => (p.t - E.t) / 60), xl = t('minuti dall\'ingresso a 122 km', 'minutes from entry at 122 km');
+  K.chart('chR1', { title: t('Decelerazione', 'Deceleration'), x: xs, series: [{ name: 'g', y: G.map(p => p.g), color: K.C.cy }], xLabel: xl, yLabel: 'g', unit: 'g', yMin: 0, marks: [{ x: (R.gt - E.t) / 60, label: fmt(R.g, 1) + ' g', color: K.C.gr }] });
+  K.chart('chR2', { title: t('Calore nel punto più esposto', 'Heating at the most exposed point'), x: xs, series: [{ name: 'q', y: G.map(p => p.q), color: K.C.vi }], xLabel: xl, yLabel: 'W/cm²', unit: 'W/cm²', yMin: 0, marks: [{ x: (R.qt - E.t) / 60, label: fmt(R.q, 0) + ' W/cm²', color: K.C.gr }] });
+  K.chart('chR3', { title: t('Quota', 'Altitude'), x: xs, series: [{ name: t('quota', 'altitude'), y: G.map(p => p.h / 1e3), color: K.C.ic }], xLabel: xl, yLabel: 'km', unit: 'km', yMin: 0 });
+  $('capR').innerHTML = '<span style="color:var(--cy)"><i></i><span>' + t('percorso', 'path') + '</span></span><span style="color:var(--vi)"><i></i><span>' + t('dove scalda di più', 'where it heats most') + '</span></span><span style="color:var(--gr)"><i class="dot"></i><span>' + t('veicolo', 'craft') + '</span></span>';
+  const chiave = $('ve').value + $('lu').value; if (RI.ult !== chiave) RI.tocco = false; if (!RI.tocco) RI.f = (S.P.find(p => p.t >= R.qt) || S.P[0]).u; const nuovo = RI.ult !== chiave || RI.dir !== dir; RI.ult = chiave; RI.dir = dir; $('tR').value = RI.f * 1000; disegnaR(nuovo); salva();
+  corTimer = setTimeout(() => corridoio(V, i, parte, dir, r0, vc), 30);
+}
+// quanto margine c'è: decelerazione massima al variare dell'angolo d'ingresso o della frenata, con la portanza scelta e senza
+function corridoio(V, i, parte, dir, r0, vc) {
+  const B = RIE.piano(0, i), N = 32, xs = [], con = [], senza = [], W = Object.assign({}, V, { gt: 0, su: 0, ld: 0 }); let x0, x1;
+  if (dir) { x0 = Math.max(0.5, Math.min(3.5, V.an / D2R * 0.5)); x1 = Math.max(10, V.an / D2R * 1.6); if (V.an / D2R > 30) { x0 = 5; x1 = 89; } } else { x0 = 0; const h = (RIE.RE + 122e3) / r0, dm = vc * (1 - Math.sqrt(2 * h / (1 + h))); x0 = Math.min(V.dv, dm) * 0.75; x1 = Math.max(dm * 3.2, V.dv * 1.4); }
+  let limite = null;
+  for (let k = 0; k <= N; k++) { const x = x0 + (x1 - x0) * k / N, s = dir ? RIE.stato(B, 0, RIE.RE + 121920, V.v * Math.cos(x * D2R), -V.v * Math.sin(x * D2R)) : RIE.stato(B, 0, r0, vc - x, 0), a = RIE.rientra(s, V, 0), b = V.ld ? RIE.rientra(s, W, 0) : a; xs.push(x); con.push(a.giu ? a.g : null); senza.push(b.giu ? b.g : null); if (a.giu && limite == null) limite = x; }
+  const mio = dir ? V.an / D2R : V.dv, ok = con.concat(senza).filter(v => v != null).sort((a, b) => a - b), top = ok.length ? Math.min(ok[ok.length - 1], Math.max(12, 3.2 * ok[Math.floor(ok.length / 3)])) : 10;
+  K.chart('chR4', { title: dir ? t('Il corridoio d\'ingresso', 'The entry corridor') : t('Quanto frenare', 'How much to brake'), x: xs, series: [{ name: V.ld ? t('con la portanza', 'with lift') : t('senza portanza', 'without lift'), y: con, color: K.C.cy }].concat(V.ld ? [{ name: t('senza', 'without'), y: senza, color: K.C.vi, dash: true }] : []), xLabel: dir ? t('angolo sotto l\'orizzonte, gradi', 'angle below the horizon, degrees') : t('frenata, m/s', 'braking burn, m/s'), yLabel: t('decelerazione massima, g', 'peak deceleration, g'), unit: 'g', yMin: 0, yMax: top, marks: [{ x: mio, label: dir ? fmt(mio, 1) + '°' : fmt(mio, 0) + ' m/s', color: K.C.gr }].concat(limite != null && limite > x0 ? [{ x: limite, label: dir ? t('← rimbalza', '← bounces off') : t('← non scende', '← stays up'), color: K.C.am, dy: 15 }] : []), bands: limite != null && limite > x0 ? [{ x0, x1: limite, color: K.C.am, op: 0.12 }] : [] });
+}
+
+/* ---------- vista 3D del rientro ---------- */
+let S3 = null, etich = [];
+const terr = p => { const a = RIE.OM * p.t, C = Math.cos(a), Z = Math.sin(a), k = 1 / RIE.RE; return new THREE.Vector3((p.x * C + p.y * Z) * k, p.z * k, -(p.y * C - p.x * Z) * k); };   // assi fissi con la Terra: Greenwich verso x, polo verso y
+const suTerra = (p, h) => { const f = RIE.gc(p[0]), r = 1 + (h || 0) / RIE.RE; return new THREE.Vector3(r * Math.cos(f) * Math.cos(p[1]), r * Math.sin(f), -r * Math.cos(f) * Math.sin(p[1])); };
+let TONDO = null; const tondo = () => { if (!TONDO) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 64; x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 30, 0, TAU); x.fill(); TONDO = new THREE.CanvasTexture(c); } return TONDO; };
+function tubo(pts, col) { if (pts.length < 2) return; const c = new THREE.CatmullRomCurve3(pts.filter((p, k) => !k || p.distanceToSquared(pts[k - 1]) > 1e-12)); S3.g.add(new THREE.Mesh(new THREE.TubeGeometry(c, Math.min(400, pts.length * 2), RI.vicino ? 0.0012 : 0.006, 6, false), new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false }))); }
+function linea(pts, col, op) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: op != null, opacity: op == null ? 1 : op })); S3.g.add(l); return l; }
+function punto(col, px) { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]), m = new THREE.Points(g, new THREE.PointsMaterial({ color: col, size: px, sizeAttenuation: false, map: tondo(), transparent: true, depthWrite: false })); m.renderOrder = 2; S3.g.add(m); return m; }
+function nome(p, s, dy) { const e = document.createElement('span'); e.className = 'l3'; e.textContent = s; $('vR').append(e); etich.push({ e, p, dy: dy || 0 }); }
+function avvia3() {
+  if (S3) return S3; if (!K.has3D()) { K.msg('msgR', t('Questo browser non mostra la vista 3D: i numeri qui sotto valgono lo stesso.', 'This browser cannot show the 3D view: the numbers below are still valid.'), 'info'); return null; }
+  S3 = K.scene3(THREE, 'vR'); S3.scene.add(K.stars(THREE, 900, 400)); S3.camera.near = 0.002; S3.camera.far = 3000; S3.T = K.earth(THREE, 1); S3.T.clouds.visible = false; S3.scene.add(S3.T.group);      // senza nuvole: si deve vedere il posto dell'atterraggio
+  const v = new THREE.Vector3(), a = new THREE.Vector3();
+  S3.onFrame(() => {
+    const w = $('vR').clientWidth, h = $('vR').clientHeight, C = S3.camera.position; S3.camera.updateMatrixWorld();
+    const messi = [];   // le scritte non si coprono: quella dell'arrivo per prima, le altre si spostano di lato o più in alto
+    for (const q of [...etich].reverse()) { a.copy(q.p).sub(C); const L = a.length(); a.multiplyScalar(1 / L); const b = C.dot(a), D = b * b - C.lengthSq() + 0.996, dietro = D > 0 && -b - Math.sqrt(D) > 0 && -b - Math.sqrt(D) < L - 1e-3; v.copy(q.p).project(S3.camera); const ok = v.z < 1 && !dietro; q.e.style.display = ok ? '' : 'none'; if (!ok) continue;
+      const X = (v.x + 1) / 2 * w, Y = (1 - v.y) / 2 * h - 9 + q.dy, l = q.w || (q.w = q.e.offsetWidth), de = X + 10, si = X - 10 - l, lati = de + l > w - 4 ? [si, de] : si < 4 ? [de] : [de, si], prove = [0, -22, 22].flatMap(d => lati.map(x => [x, Y + d]));
+      const p = prove.find(([x, y]) => !messi.some(m => x < m[0] + m[2] + 4 && m[0] < x + l + 4 && Math.abs(y - m[1]) < 20)) || prove[0]; messi.push([p[0], p[1], l]); q.e.style.transform = 'translate(' + Math.round(p[0]) + 'px,' + Math.round(p[1]) + 'px)'; }
+  });
+  return S3;
+}
+function inquadra(P, u) {               // tutti i punti P dentro la vista, guardando dalla direzione u
+  const cam = S3.camera, w = $('vR').clientWidth, h = $('vR').clientHeight, r = K.room('vR') || { top: 48, bottom: 44 }; if (!w || !h) return false;
+  const rx = new THREE.Vector3(0, 1, 0).cross(u).normalize(), uy = u.clone().cross(rx), tV = Math.tan(cam.fov * D2R / 2), tH = tV * w / h, x0 = -1 + 60 / w, x1 = 1 - 60 / w, y0 = -1 + 2 * (r.bottom + 12) / h, y1 = 1 - 2 * (r.top + 12) / h, c = new THREE.Vector3(), q = new THREE.Vector3(); let d = 0;
+  P.forEach(p => c.add(p)); c.multiplyScalar(1 / P.length); P.forEach(p => { d = Math.max(d, p.distanceTo(c)); }); d = Math.max(d * 4, 0.02);
+  for (let i = 0; i < 24; i++) { let a = 9e9, b = -9e9, e = 9e9, f = -9e9; for (const p of P) { q.copy(p).sub(c); const z = Math.max(1e-3 * d, d - q.dot(u)), x = q.dot(rx) / z / tH, y = q.dot(uy) / z / tV; a = Math.min(a, x); b = Math.max(b, x); e = Math.min(e, y); f = Math.max(f, y); }
+    c.addScaledVector(rx, ((a + b) / 2 - (x0 + x1) / 2) * tH * d).addScaledVector(uy, ((e + f) / 2 - (y0 + y1) / 2) * tV * d); d *= Math.max((b - a) / (x1 - x0), (f - e) / (y1 - y0)); }
+  S3.controls.target.copy(c); cam.position.copy(c).addScaledVector(u, d); S3.controls.minDistance = d * 0.05; S3.controls.maxDistance = Math.max(8, d * 6); S3.controls.update(); return true;
+}
+function camera3() {
+  const S = RI.S; if (!S || !S3) return; const n = suTerra(S.fin), A = S.P.filter(p => p.t >= S.R.ei.t).map(terr), m = terr(S.P[Math.floor(S.P.length * 0.5)]).normalize();
+  if (RI.vicino) { const a = A[0].clone().normalize(), lat = a.clone().cross(n).normalize(), su = a.clone().add(n).normalize(); if (lat.y > 0) lat.negate(); RI.cam = inquadra(A.filter((p, k) => k % 8 === 0 || k === A.length - 1), su.multiplyScalar(0.62).addScaledVector(lat, 0.85).normalize()); }
+  else { const u = n.clone().multiplyScalar(0.8).add(m.multiplyScalar(0.55)); u.y += 0.12; u.normalize(); const G = [], b = new THREE.Vector3(0, 1, 0).cross(u).normalize(), e = u.clone().cross(b); for (let k = 0; k < 24; k++) G.push(b.clone().multiplyScalar(1.05 * Math.cos(k / 24 * TAU)).addScaledVector(e, 1.05 * Math.sin(k / 24 * TAU))); RI.cam = inquadra(G, u); }
+}
+function disegnaR(cam) {
+  if ($('m-rie').hidden || !avvia3()) return; const S = RI.S;
+  if (cam !== 'solo') {
+    etich.forEach(q => q.e.remove()); etich = []; if (S3.g) { S3.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); S3.scene.remove(S3.g); } S3.g = new THREE.Group(); S3.scene.add(S3.g); S3.nave = null; if (!S) return;
+    const V = S.P.map(terr), c = S.P.map(p => p.q > 0.1 * S.R.q), alza = V.map(p => p.clone().multiplyScalar(1.0012)); let i = c.indexOf(true), j = c.lastIndexOf(true); if (i < 0) i = j = V.length - 1;
+    tubo(alza.slice(0, i + 1), 0x35d4f2); tubo(alza.slice(i, j + 1), 0xa995ff); tubo(alza.slice(j), 0x35d4f2);
+    // da terra fino al percorso: un filo ogni tanto, per vedere la quota
+    const kE = S.P.findIndex(p => p.t >= S.R.ei.t), K0 = V.length - 1, passi = 10; for (let k = 0; k <= passi; k++) { const p = alza[Math.round(kE + (K0 - kE) * k / passi)]; linea([p.clone().normalize().multiplyScalar(1.0005), p], 0x5d6b78, 0.7); }
+    const seg = (p, col, s, dy) => { const q = punto(col, 7); q.position.copy(p); nome(p, s, dy); }; if (!S.dir) seg(alza[0], 0xcfe3f5, t('frenata', 'burn')); seg(alza[kE], 0xcfe3f5, '122 km'); seg(suTerra(S.fin).multiplyScalar(1.0012), 0xcfe3f5, S.nomeL, 14);
+    S3.nave = punto(0x58e07f, 10); const sole = suTerra(S.fin).add(new THREE.Vector3(0.25, 0.35, 0.1)); sole.addScaledVector(alza[kE], 0.6); S3.T.setSun(sole); S3.light.position.copy(sole).normalize().multiplyScalar(10);
+    if (cam || !RI.cam) camera3();
+  }
+  if (!S || !S3.nave) return; const P = S.P, u = RI.f; let k = 0, z = P.length - 1; while (z - k > 1) { const m = (k + z) >> 1; if (P[m].u <= u) k = m; else z = m; } const a = P[k], b = P[z], f = b.u > a.u ? Math.max(0, Math.min(1, (u - a.u) / (b.u - a.u))) : 1, mix = q => a[q] + f * (b[q] - a[q]);
+  S3.nave.position.copy(terr({ t: mix('t'), x: mix('x'), y: mix('y'), z: mix('z') })).multiplyScalar(1.0012);
+  const T = mix('t'), h = mix('h') / 1e3, v = mix('v') / 1e3, neg = T < 0, s = Math.abs(T); $('ora').innerHTML = '<span>' + fmt(h, h < 100 ? 1 : 0) + '<small>km</small></span><span>' + fmt(v, 2) + '<small>km/s</small></span><span>' + fmt(mix('g'), 1) + '<small>g</small></span>';
+  $('tRT').textContent = (neg ? '−' : '') + Math.floor(s / 60) + ' min ' + String(Math.floor(s % 60)).padStart(2, '0') + ' s';
+}
+
+/* ---------- comandi ---------- */
+const suona = (Z, b, cursore, dis, durata, sez) => on => { Z.on = on; $(b).setAttribute('aria-pressed', on); $(b).textContent = on ? t('Ferma', 'Stop') : t('Avvia', 'Play'); if (!on) return; if (Z.f >= 0.999 || Z === RI && !RI.tocco) Z.f = 0; Z.tocco = true; let u = performance.now(); const io = Z.giro = {}; (function passo(o) { if (!Z.on || Z.giro !== io) return; if (!$(sez).hidden && !document.hidden) { Z.f += Math.max(0, Math.min(0.1, (o - u) / 1000)) / durata(); if (Z.f >= 1) { Z.f = 1; suonaDi(Z)(false); } $(cursore).value = Z.f * 1000; dis(); } u = o; requestAnimationFrame(passo); })(u); };
+const suonaA = suona(AV, 'plA', 'tA', disegnaA, () => $('mo').value === 'arr' ? 40 : 18, 'm-avv'), suonaR = suona(RI, 'plR', 'tR', () => disegnaR('solo'), () => 30, 'm-rie');
+function suonaDi(Z) { return Z === AV ? suonaA : suonaR; }
+const IDS = ['mo', 'hs', 'na', 'hi', 'fs', 'po', 'x0', 'y0', 'z0', 'ux', 'uy', 'uz', 'gi', 'x1', 'y1', 'z1', 'tt', 've'].concat(CAMPI, ['la', 'lo']);
+const salva = () => K.save({ m: tabs.get(), off: AV.off ? 1 : '', da2: RI.vicino ? 1 : '' });
+const fatto = {}; function mostra(m) { if (m === 'avv') { if (!fatto.avv) { fatto.avv = 1; runA(); } else disegnaA(); } else if (m === 'rie') { if (!fatto.rie) { fatto.rie = 1; runR(); } else disegnaR('solo'); } }
+const tabs = K.tabs('seg', m => { mostra(m); if (m !== 'avv') suonaA(false); if (m !== 'rie') suonaR(false); salva(); });
+$('na').addEventListener('change', () => { const N = NAVI[$('na').value]; K.fill({ hi: K.plain(N.hi, 0), fs: K.plain(N.fs, 0) }); $('po').value = N.po; });
+$('mo').addEventListener('change', () => { suonaA(false); if ($('mo').value === 'tap' && num('y0') === -1000 && num('x0') === 0) { /* stessi punti di partenza per le due prove */ } });
+K.live('fa', runA); $('fa').addEventListener('submit', e => e.preventDefault());
+$('off').onclick = () => { AV.off = !AV.off; $('off').setAttribute('aria-pressed', AV.off); runA(); };
+$('plA').onclick = () => suonaA(!AV.on); $('tA').addEventListener('input', () => { if (AV.on) suonaA(false); AV.f = $('tA').value / 1000; disegnaA(); });
+$('ve').addEventListener('change', () => { metti($('ve').value); suonaR(false); RI.tocco = false; });
+$('da').addEventListener('change', () => { suonaR(false); RI.tocco = false; });
+$('lu').addEventListener('change', () => { if ($('lu').value === 'mio' && num('la') == null) K.fill({ la: '45,4', lo: '12,3' }); });
+$('cop').onclick = () => { $('ve').value = 'mio'; runR(); $('ma').scrollIntoView({ block: 'nearest' }); };
+K.live('fr', runR); $('fr').addEventListener('submit', e => e.preventDefault());
+$('rv').onclick = () => { RI.vicino = !RI.vicino; $('rv').setAttribute('aria-pressed', RI.vicino); disegnaR(true); salva(); };
+$('plR').onclick = () => suonaR(!RI.on); $('tR').addEventListener('input', () => { if (RI.on) suonaR(false); RI.tocco = true; RI.f = $('tR').value / 1000; disegnaR('solo'); });
+if (window.ResizeObserver) { new ResizeObserver(() => disegnaA()).observe($('vA')); let r0 = ''; new ResizeObserver(() => { const k = $('vR').clientWidth + 'x' + $('vR').clientHeight; if (k !== r0) { r0 = k; if (S3 && RI.S) requestAnimationFrame(camera3); } }).observe($('vR')); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (fatto.avv) disegnaA(); });
+
+/* ---------- prova interna (?test): valori pubblicati e casi con soluzione nota ---------- */
+function selfTest() {
+  const ko = [], v = (n, a, b, e) => { if (!(Math.abs(a - b) <= e)) ko.push(n + ' ' + a + ' (' + b + ')'); }, a = K.RE + 418, n = CW.n(a), T = TAU / n;
+  // spinta in avanti: dopo un giro si resta indietro di 3·T·Δv; su e giù di 4Δv/n; di lato si torna al punto di partenza
+  const q = CW.va(n, [0, 0, 0], [0, 1e-3, 0], T)[0]; v('deriva', q[1], -3 * T * 1e-3, 1e-9); v('apogeo', CW.va(n, [0, 0, 0], [0, 1e-3, 0], T / 2)[0][0], 4e-3 / n, 1e-9); v('di lato', CW.va(n, [0, 0, 0], [0, 0, 1e-3], T / 4)[0][2], 1e-3 / n, 1e-9);
+  const s = CW.serve(n, [-2.5, -7, 0.3], [0, -0.2, 0], 2000), f = CW.va(n, [-2.5, -7, 0.3], s, 2000)[0]; v('due accensioni', CW.nor([f[0], f[1] + 0.2, f[2]]), 0, 1e-9);
+  const e = CW.esatto(a, [0, -0.1, 0], [0, 1e-5, 0], T, 60).fin[0], l = CW.va(n, [0, -0.1, 0], [0, 1e-5, 0], T)[0]; v('esatto e lineare', CW.nor([0, 1, 2].map(i => e[i] - l[i])), 0, 5e-5);
+  const M = missione({ hs: 418, hi: 200, fase: 276 * D2R, porta: 'd', nave: NAVI.dragon }); v('Crew-5, km', M.E[3].d, 7.5, 0.3); v('Crew-5, ore', M.T / 3600, 28.9, 0.2); v('Hohmann', M.dv1 + M.dv2, 0.1245, 0.0003);
+  for (let i = 1; i < M.F.length; i++) { const A = M.F[i - 1], x = A.f(A.t1 - A.t0)[0], y = M.F[i].f(0)[0]; v('tappe attaccate ' + i, CW.nor([0, 1, 2].map(k => x[k] - y[k])), 0, 1e-6); }
+  // atmosfera standard 1976 (tabella pubblicata)
+  for (const [z, r] of [[0, 1.225], [11000, 0.36480], [30000, 0.018410], [50000, 0.0010269], [80000, 1.8458e-5], [100000, 5.604e-7]]) v('aria ' + z, RIE.aria(z)[0] / r, 1, 2e-3);
+  // caduta balistica: Allen ed Eggers danno la decelerazione v² sen γ/(2eH) con un'atmosfera esponenziale
+  const B = RIE.piano(0, 0), en = (vv, g, V) => RIE.rientra(RIE.stato(B, 0, RIE.RE + 121920, vv * Math.cos(g * D2R), -vv * Math.sin(g * D2R)), V, 0), b = en(7000, 30, { m: 1000, S: 1, cd: 1, ld: 0, rn: 1, fine: 3000 }); v('Allen-Eggers', b.g / (b.ei.vr ** 2 * Math.sin(-b.ei.gr) / (2 * Math.E * 6100) / RIE.G0), 1, 0.12); v('velocità al massimo', b.gv / b.ei.vr, 0.607, 0.03);
+  const cor = k => { const X = VEI[k], V = { m: X.ma, S: Math.PI / 4 * X.di * X.di, cd: X.cd, ld: X.ld, rn: X.rn, fine: X.fine, gt: X.pp === 'g' ? X.gt : 0, su: 0 }, d = X.da === 'd', r0 = RIE.RE + (d ? 121920 : X.qo * 1e3), l = LUOGHI[X.lu]; return RIE.punta(l[1] * D2R, l[2] * D2R, X.io * D2R, X.ve2 > 0, (u, B) => d ? RIE.stato(B, u, RIE.raggio(B.q[2] * Math.sin(u)) + 121920, X.vi * 1e3 * Math.cos(X.an * D2R), -X.vi * 1e3 * Math.sin(X.an * D2R)) : RIE.stato(B, u, r0, Math.sqrt(RIE.MU / r0) - X.fr0, 0), s => RIE.rientra(s, V, 0)); };
+  const sd = cor('stardust'), ap = cor('apollo'), sy = cor('soyuz'); v('Stardust, g', sd.g, 32.9, 1.5); v('Stardust, s', sd.t + 7, 137.9, 5); v('Apollo 11, g', ap.g, 6.56, 0.5); v('Soyuz, min', (sy.t + RIE.paracadute(...VEI.soyuz.p)) / 60, 51.2, 1.5); v('mira, km', Math.max(sd.err, ap.err, sy.err), 0, 1);
+  console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK');
+}
+metti('soyuz'); for (const i of ['uy']) $(i).value = K.plain(num(i), 1);
+const st = K.keep(IDS);
+if (st && VEI[st.get('ve')] && !st.has('ma')) metti(st.get('ve'));   // un collegamento che dice solo il veicolo: tutti i suoi dati (un indirizzo salvato da qui porta anche la massa)
+if (st && st.get('off')) { AV.off = true; $('off').setAttribute('aria-pressed', true); }
+if (st && st.get('da2')) { RI.vicino = true; $('rv').setAttribute('aria-pressed', true); }
+if (st && st.get('m')) tabs.set(st.get('m')); else mostra('avv');
+if (/[?&]test\b/.test(location.search)) selfTest();
+</script>
+</body>
+</html>
