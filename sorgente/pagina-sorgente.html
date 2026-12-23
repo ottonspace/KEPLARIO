@@ -5750,7 +5750,8 @@ function htmlDisturbi(){
   SER.forEach((x,k)=>{ s+='<i class="key" style="--c:'+x[1]+'"></i><span title="'+x[0]+'"><b>'+SER_CODE[k]+'</b> '+x[2]+'</span><span class="num" id="dN'+k+'">—</span><span class="num" id="dM'+k+'">—</span>'; });
   return s+'<span></span><span>Totale</span><span class="num" id="dNT">—</span><span></span></div>'+
     '<dl class="kv">'+row('Forza di resistenza','','dF0','N')+row('Forza di radiazione','','dF1','N')+row('Coppia da albedo e infrarosso del corpo centrale','','dF2','N·m')+row('Gradiente di gravità, massimo a 45°','','dF3','N·m')+'</dl>'+
-    '<p class="note" id="dGG"></p><div class="chart" id="dChart"></div><p class="note" id="dNote"></p><div><button class="sk" id="dCsv">'+(STANDALONE?'Scarica CSV':'Copia CSV')+'</button></div><p class="hd">Formule usate</p><div class="sheet">'+
+    '<p class="note" id="dGG"></p><div class="chart" id="dChart"></div><p class="note" id="dNote"></p><div><button class="sk" id="dCsv">'+(STANDALONE?'Scarica CSV':'Copia CSV')+'</button></div>'+
+    (sel.t==='sat'&&!sats[sel.i].hist?'<p class="note lnk"><a href="sistemi.html'+labQuery()+'#m=rad">'+L2('Quanta radiazione prende, in un giorno e in tutta la missione','How much radiation it takes, in a day and over the whole mission')+'</a></p>':'')+'<p class="hd">Formule usate</p><div class="sheet">'+
     envSheet(selC())+'<p id="dShape">'+shapeSheet()+'</p></div>';
 }
 function shapeSheet(){ const sc=scModel(sel), r=realShape(sel), e=sc.shape&&supTab(sc.shape);
@@ -6974,7 +6975,7 @@ const LABS=[
   ['propulsione','Propulsione e lanciatori','Equazione del razzo, ugelli, stadi.','Propulsion and launchers','Rocket equation, nozzles, staging.'],
   ['strutture','Strutture e materiali','Carichi di lancio, frequenze, instabilità.','Structures and materials','Launch loads, frequencies, buckling.'],
   ['comunicazioni','Comunicazioni e navigazione','Bilancio RF, costellazioni, GPS.','Communications and navigation','RF link budget, constellations, GPS.','Comms'],
-  ['sistemi','Sistemi e missione','Pannelli, batterie, termica, massa.','Systems and mission','Arrays, batteries, thermal, mass.'],
+  ['sistemi','Sistemi e missione','Pannelli, termica, massa, radiazioni.','Systems and mission','Arrays, thermal, mass, radiation.'],
   ['lagrange','Tre corpi e punti di Lagrange','Orbite halo, giro attorno alla Luna.','Three bodies and Lagrange points','Halo orbits, around the Moon.','Three bodies','Tre corpi'],
   ['volo','Dal lancio al rientro','Salita in orbita, attracco, ritorno a terra.','From launch to re-entry','Climb to orbit, docking, coming home.','Flight','Volo'],
   ['osservazioni','Dalle osservazioni all\'orbita','Trova un\'orbita dalle misure, riconosci un satellite.','From observations to the orbit','Find an orbit from measurements, recognise a satellite.','Observations','Osservazioni']];

@@ -93,8 +93,8 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    Jonathan C. McDowell, https://planet4589.org/space/gcat (file satcat.tsv e psatcat.tsv). Licenza Creative Commons
    Attribution 4.0 International (CC BY 4.0, sezione 13). Ridotto ai carichi utili orbitali terrestri con date di lancio e rientro,
    perigeo, apogeo, inclinazione, massa al lancio e a vuoto e ingombri; massa e ingombri anche per le sonde del sito.
- - Effemeridi delle sonde (data/probes.json), traiettorie reali (data/traiettorie/), orbite degli anni passati (data/storici/) ed effemeridi degli
-   asteroidi (data/asteroidi/):
+ - Effemeridi delle sonde (data/probes.json), traiettorie reali (data/traiettorie/), orbite degli anni passati (data/storici/), spinta delle sonde
+   con motori elettrici (data/spinta.json) ed effemeridi degli asteroidi (data/asteroidi/):
    JPL Horizons, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/horizons/.
    Citazione: Giorgini, J.D., et al. 1996, «JPL's On-Line Solar System Data Service», Bulletin of the AAS 28(3), 1158.
    In probes.json sono sintesi calcolate (elementi medi e deriva lineare), non l'output originale; l'accuratezza è indicata nel file.
@@ -102,6 +102,7 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    (sorvoli, cattura, partenza) calcolati da quei dati; scaricate con una richiesta alla volta e una pausa di almeno un secondo.
    In data/storici/ sono elementi orbitali ricavati dalle posizioni di Horizons (elementi per SGP4 dei satelliti terrestri, che non sono i TLE
    originali, ed elementi medi delle sonde): lo scarto dalle posizioni di partenza è scritto in ogni file e nella pagina.
+   In data/spinta.json è l'accelerazione che resta togliendo la gravità alle velocità di Horizons, giorno per giorno.
    In data/asteroidi/ sono posizioni di Horizons ridotte a polinomi di Chebyshev (errore massimo dichiarato in ogni file, circa 0,1 km al massimo).
  - Effemeridi dei pianeti del laboratorio (data/pianeti/): JPL DE440, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/planets/eph_export.html.
    Citazione: Park, R.S., Folkner, W.M., Williams, J.G., Boggs, D.H. 2021, «The JPL Planetary and Lunar Ephemerides DE440 and DE441»,
@@ -141,6 +142,15 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    Service (IERS): serie IERS EOP 20 C04 dell'Earth Orientation Center (Osservatorio di Parigi, https://hpiers.obspm.fr) e Bollettino A
    dell'IERS Rapid Service/Prediction Center (U.S. Naval Observatory, https://maia.usno.navy.mil), dati pubblici. Ridotti a un valore al
    giorno arrotondato a 10 µs e 10 µas, con la fonte indicata nel file. Strumento: strumenti/aggiorna_eop.py.
+ - Fasce di radiazione (data/fasce.json, scheda «Radiazioni» di Sistemi e missione): mappe AE-8 (Vette 1991, NSSDC/WDC-A-R&S 91-24) e AP-8
+   (Sawyer e Vette 1976, NSSDC/WDC-A-R&S 76-06), opere del governo degli Stati Uniti, nella copia distribuita con radbelt (NASA,
+   https://github.com/nasa/radbelt); i campi magnetici con cui furono costruite, Jensen e Cain 1962 (J. Geophys. Res. 67, 3568) e GSFC 12/66
+   (Cain et al. 1967, J. Geomag. Geoelectr. 19, 335); elettroni in orbita geostazionaria, IGE-2006 (Sicard-Piet et al. 2008, Space Weather 6,
+   S07003), e all'altezza del GPS, MEO-V2 (Sicard-Piet et al. 2006, 57th International Astronautical Congress); dose dietro l'alluminio dalle
+   tabelle di SHIELDOSE-2 (S. M. Seltzer 1994, NISTIR 5477), opera del governo degli Stati Uniti; protoni delle tempeste solari, parametri del
+   modello ESP (Xapsos et al. 2000, IEEE Trans. Nucl. Sci. 47, 486) nella norma europea ECSS-E-ST-10-04C. Sono valori numerici pubblicati, letti
+   o calcolati con IRBEM-LIB (ONERA, licenza LGPL) nella copia dentro SpacePy 0.8.0: le librerie servono solo a preparare e a controllare il file
+   (strumenti/radiazioni/prepara_dati.py) e non sono distribuite con il sito.
  - Campi di gravità (data/gravita_terra.json, gravita_luna.json, gravita_marte.json, gravita_venere.json), coefficienti normalizzati troncati:
    Terra EGM2008 (National Geospatial-Intelligence Agency; Pavlis, Holmes, Kenyon e Factor 2012, J. Geophys. Res. 117, B04406),
    pubblicato da NGA per uso libero e senza restrizioni di distribuzione, sistema tide-free, grado 120 (copia tratta dalla distribuzione
@@ -158,7 +168,7 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    NASA Deep Space Network e Near Earth Network, Telespazio (Fucino) e Agenzia Spaziale Italiana (Matera, Malindi).
  - Riferimenti per le prove (cartella strumenti/validazione/): effemeridi JPL DE421 (Folkner, Williams e Boggs 2008, IPN Progress
    Report 42-178), scaricate dal flusso di verifica da https://naif.jpl.nasa.gov e non ridistribuite; calcoli di SHTOOLS (BSD 3-Clause),
-   ERFA (BSD 3-Clause), SciPy (BSD 3-Clause), NumPy (BSD 3-Clause), pymsis (MIT), jplephem (MIT), python-sgp4 (MIT), Skyfield (MIT),
+   IRBEM-LIB (LGPL), ERFA (BSD 3-Clause), SciPy (BSD 3-Clause), NumPy (BSD 3-Clause), pymsis (MIT), jplephem (MIT), python-sgp4 (MIT), Skyfield (MIT),
    Basilisk (ISC), Embree (Apache 2.0). Sono usati solo dagli script di verifica, non dalla pagina, e non sono distribuiti con il sito.
    Gli script di grafica e di preparazione usano Playwright (Apache 2.0), Pillow (licenza HPND/MIT-CMU) e glTF-Transform (MIT),
    anch'essi non distribuiti.

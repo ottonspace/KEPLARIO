@@ -1113,3 +1113,40 @@ per 22 × 72 a 550 km e 53°, 55,9 km per 36 × 36 a 610 km e 42°.
 
 **Dove sbaglia.** Conta come «in vista» ogni satellite sopra l'elevazione minima: per Starlink non basta, perché ogni satellite serve solo alcune zone alla volta, e montagne e palazzi non ci sono. Le elevazioni minime sono quelle dichiarate dagli
 operatori, quando ci sono, e si possono cambiare. Gli schemi con meno satelliti sono i migliori fra quelli regolari di Walker e le stelle polari: disposizioni irregolari, come quella vera del GPS, possono fare un po' meglio con gli stessi satelliti.
+
+## 41. Le fasce di radiazione e la dose (23 dic 2026)
+
+La scheda «Radiazioni» di `sistemi.html` calcola quante particelle incontra un'orbita, o un satellite vero, e la dose che arriva all'elettronica dietro uno spessore di alluminio in tutta la missione.
+
+**Come calcola.** In ogni punto dell'orbita segue la linea del campo magnetico fino a dove una particella torna indietro, integra lungo la linea e ricava il guscio L di McIlwain con la formula di Hilton. Con L e B/B₀ legge i flussi nelle mappe
+AE-8 e AP-8 della NASA, usando i campi con cui furono costruite: Jensen e Cain 1960, e GSFC 12/66 portato al 1970 per AP-8 al massimo solare. La media prende 2.160 punti sulle orbite circolari (latitudine e longitudine) e 6.000 su quelle allungate (posizione sull'orbita, longitudine
+e giro del perigeo insieme). In orbita geostazionaria e all'altezza del GPS gli elettroni vengono da IGE-2006 e MEO-V2; per le tempeste solari c'è il modello ESP, contato oltre L = 5: sono le regole della norma ECSS-E-ST-10-04C. La dose è quella al centro di una sfera piena, con le tabelle
+di SHIELDOSE-2. I dati stanno in `data/fasce.json`; `strumenti/radiazioni/prepara_dati.py` li rifà dalle fonti e il flusso Verifica controlla ogni volta che siano identici.
+
+**Un secondo calcolo.** `prova_radiazioni.py` rifà tutto con IRBEM-LIB, la libreria dell'ONERA, e con il programma SHIELDOSE-2 originale, seguendo 16.000 punti per orbita.
+
+| Che cosa | Differenza |
+|---|---|
+| Campo magnetico in 120 punti a caso, fra 1,03 e 5 raggi terrestri | meno di due parti su un milione |
+| Guscio L negli stessi punti | metà dei punti entro 0,12 %, al massimo 0,28 % |
+| Elettroni di IGE-2006 e MEO-V2 in un ciclo solare, cinque energie | entro 0,6 % |
+| Protoni delle tempeste solari, tabella I-3 della norma | entro 0,1 % |
+
+La differenza su L viene dai passi più larghi di IRBEM: con passi otto volte più fitti il valore della pagina cambia al massimo dello 0,006 %. Conta solo dove il flusso cresce in fretta, come per Hubble, che sfiora la fascia degli elettroni.
+
+| Orbita, un anno | Elettroni > 1 MeV, /cm² s | Protoni > 10 MeV, /cm² s | Dose dietro 1, 3, 6, 10 mm, krad | Differenza della dose |
+|---|---|---|---|---|
+| Stazione spaziale, 420 km e 51,6° | 1.030 (+1,8 %) | 23,7 (+1,0 %) | 2,11 · 0,399 · 0,101 · 0,0671 | da +1,0 a +1,9 % |
+| Hubble, 525 km e 28,5° | 79 (+5,0 %) | 59,1 (+0,8 %) | 0,536 · 0,266 · 0,214 · 0,189 | da +1,0 a +2,6 % |
+| Eliosincrona, 800 km | 5.840 (+0,3 %) | 178 (+0,1 %) | 12,8 · 2,24 · 0,694 · 0,504 | da −0,1 a +1,4 % |
+| GPS, 20.180 km e 55° | 1,35 · 10⁶ (−0,2 %) | nessuno | 2.550 · 297 · 16,3 · 0,98 | da −0,4 a +0,5 % |
+| Trasferimento verso la geostazionaria | 1,24 · 10⁶ (−0,2 %) | 1,35 · 10⁴ (−0,5 %) | 2.820 · 280 · 22,2 · 5,23 | da −0,9 a +0,4 % |
+| Molniya | 1,90 · 10⁵ (−0,2 %) | 1,01 · 10⁴ (−0,6 %) | 538 · 57,6 · 6,65 · 2,15 | da −2,1 a +0,2 % |
+
+Fra parentesi e nell'ultima colonna la differenza dal secondo calcolo, sulle stesse energie: IRBEM si ferma ai protoni di 300 MeV, la pagina legge la mappa AP-8 fino a 400, e dietro 10 mm questo aggiunge dal 3 al 6 %.
+
+**Valori di confronto.** La NASA indica come tipiche, dietro uno schermo normale, da 0,1 a 1 krad all'anno per le orbite basse poco inclinate e da 1 a 10 per quelle molto inclinate (Preferred Reliability Practice PD-1258). La pagina, dietro 3 mm e nel caso prudente, dà 0,3 krad
+all'anno a Hubble, 0,5 alla Stazione spaziale e 3,3 a un satellite eliosincrono a 800 km.
+
+**Dove sbaglia.** I modelli stessi valgono entro un fattore 2, e di più a 400 km o sulle orbite basse vicino all'equatore, dove AE-8 e AP-8 danno troppo poco. L'elettronica vera non sta al centro di una sfera: conta anche dove si trova nel satellite. Mancano i raggi cosmici, i guasti di una
+singola particella, la carica interna e il danno alle celle solari. La posizione dell'anomalia del Sud Atlantico, nel disegno e nel grafico del giorno, è spostata di 0,3° all'anno verso ovest rispetto all'epoca delle mappe; la dose media non cambia.

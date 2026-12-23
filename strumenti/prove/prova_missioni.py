@@ -185,12 +185,33 @@ with tempfile.TemporaryDirectory() as tmp:
     out2 = json.loads((dati / 'missioni.json').read_text(encoding='utf-8'))
     assert out2['gruppi_mancanti'] == ['argos', 'radar'] and M.controlla(out2) == [] and len(out2['norad']['com']) == 1200
 
-    # d) file più giovane di 2 ore: nessuna richiesta
+    # d) file più giovane di 2 ore, o --solo-ripresa anche con un file vecchio: nessuna richiesta
+    recente = (dati / 'missioni.json').read_text(encoding='utf-8')
     M.scarica = lambda *a, **k: (_ for _ in ()).throw(AssertionError('richiesta inutile'))
     try:
         assert M.main(['--cartella', str(dati)]) == 0
+        (dati / 'missioni.json').write_text(recente.replace(out2['aggiornato'], '2026-01-01T00:00:00Z'), encoding='utf-8')
+        assert M.main(['--cartella', str(dati), '--solo-ripresa']) == 0
     finally:
         M.scarica = originale
+
+    # d2) CelesTrak muto: dopo due gruppi senza risposta si smette (con un'attesa piena per ogni gruppo passerebbero ore), il file resta com'è
+    muti = []
+    def scarica_muto(url, *a, **k):
+        muti.append(url)
+        raise TimeoutError('timed out')
+    vecchio2 = (dati / 'missioni.json').read_text(encoding='utf-8')
+    M.scarica = scarica_muto
+    try:
+        assert M.main(['--cartella', str(dati)]) == 1
+        assert len(muti) == M.MUTI_DI_FILA, len(muti)
+        # a tempo scaduto non si chiede più nulla
+        muti.clear()
+        assert M.main(['--cartella', str(dati), '--minuti', '-1']) == 1 and not muti
+    finally:
+        M.scarica = originale
+    assert (dati / 'missioni.json').read_text(encoding='utf-8') == vecchio2
+    (dati / 'missioni.json').write_text(recente, encoding='utf-8')
 
     # e) --prova non scrive nulla
     prima = (dati / 'missioni.json').read_bytes()
@@ -202,5 +223,5 @@ with tempfile.TemporaryDirectory() as tmp:
     # f) senza catalogo: errore chiaro
     (dati / 'active.txt').unlink()
     assert M.main(['--cartella', str(dati), '--cache', str(cache)]) == 1
-print('6. Giro completo: file compatto, stop dopo il 403 con file vecchio intatto, gruppi mancanti riportati, file recente, --prova: ok')
+print('6. Giro completo: file compatto, stop dopo il 403 o due silenzi con file vecchio intatto, gruppi mancanti riportati, file recente, --solo-ripresa, --prova: ok')
 print('Tutte le prove passate.')

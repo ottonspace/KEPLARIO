@@ -58,6 +58,9 @@ jobs:
           /tmp/venv/bin/python strumenti/aggiorna_orbiter.py --prova
           /tmp/venv/bin/python strumenti/aggiorna_spinta.py --prova
 
+      - name: Rifà i dati delle fasce di radiazione dalle fonti (radbelt e SpacePy da PyPI) e controlla che siano uguali
+        run: /tmp/venv/bin/python strumenti/radiazioni/prepara_dati.py --prova
+
       - name: Scarica le effemeridi JPL DE421
         run: curl -sSfL -o /tmp/de421.bsp https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/a_old_versions/de421.bsp
 
@@ -137,6 +140,9 @@ jobs:
             argomenti: . /tmp/schermate
           - nome: Costellazioni (satelliti veri contro python-sgp4, schemi di Walker)
             prova: prova_costellazioni
+            argomenti: . /tmp/schermate
+          - nome: Radiazioni (fasce e dose contro IRBEM e SHIELDOSE-2)
+            prova: prova_radiazioni
             argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
