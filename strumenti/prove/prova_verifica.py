@@ -56,12 +56,103 @@ def casi_orbite():
     return C
 
 
-APRI = {'orbite': 'orbite.html#hp=413&ha=422&inc=51.64&raan=0&argp=0&nu=30&mv=hoh&h1=300&h2=35786&m=%s'}
-CASI = {'orbite': casi_orbite}
-SCHEDA = {'orbite': {'vo': 'orb', 'vm': 'man'}}
+def casi_propulsione():
+    C = []
+    m0, mp, isp, F = 126500, 107500, 348, 981e3
+    mf = m0 - mp
+    c, Rm = isp * G0, m0 / mf
+    dv, md = c * math.log(Rm), F / c
+    C += [('vr',) + x for x in [('dv', dv, None, 'Torna'), ('dv', dv / 1000, None, "l'unità no"), ('dv', isp * math.log(Rm), None, 'il fattore g₀'), ('dv', c * math.log10(Rm), None, 'il logaritmo in base 10'), ('dv', c * math.log(m0 / mp), None, 'mp al posto di mf'),
+                                ('dv', -dv, None, 'segno opposto'), ('mdot', md, None, 'Torna'), ('mdot', F / isp, None, 'il fattore g₀'), ('t_b', mp / md, None, 'Torna'), ('t_b', m0 / md, None, 'm0 al posto di mp'), ('a_0', F / m0, None, 'Torna'), ('a_f', F / m0, None, "all'accensione"),
+                                ('dv', 5533, None, 'Nessuno degli errori tipici')]]
+    s, p, i, mL = (22.2, 4), (410.9, 107.5), (300, 348), 22.8
+    M2 = s[1] + p[1] + mL
+    M1 = s[0] + p[0] + M2
+    d1, d2 = i[0] * G0 * math.log(M1 / (M1 - p[0])), i[1] * G0 * math.log(M2 / (M2 - p[1]))
+    solo = i[0] * G0 * math.log((s[0] + p[0]) / s[0])
+    req = 1000 * sq(MU / (RT + 200)) + 1500 + 150 + 250 - pi * 2 * RT * 1000 / 86164.0905 * math.cos(rad(28.5))
+    C += [('vst',) + x for x in [('dv', d1 + d2, None, 'Torna'), ('dv', solo + d2, None, 'salti il termine M2'), ('dv', d1 + d2 / G0, None, 'il fattore g₀'), ('dv', d2, None, 'salti il termine Δv1'), ('D_r', req, None, 'Torna'), ('D_r', 1000 * sq(MU / (RT + 200)) + 1500 + 150 + 250, None, 'salti il termine vrot'), ('pi_c', 100 * mL / M1, None, 'Torna'), ('pi_c', mL / M1, None, "l'unità no")]]
+    g, pc, Tc, W, eps, pa = 1.22, 9.7e6, 3670, 22.6, 16, 101325
+    ar = lambda M: 1 / M * (2 / (g + 1) * (1 + (g - 1) / 2 * M * M)) ** ((g + 1) / 2 / (g - 1))
+    lo, hi = 1, 50
+    for _ in range(200):
+        me = (lo + hi) / 2
+        lo, hi = (me, hi) if ar(me) < eps else (lo, me)
+    r = (1 + (g - 1) / 2 * me * me) ** (-g / (g - 1))
+    Rg, Ga = 8314.462618 / W, sq(g) * (2 / (g + 1)) ** ((g + 1) / 2 / (g - 1))
+    cs, ve = sq(Rg * Tc) / Ga, sq(2 * g / (g - 1) * Rg * Tc * (1 - r ** ((g - 1) / g)))
+    Cv = Ga * sq(2 * g / (g - 1) * (1 - r ** ((g - 1) / g))) + r * eps
+    CF = Cv - pa / pc * eps
+    At = 845e3 / CF / pc
+    C += [('vu',) + x for x in [('M_e', me, None, 'Torna'), ('p_e', r * pc / 1000, None, 'Torna'), ('p_e', r * pc / 1e6, None, "l'unità no"), ('v_e', ve, None, 'Torna'), ('v_e', ve / sq(1000), None, '8,314 J/(mol·K)'), ('c_s', cs, None, 'Torna'), ('I_a', cs * CF / G0, None, 'Torna'), ('I_a', cs * CF, None, 'non dividi per g₀'),
+                                ('I_a', cs * Cv / G0, None, 'nel vuoto'), ('D_t', 200 * sq(At / pi), None, 'Torna'), ('D_t', 100 * sq(At / pi), None, 'salti il fattore 2')]]
+    return C
+
+
+def casi_comunicazioni():
+    C = []
+    c, k = 299792458, 10 * math.log10(1.380649e-23)
+    L = lambda x: 10 * math.log10(x)
+    h, el, f = 550, 10, 2200e6
+    d = sq((RT + h) ** 2 - (RT * math.cos(rad(el))) ** 2) - RT * math.sin(rad(el))
+    la = c / f
+    Ls = 2 * L(4 * pi * d * 1000 / la)
+    Gr = L(0.55 * (pi * 3.7 / la) ** 2)
+    EI = L(2) - 1 + 6
+    CN = EI - Ls - 1.1 + Gr - L(200) - k
+    EN = CN - L(1e7)
+    M = EN - 2.5 - 2
+    C += [('vl',) + x for x in [('lam', la * 100, None, 'Torna'), ('d', d, None, 'Torna'), ('d', h, None, 'Nessuno'), ('L_s', Ls, None, 'Torna'), ('L_s', L(4 * pi * d * 1000 / la), None, '10 log al posto di 20 log'), ('L_s', Ls - 60, None, 'il fattore 1 000'), ('G_r', Gr, None, 'Torna'), ('G_r', L(0.55 * pi * 3.7 / la), None, 'il quadrato'),
+                                ('EI', EI, None, 'Torna'), ('EI', 2 - 1 + 6, None, 'PW al posto di Pt'), ('CN', CN, None, 'Torna'), ('EN', EN, None, 'Torna'), ('EN', CN - L(1e4), None, 'il fattore 1 000'), ('M', M, None, 'Torna'), ('M', M + 2, None, 'salti il termine Li')]]
+    h, el = 700, 10
+    ro = gradi(math.asin(RT / (RT + h)))
+    eta = gradi(math.asin(math.cos(rad(el)) * math.sin(rad(ro))))
+    lam = 90 - el - eta
+    T = 2 * pi * sq((RT + h) ** 3 / MU)
+    w = 360 / T - gradi(7.2921150e-5) * math.cos(rad(98.2))
+    C += [('vc',) + x for x in [('rho', ro, None, 'Torna'), ('rho', rad(ro), None, 'radianti'), ('eta', eta, None, 'Torna'), ('eta', ro, None, 'Raggio angolare'), ('lam_c', lam, None, 'Torna'), ('S', RT * rad(lam), None, 'Torna'), ('S', RT * lam, None, 'da gradi in radianti'), ('T', T / 60, None, 'Torna'), ('T', 2 * pi * sq(h ** 3 / MU) / 60, None, 'la quota'), ('t_m', 2 * lam / w / 60, None, 'Torna'), ('t_m', lam / w / 60, None, 'salti il fattore 2')]]
+    r, ck = 26561.75, c / 1000
+    gr, ve = MU / ck ** 2 * (1 / RT - 1 / r) * 86400e6, -MU / r / 2 / ck ** 2 * 86400e6
+    te = (62.636856 - MU / RT) / ck ** 2 * 86400e6
+    C += [('vn',) + x for x in [('x_g', gr, None, 'Torna'), ('x_v', ve, None, 'Torna'), ('x_v', -ve, None, 'segno opposto'), ('x', gr + ve + te, None, 'Torna'), ('x', gr + ve, None, 'salti il termine Δtt'), ('f_o', 1575.42e3 * sq(MU / r) / ck, None, 'Torna'), ('f_g', 1575.42e3 * sq(MU / r) / ck * RT / r, None, 'Torna'), ('f_g', 1575.42e3 * sq(MU / r) / ck, None, 'tutta la velocità')]]
+    return C
+
+
+def casi_strutture():
+    C = []
+    R_, t, L, m, hc, E, nu, rho = 0.47, 1.6e-3, 1.2, 1500, 1.6, 71.7e9, 0.33, 2810
+    A, I = 2 * pi * R_ * t, pi * R_ ** 3 * t
+    mb = rho * A * L
+    k = 1.25 * 1.2
+    C += [('v-car',) + x for x in [('m_b', mb, None, 'Torna'), ('m_b', rho * L * A * 2, None, 'il diametro al posto del raggio')]]
+    nx, ny = max(((5.0, 1.3), (4.5, 1.35), (5.0, 0.7), (4.0, 0.9)), key=lambda q: (m + mb) * q[0] + 2 * (m * hc + mb * L / 2) * q[1] / R_)
+    P, Mo = (m + mb) * nx * G0, (m * hc + mb * L / 2) * ny * G0
+    s = (P + 2 * Mo / R_) / A
+    C += [('v-car',) + x for x in [('P', P / 1000, None, 'Torna'), ('P', (m + mb) * nx / 1000, None, 'il fattore g₀'), ('P', m * nx * G0 / 1000, None, 'salti il termine mb'), ('sig', s / 1e6, None, 'Torna'), ('sig', P / A / 1e6, None, 'salti il termine'), ('M_u', 572e6 / k / 1.25 / s - 1, None, 'Torna'), ('M_u', 572e6 / k / 1.25 / s, None, 'salti il termine 1'), ('M_u', 503e6 / k / 1.25 / s - 1, None, 'σy')]]
+    G = E / 2 / (1 + nu)
+    kl = 1 / ((hc ** 3 - (hc - L) ** 3) / 3 / E / I + L / 0.5 / G / A)
+    fa = sq(E * A / L / (m + mb / 3)) / 2 / pi
+    C += [('v-fre',) + x for x in [('I', I, None, 'Torna'), ('k_l', kl / 1e6, None, 'Torna'), ('f_a', fa, None, 'Torna'), ('f_a', fa * 2 * pi, None, '2 π'), ('f_a', sq(E * A / L / m) / 2 / pi, None, 'salti il termine mb/3')]]
+    ga = 1 - 0.901 * (1 - math.exp(-sq(R_ / t) / 16))
+    Pc = 2 * pi * E * t * t / sq(3 * (1 - nu * nu))
+    C += [('v-ins',) + x for x in [('gam', ga, None, 'Torna'), ('P_cl', Pc / 1000, None, 'Torna'), ('P_al', ga * Pc / 1000, None, 'Torna'), ('P_al', Pc / 1000, None, 'critico classico')]]
+    C += [('v-mat',) + x for x in [('dL', 23.6e-6 * L * 60 * 1000, None, 'Torna'), ('s_1', E * 23.6e-6 * 60 / 1e6, None, 'Torna'), ('s_2', E * 23.6e-6 * 60 / 1e6 / (1 - nu), None, 'Torna'), ('s_2', E * 23.6e-6 * 60 / 1e6 / (1 + nu), None, 'un più al posto del meno')]]
+    return C
+
+
+# la pagina con i dati dei casi; %s è la scheda
+APRI = {'orbite': 'orbite.html#hp=413&ha=422&inc=51.64&raan=0&argp=0&nu=30&mv=hoh&h1=300&h2=35786&m=%s',
+        'propulsione': 'propulsione.html#risp=348&rm0=126500&rmp=107500&rF=981&sn=2&smo=a&si1=300&ss1=22.2&sp1=410.9&si2=348&ss2=4&sp2=107.5&spl=22.8&sh=200&sgl=1500&sdl=150&ssl=250&slat=28.5&ug=1.22&upc=9.7&utc=3670&umm=22.6&uf=845&ueps=16&upa=101.325&m=%s',
+        'comunicazioni': 'comunicazioni.html#fD=2200&h=550&el=10&sP=2&sLl=1&sG=6&gD=3.7&gE=55&gT=200&Lp=0.5&Lpol=0.3&La=0.3&RbD=10000&modD=rs&Li=2&Mt=3&ch=700&ce=10&ci=98.2&rr=26561.75&nf=1575.42&nte=10&m=%s',
+        'strutture': 'strutture.html#mat=al7075&lv=vegac&bc=free&R=0.47&t=1.6&L=1.2&mass=1500&hcg=1.6&dT=60&m=%s'}
+CASI = {'orbite': casi_orbite, 'propulsione': casi_propulsione, 'comunicazioni': casi_comunicazioni, 'strutture': casi_strutture}
+SCHEDA = {'orbite': {'vo': 'orb', 'vm': 'man'}, 'propulsione': {'vr': 'razzo', 'vst': 'stadi', 'vu': 'ugello'}, 'comunicazioni': {'vl': 'link', 'vc': 'cov', 'vn': 'nav'}, 'strutture': {'v-car': 'car', 'v-fre': 'fre', 'v-ins': 'ins', 'v-mat': 'mat'}}
 CHIEDI = '''([h,q,x,u])=>{ const s=document.getElementById(h+'Q'), i=document.getElementById(h+'X'), k=document.getElementById(h+'U');
   if (![...s.options].some(o=>o.value===q)) return 'MANCA '+q; s.value=q; s.dispatchEvent(new Event('change')); if (u) { k.value=u; k.dispatchEvent(new Event('change')); }
   i.value=x; k.dispatchEvent(new Event('change')); return document.querySelector('#'+h+' .vkr').innerText; }'''
+
+
+FINE = r'ALL OK|SOME CHECKS|tutto ok|ATTENZIONE|ERRORI|selfTest ok \[|FALLITO'
 
 
 def scritto(x, cifre=6):
@@ -84,12 +175,12 @@ try:
             osserva(pg, URL, problemi)
             pg.goto(URL + nome + '.html?test', wait_until='load', timeout=TEMPO_MAX_MS)
             for _ in range(TEMPO_MAX_MS // 100):
-                if any('ALL OK' in r or 'SOME CHECKS' in r for r in righe):
+                if any(re.search(FINE, r) for r in righe) and any('passaggi confrontati' in r for r in righe):
                     break
                 pg.wait_for_timeout(100)
             conto = next((r.split(':')[1].strip() for r in righe if 'passaggi confrontati' in r), '0')
-            male = [r for r in righe if ' FAIL ' in r]
-            controlla(any('ALL OK' in r for r in righe) and int(conto) > 0, nome + ': passaggi uguali ai risultati', male[:3] or conto + ' righe')
+            male = [r for r in righe if re.search(r' FAIL | NO |SOME CHECKS|FALLITO|ATTENZIONE|ERRORI', r)]
+            controlla(any(re.search(FINE, r) for r in righe) and not male and int(conto) > 0, nome + ': passaggi uguali ai risultati', male[:3] or conto + ' righe')
             guasto = pg.evaluate('''() => { const P=K.verifica.PAN.find(P=>P.F && P.L.some(z=>z.q && Number.isFinite(P.V[z.q]))); if(!P) return null; const f=P.o.foglio; let ok=null;
                 P.o.foglio=()=>{ const F=f(); F.passi=F.passi.slice(); const k=F.passi.map((s,j)=>P.L.some(z=>z.q===s.split('=')[0].trim())?j:-1).filter(j=>j>=0).pop(); F.passi[k]=F.passi[k].replace('=','= 1.001*(')+')'; return F; };
                 K.verifica.prova((n,g)=>{ ok=g; },P,'guasta'); P.o.foglio=f; P.aggiorna(); return ok; }''')

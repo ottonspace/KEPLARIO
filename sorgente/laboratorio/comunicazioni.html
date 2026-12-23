@@ -156,6 +156,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
       </div>
       <div class="acts" style="order:7">
         <button class="btn" type="button" id="exL" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vl" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clrL" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" id="exLn" style="order:8;margin:0"></p>
@@ -164,6 +165,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
       <div id="msgL"></div>
       <div class="wf" id="wf"></div>
       <div class="out" id="outL"></div>
+      <div id="vl"></div>
       <div id="chL"></div>
     </div>
   </section>
@@ -181,6 +183,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
       </div>
       <div class="acts">
         <button class="btn" type="button" id="exC" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vc" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clrC" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" id="exCn" style="margin:0"></p>
@@ -202,6 +205,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
       </div>
       <div class="out" id="outC"></div>
       <p class="note" id="revC"></p>
+      <div id="vc"></div>
       <div id="chC"></div>
     </div>
   </section>
@@ -367,12 +371,14 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
         </div>
         <div class="acts">
           <button class="btn" type="button" id="exN" data-en="Fill in an example">Compila un esempio</button>
+          <button class="btn" type="button" data-vk="vn" data-en="Check your result">Controlla il tuo risultato</button>
           <button class="btn" type="button" id="clrN" data-en="Clear">Svuota</button>
         </div>
       </form>
       <div>
         <div id="msgN"></div>
         <div class="out" id="outN" style="margin-top:0"></div>
+        <div id="vn"></div>
         <div id="chN"></div>
       </div>
     </div>
@@ -432,6 +438,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
         <h2 data-en="Doppler">Doppler</h2>
         <p data-en="The received frequency shifts by f<sub>D</sub> = f v<sub>r</sub> / c, with v<sub>r</sub> the speed along the line of sight. Seen from the ground (Earth at rest, pass overhead) the largest v<sub>r</sub> is v R⊕ / r, at the horizon; the fastest change, f v² R⊕ / (c r (r − R⊕)), comes overhead.">La frequenza ricevuta si sposta di f<sub>D</sub> = f v<sub>r</sub> / c, con v<sub>r</sub> la velocità lungo la linea di vista. Vista da terra (Terra ferma, passaggio sopra la testa) la v<sub>r</sub> più grande è v R⊕ / r, all'orizzonte; la variazione più rapida, f v² R⊕ / (c r (r − R⊕)), arriva sopra la testa.</p>
       </div>
+      <div class="pnl" data-vkinfo></div>
       <div class="pnl">
         <h2 data-en="Assumptions and limits">Ipotesi e limiti</h2>
         <ul>
@@ -688,6 +695,7 @@ function runLink() {
 }
 
 function finishLink(L) {
+  LINK = L;
   saveAll();
   drawWF(L);
   if (!L) { K.rows('outL', []); $('chL').innerHTML = ''; $('chL').className = ''; return; }
@@ -698,31 +706,31 @@ function finishLink(L) {
     : A.bw ? t('come una parabola da ', 'like a dish of ') + fmt(A.D, 2) + ' m · ' + t('fascio ', 'beam ') + sig(A.bw, 3) + '°' : t('antenna a basso guadagno, fascio largo', 'low-gain antenna, wide beam');
   const w = watts(Math.pow(10, L.P / 10)), r = rate(L.Rbps), dd = dist(L.d);
   const rows = [['#', t('Bilancio', 'Budget')]];
-  if (L.solved === 'Rb') rows.push([t('Velocità dei dati possibile', 'Achievable data rate'), r[0], r[1], t('per avere ', 'to keep ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
-  if (L.solved === 'P') rows.push([t('Potenza trasmessa necessaria', 'Transmit power needed'), w[0], w[1], fmt(L.P, 2) + ' dBW ' + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
-  if (L.solved === 'Dr') rows.push(L.Ar.D ? [t('Parabola che riceve', 'Receiving dish'), fmt(L.Ar.D, 2), 'm', fmt(L.Ar.G, 1) + ' dBi ' + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']
-    : [t('Guadagno dell\'antenna che riceve', 'Receiving antenna gain'), fmt(L.Ar.G, 1), 'dBi', t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
-  if (L.solved === 'd') rows.push([t('Distanza massima', 'Maximum distance'), dd[0], dd[1], (L.h != null && L.el == null && L.d >= L.h ? t('elevazione minima ', 'minimum elevation ') + (L.d >= Math.sqrt(Math.pow(RE + L.h, 2) - RE * RE) ? '0°' : fmt(elevOf(L.h, L.d), 1) + '°') + ' · ' : '') + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
+  if (L.solved === 'Rb') rows.push(['@R_b', t('Velocità dei dati possibile', 'Achievable data rate'), r[0], r[1], t('per avere ', 'to keep ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
+  if (L.solved === 'P') rows.push(['@P_W', t('Potenza trasmessa necessaria', 'Transmit power needed'), w[0], w[1], fmt(L.P, 2) + ' dBW ' + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
+  if (L.solved === 'Dr') rows.push(L.Ar.D ? ['@D_r', t('Parabola che riceve', 'Receiving dish'), fmt(L.Ar.D, 2), 'm', fmt(L.Ar.G, 1) + ' dBi ' + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']
+    : ['@G_r', t('Guadagno dell\'antenna che riceve', 'Receiving antenna gain'), fmt(L.Ar.G, 1), 'dBi', t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
+  if (L.solved === 'd') rows.push(['@d', t('Distanza massima', 'Maximum distance'), dd[0], dd[1], (L.h != null && L.el == null && L.d >= L.h ? t('elevazione minima ', 'minimum elevation ') + (L.d >= Math.sqrt(Math.pow(RE + L.h, 2) - RE * RE) ? '0°' : fmt(elevOf(L.h, L.d), 1) + '°') + ' · ' : '') + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
   rows.push(
-    [t('Lunghezza d\'onda', 'Wavelength'), lam >= 1 ? fmt(lam, 3) : fmt(lam * 100, lam < 0.1 ? 2 : 1), lam >= 1 ? 'm' : 'cm', 'f = ' + sig(L.fHz / 1e9, 4) + ' GHz'],
-    [t('Potenza trasmessa', 'Transmit power'), fmt(L.P, 2), 'dBW', w[0] + ' ' + w[1]],
-    [t('Antenna che trasmette', 'Transmitting antenna') + ' (' + sideName(L.tx) + ')', fmt(L.At.G, 1), 'dBi', antNote(L.At)],
-    ['EIRP', fmt(L.eirp, 1), 'dBW', t('potenza − perdite di linea + guadagno', 'power − line losses + gain')],
-    [t('Distanza', 'Distance'), dd[0], dd[1], (L.dFrom === 'geo' ? t('da quota ed elevazione · ', 'from altitude and elevation · ') : '') + t('il segnale ci mette ', 'the signal takes ') + ltime(L.d)],
-    [t('Perdita nello spazio libero', 'Free-space loss'), fmt(L.ls, 1), 'dB'],
-    [t('Altre perdite', 'Other losses'), fmt(L.Loth, 1), 'dB', t('puntamento, polarizzazione, atmosfera', 'pointing, polarisation, atmosphere')],
-    isNum(L.Ar.G) ? [t('Antenna che riceve', 'Receiving antenna') + ' (' + sideName(L.rx) + ')', fmt(L.Ar.G, 1), 'dBi', antNote(L.Ar)] : null,
-    ['G/T', fmt(L.gt, 1), 'dB/K', L.TsdB != null ? 'T<sub>s</sub> = ' + fmt(Math.pow(10, L.TsdB / 10), 0) + ' K' : ''],
-    L.C != null ? [t('Potenza ricevuta C', 'Received power C'), fmt(L.C, 1), 'dBW', fmt(L.C + 30, 1) + ' dBm'] : null,
-    L.TsdB != null ? [t('Densità di rumore N<sub>0</sub>', 'Noise density N<sub>0</sub>'), fmt(KDB + L.TsdB, 1), 'dBW/Hz', 'k T<sub>s</sub>, k = ' + fmt(KDB, 1) + ' dBW/(K·Hz)'] : null,
-    ['C/N<sub>0</sub>', fmt(L.cn0, 1), 'dB·Hz'],
-    ['E<sub>b</sub>/N<sub>0</sub>', fmt(L.ebn0, 1), 'dB', t('a ', 'at ') + r[0] + ' ' + r[1]],
-    [t('Richiesto, con la perdita di implementazione', 'Required, with implementation loss'), fmt(L.req, 1), 'dB', fmt(L.EbR, 1) + ' + ' + fmt(L.Limp, 1) + ' dB'],
-    [t('Margine', 'Margin'), sg(L.margin, 1), 'dB', ok ? (L.solved ? t('uguale al margine voluto', 'equal to the target margin') : t('sopra il margine voluto di ', 'above the target margin of ') + fmt(L.Mt, 1) + ' dB') : t('sotto il margine voluto di ', 'below the target margin of ') + fmt(L.Mt, 1) + ' dB', L.solved ? '' : 'key' + (ok ? '' : ' warn')]
+    ['@lam', t('Lunghezza d\'onda', 'Wavelength'), lam >= 1 ? fmt(lam, 3) : fmt(lam * 100, lam < 0.1 ? 2 : 1), lam >= 1 ? 'm' : 'cm', 'f = ' + sig(L.fHz / 1e9, 4) + ' GHz'],
+    ['@P_t', t('Potenza trasmessa', 'Transmit power'), fmt(L.P, 2), 'dBW', w[0] + ' ' + w[1]],
+    ['@G_t', t('Antenna che trasmette', 'Transmitting antenna') + ' (' + sideName(L.tx) + ')', fmt(L.At.G, 1), 'dBi', antNote(L.At)],
+    ['@EI', 'EIRP', fmt(L.eirp, 1), 'dBW', t('potenza − perdite di linea + guadagno', 'power − line losses + gain')],
+    ['@d', t('Distanza', 'Distance'), dd[0], dd[1], (L.dFrom === 'geo' ? t('da quota ed elevazione · ', 'from altitude and elevation · ') : '') + t('il segnale ci mette ', 'the signal takes ') + ltime(L.d)],
+    ['@L_s', t('Perdita nello spazio libero', 'Free-space loss'), fmt(L.ls, 1), 'dB'],
+    ['@L_o', t('Altre perdite', 'Other losses'), fmt(L.Loth, 1), 'dB', t('puntamento, polarizzazione, atmosfera', 'pointing, polarisation, atmosphere')],
+    isNum(L.Ar.G) ? ['@G_r', t('Antenna che riceve', 'Receiving antenna') + ' (' + sideName(L.rx) + ')', fmt(L.Ar.G, 1), 'dBi', antNote(L.Ar)] : null,
+    ['@GT', 'G/T', fmt(L.gt, 1), 'dB/K', L.TsdB != null ? 'T<sub>s</sub> = ' + fmt(Math.pow(10, L.TsdB / 10), 0) + ' K' : ''],
+    L.C != null ? ['@C', t('Potenza ricevuta C', 'Received power C'), fmt(L.C, 1), 'dBW', fmt(L.C + 30, 1) + ' dBm'] : null,
+    L.TsdB != null ? ['@N_0', t('Densità di rumore N<sub>0</sub>', 'Noise density N<sub>0</sub>'), fmt(KDB + L.TsdB, 1), 'dBW/Hz', 'k T<sub>s</sub>, k = ' + fmt(KDB, 1) + ' dBW/(K·Hz)'] : null,
+    ['@CN', 'C/N<sub>0</sub>', fmt(L.cn0, 1), 'dB·Hz'],
+    ['@EN', 'E<sub>b</sub>/N<sub>0</sub>', fmt(L.ebn0, 1), 'dB', t('a ', 'at ') + r[0] + ' ' + r[1]],
+    ['@E_r', t('Richiesto, con la perdita di implementazione', 'Required, with implementation loss'), fmt(L.req, 1), 'dB', fmt(L.EbR, 1) + ' + ' + fmt(L.Limp, 1) + ' dB'],
+    ['@M', t('Margine', 'Margin'), sg(L.margin, 1), 'dB', ok ? (L.solved ? t('uguale al margine voluto', 'equal to the target margin') : t('sopra il margine voluto di ', 'above the target margin of ') + fmt(L.Mt, 1) + ' dB') : t('sotto il margine voluto di ', 'below the target margin of ') + fmt(L.Mt, 1) + ' dB', L.solved ? '' : 'key' + (ok ? '' : ' warn')]
   );
   if (!L.solved) {
     const rMax = rate(L.Rbps * Math.pow(10, (L.margin - L.Mt) / 10));
-    rows.push([t('Velocità dei dati possibile', 'Achievable data rate'), rMax[0], rMax[1], t('con il margine voluto di ', 'with the target margin of ') + fmt(L.Mt, 1) + ' dB']);
+    rows.push(['@R_x', t('Velocità dei dati possibile', 'Achievable data rate'), rMax[0], rMax[1], t('con il margine voluto di ', 'with the target margin of ') + fmt(L.Mt, 1) + ' dB']);
   }
   K.rows('outL', rows);
   // margine con l'elevazione (cambia solo la distanza), oppure con la distanza
@@ -831,6 +839,7 @@ function runCov() {
 }
 function minutes(s) { if (!Number.isFinite(s)) return ['∞', '']; if (s >= 10800) return [fmt(s / 3600, 2), 'h']; return [fmt(s / 60, 1), 'min']; }
 function finishCov(c) {
+  COV = c;
   saveAll();
   if (!c) { K.rows('outC', []); $('revC').textContent = ''; $('chC').innerHTML = ''; $('chC').className = ''; cov3(null); return; }
   const area = 2 * Math.PI * RE * RE * (1 - Math.cos(c.lam)), frac = (1 - Math.cos(c.lam)) / 2;
@@ -838,18 +847,18 @@ function finishCov(c) {
   const mx = minutes(c.maxR), av = minutes(c.avgR), m0 = minutes(c.max0), Tm = minutes(c.T);
   K.rows('outC', [
     ['#', t('Geometria', 'Geometry')],
-    [t('Raggio angolare della Terra ρ', 'Angular radius of the Earth ρ'), fmt(c.rho / D2R, 2), '°', t('la Terra vista dal satellite', 'the Earth seen from the satellite')],
-    [t('Angolo al nadir η', 'Nadir angle η'), fmt(c.eta / D2R, 2), '°', t('mezza apertura del cono di visibilità', 'half-opening of the visibility cone')],
-    [t('Angolo al centro della Terra λ', 'Earth central angle λ'), fmt(c.lam / D2R, 2), '°'],
-    [t('Distanza massima', 'Maximum distance'), fmt(c.D, 0), 'km', t('al bordo dell\'impronta', 'at the edge of the footprint')],
-    [t('Raggio dell\'impronta', 'Footprint radius'), fmt(RE * c.lam, 0), 'km', t('misurato sul terreno', 'measured on the ground'), 'key'],
-    [t('Area dell\'impronta', 'Footprint area'), sig(area, 4), 'km²', fmt(frac * 100, frac < 0.01 ? 2 : 1) + t(' % della superficie terrestre', ' % of the Earth\'s surface')],
+    ['@rho', t('Raggio angolare della Terra ρ', 'Angular radius of the Earth ρ'), fmt(c.rho / D2R, 2), '°', t('la Terra vista dal satellite', 'the Earth seen from the satellite')],
+    ['@eta', t('Angolo al nadir η', 'Nadir angle η'), fmt(c.eta / D2R, 2), '°', t('mezza apertura del cono di visibilità', 'half-opening of the visibility cone')],
+    ['@lam_c', t('Angolo al centro della Terra λ', 'Earth central angle λ'), fmt(c.lam / D2R, 2), '°'],
+    ['@d', t('Distanza massima', 'Maximum distance'), fmt(c.D, 0), 'km', t('al bordo dell\'impronta', 'at the edge of the footprint')],
+    ['@S', t('Raggio dell\'impronta', 'Footprint radius'), fmt(RE * c.lam, 0), 'km', t('misurato sul terreno', 'measured on the ground'), 'key'],
+    ['@A', t('Area dell\'impronta', 'Footprint area'), sig(area, 4), 'km²', fmt(frac * 100, frac < 0.01 ? 2 : 1) + t(' % della superficie terrestre', ' % of the Earth\'s surface')],
     ['#', t('Passaggi', 'Passes')],
-    [t('Periodo dell\'orbita', 'Orbital period'), Tm[0], Tm[1]],
+    ['@T', t('Periodo dell\'orbita', 'Orbital period'), Tm[0], Tm[1]],
     c.syn ? [t('Passaggio', 'Pass'), t('continuo', 'continuous'), '', t('il satellite gira con la Terra: chi è nell\'impronta lo vede sempre', 'the satellite turns with the Earth: anyone in the footprint always sees it'), 'key']
-      : [t('Passaggio più lungo', 'Longest pass'), mx[0], mx[1], t('sopra la testa, con la rotazione della Terra · senza: ', 'overhead, with the Earth\'s rotation · without it: ') + m0.join(' ')],
+      : ['@t_m', t('Passaggio più lungo', 'Longest pass'), mx[0], mx[1], t('sopra la testa, con la rotazione della Terra · senza: ', 'overhead, with the Earth\'s rotation · without it: ') + m0.join(' ')],
     c.syn ? null : [t('Passaggio medio', 'Average pass'), av[0], av[1], t('per una stazione a caso entro l\'impronta della traccia', 'for a random station within reach of the track')],
-    [t('Latitudini coperte', 'Latitudes covered'), '± ' + fmt(latMax, 1), '°', latMax >= 90 ? t('tutta la Terra', 'the whole Earth') : t('oltre, il satellite non arriva mai', 'beyond that the satellite never comes')],
+    ['@phi_m', t('Latitudini coperte', 'Latitudes covered'), '± ' + fmt(latMax, 1), '°', latMax >= 90 ? t('tutta la Terra', 'the whole Earth') : t('oltre, il satellite non arriva mai', 'beyond that the satellite never comes')],
   ]);
   // indicazione sulla rivisita
   const dL = K.OMEGA_E * c.T / D2R, si = Math.sin(c.inc * D2R), wEq = si > 0.05 ? Math.min(360, 2 * c.lam / D2R / si) : 360;
@@ -1226,7 +1235,9 @@ function clocks(rm, fHz, te) {
   return { rm, v, grav, vel, gnd, net, frac, err: C0 * net * 1e-6, fHz, te, T: 2 * Math.PI * Math.sqrt(rm * rm * rm / GM),
     dopMax: fHz * v / C0, dopGnd: fHz * v * REm / (C0 * rm), dopRate: fHz * v2 * REm / (C0 * rm * (rm - REm)), rk };
 }
+let NAV = null;
 function finishNav2(o) {
+  NAV = o;
   saveAll();
   if (!o) { K.rows('outN', []); $('chN').innerHTML = ''; $('chN').className = ''; return; }
   const osc = 10.23e6 * (1 - o.frac);
@@ -1236,18 +1247,18 @@ function finishNav2(o) {
   const d1 = hz(o.dopMax), d2 = hz(o.dopGnd);
   K.rows('outN', [
     ['#', t('Orologio di bordo rispetto a uno a terra', 'Clock on board compared with one on the ground')],
-    [t('Velocità orbitale', 'Orbital speed'), fmt(o.v / 1e3, 3), 'km/s', t('periodo ', 'period ') + T.join(' ')],
-    [t('Gravità più debole', 'Weaker gravity'), sg(o.grav, 2), 'µs/' + t('giorno', 'day'), t('l\'orologio in alto va più veloce', 'the clock higher up runs faster')],
-    [t('Velocità del satellite', 'Satellite speed'), sg(o.vel, 2), 'µs/' + t('giorno', 'day'), t('l\'orologio che corre va più piano', 'the moving clock runs slower')],
-    [t('Orologio a terra (rotazione e schiacciamento)', 'Ground clock (rotation and flattening)'), sg(o.gnd, 2), 'µs/' + t('giorno', 'day'), 'W₀ − GM/R⊕'],
-    [t('In tutto', 'In all'), sg(o.net, 2), 'µs/' + t('giorno', 'day'), o.net >= 0 ? t('l\'orologio di bordo va avanti', 'the clock on board runs ahead') : t('l\'orologio di bordo resta indietro', 'the clock on board falls behind'), 'key'],
-    [t('Differenza di frequenza Δf/f', 'Frequency offset Δf/f'), sig(o.frac, 4), '', t('un oscillatore da 10,23 MHz va regolato a ', 'a 10.23 MHz oscillator is tuned to ') + oscS + ' MHz'],
-    [t('Errore di posizione in un giorno, senza correzione', 'Position error in one day, uncorrected'), fmt(Math.abs(o.err) / 1e3, 2), 'km', 'c · ' + fmt(Math.abs(o.net), 2) + ' µs'],
+    ['@v', t('Velocità orbitale', 'Orbital speed'), fmt(o.v / 1e3, 3), 'km/s', t('periodo ', 'period ') + T.join(' ')],
+    ['@x_g', t('Gravità più debole', 'Weaker gravity'), sg(o.grav, 2), 'µs/' + t('giorno', 'day'), t('l\'orologio in alto va più veloce', 'the clock higher up runs faster')],
+    ['@x_v', t('Velocità del satellite', 'Satellite speed'), sg(o.vel, 2), 'µs/' + t('giorno', 'day'), t('l\'orologio che corre va più piano', 'the moving clock runs slower')],
+    ['@x_t', t('Orologio a terra (rotazione e schiacciamento)', 'Ground clock (rotation and flattening)'), sg(o.gnd, 2), 'µs/' + t('giorno', 'day'), 'W₀ − GM/R⊕'],
+    ['@x', t('In tutto', 'In all'), sg(o.net, 2), 'µs/' + t('giorno', 'day'), o.net >= 0 ? t('l\'orologio di bordo va avanti', 'the clock on board runs ahead') : t('l\'orologio di bordo resta indietro', 'the clock on board falls behind'), 'key'],
+    ['@y', t('Differenza di frequenza Δf/f', 'Frequency offset Δf/f'), sig(o.frac, 4), '', t('un oscillatore da 10,23 MHz va regolato a ', 'a 10.23 MHz oscillator is tuned to ') + oscS + ' MHz'],
+    ['@e_p', t('Errore di posizione in un giorno, senza correzione', 'Position error in one day, uncorrected'), fmt(Math.abs(o.err) / 1e3, 2), 'km', 'c · ' + fmt(Math.abs(o.net), 2) + ' µs'],
     ['#', t('Tempo, distanza e Doppler', 'Time, distance and Doppler')],
-    [t('Distanza per un errore di tempo di ', 'Distance for a timing error of ') + fmt(o.te, o.te % 1 ? 1 : 0) + ' ns', fmt(C0 * o.te * 1e-9, C0 * o.te * 1e-9 < 10 ? 3 : 1), 'm', t('1 ns = 29,98 cm', '1 ns = 29.98 cm')],
-    [t('Doppler con tutta la velocità orbitale', 'Doppler with the full orbital speed'), '± ' + d1[0], d1[1], t('limite superiore, f v / c, a ', 'upper bound, f v / c, at ') + sig(o.fHz / 1e6, 6) + ' MHz'],
-    [t('Doppler massimo visto da terra', 'Largest Doppler seen from the ground'), '± ' + d2[0], d2[1], t('all\'orizzonte: f v R⊕ / (c r)', 'at the horizon: f v R⊕ / (c r)')],
-    [t('Variazione più rapida', 'Fastest change'), fmt(o.dopRate, o.dopRate < 10 ? 2 : 0), 'Hz/s', t('quando passa sopra la testa', 'when it passes overhead')],
+    ['@e_d', t('Distanza per un errore di tempo di ', 'Distance for a timing error of ') + fmt(o.te, o.te % 1 ? 1 : 0) + ' ns', fmt(C0 * o.te * 1e-9, C0 * o.te * 1e-9 < 10 ? 3 : 1), 'm', t('1 ns = 29,98 cm', '1 ns = 29.98 cm')],
+    ['@f_o', t('Doppler con tutta la velocità orbitale', 'Doppler with the full orbital speed'), '± ' + d1[0], d1[1], t('limite superiore, f v / c, a ', 'upper bound, f v / c, at ') + sig(o.fHz / 1e6, 6) + ' MHz'],
+    ['@f_g', t('Doppler massimo visto da terra', 'Largest Doppler seen from the ground'), '± ' + d2[0], d2[1], t('all\'orizzonte: f v R⊕ / (c r)', 'at the horizon: f v R⊕ / (c r)')],
+    ['@f_r', t('Variazione più rapida', 'Fastest change'), fmt(o.dopRate, o.dopRate < 10 ? 2 : 0), 'Hz/s', t('quando passa sopra la testa', 'when it passes overhead')],
   ]);
   const xs = [], yn = [], yg = [], yv = [];
   const hMax = Math.max(40000, Math.ceil((o.rk - RE) * 1.2 / 5000) * 5000);
@@ -1685,8 +1696,61 @@ function selfTest() {
   [[5, 5, 1, 43.7, 1, 69.16], [7, 7, 5, 55.7, 1, 60.26], [10, 5, 2, 57.1, 1, 52.23], [7, 7, 2, 61.8, 2, 75.97]].forEach(w => chk('raggio di ' + w.slice(0, 3).join('/') + ' con ' + w[4] + ' insieme', COS.peggiore({ T: w[0], P: w[1], F: w[2], i: w[3] * D2R }, w[4], Math.PI / 2) / D2R, w[5], 0.06, '°'));
   chk('stella 6 × 11 (diretta contro formula)', COS.peggiore({ T: 66, P: 6, F: 3, i: Math.PI / 2, passo: 31.396 * D2R }, 1, Math.PI / 2) / D2R, 19.907, 0.02, '°');
   chk('Starlink 72 × 22 a 550 km, F = 65: distanza minima', COS.vicini({ T: 1584, P: 72, F: 65, i: 53 * D2R, h: 550 }), 71.52, 0.02, 'km');
+  // 7. i passaggi: stesso numero dei risultati, con ogni incognita e nelle due direzioni
+  const ck = (nome, no) => { out.push(!no); if (no) console.info('selfTest', 'NO ', nome); }, camp = {}, dirOra = dir; IDS.concat(['modD', 'modU']).forEach(id => { camp[id] = $(id).value; }); let righe = 0;
+  const conta = (P, nome) => { righe += K.verifica.prova(ck, P, nome); };
+  EXL.forEach((E, k) => ['down', 'up'].forEach(v => {
+    const X = v === 'down' ? 'D' : 'U', tx = v === 'down' ? 's' : 'g', rx = v === 'down' ? 'g' : 's', gt = dec('22.5');
+    [['pieno', {}], ['dati', { ['Rb' + X]: '' }], ['potenza', { [tx + 'P']: '' }], ['parabola', { [rx + 'G']: '', [rx + 'D']: '' }], ['distanza', { d: '', el: '' }], ['dBW', { [tx + 'P']: '', [tx + 'Pd']: '7' }], ['G/T e T', { [rx + 'G']: '', [rx + 'D']: '', [rx + 'GT']: gt }], ['G/T', { [rx + 'T']: '', [rx + 'GT']: gt }], ['solo G/T', { [rx + 'G']: '', [rx + 'D']: '', [rx + 'T']: '', [rx + 'GT']: gt }], ['senza perdite', { Lp: '', Lpol: '', La: '', Li: '', Mt: '', [tx + 'Ll']: '' }]].forEach(([n, x]) => { loadExL(k); K.fill(x); setDir(v, true); runLink(); if (LINK) conta(VC.l, 'collegamento ' + (k + 1) + ' ' + v + ' ' + n); });
+  }));
+  EXC.forEach((E, k) => { loadExC(k); runCov(); conta(VC.c, 'copertura ' + (k + 1)); }); ['0', '63.4', '120'].forEach(i => { K.fill({ ch: '1200', ce: '', ci: dec(i) }); runCov(); conta(VC.c, 'copertura i ' + i); });
+  [{}, { rr: '', rh: '400', nte: '3' }, { rr: '42164', nf: '', nte: '' }].forEach((x, k) => { loadExN(); K.fill(x); runNav2(); conta(VC.n, 'orologi ' + (k + 1)); });
+  K.fill(camp); setDir(dirOra, true); runLink(); runCov(); runNav2(); console.info('selfTest', 'passaggi confrontati: ' + righe);
   console.info('selfTest', out.every(Boolean) ? 'tutto ok' : 'ATTENZIONE: ' + out.filter(v => !v).length + ' controlli falliti', out.length + ' controlli');
 }
+
+/* ---------- controlla il tuo risultato: le formule (il resto è in verifica.js) ---------- */
+const sb = (a, b) => a + '<sub>' + b + '</sub>', ugx = 'µs/' + t('giorno', 'day'), YC = {
+  c_0: ['c', 'm/s', 'Velocità della luce', 'Speed of light', { fisso: 1 }], c_k: ['c', 'km/s', 'Velocità della luce', 'Speed of light', { fisso: 1, cifre: 9 }], k_B: ['k', 'J/K', 'Costante di Boltzmann', 'Boltzmann constant', { fisso: 1 }], R: ['R', 'km', '', '', { fisso: 1 }], mu: ['μ', 'km³/s²', '', '', { fisso: 1 }],
+  f: ['f', 'MHz', 'Frequenza', 'Frequency', { fisso: 1 }], lam: ['λ', 'm', 'Lunghezza d\'onda', 'Wavelength'], h: ['h', 'km'], el: ['ε', '°', 'Elevazione', 'Elevation'], d: ['d', 'km', 'Distanza', 'Distance'], L_s: [sb('L', 's'), 'dB', 'Perdita nello spazio libero', 'Free-space loss'],
+  P_W: [sb('P', 'W'), 'W', 'Potenza trasmessa in watt', 'Transmit power in watts'], P_t: [sb('P', 't'), 'dBW', 'Potenza trasmessa', 'Transmit power'], L_l: [sb('L', 'l'), 'dB', 'Perdite di linea', 'Line losses'], e_t: [sb('η', 't'), '%', '', '', { fisso: 1 }], D_t: [sb('D', 't'), 'm', '', '', { raggio: 1 }], G_t: [sb('G', 't'), 'dBi', 'Guadagno dell\'antenna che trasmette', 'Transmitting antenna gain'], EI: ['EIRP', 'dBW', 'Potenza irradiata', 'Radiated power'],
+  L_p: [sb('L', 'p'), 'dB', 'Puntamento', 'Pointing'], L_x: [sb('L', 'pol'), 'dB', 'Polarizzazione', 'Polarisation'], L_a: [sb('L', 'a'), 'dB', 'Atmosfera e pioggia', 'Atmosphere and rain'], L_o: [sb('L', 'o'), 'dB', 'Altre perdite', 'Other losses'],
+  e_r: [sb('η', 'r'), '%', '', '', { fisso: 1 }], D_r: [sb('D', 'r'), 'm', 'Parabola che riceve', 'Receiving dish', { raggio: 1 }], G_r: [sb('G', 'r'), 'dBi', 'Guadagno dell\'antenna che riceve', 'Receiving antenna gain'], T_s: [sb('T', 's'), 'K', 'Temperatura di rumore del sistema', 'System noise temperature'], GT: ['G/T', 'dB/K', 'Qualità del ricevitore', 'Receiver quality'],
+  C: ['C', 'dBW', 'Potenza ricevuta', 'Received power'], N_0: [sb('N', '0'), 'dBW/Hz', 'Densità di rumore', 'Noise density'], CN: [sb('C/N', '0'), 'dB·Hz', 'Segnale su densità di rumore', 'Signal over noise density'], R_b: [sb('R', 'b'), 'kbit/s', 'Velocità dei dati', 'Data rate', { fisso: 1 }], EN: [sb('E', 'b') + sb('/N', '0'), 'dB', 'Energia per bit su densità di rumore', 'Energy per bit over noise density'],
+  E_q: [sb('E', 'q'), 'dB', '<span>E<sub>b</sub>/N<sub>0</sub> richiesto</span>', 'required E<sub>b</sub>/N<sub>0</sub>'], L_i: [sb('L', 'i'), 'dB', 'Perdita di implementazione', 'Implementation loss'], E_r: [sb('E', 'r'), 'dB', 'Richiesto, con la perdita di implementazione', 'Required, with implementation loss'], M_v: [sb('M', 'v'), 'dB', 'Margine voluto', 'Target margin'], M: ['M', 'dB', 'Margine', 'Margin'], R_x: [sb('R', 'max'), 'kbit/s', 'Velocità dei dati possibile', 'Achievable data rate'],
+  rho: ['ρ', '°', 'Raggio angolare della Terra', 'Angular radius of the Earth'], eta: ['η', '°', 'Angolo al nadir', 'Nadir angle'], lam_c: ['λ', '°', 'Angolo al centro della Terra', 'Earth central angle'], S: ['S', 'km', 'Raggio dell\'impronta', 'Footprint radius'], A: ['A', 'km²', 'Area dell\'impronta', 'Footprint area'], T: ['T', 's', 'Periodo', 'Period'], w_E: [sb('ω', 'E'), '°/s', 'Rotazione della Terra', 'Rotation of the Earth', { fisso: 1 }], inc: ['i', '°', 'Inclinazione', 'Inclination'], w: ['ω', '°/s', 'Velocità del satellite rispetto alla Terra che gira', 'Satellite rate relative to the turning Earth'], t_m: ['t', 's', 'Passaggio più lungo', 'Longest pass'], phi_m: ['φ', '°', 'Latitudine più alta coperta', 'Highest latitude covered'],
+  r: ['r', 'km', 'Raggio dell\'orbita', 'Orbit radius'], v: ['v', 'km/s', 'Velocità orbitale', 'Orbital speed'], W_0: [sb('W', '0'), 'm²/s²', 'Potenziale della gravità al livello del mare', 'Gravity potential at sea level', { fisso: 1, cifre: 9 }], x_g: [sb('Δt', 'g'), ugx, 'Gravità più debole', 'Weaker gravity'], x_v: [sb('Δt', 'v'), ugx, 'Velocità del satellite', 'Satellite speed'], x_t: [sb('Δt', 't'), ugx, 'Orologio a terra', 'Ground clock'], x: ['Δt', ugx, 'In tutto', 'In all'],
+  y: ['Δf/f', '', 'Differenza di frequenza', 'Frequency offset'], e_p: ['Δx', 'km', 'Errore di posizione in un giorno', 'Position error in one day'], t_e: [sb('t', 'e'), 'ns', 'Errore di tempo', 'Timing error', { fisso: 1 }], e_d: ['Δd', 'm', 'Distanza per un errore di tempo', 'Distance for a timing error'], f_o: [sb('Δf', 'o'), 'Hz', 'Doppler con tutta la velocità', 'Doppler with the full speed'], f_g: [sb('Δf', 'max'), 'Hz', 'Doppler massimo visto da terra', 'Largest Doppler seen from the ground'], f_r: ['df/dt', 'Hz/s', 'Variazione più rapida', 'Fastest change'],
+};
+const SLANT = 'd = sqrt((R + h)^2 - (R*cos(el))^2) - R*sin(el)', deciso = id => num(id) != null && !Number.isNaN(num(id));
+function vkLink() {
+  const L = LINK; if (!L) return null; const F = { dati: { c_0: C0, f: num('f' + L.X) }, passi: ['lam = c_0/(f*10^6)'], scambi: [['G_t', 'G_r'], ['D_t', 'D_r'], ['P_W', 'P_t'], ['EN', 'E_r']] }, D = F.dati, P = F.passi, s = L.solved;
+  const ant = (p, A, G, Dm, e) => { if (A.from === 'D') { D[e] = A.eta * 100; D[Dm] = num(p + 'D'); P.push(`${G} = 10*log10(${e}/100*(pi*${Dm}/lam)^2)`); return true; } if (deciso(p + 'G')) { D[G] = num(p + 'G'); return true; } return false; };
+  if (s !== 'd') { if (L.dFrom === 'geo') { Object.assign(D, { R: RE, h: num('h'), el: num('el') }); P.push(SLANT); } else D.d = L.d; P.push('L_s = 20*log10(4*pi*d*1000/lam)'); }
+  if (s !== 'P') { if (deciso(L.tx + 'P')) { D.P_W = num(L.tx + 'P'); P.push('P_t = 10*log10(P_W)'); } else D.P_t = L.P; }
+  ant(L.tx, L.At, 'G_t', 'D_t', 'e_t'); D.L_l = L.Lline; if (s !== 'P') P.push('EI = P_t - L_l + G_t');
+  const q = [['Lp', 'L_p'], ['Lpol', 'L_x'], ['La', 'L_a']].filter(([id]) => deciso(id)).map(([id, k]) => { D[k] = num(id); return k; }); if (q.length) P.push('L_o = ' + q.join(' + ')); else D.L_o = 0;
+  const G = s !== 'Dr' && ant(L.rx, L.Ar, 'G_r', 'D_r', 'e_r'), Ts = deciso(L.rx + 'T'), gt = deciso(L.rx + 'GT'); if (Ts) D.T_s = num(L.rx + 'T');
+  if (Ts && G) P.push('GT = G_r - 10*log10(T_s)'); else if (gt) { D.GT = num(L.rx + 'GT'); if (Ts) P.push('G_r = GT + 10*log10(T_s)'); else if (G) P.push('T_s = 10^((G_r - GT)/10)'); }
+  D.k_B = 1.380649e-23; D.E_q = L.EbR; D.L_i = L.Limp; D.M_v = L.Mt; P.push('E_r = E_q + L_i'); if (s !== 'Rb') D.R_b = num('Rb' + L.X);
+  if (s === 'Rb') P.push('CN = EI - L_s - L_o + GT - 10*log10(k_B)', 'R_b = 10^((CN - E_r - M_v)/10)/1000');
+  if (s === 'P') P.push('P_t = E_r + M_v + 10*log10(1000*R_b) + 10*log10(k_B) - GT + L_o + L_s - G_t + L_l', 'P_W = 10^(P_t/10)', 'EI = P_t - L_l + G_t');
+  if (s === 'Dr') { P.push('G_r = E_r + M_v + 10*log10(1000*R_b) + 10*log10(k_B) + 10*log10(T_s) + L_o + L_s - EI'); if (L.Ar.D) { D.e_r = L.Ar.eta * 100; P.push('D_r = lam/pi*sqrt(10^(G_r/10)/(e_r/100))'); } P.push('GT = G_r - 10*log10(T_s)'); }
+  if (s === 'd') P.push('L_s = EI - L_o + GT - 10*log10(k_B) - 10*log10(1000*R_b) - E_r - M_v', 'd = lam/(4*pi)*10^(L_s/20)/1000');
+  if (L.C != null) P.push('C = EI - L_s - L_o + G_r'); if (L.TsdB != null) P.push('N_0 = 10*log10(k_B) + 10*log10(T_s)');
+  if (s !== 'Rb') P.push('CN = EI - L_s - L_o + GT - 10*log10(k_B)'); P.push('EN = CN - 10*log10(1000*R_b)', 'M = EN - E_r'); if (!s) P.push('R_x = R_b*10^((M - M_v)/10)'); return F;
+}
+function vkCop() {
+  const c = COV; if (!c) return null; const P = ['rho = asin(R/(R + h))', 'eta = asin(cos(el)*sin(rho))', 'lam_c = 90 - el - eta', SLANT, 'S = R*rad(lam_c)', 'A = 2*pi*R^2*(1 - cos(lam_c))', 'T = 2*pi*sqrt((R + h)^3/mu)'];
+  if (!c.syn) P.push('w = 360/T - w_E*cos(inc)', 't_m = 2*lam_c/abs(w)'); P.push(c.inc <= 90 ? 'phi_m = min(90, inc + lam_c)' : 'phi_m = min(90, 180 - inc + lam_c)');
+  return { dati: { R: RE, mu: MU, w_E: K.OMEGA_E / D2R, h: c.h, el: c.eps, inc: c.inc }, passi: P, scambi: [['eta', 'lam_c'], ['rho', 'eta']] };
+}
+function vkOro() {
+  const o = NAV; if (!o) return null; const F = { dati: { mu: MU, c_k: C0 / 1e3, c_0: C0, R: RE, W_0: W0, f: o.fHz / 1e6, t_e: o.te }, passi: [], scambi: [] }, g = '*86400*10^6';
+  if (deciso('rr')) F.dati.r = o.rk; else { F.dati.h = num('rh'); F.passi.push('r = R + h'); }
+  F.passi.push('v = sqrt(mu/r)', 'x_g = mu/c_k^2*(1/R - 1/r)' + g, 'x_v = -v^2/(2*c_k^2)' + g, 'x_t = (W_0/10^6 - mu/R)/c_k^2' + g, 'x = x_g + x_v + x_t', 'y = x/(86400*10^6)', 'e_p = c_k*abs(x)/10^6', 'e_d = c_0*t_e/10^9', 'f_o = f*10^6*v/c_k', 'f_g = f*10^6*v/c_k*R/r', 'f_r = f*10^6*v^2*R/(c_k*r*(r - R))'); return F;
+}
+const VC = { l: K.verifica('vl', { righe: ['outL'], simboli: YC, foglio: vkLink }), c: K.verifica('vc', { righe: ['outC'], simboli: YC, foglio: vkCop }), n: K.verifica('vn', { righe: ['outN'], simboli: YC, foglio: vkOro }) };
 
 /* ---------- esempi, memoria, avvio ---------- */
 const EXL = [

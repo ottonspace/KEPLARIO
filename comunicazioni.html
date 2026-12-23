@@ -450,6 +450,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
       </div>
       <div class="acts" style="order:7">
         <button class="btn" type="button" id="exL" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vl" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clrL" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" id="exLn" style="order:8;margin:0"></p>
@@ -458,6 +459,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
       <div id="msgL"></div>
       <div class="wf" id="wf"></div>
       <div class="out" id="outL"></div>
+      <div id="vl"></div>
       <div id="chL"></div>
     </div>
   </section>
@@ -475,6 +477,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
       </div>
       <div class="acts">
         <button class="btn" type="button" id="exC" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vc" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clrC" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" id="exCn" style="margin:0"></p>
@@ -496,6 +499,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
       </div>
       <div class="out" id="outC"></div>
       <p class="note" id="revC"></p>
+      <div id="vc"></div>
       <div id="chC"></div>
     </div>
   </section>
@@ -661,12 +665,14 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
         </div>
         <div class="acts">
           <button class="btn" type="button" id="exN" data-en="Fill in an example">Compila un esempio</button>
+          <button class="btn" type="button" data-vk="vn" data-en="Check your result">Controlla il tuo risultato</button>
           <button class="btn" type="button" id="clrN" data-en="Clear">Svuota</button>
         </div>
       </form>
       <div>
         <div id="msgN"></div>
         <div class="out" id="outN" style="margin-top:0"></div>
+        <div id="vn"></div>
         <div id="chN"></div>
       </div>
     </div>
@@ -726,6 +732,7 @@ h2.part{font-size:19px;margin:34px 0 14px;font-weight:700}
         <h2 data-en="Doppler">Doppler</h2>
         <p data-en="The received frequency shifts by f<sub>D</sub> = f v<sub>r</sub> / c, with v<sub>r</sub> the speed along the line of sight. Seen from the ground (Earth at rest, pass overhead) the largest v<sub>r</sub> is v R⊕ / r, at the horizon; the fastest change, f v² R⊕ / (c r (r − R⊕)), comes overhead.">La frequenza ricevuta si sposta di f<sub>D</sub> = f v<sub>r</sub> / c, con v<sub>r</sub> la velocità lungo la linea di vista. Vista da terra (Terra ferma, passaggio sopra la testa) la v<sub>r</sub> più grande è v R⊕ / r, all'orizzonte; la variazione più rapida, f v² R⊕ / (c r (r − R⊕)), arriva sopra la testa.</p>
       </div>
+      <div class="pnl" data-vkinfo></div>
       <div class="pnl">
         <h2 data-en="Assumptions and limits">Ipotesi e limiti</h2>
         <ul>
@@ -1397,6 +1404,405 @@ const K = (() => {
   return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, resave: () => save(), saveHook: f => { hook = f; }, fill, wipe, decodeNorad,
     MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, satellite, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
 })();
+/* Keplario · laboratorio: «Controlla il tuo risultato» e i passaggi con i numeri di chi usa la pagina (oggetto K.verifica).
+   Il costruttore mette questo file dopo kit.js in ogni pagina.
+
+   Una pagina scrive le formule una volta sola, come testo:  'v_p = sqrt(mu*(2/r_p - 1/a))'.  Dalla stessa formula vengono
+   - il passaggio scritto con i simboli e quello con i numeri;
+   - il valore da confrontare con quello di chi usa la pagina;
+   - gli errori tipici: la formula si rifà togliendo una radice, scambiando un segno, usando la quota al posto del raggio, i metri al posto
+     dei chilometri, i radianti al posto dei gradi... Se uno di questi conti dà proprio il numero scritto, la pagina lo dice.
+   Non è un'ipotesi generica: ogni causa mostrata è stata calcolata e dà quel numero.
+
+   K.verifica(host, { righe: ['oo1', 'oo2'], simboli, foglio })
+     righe     contenitori riempiti con K.rows: le loro righe sono i risultati che si possono controllare. Una riga che comincia
+               con '@v_p' (['@v_p', etichetta, valore, unità, nota, classe]) ha anche i passaggi, quelli della grandezza v_p del foglio
+     simboli   { v_p: ['v<sub>p</sub>', 'km/s', 'Velocità al perigeo', 'Speed at perigee', opzioni] }; opzioni: { diam: 1 } un raggio che si può
+               confondere con il diametro, { quota: 1 } una quota
+     Un tasto con data-vk="vo" porta al riquadro con id vo, ed è spento finché non ci sono risultati da controllare.
+     foglio    () => { dati: { h_p: 400 }, passi: ['r_p = R + h_p', …], scambi: [['r_p', 'r_a']] } oppure null
+   Nelle formule gli angoli sono in gradi: sin(i) vuol dire il seno di i gradi, asin dà gradi; rad(x) e deg(x) convertono e si vedono nei passaggi.
+   K.verifica.calc(foglio) → { nome: valore }: serve alle prove interne delle pagine. */
+K.verifica = (() => {
+  const t = K.t, TAU = 2 * Math.PI, R2D = 180 / Math.PI, NB = '\u00a0';
+
+  /* ---------- formule: dal testo all'albero ---------- */
+  const PARSED = new Map();
+  function parse(src) {
+    if (PARSED.has(src)) return PARSED.get(src);
+    const T = src.match(/\d+\.?\d*(?:e[+-]?\d+)?|[A-Za-z_]\w*|[-+*/^(),]/g) || []; let k = 0;
+    const eat = c => { if (T[k] !== c) throw new Error('formula: «' + c + '» atteso in ' + src); k++; };
+    const sum = () => { let a = prod(); while (T[k] === '+' || T[k] === '-') { const o = T[k++]; a = { t: o, a, b: prod() }; } return a; };
+    const prod = () => { if (T[k] === '-') { k++; return { t: 'neg', a: prod() }; } let a = pow(); while (T[k] === '*' || T[k] === '/') { const o = T[k++]; a = { t: o, a, b: T[k] === '-' ? (k++, { t: 'neg', a: pow() }) : pow() }; } return a; };
+    const pow = () => { const a = atom(); if (T[k] !== '^') return a; k++; const neg = T[k] === '-' ? (k++, -1) : 1, b = atom(); return { t: '^', a, b: neg < 0 ? { t: 'neg', a: b } : b }; };
+    const atom = () => {
+      const x = T[k++]; if (x === '(') { const a = sum(); eat(')'); return a; }
+      if (/^\d/.test(x)) return { t: 'n', v: +x };
+      if (x === 'pi') return { t: 'pi' };
+      if (T[k] === '(') { k++; const a = [sum()]; while (T[k] === ',') { k++; a.push(sum()); } eat(')'); return { t: 'f', f: x, a }; }
+      if (!/^[A-Za-z_]/.test(x || '')) throw new Error('formula: ' + src);
+      return { t: 's', id: x };
+    };
+    const r = sum(); if (k !== T.length) throw new Error('formula: resto in ' + src);
+    PARSED.set(src, r); return r;
+  }
+  function step(s) { if (typeof s !== 'string') return s; const k = s.indexOf('='); return { id: s.slice(0, k).trim(), e: parse(s.slice(k + 1)) }; }
+
+  /* ---------- calcolo ---------- */
+  function keplerE(M, e) { const E = K.kepler(((M / R2D) % TAU + TAU) % TAU, e); return E * R2D; }
+  const FN = {
+    sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs, exp: Math.exp, ln: Math.log, log10: Math.log10, sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+    asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh, min: Math.min, max: Math.max, rad: x => x / R2D, deg: x => x * R2D, kepE: keplerE, giro: x => (x % 360 + 360) % 360,
+  };
+  const FX = {};      // funzioni della pagina, per i conti che si fanno per tentativi: FX.machE = { f: (eps, g) => …, scrivi: ([a, b]) => testo }
+  const DIR = { sin: 1, cos: 1, tan: 1 }, INV = { asin: 1, acos: 1, atan: 1, atan2: 1 };
+  function ev(n, v, o) {      // o.rad: la calcolatrice è rimasta in radianti
+    switch (n.t) {
+      case 'n': return n.v; case 'pi': return Math.PI;
+      case 's': if (!(n.id in v)) throw new Error('manca ' + n.id); return v[n.id];
+      case 'neg': return -ev(n.a, v, o);
+      case '+': return ev(n.a, v, o) + ev(n.b, v, o); case '-': return ev(n.a, v, o) - ev(n.b, v, o);
+      case '*': return ev(n.a, v, o) * ev(n.b, v, o); case '/': return ev(n.a, v, o) / ev(n.b, v, o);
+      case '^': return Math.pow(ev(n.a, v, o), ev(n.b, v, o));
+      case 'f': {
+        const a = n.a.map(x => ev(x, v, o)), k = o && o.rad ? 1 : R2D;
+        if (DIR[n.f]) return Math[n.f](a[0] / k);
+        if (INV[n.f]) return Math[n.f](...a) * k;
+        if (FX[n.f]) return FX[n.f].f(...a);
+        if (!FN[n.f]) throw new Error('funzione ' + n.f); return FN[n.f](...a);
+      }
+    }
+  }
+  const syms = (n, s) => { s = s || new Set(); if (n.t === 's') s.add(n.id); else { if (n.a) (Array.isArray(n.a) ? n.a : [n.a]).forEach(x => syms(x, s)); if (n.b) syms(n.b, s); } return s; };
+  function run(F, steps, opt) {      // opt: { id: valore imposto dopo il calcolo } non serve; opt.rad come in ev
+    const v = Object.assign({}, F.dati, opt && opt.dati);
+    for (const s of steps) { try { v[s.id] = ev(s.e, v, opt); } catch (e) { v[s.id] = NaN; } }
+    return v;
+  }
+  function closure(F, id) {      // i passi che servono per arrivare a id, nell'ordine del foglio
+    const P = F.P, need = new Set([id]), out = [];
+    for (let k = P.length - 1; k >= 0; k--) if (need.has(P[k].id)) { need.delete(P[k].id); out.unshift(P[k]); syms(P[k].e).forEach(x => need.add(x)); }
+    const usati = []; out.forEach(s => syms(s.e).forEach(x => { if (need.has(x) && !usati.includes(x)) usati.push(x); }));      // i dati nell'ordine in cui servono
+    return { steps: out, dati: usati.filter(x => x in F.dati) };
+  }
+  function ready(f) { return f && !f.P ? Object.assign(f, { P: (f.passi || []).filter(Boolean).map(step) }) : f; }
+  const calc = f => run(ready(f), f.P);
+  // i passi quando i dati possono essere diversi: dalle regole ('m_f = m_0 - m_p', 'm_f = m_p/(R - 1)', …) prende, nell'ordine, quelle che servono a ricavare ciò che manca
+  function catena(F, regole) {
+    const noti = new Set(Object.keys(F.dati).concat(F.passi.map(s => step(s).id))); let ch = true;
+    while (ch) { ch = false; for (const s of regole) { const q = step(s); if (noti.has(q.id) || ![...syms(q.e)].every(x => noti.has(x))) continue; F.passi.push(s); noti.add(q.id); ch = true; } }
+    F.noti = noti; return F;
+  }
+
+  /* ---------- scrittura ---------- */
+  const strip = s => /[.,]\d/.test(s) ? s.replace(/([.,]\d*?)0+(?=$|·)/, '$1').replace(/[.,](?=$|·)/, '') : s;
+  const nf = (x, n) => strip(K.sig(x, n || 7)).replace(/ /g, NB);
+  function prec(n) { return n.t === '+' || n.t === '-' ? 1 : n.t === 'neg' ? 1.5 : n.t === '*' || n.t === '/' || (n.t === 'f' && (n.f === 'rad' || n.f === 'deg')) ? 2 : n.t === '^' ? 3 : 4; }
+  const FNAME = { ln: 'ln', log10: 'log₁₀', sinh: 'sinh', cosh: 'cosh', tanh: 'tanh', asinh: 'arcsinh', acosh: 'arccosh', atanh: 'arctanh', asin: 'arcsin', acos: 'arccos', atan: 'arctan', atan2: 'arctan2', min: 'min', max: 'max' };
+  // leaf(id) → [testo, precedenza]; num: vero nella riga con i numeri (il per è un punto)
+  function show(n, leaf, num) {
+    const go = x => x.t === 's' ? leaf(x.id) : [draw(x), prec(x)], par = (x, p) => { const [s, q] = go(x); return q < p ? '(' + s + ')' : s; };
+    function draw(x) {
+      switch (x.t) {
+        case 'n': return nf(x.v, 10); case 'pi': return 'π'; case 's': return leaf(x.id)[0];
+        case 'neg': return '−' + par(x.a, 2);
+        case '+': return par(x.a, 1) + ' + ' + par(x.b, 1.6); case '-': return par(x.a, 1) + ' − ' + par(x.b, 2);
+        case '*': return par(x.a, 2) + (num || (x.a.t === 'n' && x.b.t === 'n') ? NB + '· ' : ' ') + par(x.b, 2);
+        case '/': return par(x.a, 2) + '/' + par(x.b, 3);
+        case '^': if (x.a.t === 'f' && DIR[x.a.f]) return x.a.f + '<sup>' + draw(x.b) + '</sup>(' + go(x.a.a[0])[0] + ')'; return par(x.a, 4) + '<sup>' + draw(x.b) + '</sup>';
+        case 'f': {
+          const a = x.a.map(y => go(y)[0]);
+          if (x.f === 'sqrt' || x.f === 'cbrt') return (x.f === 'sqrt' ? '√' : '∛') + (x.a[0].t === 's' && !num ? a[0] : '(' + a[0] + ')');
+          if (x.f === 'abs') return '|' + a[0] + '|';
+          if (x.f === 'exp') return 'e<sup>' + a[0] + '</sup>';
+          if (x.f === 'rad') return par(x.a[0], 2) + (num ? NB + '· ' : ' ') + 'π/180';
+          if (x.f === 'deg') return par(x.a[0], 2) + (num ? NB + '· ' : ' ') + '180/π';
+          if (FX[x.f]) return FX[x.f].scrivi(a, num);
+          if (x.f === 'kepE') return t('E con E − e sin E = M: M = ', 'E with E − e sin E = M: M = ') + a[0] + ', e = ' + a[1];
+          if (x.f === 'giro') return a[0] + t(', riportato fra 0° e 360°', ', brought between 0° and 360°');
+          return (FNAME[x.f] || x.f) + '(' + a.join('; ') + ')';
+        }
+      }
+    }
+    return go(n)[0];
+  }
+
+  /* ---------- unità ---------- */
+  const FAM = [
+    { m: 1, km: 1e3, cm: 1e-2, mm: 1e-3, 'µm': 1e-6, UA: 149597870700, AU: 149597870700 }, { 'm/s': 1, 'km/s': 1e3, 'km/h': 1 / 3.6 }, { s: 1, min: 60, h: 3600, d: 86400, giorni: 86400, days: 86400, anni: 31557600, years: 31557600, ms: 1e-3 }, { '°': 1, rad: R2D },
+    { 'km²/s²': 1, 'MJ/kg': 1, 'J/kg': 1e-6 }, { 'km²/s': 1, 'm²/s': 1e-6 }, { kg: 1, g: 1e-3, t: 1e3 }, { N: 1, kN: 1e3, MN: 1e6, mN: 1e-3, 'µN': 1e-6 }, { Pa: 1, kPa: 1e3, MPa: 1e6, GPa: 1e9, bar: 1e5 },
+    { 'N·s': 1, 'kN·s': 1e3, 'MN·s': 1e6 }, { W: 1, kW: 1e3, MW: 1e6, mW: 1e-3 }, { Hz: 1, kHz: 1e3, MHz: 1e6, GHz: 1e9 }, { J: 1, kJ: 1e3, MJ: 1e6, Wh: 3600, kWh: 3.6e6 }, { 'N·m': 1, 'mN·m': 1e-3, 'µN·m': 1e-6, 'kN·m': 1e3 }, { '°/s': 1, 'rad/s': R2D, 'giri/min': 6, rpm: 6, '°/min': 1 / 60, '°/h': 1 / 3600 },
+    { '°/giorno': 1, '°/day': 1, '°/s ': 86400, 'rad/s ': 86400 * R2D }, { 'm²': 1, 'cm²': 1e-4, 'mm²': 1e-6 }, { 'm³': 1, 'l': 1e-3, 'cm³': 1e-6 }, { 'm/s²': 1, 'mm/s²': 1e-3, 'µm/s²': 1e-6, g: 9.80665 }, { 'kg·m²': 1, 'g·cm²': 1e-7 }, { 'Mbit/s': 1e6, 'kbit/s': 1e3, 'bit/s': 1, 'Gbit/s': 1e9 },
+    { '': 1, '%': 0.01 },
+  ];
+  const NOMI = { m: ['metri', 'metres'], km: ['chilometri', 'kilometres'], cm: ['centimetri', 'centimetres'], mm: ['millimetri', 'millimetres'], s: ['secondi', 'seconds'], min: ['minuti', 'minutes'], h: ['ore', 'hours'], d: ['giorni', 'days'], '°': ['gradi', 'degrees'], rad: ['radianti', 'radians'], kg: ['chilogrammi', 'kilograms'], g: ['grammi', 'grams'], t: ['tonnellate', 'tonnes'] };
+  const un = u => NOMI[u] ? t(...NOMI[u]) : u;
+  const fam = u => FAM.find(f => u in f);
+  const usate = { m: 1, km: 1, mm: 1, cm: 1, 'm/s': 1, 'km/s': 1, 'km/h': 1, s: 1, min: 1, h: 1, '°': 1, rad: 1, kg: 1, g: 1, t: 1, N: 1, kN: 1, Pa: 1, MPa: 1, GPa: 1, bar: 1, W: 1, kW: 1, Hz: 1, MHz: 1, GHz: 1, J: 1, kJ: 1, Wh: 1, '°/s': 1, 'rad/s': 1, 'm²': 1, 'cm²': 1, kPa: 1, 'N·s': 1, 'kN·s': 1, 'MN·s': 1, 'km²/s²': 1, 'J/kg': 1, 'mm²': 1, 'mN': 1, 'N·m': 1, 'mN·m': 1, '%': 1 };
+  function altre(u) {      // le unità fra cui si può scegliere, quella della pagina per prima
+    const f = fam(u); if (!f || u === '') return [u];
+    const giorno = u === 'giorni' || u === 'days' || u === 'd';
+    return [u].concat(Object.keys(f).filter(x => x !== u && f[x] !== f[u] && x === x.trim() && (usate[x] || x === 'd' && !giorno) && Math.abs(Math.log10(f[x] / f[u])) < 7));
+  }
+
+  /* ---------- il numero di chi usa la pagina ---------- */
+  function read(s) {      // «7,61», «7612 m/s», «1,2·10^-3» → { x, u, tol: mezza unità dell'ultima cifra, n: cifre significative }
+    s = String(s).trim().replace(/−/g, '-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m, k, all) => /10$/.test(all.slice(0, k).trim()) ? '^' + [...m].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).map(d => d < 0 ? '-' : d).join('') : m);
+    if (!s) return null;
+    const m = s.match(/^([-+]?[\d.,' \u00a0\u202f]*\d[.,]?)\s*(?:(?:[×x·*]\s*10\s*\^?\s*|e)([-+]?\d+))?\s*([^\d\s].*)?$/i); if (!m) return { x: NaN };
+    let c = m[1].replace(/[\s\u00a0\u202f']/g, ''); const dot = c.lastIndexOf('.'), com = c.lastIndexOf(',');      // stesse regole di K.num
+    if (dot >= 0 && com >= 0) c = dot > com ? c.replace(/,/g, '') : c.replace(/\./g, '').replace(',', '.');
+    else if ((c.match(/\./g) || []).length > 1) c = c.replace(/\./g, ''); else if ((c.match(/,/g) || []).length > 1) c = c.replace(/,/g, ''); else c = c.replace(',', '.');
+    const p = Math.pow(10, +(m[2] || 0)), dec = (c.split('.')[1] || '').length, x = Number(c) * p;
+    return { x, u: (m[3] || '').trim(), tol: 0.5 * Math.pow(10, -dec) * p, n: c.replace(/^[-+]?0*\.?0*/, '').replace('.', '').length };
+  }
+
+  /* ---------- gli errori tipici ---------- */
+  const COST = {      // costanti che i libri arrotondano
+    Ru: [8314, 8314.3, 8314.4, 8314.5, 8310, 8315], mu: [398600, 398600.5, 398601, 3.986e5], R: [6378, 6371, 6370, 6378.14, 6380, 6400], g0: [9.81, 9.8, 9.8067, 10], J2: [1.083e-3, 1.0826e-3, 1.08e-3], c: [3e8, 299792.458, 3e5], sigma: [5.67e-8], SF: [1361, 1366, 1367, 1370, 1400], kB: [1.38e-23],
+  };
+  function* faults(F, C, S) {      // ogni voce: { peso, it, en, passo, val: () => valore di chi } ; S(id) il simbolo scritto
+    const lit = n => show(n, id => [S(id), 4], false), st = C.steps, tot = n => n.t === 'n' || n.t === 'pi' || (n.t === '*' || n.t === '/' || n.t === '^') && tot(n.a) && tot(n.b);
+    const inUn = (k, e) => ({ steps: st.map((s, j) => j === k ? { id: s.id, e } : s) });
+    // sostituisce un pezzo dell'albero alla volta
+    function* walk(n, put) {
+      const sub = (key, idx) => c => { const m = Object.assign({}, n); if (idx == null) m[key] = c; else { m.a = n.a.slice(); m.a[idx] = c; } return put(m); };
+      const L = n.a && !Array.isArray(n.a) ? n.a : null, Rr = n.b;
+      if (n.t === 'f') {
+        if (n.f === 'sqrt') yield [1.6, 'salti la radice quadrata', 'you skip the square root', put(n.a[0])];
+        if (n.f === 'cbrt') { yield [1.8, 'salti la radice cubica', 'you skip the cube root', put(n.a[0])]; yield [2, 'fai la radice quadrata invece della cubica', 'you take the square root instead of the cube root', put({ t: 'f', f: 'sqrt', a: n.a })]; }
+        if (n.f === 'sin' || n.f === 'cos') { const g = n.f === 'sin' ? 'cos' : 'sin'; yield [2.4, 'usi ' + g + ' al posto di ' + n.f, 'you use ' + g + ' instead of ' + n.f, put({ t: 'f', f: g, a: n.a })]; }
+        if (n.f === 'rad') yield [1.4, 'non trasformi ' + lit(n.a[0]) + ' da gradi in radianti', 'you do not turn ' + lit(n.a[0]) + ' from degrees into radians', put(n.a[0])];
+        if (n.f === 'deg') yield [1.6, 'lasci ' + lit(n.a[0]) + ' in radianti', 'you leave ' + lit(n.a[0]) + ' in radians', put(n.a[0])];
+        if (n.f === 'ln') yield [1.4, 'usi il logaritmo in base 10 al posto di quello naturale', 'you use the base-10 logarithm instead of the natural one', put({ t: 'f', f: 'log10', a: n.a })];
+        if (n.f === 'log10') yield [1.4, 'usi il logaritmo naturale al posto di quello in base 10', 'you use the natural logarithm instead of the base-10 one', put({ t: 'f', f: 'ln', a: n.a })];
+        for (let j = 0; j < n.a.length; j++) yield* walk(n.a[j], sub('a', j));
+        return;
+      }
+      if (n.t === '^' && n.b.t === 'n') {
+        if (n.b.v === 2) yield [1.6, 'non fai il quadrato di ' + lit(L), 'you do not square ' + lit(L), put(L)];
+        if (n.b.v === 3) { yield [1.8, 'non fai il cubo di ' + lit(L), 'you do not cube ' + lit(L), put(L)]; yield [1.8, 'fai il quadrato di ' + lit(L) + ' invece del cubo', 'you square ' + lit(L) + ' instead of cubing it', put({ t: '^', a: L, b: { t: 'n', v: 2 } })]; }
+        if (n.b.v === 4) { yield [1.8, 'fai il quadrato di ' + lit(L) + ' invece della quarta potenza', 'you square ' + lit(L) + ' instead of taking the fourth power', put({ t: '^', a: L, b: { t: 'n', v: 2 } })]; yield [2, 'fai il cubo di ' + lit(L) + ' invece della quarta potenza', 'you cube ' + lit(L) + ' instead of taking the fourth power', put({ t: '^', a: L, b: { t: 'n', v: 3 } })]; }
+      }
+      if (n.t === '+' || n.t === '-') {
+        const quota = n.t === '+' && L.t === 's' && L.id === 'R' && Rr.t === 's', torna = n.t === '-' && Rr.t === 's' && Rr.id === 'R';
+        if (quota) yield [1, 'usi la quota ' + lit(Rr) + ' al posto del raggio, senza aggiungere R', 'you use the altitude ' + lit(Rr) + ' instead of the radius, without adding R', put(Rr)];
+        else if (torna) yield [1, 'dai il raggio ' + lit(L) + ' al posto della quota, senza togliere R', 'you give the radius ' + lit(L) + ' instead of the altitude, without subtracting R', put(L)];
+        else {
+          yield [2.2, n.t === '+' ? 'metti un meno al posto del più davanti a ' + lit(Rr) : 'metti un più al posto del meno davanti a ' + lit(Rr), n.t === '+' ? 'you put a minus instead of the plus before ' + lit(Rr) : 'you put a plus instead of the minus before ' + lit(Rr), put(Object.assign({}, n, { t: n.t === '+' ? '-' : '+' }))];
+          yield [2.2, 'salti il termine ' + lit(Rr), 'you leave out the term ' + lit(Rr), put(L)];
+          yield [tot(L) ? 3 : 2.2, 'salti il termine ' + lit(L), 'you leave out the term ' + lit(L), put(n.t === '-' ? { t: 'neg', a: Rr } : Rr)];
+        }
+      }
+      if (n.t === '*') {
+        if (L.t === 'n' && (L.v === 10 || L.v === 20) && Rr.t === 'f' && Rr.f === 'log10') yield [1.3, L.v === 20 ? 'usi 10 log al posto di 20 log' : 'usi 20 log al posto di 10 log', L.v === 20 ? 'you use 10 log instead of 20 log' : 'you use 20 log instead of 10 log', put(Object.assign({}, n, { a: { t: 'n', v: 30 - L.v } }))];
+        if (tot(L)) yield [1.8, 'salti il fattore ' + lit(L), 'you leave out the factor ' + lit(L), put(Rr)];
+        for (const [A, B] of [[L, Rr], [Rr, L]]) if (A.t === 's' && A.id === 'g0') yield [1.5, 'salti il fattore ' + lit(A), 'you leave out the factor ' + lit(A), put(B)];
+        if (tot(Rr)) yield [1.8, 'salti il fattore ' + lit(Rr), 'you leave out the factor ' + lit(Rr), put(L)];
+      }
+      if (n.t === '/') {
+        if (tot(Rr) || Rr.t === 's' && Rr.id === 'g0') yield [Rr.t === 's' ? 1.5 : 1.8, 'non dividi per ' + lit(Rr), 'you do not divide by ' + lit(Rr), put(L)];
+        else if (!tot(L)) yield [2.6, 'scambi sopra e sotto nella frazione ' + lit(n), 'you swap top and bottom in the fraction ' + lit(n), put({ t: '/', a: Rr, b: L })];
+      }
+      if (L) yield* walk(L, sub('a'));
+      if (Rr) yield* walk(Rr, sub('b'));
+    }
+    for (let k = 0; k < st.length; k++) for (const [peso, it, en, e] of walk(st[k].e, x => x)) yield { peso, scala: /(fattore|dividi per) (10<sup>|\d{3}|\d+[\s\u00a0\u202f]\d{3})/.test(it), it, en, k, steps: inUn(k, e).steps };
+    // tutta la calcolatrice in radianti
+    const trig = n => n.t === 'f' && (DIR[n.f] || INV[n.f]) || [].concat(n.a || [], n.b || []).some(x => x && x.t && trig(x));
+    const kT = st.findIndex(s => trig(s.e)); if (kT >= 0) yield { peso: 1.2, it: 'tieni la calcolatrice in radianti invece che in gradi', en: 'your calculator is in radians instead of degrees', k: kT, steps: st, opt: { rad: true } };
+    // la quota al posto del raggio: dappertutto, oppure in un passo solo
+    const rq = st.filter(s => s.e.t === '+' && s.e.a.t === 's' && s.e.a.id === 'R' && s.e.b.t === 's').map(s => [s.id, s.e.b.id]);
+    if (rq.length > 1) yield { peso: 0.9, it: 'usi le quote al posto dei raggi, senza aggiungere R', en: 'you use the altitudes instead of the radii, without adding R', k: st.findIndex(s => s.id === rq[0][0]), steps: st.map(s => rq.some(x => x[0] === s.id) ? { id: s.id, e: s.e.b } : s) };
+    for (const [r, h] of rq) for (let k = 0; k < st.length; k++) if (st[k].id !== r && syms(st[k].e).has(r)) {
+      const sw = n => n.t === 's' ? (n.id === r ? { t: 's', id: h } : n) : Object.assign({}, n, n.a ? { a: Array.isArray(n.a) ? n.a.map(sw) : sw(n.a) } : {}, n.b ? { b: sw(n.b) } : {});
+      yield { peso: 1.3, it: 'usi la quota ' + S(h) + ' al posto del raggio ' + S(r), en: 'you use the altitude ' + S(h) + ' instead of the radius ' + S(r), k, steps: inUn(k, sw(st[k].e)).steps };
+    }
+    // due grandezze simili scambiate in un passo
+    for (const [a, b] of F.scambi || []) for (let k = 0; k < st.length; k++) {
+      const U = syms(st[k].e), da = U.has(a), db = U.has(b); if (!da && !db) continue;
+      const sw = n => n.t === 's' ? { t: 's', id: n.id === a ? b : n.id === b ? a : n.id } : Object.assign({}, n, n.a ? { a: Array.isArray(n.a) ? n.a.map(sw) : sw(n.a) } : {}, n.b ? { b: sw(n.b) } : {});
+      const e = sw(st[k].e), noti = F.P.slice(0, F.P.indexOf(st[k])).map(x => x.id).concat(Object.keys(F.dati));      // l'altra grandezza si può usare solo se a quel punto si conosce già
+      if (![...syms(e)].every(x => noti.includes(x))) continue;
+      const S2 = S(da ? b : a), S1 = S(da ? a : b), due = da && db, manca = closure(F, da ? b : a).steps.filter(x => !st.includes(x));
+      yield { peso: 1.6, it: due ? 'scambi ' + S(a) + ' e ' + S(b) : 'usi ' + S2 + ' al posto di ' + S1, en: due ? 'you swap ' + S(a) + ' and ' + S(b) : 'you use ' + S2 + ' instead of ' + S1, k, steps: manca.concat(inUn(k, e).steps) };
+    }
+  }
+  function* inputFaults(F, C, S, sym) {
+    const primo = id => C.steps.findIndex(s => syms(s.e).has(id));
+    for (const id of C.dati) {
+      const x = F.dati[id], q = sym[id] || [], u = q[1] || '', o = q[4] || {}, f = fam(u), k = primo(id), con = COST[id];
+      if (con) for (const y of con) if (Math.abs(y / x - 1) < 0.07 && Math.abs(y / x - 1) > 1e-9) yield { peso: 0.4, costante: 1, it: 'usi ' + S(id) + ' = ' + nf(y) + (u ? ' ' + u : '') + ' (qui ' + nf(x, 10) + ')', en: 'you use ' + S(id) + ' = ' + nf(y) + (u ? ' ' + u : '') + ' (here ' + nf(x, 10) + ')', k, steps: C.steps, opt: { dati: { [id]: y } } };
+      if (!x) continue;
+      for (const [q2, it, en] of o.alt || []) yield { peso: 1.2, it, en, k, steps: C.steps, opt: { dati: { [id]: x * q2 } } };
+      if (o.fisso && id !== 'R') continue;
+      if (f && u && !con) for (const w of altre(u).slice(1)) { if (u === '°' || (f[u] / f[w] > 1e3 || f[u] / f[w] < 1e-3) && !(u === 's' || w === 's')) continue; yield { peso: 1.5, scala: 1, it: 'metti ' + S(id) + ' in ' + un(w) + ' invece che in ' + un(u), en: 'you enter ' + S(id) + ' in ' + un(w) + ' instead of ' + un(u), k, steps: C.steps, opt: { dati: { [id]: x * f[u] / f[w] } } }; }
+      if (id === 'R') yield { peso: 1.8, it: 'metti ' + S(id) + ' in metri e il resto in chilometri', en: 'you enter ' + S(id) + ' in metres and the rest in kilometres', k, steps: C.steps, opt: { dati: { R: x * 1000 } } };
+      if (o.diam) yield { peso: 1.4, it: 'usi il diametro al posto del raggio ' + S(id), en: 'you use the diameter instead of the radius ' + S(id), k, steps: C.steps, opt: { dati: { [id]: 2 * x } } };
+      if (o.raggio) yield { peso: 1.4, it: 'usi il raggio al posto del diametro ' + S(id), en: 'you use the radius instead of the diameter ' + S(id), k, steps: C.steps, opt: { dati: { [id]: x / 2 } } };
+      if (o.quota === 0 && F.dati.R) yield { peso: 1.6, it: 'aggiungi R a ' + S(id) + ', che è già un raggio', en: 'you add R to ' + S(id) + ', which is already a radius', k, steps: C.steps, opt: { dati: { [id]: x + F.dati.R } } };
+    }
+  }
+
+  // il confronto. r = { x, tol, n } nell'unità u; Q = { v, u, tol } il valore giusto nell'unità della pagina; altri = [{ nome, v, u }] gli altri risultati
+  function judge(r, u, Q, F, id, sym, altri) {
+    const f = fam(Q.u), k = f && f[u] != null ? f[u] / f[Q.u] : 1, x = r.x * k, tol = Math.max(r.tol * k, Q.tol || 0), v = Q.v, d = x - v, av = Math.abs(v);
+    const S = i => (sym && sym[i] || [i])[0], out = { v, x, rel: av ? d / av : NaN, cause: [] };
+    if (Math.abs(d) <= tol * 1.0001 + 1e-12 * av) { out.esito = 'si'; if (r.n < 3 && av && tol / av > 5e-3) out.poche = true; return out; }
+    const C = F && id ? closure(F, id) : null, tm = c => Math.max(tol, 5e-4 * Math.abs(c)), add = (c, m) => out.cause.push(Object.assign({ c, p: m.peso + 0.4 * Math.abs(x - c) / tm(c) }, m));
+    if (!x) { out.esito = 'no'; return out; }
+    const vicino = av && !((sym && sym[id] || [])[4] || {}).assoluto && Math.abs(d) <= 0.01 * av, val = (m) => run(F, m.steps, m.opt)[id];
+    const prova = m => { const c = val(m); if (!Number.isFinite(c) || Math.abs(c - v) <= 1e-7 * av) return; if (Math.abs(x - c) <= (m.costante ? Math.max(tol, 0.12 * Math.abs(c - v)) : tm(c)) && Math.abs(x - c) < 0.5 * Math.abs(d)) add(c, m.scala && Math.abs(c - v) < 0.5 * av ? Object.assign({}, m, { peso: 2.6 }) : m); return c; };      // un mille di troppo che cambia poco il risultato: più facile che manchi un pezzo intero
+    if (Q.u === '°' && Math.abs(Math.abs(d) - 360) <= tol + 1e-9) { out.esito = 'giro'; return out; }
+    if (f) for (const w in f) if (w !== u && w === w.trim() && f[w] !== f[u]) { const y = r.x * f[w] / f[Q.u], ty = Math.max(r.tol * f[w] / f[Q.u], 2e-4 * av); if (av && Math.abs(y - v) <= ty) { out.esito = 'unita'; out.u = w; return out; } }
+    if (C) { const M = [...inputFaults(F, C, S, sym || {})]; for (const m of faults(F, C, S)) M.push(m); M.forEach(prova); }
+    if (vicino) { out.esito = Math.abs(d) <= 0.002 * av ? 'quasi' : 'poco'; out.cause = out.cause.filter(c => c.costante || c.p < 3).sort((a, b) => a.p - b.p).slice(0, 1); if (out.cause[0] && !out.cause[0].costante) out.esito = 'poco'; return out; }
+    out.esito = 'no';
+    if (av && Math.abs(x + v) <= tm(v)) add(-v, { peso: 1, segno: 1, it: 'hai il segno opposto', en: 'you have the opposite sign' });
+    for (const a of altri || []) { const g = fam(a.u); if (!g || g !== f) continue; const c = a.v * g[a.u] / g[Q.u]; if (Math.abs(c - v) > 1e-3 * av && Math.abs(x - c) <= Math.max(tol, 2e-4 * Math.abs(c))) add(c, { peso: 0.9, altra: a.nome }); }
+    // un errore e in più un'altra unità nel risultato
+    if (C && !out.cause.length && r.n >= 3 && f) for (const w of altre(Q.u)) if (f[w] !== f[u]) { const y = r.x * f[w] / f[Q.u]; for (const m of [...inputFaults(F, C, S, sym || {}), ...faults(F, C, S)]) { if (m.costante) continue; const c = val(m); if (Number.isFinite(c) && Math.abs(c - v) > 5e-3 * av && Math.abs(y - c) <= Math.max(r.tol * f[w] / f[Q.u], 2e-4 * Math.abs(c))) out.cause.push(Object.assign({ c, p: m.peso + 2, piuUnita: w }, m)); } }
+    out.cause.sort((a, b) => a.p - b.p); const vis = new Set(); out.cause = out.cause.filter(c => { const q = c.altra || c.it; if (vis.has(q)) return false; vis.add(q); return true; }).slice(0, 3);
+    if (!out.cause.length && av && x) {      // nessuna causa sola dà quel numero: almeno il rapporto, se è uno di quelli che dicono qualcosa
+      const q = Math.abs(x / v), R = [[2, 'il doppio del', 'twice'], [0.5, 'la metà del', 'half'], [Math.PI, 'π volte il', 'π times'], [1 / Math.PI, '1/π del', '1/π of'], [TAU, '2π volte il', '2π times'], [1 / TAU, '1/(2π) del', '1/(2π) of'], [Math.SQRT2, '√2 volte il', '√2 times'], [Math.SQRT1_2, '1/√2 del', '1/√2 of'], [1000, 'mille volte il', 'a thousand times'], [0.001, 'un millesimo del', 'one thousandth of'], [K.G0, 'g₀ volte il', 'g₀ times'], [1 / K.G0, '1/g₀ del', '1/g₀ of'], [R2D, '180/π volte il', '180/π times'], [1 / R2D, 'π/180 del', 'π/180 of']].find(z => Math.abs(q / z[0] - 1) <= Math.max(3e-4, tol / Math.abs(x)));
+      if (R) out.rapporto = t(R[1], R[2]);
+    }
+    return out;
+  }
+
+  /* ---------- il pannello ---------- */
+  const PAN = [], H0 = new URLSearchParams((location.hash || '').includes('=') ? location.hash.slice(1) : '');
+  const plainTxt = h => { const d = document.createElement('div'); d.innerHTML = String(h).replace(/<sub>(.*?)<\/sub>/g, (m, x) => { const G = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', a: 'ₐ', e: 'ₑ', p: 'ₚ', t: 'ₜ', h: 'ₕ', m: 'ₘ', n: 'ₙ', s: 'ₛ', x: 'ₓ', o: 'ₒ' }, L = [...x].map(c => G[c]); return L.every(Boolean) ? L.join('') : x; }); return d.textContent.trim(); };
+  function rowValue(txt, u) {      // il valore scritto in una riga dei risultati: serve quando la riga non ha i passaggi
+    const s = txt.trim().replace(/^±\s*/, ''); if (!s) return null;
+    if (!u && /^[−+-]?\s*(?:\d[\d.,]*\s*(?:d|h|min|s)(?:\s+|$))+$/.test(s)) { let v = 0, ok = false, ul = 1; for (const m of s.matchAll(/([\d.,]+)\s*(d|h|min|s)\b/g)) { const w = { d: 86400, h: 3600, min: 60, s: 1 }[m[2]]; v += Number(m[1].replace(',', '.')) * w; ul = w * 0.5 * Math.pow(10, -((m[1].split(/[.,]/)[1] || '').length)); ok = true; } return ok ? { v: /^[−-]/.test(s) ? -v : v, u: 's', tol: ul } : null; }
+    if (!/^[−+-]?[\d\s\u00a0.,]*\d(\s*·\s*10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*[°%]?$/.test(s)) return null;
+    const r = read(s.replace(/[°%]$/, '')); return r && Number.isFinite(r.x) ? { v: r.x, u: /°$/.test(s) ? '°' : /%$/.test(s) ? '%' : u, tol: r.tol } : null;
+  }
+  function crea(host, o) {
+    host = K.$(host); if (!host) return null;
+    const id = host.id || 'vk' + PAN.length, P = { id, o, L: [], sig: '', key: '', un: '' }; PAN.push(P);
+    host.classList.add('pnl', 'vk'); host.hidden = true;
+    host.innerHTML = '<h2>' + t('Controlla il tuo risultato', 'Check your result') + '</h2>' +
+      '<p class="why">' + t('Con gli stessi dati, scrivi il numero che ti è venuto. La pagina ti dice se torna e, se no, cerca quale errore dà proprio quel numero.', 'With the same data, type the number you got. The page tells you whether it matches and, if not, looks for the mistake that gives exactly that number.') + '</p>' +
+      '<div class="vkf"><select id="' + id + 'Q" aria-label="' + t('Che cosa controllare', 'What to check') + '"></select>' +
+      '<input id="' + id + 'X" inputmode="text" autocomplete="off" spellcheck="false" placeholder="' + t('il tuo numero', 'your number') + '" aria-label="' + t('Il tuo numero', 'Your number') + '">' +
+      '<select id="' + id + 'U" aria-label="' + t('Unità', 'Unit') + '"></select></div>' +
+      '<div class="vkr" aria-live="polite"></div><div class="vks"></div>';
+    const sq = host.querySelector('select'), inp = host.querySelector('input'), su = host.querySelectorAll('select')[1], res = host.querySelector('.vkr'), box = host.querySelector('.vks');
+    const tasti = [...document.querySelectorAll('[data-vk="' + id + '"]')];      // i tasti che portano qui dal modulo dei dati
+    let voluta = H0.get('vq') && H0.get('vq').startsWith(id + '.') ? H0.get('vq').slice(id.length + 1) : '';
+    if (voluta) { inp.value = H0.get('vx') || ''; P.un = H0.get('vu') || ''; }
+    function elenco() {      // le righe dei risultati, con i loro titoli
+      const L = []; let g = '', n = 0;
+      (o.righe || []).forEach(c => { const el = K.$(c); if (!el) return; el.querySelectorAll('h3,.row').forEach(e => {
+        if (e.tagName === 'H3') { g = plainTxt(e.innerHTML); return; }
+        n++; const sp = e.children, vv = sp[1], sm = vv && vv.querySelector('small'), u = sm ? sm.textContent.trim() : '', q = e.dataset.q || '';
+        const txt = vv ? [...vv.childNodes].filter(z => z !== sm).map(z => z.textContent).join('') : '', w = rowValue(txt, u);
+        if (!w && !(q && P.F && o.simboli[q] && Number.isFinite(P.V[q])) || w && !q && w.v === 0) return;
+        L.push({ key: q || 'n' + n, q, nome: plainTxt(sp[0].innerHTML).replace(/^(?=(per|for) )/, g.split(',')[0] + ' '), g, w, main: e.classList.contains('key') });
+      }); });
+      return L;
+    }
+    const cur = () => P.L.find(x => x.key === P.key);
+    function valore(z) {      // valore giusto di una voce: dal foglio, con tutte le cifre, oppure dalla riga
+      const s = z.q && P.F && o.simboli[z.q], v = s ? P.V[z.q] : NaN;
+      if (Number.isFinite(v)) return { v, u: s[1] || '', tol: 0 };
+      return z.w;
+    }
+    function unita() {
+      const z = cur(), w = z && valore(z); if (!w) return; const vis = z.w && fam(z.w.u) === fam(w.u) && z.w.u ? z.w.u : w.u, A = altre(vis), k = A.includes(P.un) ? P.un : vis;
+      const h = A.map(x => '<option' + (x === k ? ' selected' : '') + ' value="' + x + '">' + (x || '—') + '</option>').join(''); if (su._h !== h) { su._h = h; su.innerHTML = h; } su.value = k; su.disabled = A.length < 2;
+    }
+    function aggiorna() {
+      P.F = null; try { P.F = o.foglio ? ready(o.foglio()) : null; if (P.F) P.V = run(P.F, P.F.P); } catch (e) { console.error('K.verifica', id, e); }
+      P.L = elenco(); host.hidden = !P.L.length; tasti.forEach(b => { b.disabled = host.hidden; }); if (!P.L.length) return;
+      if (voluta && P.L.some(x => x.key === voluta)) { P.key = voluta; voluta = ''; }
+      if (!cur()) { if (P.key && !voluta) inp.value = ''; P.key = (P.L.find(x => x.main) || P.L[0]).key; P.un = voluta ? P.un : ''; }
+      const s = P.L.map(x => x.key + '|' + x.nome + '|' + x.g).join('\n');
+      if (s !== P.sig) { P.sig = s; let h = '', g = null; P.L.forEach(x => { if (x.g !== g) { h += (g ? '</optgroup>' : '') + (x.g ? '<optgroup label="' + K.esc(x.g) + '">' : ''); g = x.g; } h += '<option value="' + x.key + '">' + K.esc(x.nome) + '</option>'; }); sq.innerHTML = h + (g ? '</optgroup>' : ''); }
+      sq.value = P.key; unita(); passaggi(); verdetto();
+    }
+    const mio = i => P.F && P.F.nomi && P.F.nomi[i], simb = i => mio(i) && mio(i)[2] || (o.simboli && o.simboli[i] || [i])[0], opz = i => (o.simboli && o.simboli[i] || [])[4] || {};
+    const nome = i => { const m = mio(i), s = o.simboli && o.simboli[i]; return m ? t(m[0], m[1]) : s ? t(s[2] || '', s[3] || s[2] || '') : ''; };
+    const conU = (x, u, n) => nf(x, n) + (u ? (u === '°' || u === '%' ? '' : NB) + u : '');
+    const altraU = (x, u) => { const f = fam(u), w = su.value; return f && w in f && f[w] !== f[u] ? ' = <b>' + conU(x * f[u] / f[w], w) + '</b>' : ''; };      // l'ultimo passaggio anche nell'unità scelta
+    function passaggi() {
+      const z = cur(), F = P.F; let h = '<h3>' + t('I passaggi con i tuoi numeri', 'The steps with your numbers') + '</h3>';
+      if (!z.q || !F || !Number.isFinite(P.V[z.q])) { box.innerHTML = z.q || !o.senza ? h + '<p class="note">' + (o.senza || t('Per questo numero la pagina non mostra i passaggi: il conto è troppo lungo per poche righe, o si fa per tentativi. Il metodo è in «Come funziona».', 'For this number the page does not show the steps: the calculation is too long for a few lines, or it is done by trial. The method is in “How it works”.')) + '</p>' : h + '<p class="note">' + o.senza + '</p>'; return; }
+      const C = closure(F, z.q);
+      if (!C.steps.length) { box.innerHTML = h + '<p class="note">' + t('Questo è un dato di partenza: non c\'è niente da calcolare.', 'This is one of the inputs: there is nothing to work out.') + '</p>'; return; }
+      h += '<p class="vkd">' + C.dati.map(i => '<span>' + simb(i) + ' = ' + conU(F.dati[i], (o.simboli[i] || [])[1], opz(i).cifre || 10) + '</span>').join('') + '</p><ol>';
+      C.steps.forEach((s, k) => {
+        const S1 = o.simboli[s.id] || [s.id], leafN = i => { const x = P.V[i], u = (o.simboli[i] || [])[1]; return [nf(x, opz(i).cifre || (i in F.dati ? 10 : 7)) + (u === '°' ? '°' : ''), x < 0 ? 1.5 : /·10/.test(nf(x)) ? 2 : 4]; };
+        const a = show(s.e, i => [simb(i), 4], false), b = show(s.e, leafN, true), v = conU(P.V[s.id], S1[1], opz(s.id).cifre), diretto = b === nf(P.V[s.id]);
+        h += '<li data-k="' + k + '"><span class="t">' + nome(s.id) + '</span><div class="vf">' + simb(s.id) + ' = ' + a + '</div><div class="vf">' + (diretto ? '' : '= ' + b + ' ') + '= <b>' + v + '</b>' + (k === C.steps.length - 1 ? altraU(P.V[s.id], S1[1] || '') : '') + '</div>' + (s.nota ? '<p class="note">' + s.nota + '</p>' : '') + '</li>';
+      });
+      box.innerHTML = h + '</ol><p class="note">' + t('Qui i numeri sono scritti con al massimo sette cifre; il conto le usa tutte.', 'Numbers are written here with at most seven digits; the calculation uses all of them.') + '</p>';
+    }
+    function verdetto() {
+      const z = cur(), w = z && valore(z), r = read(inp.value); let h = '', cls = '', passo = -1;
+      inp.classList.remove('bad');
+      if (w && r) {
+        if (!Number.isFinite(r.x)) { inp.classList.add('bad'); h = t('Scrivi un numero, per esempio 7,61.', 'Type a number, for example 7.61.'); cls = 'no'; }
+        else {
+          const f = fam(w.u), nomU = r.u && f ? Object.keys(f).find(x => x.trim().toLowerCase() === r.u.toLowerCase().replace('^', '').replace(/2$/, '²')) : null; if (nomU && nomU !== su.value && [...su.options].some(x => x.value === nomU)) { su.value = nomU; P.un = nomU; passaggi(); }
+          const u = su.value, altri = P.L.filter(x => x !== z).map(x => { const y = valore(x); return y && { nome: x.nome, v: y.v, u: y.u }; }).filter(Boolean);
+          if (P.F && z.q) closure(P.F, z.q).steps.forEach(s => { if (s.id !== z.q && !P.L.some(x => x.q === s.id) && Number.isFinite(P.V[s.id])) altri.push({ nome: nome(s.id) + ' (' + plainTxt(simb(s.id)) + ')', v: P.V[s.id], u: (o.simboli[s.id] || [])[1] || '' }); });
+          const J = judge(r, u, w, z.q && P.F && z.q in P.V ? P.F : null, z.q, o.simboli || {}, altri), k = f && f[u] != null ? f[w.u] / f[u] : 1, ass = z.q && opz(z.q).assoluto, giusto = conU(w.v * k, u, z.q && opz(z.q).cifre || (w.tol ? 6 : 7)), pc = Math.abs(J.rel * 100), pct = nf(pc, pc < 0.01 ? 1 : 2) + '%';
+          const frase = c => t(c.it, c.en), dove = c => c.k >= 0 && z.q && P.F && closure(P.F, z.q).steps.length > 1 ? t(' (passo ', ' (step ') + (c.k + 1) + ')' : '';
+          const dir = J.rel * w.v > 0 ? t('più alto', 'higher') : t('più basso', 'lower'), scarto = ' (' + (J.rel * w.v > 0 ? '+' : '−') + pct + ')';
+          cls = 'no';
+          if (J.esito === 'si') { cls = 'si'; h = '<b>' + t('Torna.', 'It matches.') + '</b> ' + t('Il valore è ', 'The value is ') + '<em>' + giusto + '</em>' + (J.poche ? t(': con così poche cifre il controllo è largo, scrivine almeno tre.', ': with so few digits this is a loose check, type at least three.') : '.'); }
+          else if (J.esito === 'quasi' || J.esito === 'poco') { cls = J.esito === 'quasi' ? 'si' : 'no';
+            h = '<b>' + (J.esito === 'quasi' ? t('Torna, a meno degli arrotondamenti.', 'It matches, apart from rounding.') : t('Ci sei quasi.', 'Almost there.')) + '</b> ' + t('Il valore è ', 'The value is ') + '<em>' + giusto + '</em>: ' + t('il tuo è ', 'yours is ') + dir + scarto + '. ' +
+              (J.cause[0] ? t('Il tuo numero viene così se ', 'You get your number if ') + frase(J.cause[0]) + '.' : t('Di solito dipende da un valore intermedio arrotondato troppo presto: confronta i passaggi qui sotto.', 'It usually comes from an intermediate value rounded too early: compare the steps below.')); }
+          else if (J.esito === 'unita') h = '<b>' + t('Il numero è giusto, l\'unità no.', 'The number is right, the unit is not.') + '</b> ' + t('È in ', 'It is in ') + un(J.u) + t(', qui hai scelto ', ', here you picked ') + un(u) + ': ' + '<em>' + giusto + '</em>.';
+          else if (J.esito === 'giro') { cls = 'si'; h = '<b>' + t('Torna.', 'It matches.') + '</b> ' + t('È lo stesso angolo, con un giro intero di differenza: ', 'It is the same angle, a full turn apart: ') + '<em>' + giusto + '</em>.'; }
+          else {
+            const q = Math.abs(J.x / J.v), quanto = J.v === 0 || J.x * J.v <= 0 ? '' : ass ? t('il tuo è ', 'yours is ') + dir + t(' di ', ' by ') + nf(Math.abs(J.x - J.v), 7) : q > 3 || q < 1 / 3 ? t('il tuo è ', 'yours is ') + (q >= 1 ? nf(q, 3) + t(' volte tanto', ' times that') : nf(1 / q, 3) + t(' volte più piccolo', ' times smaller')) : t('il tuo è ', 'yours is ') + dir + scarto;
+            h = '<b>' + t('Non torna.', 'It does not match.') + '</b> ' + t('Il valore è ', 'The value is ') + '<em>' + giusto + '</em>' + (quanto ? ': ' + quanto : '') + '.';
+            if (J.cause.length) {
+              const una = c => frase(c) + dove(c) + (c.piuUnita ? t(', e scrivi il risultato in ', ', and give the result in ') + un(c.piuUnita) : ''), c0 = J.cause[0], conto = J.cause.filter(c => !c.altra && !c.segno), k0 = c0.altra || c0.segno ? 0 : 1;
+              passo = k0 ? c0.k : -1;
+              h += '<br>' + (c0.altra ? t('Questo numero è un\'altra grandezza: ', 'This number is another quantity: ') + '<b>' + K.esc(c0.altra) + '</b>.' : c0.segno ? t('Il numero è quello, ma con il segno opposto.', 'The number is right, but with the opposite sign.') : t('Il tuo numero viene così se ', 'You get your number if ') + una(c0) + '.');
+              const al = conto.slice(k0).filter(c => c.p < c0.p + 1.6); if (al.length) h += ' ' + t('Lo stesso numero viene anche se ', 'You also get it if ') + al.map(una).join(t(', oppure se ', ', or if ')) + '.';
+            } else h += '<br>' + (J.rapporto ? t('È ', 'It is ') + J.rapporto + t(' valore giusto. ', ' the right value. ') : '') + (z.q && P.F ? t('Nessuno degli errori tipici, da solo, dà questo numero: confronta i tuoi valori intermedi con i passaggi qui sotto. Il primo che non torna è il punto da rivedere.', 'No single typical mistake gives this number: compare your intermediate values with the steps below. The first one that differs is the one to look at.') : t('Controlla che i dati qui a sinistra siano proprio i tuoi e che le unità siano quelle scritte.', 'Check that the data on the left are really yours and that the units are the ones shown.'));
+          }
+        }
+      }
+      const H = h ? '<p class="vkm ' + cls + '">' + h + '</p>' : ''; if (res._h !== H) { res._h = H; res.innerHTML = H; }
+      box.querySelectorAll('li').forEach((l, k) => l.classList.toggle('qui', k === passo));
+    }
+    const salva = () => { if (K.resave) K.resave(); };
+    P.stato = () => inp.value.trim() ? { vq: id + '.' + P.key, vx: inp.value.trim(), vu: P.un } : voluta ? { vq: id + '.' + voluta, vx: inp.value, vu: P.un } : null;
+    sq.addEventListener('change', () => { P.key = sq.value; P.un = ''; unita(); passaggi(); verdetto(); salva(); });
+    su.addEventListener('change', () => { P.un = su.value; passaggi(); verdetto(); salva(); });
+    let tm = 0; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { verdetto(); salva(); }, 250); });
+    let raf = 0; const mo = new MutationObserver(() => { if (!raf) raf = setTimeout(() => { raf = 0; aggiorna(); }, 0); });
+    (o.righe || []).forEach(c => { const el = K.$(c); if (el) mo.observe(el, { childList: true }); });
+    P.aggiorna = aggiorna; P.elenco = elenco; P.vai = () => { host.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); if (matchMedia('(hover:hover)').matches) inp.focus({ preventScroll: true }); };      // sul telefono la tastiera coprirebbe il riquadro
+    tasti.forEach(b => b.addEventListener('click', P.vai)); aggiorna();
+    return P;
+  }
+  if (K.saveHook) K.saveHook(() => { for (const P of PAN) { const s = P.stato(); if (s) return s; } return PAN.length || !H0.has('vq') ? null : { vq: H0.get('vq'), vx: H0.get('vx'), vu: H0.get('vu') }; });
+
+  // prova interna: ogni riga con i passaggi deve dare lo stesso numero scritto dalla pagina
+  function prova(ck, P, nome) {
+    P.aggiorna(); let n = 0; const no = [];
+    P.L.forEach(z => { if (!z.q) return; const s = P.o.simboli[z.q], v = P.F && s ? P.V[z.q] : NaN; n++; if (!Number.isFinite(v)) { no.push(z.q + ': senza passaggi'); return; } if (!z.w) return;
+      const f = fam(s[1] || ''), g = fam(z.w.u); if (f !== g && (s[1] || '') !== z.w.u) { no.push(z.q + ': unità ' + s[1] + ' e ' + z.w.u); return; } const k = f && f === g ? f[s[1] || ''] / f[z.w.u] : 1; if (Math.abs(v * k - z.w.v) > z.w.tol * 1.02 + 1e-9 * Math.abs(z.w.v)) no.push(z.q + ' = ' + v * k + ', nella pagina ' + z.w.v); });
+    ck('passaggi ' + nome + ': ' + n + ' righe' + (no.length ? ' · ' + no.join(' · ') : ''), no.length, 0, 0, true); return n;
+  }
+  // la spiegazione nella scheda «Come funziona»: un riquadro vuoto con data-vkinfo
+  document.querySelectorAll('[data-vkinfo]').forEach(d => { d.innerHTML = '<h2>' + t('Controlla il tuo risultato', 'Check your result') + '</h2><p>' +
+    t('Metti i tuoi dati come sempre, poi scorri sotto i risultati: scegli una grandezza e scrivi il numero che ti è venuto. Se torna, la pagina te lo dice, tenendo conto di quante cifre hai scritto. Se non torna, rifà il conto con gli errori tipici, uno alla volta: una radice o un quadrato saltati, un segno sbagliato, un\'unità non convertita, una grandezza al posto di un\'altra, la calcolatrice in radianti. Nomina un errore solo quando quel conto dà il tuo numero.',
+      'Enter your data as usual, then scroll below the results: pick a quantity and type the number you got. If it matches, the page says so, taking into account how many digits you wrote. If it does not, the page redoes the calculation with the typical mistakes, one at a time: a skipped root or square, a wrong sign, a unit not converted, one quantity instead of another, the calculator in radians. It names a mistake only when that calculation gives your number.') + '</p><p>' +
+    t('Due errori diversi possono dare quasi lo stesso numero: allora la pagina ne elenca più di uno. Se ne hai fatti due insieme può non trovarli, e allora servono i passaggi: confrontali con i tuoi partendo dal primo.',
+      'Two different mistakes can give almost the same number: then the page lists more than one. If you made two mistakes together it may find neither, and then the steps help: compare them with yours from the top.') + '</p><p>' +
+    t('Un libro può usare costanti un po\' diverse: il risultato cambia alla quarta o quinta cifra, e la pagina te lo dice.', 'A book may use slightly different constants: the result changes in the fourth or fifth digit, and the page tells you.') + '</p>'; });
+  return Object.assign(crea, { FX, catena, parse, show, calc, run, ready, closure, judge, read, faults, PAN, prova, fam });
+})();
 </script>
 <script>
 'use strict';
@@ -1616,6 +2022,7 @@ function runLink() {
 }
 
 function finishLink(L) {
+  LINK = L;
   saveAll();
   drawWF(L);
   if (!L) { K.rows('outL', []); $('chL').innerHTML = ''; $('chL').className = ''; return; }
@@ -1626,31 +2033,31 @@ function finishLink(L) {
     : A.bw ? t('come una parabola da ', 'like a dish of ') + fmt(A.D, 2) + ' m · ' + t('fascio ', 'beam ') + sig(A.bw, 3) + '°' : t('antenna a basso guadagno, fascio largo', 'low-gain antenna, wide beam');
   const w = watts(Math.pow(10, L.P / 10)), r = rate(L.Rbps), dd = dist(L.d);
   const rows = [['#', t('Bilancio', 'Budget')]];
-  if (L.solved === 'Rb') rows.push([t('Velocità dei dati possibile', 'Achievable data rate'), r[0], r[1], t('per avere ', 'to keep ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
-  if (L.solved === 'P') rows.push([t('Potenza trasmessa necessaria', 'Transmit power needed'), w[0], w[1], fmt(L.P, 2) + ' dBW ' + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
-  if (L.solved === 'Dr') rows.push(L.Ar.D ? [t('Parabola che riceve', 'Receiving dish'), fmt(L.Ar.D, 2), 'm', fmt(L.Ar.G, 1) + ' dBi ' + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']
-    : [t('Guadagno dell\'antenna che riceve', 'Receiving antenna gain'), fmt(L.Ar.G, 1), 'dBi', t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
-  if (L.solved === 'd') rows.push([t('Distanza massima', 'Maximum distance'), dd[0], dd[1], (L.h != null && L.el == null && L.d >= L.h ? t('elevazione minima ', 'minimum elevation ') + (L.d >= Math.sqrt(Math.pow(RE + L.h, 2) - RE * RE) ? '0°' : fmt(elevOf(L.h, L.d), 1) + '°') + ' · ' : '') + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
+  if (L.solved === 'Rb') rows.push(['@R_b', t('Velocità dei dati possibile', 'Achievable data rate'), r[0], r[1], t('per avere ', 'to keep ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
+  if (L.solved === 'P') rows.push(['@P_W', t('Potenza trasmessa necessaria', 'Transmit power needed'), w[0], w[1], fmt(L.P, 2) + ' dBW ' + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
+  if (L.solved === 'Dr') rows.push(L.Ar.D ? ['@D_r', t('Parabola che riceve', 'Receiving dish'), fmt(L.Ar.D, 2), 'm', fmt(L.Ar.G, 1) + ' dBi ' + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']
+    : ['@G_r', t('Guadagno dell\'antenna che riceve', 'Receiving antenna gain'), fmt(L.Ar.G, 1), 'dBi', t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
+  if (L.solved === 'd') rows.push(['@d', t('Distanza massima', 'Maximum distance'), dd[0], dd[1], (L.h != null && L.el == null && L.d >= L.h ? t('elevazione minima ', 'minimum elevation ') + (L.d >= Math.sqrt(Math.pow(RE + L.h, 2) - RE * RE) ? '0°' : fmt(elevOf(L.h, L.d), 1) + '°') + ' · ' : '') + t('per ', 'for ') + fmt(L.Mt, 1) + t(' dB di margine', ' dB of margin'), 'key']);
   rows.push(
-    [t('Lunghezza d\'onda', 'Wavelength'), lam >= 1 ? fmt(lam, 3) : fmt(lam * 100, lam < 0.1 ? 2 : 1), lam >= 1 ? 'm' : 'cm', 'f = ' + sig(L.fHz / 1e9, 4) + ' GHz'],
-    [t('Potenza trasmessa', 'Transmit power'), fmt(L.P, 2), 'dBW', w[0] + ' ' + w[1]],
-    [t('Antenna che trasmette', 'Transmitting antenna') + ' (' + sideName(L.tx) + ')', fmt(L.At.G, 1), 'dBi', antNote(L.At)],
-    ['EIRP', fmt(L.eirp, 1), 'dBW', t('potenza − perdite di linea + guadagno', 'power − line losses + gain')],
-    [t('Distanza', 'Distance'), dd[0], dd[1], (L.dFrom === 'geo' ? t('da quota ed elevazione · ', 'from altitude and elevation · ') : '') + t('il segnale ci mette ', 'the signal takes ') + ltime(L.d)],
-    [t('Perdita nello spazio libero', 'Free-space loss'), fmt(L.ls, 1), 'dB'],
-    [t('Altre perdite', 'Other losses'), fmt(L.Loth, 1), 'dB', t('puntamento, polarizzazione, atmosfera', 'pointing, polarisation, atmosphere')],
-    isNum(L.Ar.G) ? [t('Antenna che riceve', 'Receiving antenna') + ' (' + sideName(L.rx) + ')', fmt(L.Ar.G, 1), 'dBi', antNote(L.Ar)] : null,
-    ['G/T', fmt(L.gt, 1), 'dB/K', L.TsdB != null ? 'T<sub>s</sub> = ' + fmt(Math.pow(10, L.TsdB / 10), 0) + ' K' : ''],
-    L.C != null ? [t('Potenza ricevuta C', 'Received power C'), fmt(L.C, 1), 'dBW', fmt(L.C + 30, 1) + ' dBm'] : null,
-    L.TsdB != null ? [t('Densità di rumore N<sub>0</sub>', 'Noise density N<sub>0</sub>'), fmt(KDB + L.TsdB, 1), 'dBW/Hz', 'k T<sub>s</sub>, k = ' + fmt(KDB, 1) + ' dBW/(K·Hz)'] : null,
-    ['C/N<sub>0</sub>', fmt(L.cn0, 1), 'dB·Hz'],
-    ['E<sub>b</sub>/N<sub>0</sub>', fmt(L.ebn0, 1), 'dB', t('a ', 'at ') + r[0] + ' ' + r[1]],
-    [t('Richiesto, con la perdita di implementazione', 'Required, with implementation loss'), fmt(L.req, 1), 'dB', fmt(L.EbR, 1) + ' + ' + fmt(L.Limp, 1) + ' dB'],
-    [t('Margine', 'Margin'), sg(L.margin, 1), 'dB', ok ? (L.solved ? t('uguale al margine voluto', 'equal to the target margin') : t('sopra il margine voluto di ', 'above the target margin of ') + fmt(L.Mt, 1) + ' dB') : t('sotto il margine voluto di ', 'below the target margin of ') + fmt(L.Mt, 1) + ' dB', L.solved ? '' : 'key' + (ok ? '' : ' warn')]
+    ['@lam', t('Lunghezza d\'onda', 'Wavelength'), lam >= 1 ? fmt(lam, 3) : fmt(lam * 100, lam < 0.1 ? 2 : 1), lam >= 1 ? 'm' : 'cm', 'f = ' + sig(L.fHz / 1e9, 4) + ' GHz'],
+    ['@P_t', t('Potenza trasmessa', 'Transmit power'), fmt(L.P, 2), 'dBW', w[0] + ' ' + w[1]],
+    ['@G_t', t('Antenna che trasmette', 'Transmitting antenna') + ' (' + sideName(L.tx) + ')', fmt(L.At.G, 1), 'dBi', antNote(L.At)],
+    ['@EI', 'EIRP', fmt(L.eirp, 1), 'dBW', t('potenza − perdite di linea + guadagno', 'power − line losses + gain')],
+    ['@d', t('Distanza', 'Distance'), dd[0], dd[1], (L.dFrom === 'geo' ? t('da quota ed elevazione · ', 'from altitude and elevation · ') : '') + t('il segnale ci mette ', 'the signal takes ') + ltime(L.d)],
+    ['@L_s', t('Perdita nello spazio libero', 'Free-space loss'), fmt(L.ls, 1), 'dB'],
+    ['@L_o', t('Altre perdite', 'Other losses'), fmt(L.Loth, 1), 'dB', t('puntamento, polarizzazione, atmosfera', 'pointing, polarisation, atmosphere')],
+    isNum(L.Ar.G) ? ['@G_r', t('Antenna che riceve', 'Receiving antenna') + ' (' + sideName(L.rx) + ')', fmt(L.Ar.G, 1), 'dBi', antNote(L.Ar)] : null,
+    ['@GT', 'G/T', fmt(L.gt, 1), 'dB/K', L.TsdB != null ? 'T<sub>s</sub> = ' + fmt(Math.pow(10, L.TsdB / 10), 0) + ' K' : ''],
+    L.C != null ? ['@C', t('Potenza ricevuta C', 'Received power C'), fmt(L.C, 1), 'dBW', fmt(L.C + 30, 1) + ' dBm'] : null,
+    L.TsdB != null ? ['@N_0', t('Densità di rumore N<sub>0</sub>', 'Noise density N<sub>0</sub>'), fmt(KDB + L.TsdB, 1), 'dBW/Hz', 'k T<sub>s</sub>, k = ' + fmt(KDB, 1) + ' dBW/(K·Hz)'] : null,
+    ['@CN', 'C/N<sub>0</sub>', fmt(L.cn0, 1), 'dB·Hz'],
+    ['@EN', 'E<sub>b</sub>/N<sub>0</sub>', fmt(L.ebn0, 1), 'dB', t('a ', 'at ') + r[0] + ' ' + r[1]],
+    ['@E_r', t('Richiesto, con la perdita di implementazione', 'Required, with implementation loss'), fmt(L.req, 1), 'dB', fmt(L.EbR, 1) + ' + ' + fmt(L.Limp, 1) + ' dB'],
+    ['@M', t('Margine', 'Margin'), sg(L.margin, 1), 'dB', ok ? (L.solved ? t('uguale al margine voluto', 'equal to the target margin') : t('sopra il margine voluto di ', 'above the target margin of ') + fmt(L.Mt, 1) + ' dB') : t('sotto il margine voluto di ', 'below the target margin of ') + fmt(L.Mt, 1) + ' dB', L.solved ? '' : 'key' + (ok ? '' : ' warn')]
   );
   if (!L.solved) {
     const rMax = rate(L.Rbps * Math.pow(10, (L.margin - L.Mt) / 10));
-    rows.push([t('Velocità dei dati possibile', 'Achievable data rate'), rMax[0], rMax[1], t('con il margine voluto di ', 'with the target margin of ') + fmt(L.Mt, 1) + ' dB']);
+    rows.push(['@R_x', t('Velocità dei dati possibile', 'Achievable data rate'), rMax[0], rMax[1], t('con il margine voluto di ', 'with the target margin of ') + fmt(L.Mt, 1) + ' dB']);
   }
   K.rows('outL', rows);
   // margine con l'elevazione (cambia solo la distanza), oppure con la distanza
@@ -1759,6 +2166,7 @@ function runCov() {
 }
 function minutes(s) { if (!Number.isFinite(s)) return ['∞', '']; if (s >= 10800) return [fmt(s / 3600, 2), 'h']; return [fmt(s / 60, 1), 'min']; }
 function finishCov(c) {
+  COV = c;
   saveAll();
   if (!c) { K.rows('outC', []); $('revC').textContent = ''; $('chC').innerHTML = ''; $('chC').className = ''; cov3(null); return; }
   const area = 2 * Math.PI * RE * RE * (1 - Math.cos(c.lam)), frac = (1 - Math.cos(c.lam)) / 2;
@@ -1766,18 +2174,18 @@ function finishCov(c) {
   const mx = minutes(c.maxR), av = minutes(c.avgR), m0 = minutes(c.max0), Tm = minutes(c.T);
   K.rows('outC', [
     ['#', t('Geometria', 'Geometry')],
-    [t('Raggio angolare della Terra ρ', 'Angular radius of the Earth ρ'), fmt(c.rho / D2R, 2), '°', t('la Terra vista dal satellite', 'the Earth seen from the satellite')],
-    [t('Angolo al nadir η', 'Nadir angle η'), fmt(c.eta / D2R, 2), '°', t('mezza apertura del cono di visibilità', 'half-opening of the visibility cone')],
-    [t('Angolo al centro della Terra λ', 'Earth central angle λ'), fmt(c.lam / D2R, 2), '°'],
-    [t('Distanza massima', 'Maximum distance'), fmt(c.D, 0), 'km', t('al bordo dell\'impronta', 'at the edge of the footprint')],
-    [t('Raggio dell\'impronta', 'Footprint radius'), fmt(RE * c.lam, 0), 'km', t('misurato sul terreno', 'measured on the ground'), 'key'],
-    [t('Area dell\'impronta', 'Footprint area'), sig(area, 4), 'km²', fmt(frac * 100, frac < 0.01 ? 2 : 1) + t(' % della superficie terrestre', ' % of the Earth\'s surface')],
+    ['@rho', t('Raggio angolare della Terra ρ', 'Angular radius of the Earth ρ'), fmt(c.rho / D2R, 2), '°', t('la Terra vista dal satellite', 'the Earth seen from the satellite')],
+    ['@eta', t('Angolo al nadir η', 'Nadir angle η'), fmt(c.eta / D2R, 2), '°', t('mezza apertura del cono di visibilità', 'half-opening of the visibility cone')],
+    ['@lam_c', t('Angolo al centro della Terra λ', 'Earth central angle λ'), fmt(c.lam / D2R, 2), '°'],
+    ['@d', t('Distanza massima', 'Maximum distance'), fmt(c.D, 0), 'km', t('al bordo dell\'impronta', 'at the edge of the footprint')],
+    ['@S', t('Raggio dell\'impronta', 'Footprint radius'), fmt(RE * c.lam, 0), 'km', t('misurato sul terreno', 'measured on the ground'), 'key'],
+    ['@A', t('Area dell\'impronta', 'Footprint area'), sig(area, 4), 'km²', fmt(frac * 100, frac < 0.01 ? 2 : 1) + t(' % della superficie terrestre', ' % of the Earth\'s surface')],
     ['#', t('Passaggi', 'Passes')],
-    [t('Periodo dell\'orbita', 'Orbital period'), Tm[0], Tm[1]],
+    ['@T', t('Periodo dell\'orbita', 'Orbital period'), Tm[0], Tm[1]],
     c.syn ? [t('Passaggio', 'Pass'), t('continuo', 'continuous'), '', t('il satellite gira con la Terra: chi è nell\'impronta lo vede sempre', 'the satellite turns with the Earth: anyone in the footprint always sees it'), 'key']
-      : [t('Passaggio più lungo', 'Longest pass'), mx[0], mx[1], t('sopra la testa, con la rotazione della Terra · senza: ', 'overhead, with the Earth\'s rotation · without it: ') + m0.join(' ')],
+      : ['@t_m', t('Passaggio più lungo', 'Longest pass'), mx[0], mx[1], t('sopra la testa, con la rotazione della Terra · senza: ', 'overhead, with the Earth\'s rotation · without it: ') + m0.join(' ')],
     c.syn ? null : [t('Passaggio medio', 'Average pass'), av[0], av[1], t('per una stazione a caso entro l\'impronta della traccia', 'for a random station within reach of the track')],
-    [t('Latitudini coperte', 'Latitudes covered'), '± ' + fmt(latMax, 1), '°', latMax >= 90 ? t('tutta la Terra', 'the whole Earth') : t('oltre, il satellite non arriva mai', 'beyond that the satellite never comes')],
+    ['@phi_m', t('Latitudini coperte', 'Latitudes covered'), '± ' + fmt(latMax, 1), '°', latMax >= 90 ? t('tutta la Terra', 'the whole Earth') : t('oltre, il satellite non arriva mai', 'beyond that the satellite never comes')],
   ]);
   // indicazione sulla rivisita
   const dL = K.OMEGA_E * c.T / D2R, si = Math.sin(c.inc * D2R), wEq = si > 0.05 ? Math.min(360, 2 * c.lam / D2R / si) : 360;
@@ -2154,7 +2562,9 @@ function clocks(rm, fHz, te) {
   return { rm, v, grav, vel, gnd, net, frac, err: C0 * net * 1e-6, fHz, te, T: 2 * Math.PI * Math.sqrt(rm * rm * rm / GM),
     dopMax: fHz * v / C0, dopGnd: fHz * v * REm / (C0 * rm), dopRate: fHz * v2 * REm / (C0 * rm * (rm - REm)), rk };
 }
+let NAV = null;
 function finishNav2(o) {
+  NAV = o;
   saveAll();
   if (!o) { K.rows('outN', []); $('chN').innerHTML = ''; $('chN').className = ''; return; }
   const osc = 10.23e6 * (1 - o.frac);
@@ -2164,18 +2574,18 @@ function finishNav2(o) {
   const d1 = hz(o.dopMax), d2 = hz(o.dopGnd);
   K.rows('outN', [
     ['#', t('Orologio di bordo rispetto a uno a terra', 'Clock on board compared with one on the ground')],
-    [t('Velocità orbitale', 'Orbital speed'), fmt(o.v / 1e3, 3), 'km/s', t('periodo ', 'period ') + T.join(' ')],
-    [t('Gravità più debole', 'Weaker gravity'), sg(o.grav, 2), 'µs/' + t('giorno', 'day'), t('l\'orologio in alto va più veloce', 'the clock higher up runs faster')],
-    [t('Velocità del satellite', 'Satellite speed'), sg(o.vel, 2), 'µs/' + t('giorno', 'day'), t('l\'orologio che corre va più piano', 'the moving clock runs slower')],
-    [t('Orologio a terra (rotazione e schiacciamento)', 'Ground clock (rotation and flattening)'), sg(o.gnd, 2), 'µs/' + t('giorno', 'day'), 'W₀ − GM/R⊕'],
-    [t('In tutto', 'In all'), sg(o.net, 2), 'µs/' + t('giorno', 'day'), o.net >= 0 ? t('l\'orologio di bordo va avanti', 'the clock on board runs ahead') : t('l\'orologio di bordo resta indietro', 'the clock on board falls behind'), 'key'],
-    [t('Differenza di frequenza Δf/f', 'Frequency offset Δf/f'), sig(o.frac, 4), '', t('un oscillatore da 10,23 MHz va regolato a ', 'a 10.23 MHz oscillator is tuned to ') + oscS + ' MHz'],
-    [t('Errore di posizione in un giorno, senza correzione', 'Position error in one day, uncorrected'), fmt(Math.abs(o.err) / 1e3, 2), 'km', 'c · ' + fmt(Math.abs(o.net), 2) + ' µs'],
+    ['@v', t('Velocità orbitale', 'Orbital speed'), fmt(o.v / 1e3, 3), 'km/s', t('periodo ', 'period ') + T.join(' ')],
+    ['@x_g', t('Gravità più debole', 'Weaker gravity'), sg(o.grav, 2), 'µs/' + t('giorno', 'day'), t('l\'orologio in alto va più veloce', 'the clock higher up runs faster')],
+    ['@x_v', t('Velocità del satellite', 'Satellite speed'), sg(o.vel, 2), 'µs/' + t('giorno', 'day'), t('l\'orologio che corre va più piano', 'the moving clock runs slower')],
+    ['@x_t', t('Orologio a terra (rotazione e schiacciamento)', 'Ground clock (rotation and flattening)'), sg(o.gnd, 2), 'µs/' + t('giorno', 'day'), 'W₀ − GM/R⊕'],
+    ['@x', t('In tutto', 'In all'), sg(o.net, 2), 'µs/' + t('giorno', 'day'), o.net >= 0 ? t('l\'orologio di bordo va avanti', 'the clock on board runs ahead') : t('l\'orologio di bordo resta indietro', 'the clock on board falls behind'), 'key'],
+    ['@y', t('Differenza di frequenza Δf/f', 'Frequency offset Δf/f'), sig(o.frac, 4), '', t('un oscillatore da 10,23 MHz va regolato a ', 'a 10.23 MHz oscillator is tuned to ') + oscS + ' MHz'],
+    ['@e_p', t('Errore di posizione in un giorno, senza correzione', 'Position error in one day, uncorrected'), fmt(Math.abs(o.err) / 1e3, 2), 'km', 'c · ' + fmt(Math.abs(o.net), 2) + ' µs'],
     ['#', t('Tempo, distanza e Doppler', 'Time, distance and Doppler')],
-    [t('Distanza per un errore di tempo di ', 'Distance for a timing error of ') + fmt(o.te, o.te % 1 ? 1 : 0) + ' ns', fmt(C0 * o.te * 1e-9, C0 * o.te * 1e-9 < 10 ? 3 : 1), 'm', t('1 ns = 29,98 cm', '1 ns = 29.98 cm')],
-    [t('Doppler con tutta la velocità orbitale', 'Doppler with the full orbital speed'), '± ' + d1[0], d1[1], t('limite superiore, f v / c, a ', 'upper bound, f v / c, at ') + sig(o.fHz / 1e6, 6) + ' MHz'],
-    [t('Doppler massimo visto da terra', 'Largest Doppler seen from the ground'), '± ' + d2[0], d2[1], t('all\'orizzonte: f v R⊕ / (c r)', 'at the horizon: f v R⊕ / (c r)')],
-    [t('Variazione più rapida', 'Fastest change'), fmt(o.dopRate, o.dopRate < 10 ? 2 : 0), 'Hz/s', t('quando passa sopra la testa', 'when it passes overhead')],
+    ['@e_d', t('Distanza per un errore di tempo di ', 'Distance for a timing error of ') + fmt(o.te, o.te % 1 ? 1 : 0) + ' ns', fmt(C0 * o.te * 1e-9, C0 * o.te * 1e-9 < 10 ? 3 : 1), 'm', t('1 ns = 29,98 cm', '1 ns = 29.98 cm')],
+    ['@f_o', t('Doppler con tutta la velocità orbitale', 'Doppler with the full orbital speed'), '± ' + d1[0], d1[1], t('limite superiore, f v / c, a ', 'upper bound, f v / c, at ') + sig(o.fHz / 1e6, 6) + ' MHz'],
+    ['@f_g', t('Doppler massimo visto da terra', 'Largest Doppler seen from the ground'), '± ' + d2[0], d2[1], t('all\'orizzonte: f v R⊕ / (c r)', 'at the horizon: f v R⊕ / (c r)')],
+    ['@f_r', t('Variazione più rapida', 'Fastest change'), fmt(o.dopRate, o.dopRate < 10 ? 2 : 0), 'Hz/s', t('quando passa sopra la testa', 'when it passes overhead')],
   ]);
   const xs = [], yn = [], yg = [], yv = [];
   const hMax = Math.max(40000, Math.ceil((o.rk - RE) * 1.2 / 5000) * 5000);
@@ -2613,8 +3023,61 @@ function selfTest() {
   [[5, 5, 1, 43.7, 1, 69.16], [7, 7, 5, 55.7, 1, 60.26], [10, 5, 2, 57.1, 1, 52.23], [7, 7, 2, 61.8, 2, 75.97]].forEach(w => chk('raggio di ' + w.slice(0, 3).join('/') + ' con ' + w[4] + ' insieme', COS.peggiore({ T: w[0], P: w[1], F: w[2], i: w[3] * D2R }, w[4], Math.PI / 2) / D2R, w[5], 0.06, '°'));
   chk('stella 6 × 11 (diretta contro formula)', COS.peggiore({ T: 66, P: 6, F: 3, i: Math.PI / 2, passo: 31.396 * D2R }, 1, Math.PI / 2) / D2R, 19.907, 0.02, '°');
   chk('Starlink 72 × 22 a 550 km, F = 65: distanza minima', COS.vicini({ T: 1584, P: 72, F: 65, i: 53 * D2R, h: 550 }), 71.52, 0.02, 'km');
+  // 7. i passaggi: stesso numero dei risultati, con ogni incognita e nelle due direzioni
+  const ck = (nome, no) => { out.push(!no); if (no) console.info('selfTest', 'NO ', nome); }, camp = {}, dirOra = dir; IDS.concat(['modD', 'modU']).forEach(id => { camp[id] = $(id).value; }); let righe = 0;
+  const conta = (P, nome) => { righe += K.verifica.prova(ck, P, nome); };
+  EXL.forEach((E, k) => ['down', 'up'].forEach(v => {
+    const X = v === 'down' ? 'D' : 'U', tx = v === 'down' ? 's' : 'g', rx = v === 'down' ? 'g' : 's', gt = dec('22.5');
+    [['pieno', {}], ['dati', { ['Rb' + X]: '' }], ['potenza', { [tx + 'P']: '' }], ['parabola', { [rx + 'G']: '', [rx + 'D']: '' }], ['distanza', { d: '', el: '' }], ['dBW', { [tx + 'P']: '', [tx + 'Pd']: '7' }], ['G/T e T', { [rx + 'G']: '', [rx + 'D']: '', [rx + 'GT']: gt }], ['G/T', { [rx + 'T']: '', [rx + 'GT']: gt }], ['solo G/T', { [rx + 'G']: '', [rx + 'D']: '', [rx + 'T']: '', [rx + 'GT']: gt }], ['senza perdite', { Lp: '', Lpol: '', La: '', Li: '', Mt: '', [tx + 'Ll']: '' }]].forEach(([n, x]) => { loadExL(k); K.fill(x); setDir(v, true); runLink(); if (LINK) conta(VC.l, 'collegamento ' + (k + 1) + ' ' + v + ' ' + n); });
+  }));
+  EXC.forEach((E, k) => { loadExC(k); runCov(); conta(VC.c, 'copertura ' + (k + 1)); }); ['0', '63.4', '120'].forEach(i => { K.fill({ ch: '1200', ce: '', ci: dec(i) }); runCov(); conta(VC.c, 'copertura i ' + i); });
+  [{}, { rr: '', rh: '400', nte: '3' }, { rr: '42164', nf: '', nte: '' }].forEach((x, k) => { loadExN(); K.fill(x); runNav2(); conta(VC.n, 'orologi ' + (k + 1)); });
+  K.fill(camp); setDir(dirOra, true); runLink(); runCov(); runNav2(); console.info('selfTest', 'passaggi confrontati: ' + righe);
   console.info('selfTest', out.every(Boolean) ? 'tutto ok' : 'ATTENZIONE: ' + out.filter(v => !v).length + ' controlli falliti', out.length + ' controlli');
 }
+
+/* ---------- controlla il tuo risultato: le formule (il resto è in verifica.js) ---------- */
+const sb = (a, b) => a + '<sub>' + b + '</sub>', ugx = 'µs/' + t('giorno', 'day'), YC = {
+  c_0: ['c', 'm/s', 'Velocità della luce', 'Speed of light', { fisso: 1 }], c_k: ['c', 'km/s', 'Velocità della luce', 'Speed of light', { fisso: 1, cifre: 9 }], k_B: ['k', 'J/K', 'Costante di Boltzmann', 'Boltzmann constant', { fisso: 1 }], R: ['R', 'km', '', '', { fisso: 1 }], mu: ['μ', 'km³/s²', '', '', { fisso: 1 }],
+  f: ['f', 'MHz', 'Frequenza', 'Frequency', { fisso: 1 }], lam: ['λ', 'm', 'Lunghezza d\'onda', 'Wavelength'], h: ['h', 'km'], el: ['ε', '°', 'Elevazione', 'Elevation'], d: ['d', 'km', 'Distanza', 'Distance'], L_s: [sb('L', 's'), 'dB', 'Perdita nello spazio libero', 'Free-space loss'],
+  P_W: [sb('P', 'W'), 'W', 'Potenza trasmessa in watt', 'Transmit power in watts'], P_t: [sb('P', 't'), 'dBW', 'Potenza trasmessa', 'Transmit power'], L_l: [sb('L', 'l'), 'dB', 'Perdite di linea', 'Line losses'], e_t: [sb('η', 't'), '%', '', '', { fisso: 1 }], D_t: [sb('D', 't'), 'm', '', '', { raggio: 1 }], G_t: [sb('G', 't'), 'dBi', 'Guadagno dell\'antenna che trasmette', 'Transmitting antenna gain'], EI: ['EIRP', 'dBW', 'Potenza irradiata', 'Radiated power'],
+  L_p: [sb('L', 'p'), 'dB', 'Puntamento', 'Pointing'], L_x: [sb('L', 'pol'), 'dB', 'Polarizzazione', 'Polarisation'], L_a: [sb('L', 'a'), 'dB', 'Atmosfera e pioggia', 'Atmosphere and rain'], L_o: [sb('L', 'o'), 'dB', 'Altre perdite', 'Other losses'],
+  e_r: [sb('η', 'r'), '%', '', '', { fisso: 1 }], D_r: [sb('D', 'r'), 'm', 'Parabola che riceve', 'Receiving dish', { raggio: 1 }], G_r: [sb('G', 'r'), 'dBi', 'Guadagno dell\'antenna che riceve', 'Receiving antenna gain'], T_s: [sb('T', 's'), 'K', 'Temperatura di rumore del sistema', 'System noise temperature'], GT: ['G/T', 'dB/K', 'Qualità del ricevitore', 'Receiver quality'],
+  C: ['C', 'dBW', 'Potenza ricevuta', 'Received power'], N_0: [sb('N', '0'), 'dBW/Hz', 'Densità di rumore', 'Noise density'], CN: [sb('C/N', '0'), 'dB·Hz', 'Segnale su densità di rumore', 'Signal over noise density'], R_b: [sb('R', 'b'), 'kbit/s', 'Velocità dei dati', 'Data rate', { fisso: 1 }], EN: [sb('E', 'b') + sb('/N', '0'), 'dB', 'Energia per bit su densità di rumore', 'Energy per bit over noise density'],
+  E_q: [sb('E', 'q'), 'dB', '<span>E<sub>b</sub>/N<sub>0</sub> richiesto</span>', 'required E<sub>b</sub>/N<sub>0</sub>'], L_i: [sb('L', 'i'), 'dB', 'Perdita di implementazione', 'Implementation loss'], E_r: [sb('E', 'r'), 'dB', 'Richiesto, con la perdita di implementazione', 'Required, with implementation loss'], M_v: [sb('M', 'v'), 'dB', 'Margine voluto', 'Target margin'], M: ['M', 'dB', 'Margine', 'Margin'], R_x: [sb('R', 'max'), 'kbit/s', 'Velocità dei dati possibile', 'Achievable data rate'],
+  rho: ['ρ', '°', 'Raggio angolare della Terra', 'Angular radius of the Earth'], eta: ['η', '°', 'Angolo al nadir', 'Nadir angle'], lam_c: ['λ', '°', 'Angolo al centro della Terra', 'Earth central angle'], S: ['S', 'km', 'Raggio dell\'impronta', 'Footprint radius'], A: ['A', 'km²', 'Area dell\'impronta', 'Footprint area'], T: ['T', 's', 'Periodo', 'Period'], w_E: [sb('ω', 'E'), '°/s', 'Rotazione della Terra', 'Rotation of the Earth', { fisso: 1 }], inc: ['i', '°', 'Inclinazione', 'Inclination'], w: ['ω', '°/s', 'Velocità del satellite rispetto alla Terra che gira', 'Satellite rate relative to the turning Earth'], t_m: ['t', 's', 'Passaggio più lungo', 'Longest pass'], phi_m: ['φ', '°', 'Latitudine più alta coperta', 'Highest latitude covered'],
+  r: ['r', 'km', 'Raggio dell\'orbita', 'Orbit radius'], v: ['v', 'km/s', 'Velocità orbitale', 'Orbital speed'], W_0: [sb('W', '0'), 'm²/s²', 'Potenziale della gravità al livello del mare', 'Gravity potential at sea level', { fisso: 1, cifre: 9 }], x_g: [sb('Δt', 'g'), ugx, 'Gravità più debole', 'Weaker gravity'], x_v: [sb('Δt', 'v'), ugx, 'Velocità del satellite', 'Satellite speed'], x_t: [sb('Δt', 't'), ugx, 'Orologio a terra', 'Ground clock'], x: ['Δt', ugx, 'In tutto', 'In all'],
+  y: ['Δf/f', '', 'Differenza di frequenza', 'Frequency offset'], e_p: ['Δx', 'km', 'Errore di posizione in un giorno', 'Position error in one day'], t_e: [sb('t', 'e'), 'ns', 'Errore di tempo', 'Timing error', { fisso: 1 }], e_d: ['Δd', 'm', 'Distanza per un errore di tempo', 'Distance for a timing error'], f_o: [sb('Δf', 'o'), 'Hz', 'Doppler con tutta la velocità', 'Doppler with the full speed'], f_g: [sb('Δf', 'max'), 'Hz', 'Doppler massimo visto da terra', 'Largest Doppler seen from the ground'], f_r: ['df/dt', 'Hz/s', 'Variazione più rapida', 'Fastest change'],
+};
+const SLANT = 'd = sqrt((R + h)^2 - (R*cos(el))^2) - R*sin(el)', deciso = id => num(id) != null && !Number.isNaN(num(id));
+function vkLink() {
+  const L = LINK; if (!L) return null; const F = { dati: { c_0: C0, f: num('f' + L.X) }, passi: ['lam = c_0/(f*10^6)'], scambi: [['G_t', 'G_r'], ['D_t', 'D_r'], ['P_W', 'P_t'], ['EN', 'E_r']] }, D = F.dati, P = F.passi, s = L.solved;
+  const ant = (p, A, G, Dm, e) => { if (A.from === 'D') { D[e] = A.eta * 100; D[Dm] = num(p + 'D'); P.push(`${G} = 10*log10(${e}/100*(pi*${Dm}/lam)^2)`); return true; } if (deciso(p + 'G')) { D[G] = num(p + 'G'); return true; } return false; };
+  if (s !== 'd') { if (L.dFrom === 'geo') { Object.assign(D, { R: RE, h: num('h'), el: num('el') }); P.push(SLANT); } else D.d = L.d; P.push('L_s = 20*log10(4*pi*d*1000/lam)'); }
+  if (s !== 'P') { if (deciso(L.tx + 'P')) { D.P_W = num(L.tx + 'P'); P.push('P_t = 10*log10(P_W)'); } else D.P_t = L.P; }
+  ant(L.tx, L.At, 'G_t', 'D_t', 'e_t'); D.L_l = L.Lline; if (s !== 'P') P.push('EI = P_t - L_l + G_t');
+  const q = [['Lp', 'L_p'], ['Lpol', 'L_x'], ['La', 'L_a']].filter(([id]) => deciso(id)).map(([id, k]) => { D[k] = num(id); return k; }); if (q.length) P.push('L_o = ' + q.join(' + ')); else D.L_o = 0;
+  const G = s !== 'Dr' && ant(L.rx, L.Ar, 'G_r', 'D_r', 'e_r'), Ts = deciso(L.rx + 'T'), gt = deciso(L.rx + 'GT'); if (Ts) D.T_s = num(L.rx + 'T');
+  if (Ts && G) P.push('GT = G_r - 10*log10(T_s)'); else if (gt) { D.GT = num(L.rx + 'GT'); if (Ts) P.push('G_r = GT + 10*log10(T_s)'); else if (G) P.push('T_s = 10^((G_r - GT)/10)'); }
+  D.k_B = 1.380649e-23; D.E_q = L.EbR; D.L_i = L.Limp; D.M_v = L.Mt; P.push('E_r = E_q + L_i'); if (s !== 'Rb') D.R_b = num('Rb' + L.X);
+  if (s === 'Rb') P.push('CN = EI - L_s - L_o + GT - 10*log10(k_B)', 'R_b = 10^((CN - E_r - M_v)/10)/1000');
+  if (s === 'P') P.push('P_t = E_r + M_v + 10*log10(1000*R_b) + 10*log10(k_B) - GT + L_o + L_s - G_t + L_l', 'P_W = 10^(P_t/10)', 'EI = P_t - L_l + G_t');
+  if (s === 'Dr') { P.push('G_r = E_r + M_v + 10*log10(1000*R_b) + 10*log10(k_B) + 10*log10(T_s) + L_o + L_s - EI'); if (L.Ar.D) { D.e_r = L.Ar.eta * 100; P.push('D_r = lam/pi*sqrt(10^(G_r/10)/(e_r/100))'); } P.push('GT = G_r - 10*log10(T_s)'); }
+  if (s === 'd') P.push('L_s = EI - L_o + GT - 10*log10(k_B) - 10*log10(1000*R_b) - E_r - M_v', 'd = lam/(4*pi)*10^(L_s/20)/1000');
+  if (L.C != null) P.push('C = EI - L_s - L_o + G_r'); if (L.TsdB != null) P.push('N_0 = 10*log10(k_B) + 10*log10(T_s)');
+  if (s !== 'Rb') P.push('CN = EI - L_s - L_o + GT - 10*log10(k_B)'); P.push('EN = CN - 10*log10(1000*R_b)', 'M = EN - E_r'); if (!s) P.push('R_x = R_b*10^((M - M_v)/10)'); return F;
+}
+function vkCop() {
+  const c = COV; if (!c) return null; const P = ['rho = asin(R/(R + h))', 'eta = asin(cos(el)*sin(rho))', 'lam_c = 90 - el - eta', SLANT, 'S = R*rad(lam_c)', 'A = 2*pi*R^2*(1 - cos(lam_c))', 'T = 2*pi*sqrt((R + h)^3/mu)'];
+  if (!c.syn) P.push('w = 360/T - w_E*cos(inc)', 't_m = 2*lam_c/abs(w)'); P.push(c.inc <= 90 ? 'phi_m = min(90, inc + lam_c)' : 'phi_m = min(90, 180 - inc + lam_c)');
+  return { dati: { R: RE, mu: MU, w_E: K.OMEGA_E / D2R, h: c.h, el: c.eps, inc: c.inc }, passi: P, scambi: [['eta', 'lam_c'], ['rho', 'eta']] };
+}
+function vkOro() {
+  const o = NAV; if (!o) return null; const F = { dati: { mu: MU, c_k: C0 / 1e3, c_0: C0, R: RE, W_0: W0, f: o.fHz / 1e6, t_e: o.te }, passi: [], scambi: [] }, g = '*86400*10^6';
+  if (deciso('rr')) F.dati.r = o.rk; else { F.dati.h = num('rh'); F.passi.push('r = R + h'); }
+  F.passi.push('v = sqrt(mu/r)', 'x_g = mu/c_k^2*(1/R - 1/r)' + g, 'x_v = -v^2/(2*c_k^2)' + g, 'x_t = (W_0/10^6 - mu/R)/c_k^2' + g, 'x = x_g + x_v + x_t', 'y = x/(86400*10^6)', 'e_p = c_k*abs(x)/10^6', 'e_d = c_0*t_e/10^9', 'f_o = f*10^6*v/c_k', 'f_g = f*10^6*v/c_k*R/r', 'f_r = f*10^6*v^2*R/(c_k*r*(r - R))'); return F;
+}
+const VC = { l: K.verifica('vl', { righe: ['outL'], simboli: YC, foglio: vkLink }), c: K.verifica('vc', { righe: ['outC'], simboli: YC, foglio: vkCop }), n: K.verifica('vn', { righe: ['outN'], simboli: YC, foglio: vkOro }) };
 
 /* ---------- esempi, memoria, avvio ---------- */
 const EXL = [
