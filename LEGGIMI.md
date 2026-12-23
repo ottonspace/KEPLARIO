@@ -368,6 +368,7 @@ python3 strumenti/prove/prova_elementi.py                   # elementi orbitali,
 python3 strumenti/prove/prova_laboratorio.py . /tmp/schermate # ogni scheda del Laboratorio su computer e telefono, stile comune (serve Playwright)
 python3 strumenti/prove/prova_stasera.py . /tmp/schermate   # passaggi visibili contro un calcolo indipendente, mappa del cielo, telefono (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_lagrange.py . /tmp/schermate   # tre corpi: punti, orbite halo, sonde vere e traiettorie contro un calcolo indipendente (servono Playwright e numpy)
+python3 strumenti/prove/prova_volo.py . /tmp/schermate       # avvicinamento alla Stazione e rientro contro un calcolo indipendente e contro i voli veri (servono Playwright e numpy)
 python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
 ```
@@ -420,6 +421,7 @@ una per materia, che partono dai numeri che hai oppure da un satellite reale del
 | `comunicazioni.html` | Comunicazioni e navigazione (bilancio del collegamento, copertura, GNSS) |
 | `sistemi.html` | Sistemi e missione (pannelli e batterie, termica, bilanci di massa, Δv e potenza) |
 | `lagrange.html` | Tre corpi e punti di Lagrange (i cinque punti e le zone vietate secondo l'energia, orbite halo e di Lissajous accanto al percorso vero delle sonde, vie d'arrivo gratuite, ritorno libero dalla Luna, orbita retrograda lontana, Troiani e ferri di cavallo) |
+| `volo.html` | Avvicinamento e rientro (dalla prima orbita all'attracco con la Stazione, il moto relativo, le spinte fra due punti; il rientro di una capsula con decelerazione, calore, corridoio e punto di atterraggio) |
 | `stasera.html` | Stasera sopra di te (scelta la città, i satelliti visibili a occhio nudo in ognuna delle prossime sette notti: orario, da dove a dove, altezza, luminosità, mappa del cielo con il percorso; treni di Starlink, promemoria nel calendario, bussola sul telefono) |
 
 Nell'app ci si arriva dal bottone **Laboratorio** in alto, dalla scheda di un satellite (bottone «Laboratorio»: la pagina

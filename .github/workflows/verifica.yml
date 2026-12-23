@@ -121,6 +121,9 @@ jobs:
           - nome: Tre corpi (punti di Lagrange, orbite halo, sonde vere)
             prova: prova_lagrange
             argomenti: . /tmp/schermate
+          - nome: Avvicinamento e rientro (attracco, voli veri)
+            prova: prova_volo
+            argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7
