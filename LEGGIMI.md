@@ -90,6 +90,9 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | --- | --- | --- | --- |
 | Satelliti terrestri | `data/active.txt`, `data/meta.json` | CelesTrak, con una copia su GitHub come riserva (i satelliti con numero da 100 000 in su, che la copia non ha, restano quelli del catalogo precedente) | `strumenti/aggiorna_tle.py`, ogni giorno |
 | Data e sito reali dei lanci | `data/lanci.json` | catalogo SATCAT di CelesTrak | `strumenti/aggiorna_tle.py`, ogni giorno |
+| Catalogo storico dal 1957, masse e misure di satelliti e sonde | `data/gcat.json` | SATCAT di CelesTrak e GCAT di J. McDowell | `strumenti/aggiorna_gcat.py`, ogni settimana |
+| Elementi orbitali dei satelliti spenti | `data/spenti.json` | CelesTrak, per nome, per lancio o per numero, poche richieste al giorno: gli elementi si raccolgono a poco a poco | `strumenti/aggiorna_spenti.py`, ogni giorno |
+| Attività solare e geomagnetica | `data/meteo_spaziale.json` | CelesTrak («Space Weather Data», ultimi cinque anni e previsioni, uniti ai giorni già raccolti) | `strumenti/aggiorna_meteo_spaziale.py`, ogni giorno |
 | Tipo di missione dei satelliti | `data/missioni.json` | gruppi GP di CelesTrak, più i nomi delle costellazioni | `strumenti/aggiorna_missioni.py`, ogni giorno |
 | Sonde oltre l'orbita terrestre | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno; quelle del passato solo a mano, con `--solo` |
 | Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni, al giro di ogni giorno, finché la missione è in corso; quando cambia solo il sito restano i file già in linea |
@@ -110,6 +113,11 @@ Gli strumenti si possono lanciare anche a mano, dalla cartella del sito:
 python3 strumenti/aggiorna_tle.py
 python3 strumenti/prove/prova_catalogo.py      # prova senza rete
 python3 strumenti/aggiorna_missioni.py         # serve data/active.txt; con --prova non scrive nulla
+python3 strumenti/aggiorna_gcat.py             # catalogo storico, masse e misure; rifà il file se ha più di una settimana, o con --forza
+python3 strumenti/aggiorna_spenti.py           # elementi dei satelliti spenti; con --prova stampa il piano delle richieste e non scrive
+python3 strumenti/prove/prova_gcat.py          # prove senza rete dei due strumenti qui sopra e dell'attività solare
+python3 strumenti/prove/prova_spenti.py
+python3 strumenti/prove/prova_meteo.py
 python3 strumenti/aggiorna_sonde.py            # tutte le sonde, circa due minuti
 python3 strumenti/aggiorna_sonde.py --solo MRO,JUNO --prova
 python3 strumenti/prove/prova_missioni.py      # prova senza rete
@@ -124,6 +132,11 @@ python3 strumenti/aggiorna_pianeti.py --verifica --bsp de440.bsp   # ricontrolla
 python3 strumenti/aggiorna_pianeti.py --horizons 80   # confronta i file con JPL Horizons in 80 istanti per pianeta
 python3 strumenti/aggiorna_pianeti.py --prova    # prova senza rete: adattamento e controllo dei file in data/pianeti/
 ```
+
+Dei satelliti che non lavorano più CelesTrak non tiene un elenco: `strumenti/aggiorna_spenti.py` li ricava dal SATCAT (carichi utili ancora in
+orbita, non attivi, con elementi pubblici) e ne chiede gli elementi un gruppo alla volta. Finché non arrivano, o se elementi pubblici non ce ne sono, la
+pagina mostra il satellite con un punto più scuro e dice che la posizione è indicativa: quota, velocità e inclinazione sono quelle del catalogo, il punto
+lungo l'orbita no, quindi niente latitudine, longitudine e passaggi. Lo stesso vale per ogni satellite a più di un anno dall'epoca dei suoi elementi.
 
 Le sonde nuove si aggiungono da sole: ogni giorno `strumenti/scopri_sonde.py` incrocia il SATCAT di CelesTrak (ogni oggetto
 lanciato, con stato e centro dell'orbita) con l'elenco dei veicoli di JPL Horizons, e ogni carico utile operativo fuori

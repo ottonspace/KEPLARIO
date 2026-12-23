@@ -85,13 +85,14 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
  - Elementi orbitali dei satelliti (data/active.txt, data/meta.json), catalogo SATCAT con date e siti di lancio (data/lanci.json)
    e appartenenza ai gruppi GP per scopo (stazioni, navigazione, meteo, comunicazioni, ... ridotta al tipo di missione di ogni satellite
    in data/missioni.json): CelesTrak (https://celestrak.org, T.S. Kelso), che li ricava dai dati pubblici del 18th Space Defense Squadron /
-   Space Force degli Stati Uniti. Scaricati rispettando la politica d'uso di CelesTrak (https://celestrak.org/usage-policy.php): una scarica
+   Space Force degli Stati Uniti. Lo stesso vale per gli elementi dei satelliti che non lavorano più
+   (data/spenti.json). Scaricati rispettando la politica d'uso di CelesTrak (https://celestrak.org/usage-policy.php): una scarica
    al giorno (una richiesta per gruppo, in formato CSV, con pausa tra l'una e l'altra), con identificazione del programma, e ripiego su una copia pubblica (github.com/caelo-works/tle-mirror). I dati sono ridistribuiti
    così come sono, con la fonte indicata, senza vendita e senza rivendicare diritti su di essi.
  - Catalogo storico dei satelliti terrestri dal 1957 (data/gcat.json): General Catalog of Artificial Space Objects (GCAT),
    Jonathan C. McDowell, https://planet4589.org/space/gcat (file satcat.tsv e psatcat.tsv). Licenza Creative Commons
    Attribution 4.0 International (CC BY 4.0, sezione 13). Ridotto ai carichi utili orbitali terrestri con date di lancio e rientro,
-   perigeo, apogeo, inclinazione, massa e ingombri indicativi.
+   perigeo, apogeo, inclinazione, massa al lancio e a vuoto e ingombri; massa e ingombri anche per le sonde del sito.
  - Effemeridi delle sonde (data/probes.json), traiettorie reali (data/traiettorie/) ed effemeridi degli asteroidi (data/asteroidi/):
    JPL Horizons, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/horizons/.
    Citazione: Giorgini, J.D., et al. 1996, «JPL's On-Line Solar System Data Service», Bulletin of the AAS 28(3), 1158.

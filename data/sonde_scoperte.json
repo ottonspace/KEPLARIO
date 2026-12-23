@@ -89,15 +89,15 @@
    "norad": 65726,
    "cospar": "2025-215B",
    "info": [
-    "SWFO-L1",
+    "SOLAR-1 (SWFO-L1)",
     "NOAA",
     "24 set 2025",
-    "Satellite di meteo spaziale della NOAA attorno a L1: vento solare ed espulsioni di massa coronale, per gli allarmi alla Terra."
+    "Satellite di meteo spaziale della NOAA attorno a L1, in servizio dal giugno 2026: vento solare ed espulsioni di massa coronale, per gli allarmi alla Terra."
    ],
    "info_en": [
     "NOAA",
     "24 Sep 2025",
-    "NOAA space-weather satellite around L1: solar wind and coronal mass ejections, for warnings on Earth."
+    "NOAA space-weather satellite around L1, in service since June 2026: solar wind and coronal mass ejections, for warnings on Earth."
    ],
    "punto": 1
   },

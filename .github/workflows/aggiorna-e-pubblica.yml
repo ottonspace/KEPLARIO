@@ -42,6 +42,16 @@ jobs:
       - name: Aggiorna le categorie di missione dei satelliti (gruppi GP di CelesTrak)
         run: python3 strumenti/aggiorna_missioni.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Categorie di missione non aggiornate, restano i dati di prima"
 
+      # Catalogo storico (tutti i satelliti dal 1957) con masse e dimensioni vere, una volta alla settimana; e gli elementi orbitali veri dei
+      # satelliti spenti ma ancora in orbita, una volta al giorno. A ogni push si riprendono solo i file già in linea.
+      - name: Aggiorna il catalogo storico con masse e dimensioni (SATCAT di CelesTrak e GCAT)
+        timeout-minutes: 10
+        run: python3 -u strumenti/aggiorna_gcat.py ${{ github.event_name == 'push' && '--solo-ripresa' || '' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Catalogo storico non aggiornato, restano i dati di prima"
+
+      - name: Aggiorna i satelliti spenti (elementi da CelesTrak)
+        timeout-minutes: 15
+        run: python3 -u strumenti/aggiorna_spenti.py ${{ github.event_name == 'push' && '--solo-ripresa' || '' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Satelliti spenti non aggiornati, restano i dati di prima"
+
       # Ogni giorno: i carichi utili operativi fuori dall'orbita terrestre (o in orbita alta senza TLE) del SATCAT di CelesTrak
       # che JPL Horizons segue diventano sonde del sito da soli (data/sonde_scoperte.json). Così un veicolo appena lanciato,
       # come Nancy Grace Roman, compare senza aggiungerlo a mano. Il riepilogo del flusso elenca anche quelli che non si possono mostrare.
@@ -61,7 +71,7 @@ jobs:
         run: python3 -u strumenti/aggiorna_traiettorie.py ${{ github.event_name == 'push' && '--solo-ripresa' || '--minuti 16' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Traiettorie delle sonde non aggiornate, restano i dati di prima"
 
       - name: Aggiorna l'attività solare e geomagnetica (F10.7 e Ap da CelesTrak, per l'atmosfera NRLMSISE-00)
-        run: python3 strumenti/aggiorna_meteo_spaziale.py || echo "::warning::Indici di attività solare non aggiornati, restano quelli di prima"
+        run: python3 strumenti/aggiorna_meteo_spaziale.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Indici di attività solare non aggiornati, restano quelli di prima"
 
       # UT1 − UTC e moto del polo per la rotazione della Terra: serie C04 dell'IERS (valori definitivi) e Bollettino A (ultime
       # settimane e previsioni per un anno). Se le fonti non rispondono o i dati non passano i controlli, resta il file di prima.

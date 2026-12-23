@@ -41,15 +41,12 @@ import argparse, csv, datetime, hashlib, io, json, math, os, pathlib, re, sys, t
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import aggiorna_sonde as S
+import fonti
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 AGENTE = 'keplario/1.0 (scoperta giornaliera delle sonde nuove)'
 FILE = RADICE / 'data' / 'sonde_scoperte.json'
 SCHEDE = RADICE / 'strumenti' / 'sonde_schede.json'
-FONTI_SATCAT = [
-    ('CelesTrak', 'https://celestrak.org/pub/satcat.csv'),
-    ('CelesTrak (copia caelo-works/tle-mirror)', 'https://raw.githubusercontent.com/caelo-works/tle-mirror/main/tle/satcat.csv'),
-]
 URL_MB = S.API + "?format=text&COMMAND='MB'"
 
 STATI_ATTIVI = {'+', 'P', 'B', 'S', 'X'}       # operativo, in parte, di riserva, di scorta, missione estesa (legenda SATCAT)
@@ -103,13 +100,6 @@ class Rete:
 
 
 # ---------------------------------------------------------------- lettura delle fonti
-
-def leggi_satcat(testo):
-    righe = list(csv.DictReader(io.StringIO(testo)))
-    if len(righe) < 50000 or 'ORBIT_CENTER' not in righe[0]:
-        raise RuntimeError('SATCAT incompleto o in un formato inatteso (%d righe)' % len(righe))
-    return righe
-
 
 def leggi_mb(testo):
     """Elenco dei corpi di Horizons -> {numero: (nome, cospar, alias)} solo per i veicoli (numeri negativi)."""
@@ -353,15 +343,12 @@ def main():
         schede = {}
     satcat = None
     if arg.satcat:
-        satcat = leggi_satcat(pathlib.Path(arg.satcat).read_text(encoding='utf-8'))
+        satcat = fonti.leggi_satcat(pathlib.Path(arg.satcat).read_text(encoding='utf-8'))
     else:
-        for nome, url in FONTI_SATCAT:
-            try:
-                satcat = leggi_satcat(rete.testo(url, timeout=180))
-                print('SATCAT da', nome, '-', len(satcat), 'oggetti')
-                break
-            except Exception as e:
-                print('SATCAT da %s non disponibile: %s' % (nome, e))
+        try:
+            satcat = fonti.satcat()
+        except Exception as e:
+            print(e)
     try:
         mb = leggi_mb(pathlib.Path(arg.mb).read_text(encoding='utf-8') if arg.mb else rete.testo(URL_MB))
         print('Horizons:', len(mb), 'veicoli in elenco')

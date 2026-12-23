@@ -17,7 +17,10 @@ Esce con 0 se i dati sono aggiornati o già uguali, con 1 se nessuna fonte ha da
 data/lanci.json riporta data e sito reali di ogni lancio (catalogo SATCAT di CelesTrak) per i satelliti
 presenti in active.txt; se il SATCAT non si scarica, il file resta com'è.
 """
-import argparse, csv, datetime, io, json, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime, json, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import fonti
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 AGENTE = 'keplario/1.0 (aggiornamento giornaliero del catalogo)'
@@ -31,10 +34,6 @@ FONTI = [
 MINIMO = 8000            # sotto questo numero di satelliti il file è di sicuro incompleto
 ETA_MASSIMA = 30         # giorni: con elementi più vecchi un satellite non si riporta dal catalogo precedente (nel catalogo di CelesTrak i più vecchi hanno circa 25 giorni)
 MUTI = set()             # siti che non hanno risposto in questo giro: per gli altri file si fa un solo tentativo breve
-FONTI_SATCAT = [
-    ('CelesTrak', 'https://celestrak.org/pub/satcat.csv'),
-    ('CelesTrak (copia caelo-works/tle-mirror)', 'https://raw.githubusercontent.com/caelo-works/tle-mirror/main/tle/satcat.csv'),
-]
 
 
 def scarica(url, tentativi=3):
@@ -192,32 +191,29 @@ def aggiorna_lanci(dati):
     if not f_tle.exists():
         return
     servono = sigle_lanci(f_tle.read_text(encoding='utf-8'))
-    for nome, url in FONTI_SATCAT:
-        try:
-            righe = list(csv.DictReader(io.StringIO(scarica(url, 2))))
-            lanci = {}
-            for r in righe:
-                sigla = (r.get('OBJECT_ID') or '')[:8]
-                if sigla in servono and sigla not in lanci and re.match(r'^\d{4}-\d\d-\d\d$', r.get('LAUNCH_DATE') or ''):
-                    lanci[sigla] = [r['LAUNCH_DATE'], (r.get('LAUNCH_SITE') or '').strip()]
-        except Exception as e:
-            print(f'Lanci, {nome}: non raggiungibile ({e})')
-            continue
-        if len(lanci) < 0.9 * len(servono):
-            print(f'Lanci, {nome}: trovati solo {len(lanci)} lanci su {len(servono)}, scarto il file')
-            continue
-        lanci = dict(sorted(lanci.items()))
-        try:
-            if json.loads(f_lanci.read_text(encoding='utf-8')).get('l') == lanci:
-                print(f'Lanci, {nome}: {len(lanci)} lanci, nessuna novità')
-                return
-        except Exception:
-            pass
-        adesso = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-        f_lanci.write_text(json.dumps({'updated': adesso, 'source': 'SATCAT, ' + nome, 'l': lanci}, separators=(',', ':')) + '\n', encoding='utf-8')
-        print(f'Lanci, {nome}: scritti data e sito di {len(lanci)} lanci')
+    try:
+        righe = fonti.satcat(log=lambda t: print('Lanci:', t))
+    except Exception as e:
+        print(f'Lanci: {e}; data/lanci.json resta com\'è.')
         return
-    print('Lanci: nessuna fonte disponibile, data/lanci.json resta com\'è.')
+    lanci = {}
+    for r in righe:
+        sigla = (r.get('OBJECT_ID') or '')[:8]
+        if sigla in servono and sigla not in lanci and re.match(r'^\d{4}-\d\d-\d\d$', r.get('LAUNCH_DATE') or ''):
+            lanci[sigla] = [r['LAUNCH_DATE'], (r.get('LAUNCH_SITE') or '').strip()]
+    if len(lanci) < 0.9 * len(servono):
+        print(f'Lanci: trovati solo {len(lanci)} lanci su {len(servono)}, scarto il file')
+        return
+    lanci = dict(sorted(lanci.items()))
+    try:
+        if json.loads(f_lanci.read_text(encoding='utf-8')).get('l') == lanci:
+            print(f'Lanci: {len(lanci)}, nessuna novità')
+            return
+    except Exception:
+        pass
+    adesso = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    f_lanci.write_text(json.dumps({'updated': adesso, 'source': 'SATCAT, CelesTrak', 'l': lanci}, separators=(',', ':')) + '\n', encoding='utf-8')
+    print(f'Lanci: scritti data e sito di {len(lanci)} lanci')
 
 
 def main():
