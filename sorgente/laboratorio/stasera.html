@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Tonight above you · Keplario">Stasera sopra di te · Keplario</title>
+<meta name="description" content="La Stazione spaziale e gli altri satelliti che si vedono a occhio nudo dalla tua città: a che ora, da che parte e la mappa del cielo." data-en-content="The Space Station and the other satellites you can see with the naked eye from your town: when, where to look and a map of the sky.">
+<link rel="canonical" href="https://ottonspace.github.io/KEPLARIO/stasera.html">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Stasera sopra di te · Keplario","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"https://ottonspace.github.io/KEPLARIO/stasera.html","inLanguage":["it","en"],"isAccessibleForFree":true,"description":"I passaggi visibili della Stazione spaziale e degli altri satelliti luminosi dalla tua città, con la mappa del cielo."}</script>
+<!--KIT:CSS-->
+<style>
+/* solo per questa pagina: l'elenco dei passaggi e la mappa del cielo */
+.dove{display:grid;grid-template-columns:minmax(0,300px) auto;gap:8px;align-items:start}
+.dove p{grid-column:1/-1;margin:0;font-size:13px;color:var(--tx3)}
+.dove p:empty{display:none}
+.notte{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;align-items:center}
+.notte h2{font-size:15px;font-weight:700;margin:0;text-align:center;line-height:1.35}
+.notte h2 span{display:block;font-size:13px;font-weight:400;color:var(--tx2)}
+.notte .btn{width:44px;min-height:44px;padding:0}
+.stato{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 0;min-height:44px}
+.stato p{font-size:13px;color:var(--tx2);margin:0}
+.stato b{color:var(--tx);font-weight:400}
+.stato .btn{flex:none}
+.passi{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--ln2)}
+.passi:empty{display:none}
+.passi li{border-bottom:1px solid var(--ln)}
+.passi li.giorno{font-size:13px;color:var(--tx2);padding:14px 0 7px}
+.passo{display:grid;grid-template-columns:58px minmax(0,1fr) 34px;gap:0 10px;align-items:center;width:100%;min-height:60px;padding:8px 0;background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .35s ease-out}
+.passo.giu{background:var(--giu);transition-duration:0s}
+.passo .o{font-size:19px;color:var(--gr);font-variant-numeric:tabular-nums;line-height:1.2}
+.passo .n{font-size:15px;line-height:1.3;justify-self:start;border-bottom:2px solid transparent}
+.passo .d b{color:var(--cy);font-weight:400}
+.passo .d{font-size:13px;color:var(--tx2);line-height:1.35;grid-column:2}
+.passo .o,.passo svg{grid-row:1/3}
+.passo svg{grid-column:3;justify-self:center}
+.scelto .passo .n{border-bottom-color:var(--cy)}
+.passo:focus-visible{outline-offset:-2px}
+@media (hover:hover){.passo:hover .n{border-bottom-color:var(--ln2)}.scelto .passo:hover .n{border-bottom-color:var(--cy)}}
+.fasi{padding:2px 0 14px 68px;font-size:13px}
+.fasi table{border-collapse:collapse;width:100%}
+.fasi td{padding:4px 0;vertical-align:top;color:var(--tx);line-height:1.4}
+.fasi td:first-child{width:70px;color:var(--gr);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fasi p{margin:8px 0 0;color:var(--tx2)}
+.fasi .links{margin-top:12px}
+.iss{margin-top:14px}
+.iss .btn{width:100%;justify-content:space-between;text-align:left;min-height:44px;line-height:1.35}
+.sole{font-size:13px;color:var(--tx2);margin:16px 0 0}
+#mappa{touch-action:pan-y}
+#mappa .tl{left:10px;justify-content:space-between;pointer-events:none}
+#mappa .tl .btn{pointer-events:auto}
+.come{margin-top:32px;padding-top:22px;border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 30px}
+.come h2{font-size:15px;font-weight:700;margin:0 0 6px}
+.come p{font-size:13px;color:var(--tx2);margin:0 0 8px}
+.come .gr{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--tx2)}
+.come .gr li{display:flex;align-items:center;gap:7px}
+@media (min-width:901px){
+  .lab .cielo{position:sticky;top:56px}
+  .lab .cielo .view{max-width:max(420px,calc(100vh - 210px));margin:0 auto}
+}
+@media (max-width:900px){
+  .lab .view.kb-live{height:clamp(230px,44vh,390px)!important;height:clamp(230px,44svh,390px)!important}
+}
+@media (max-width:760px){
+  main{padding-top:18px}
+  .ph{gap:12px;margin-bottom:14px}
+  .ph h1{margin-bottom:2px}
+  .dove{width:100%;grid-template-columns:minmax(0,1fr) 44px}
+  .dove .btn{padding:0}
+  .dove .btn span,#mappa .tl .btn span{display:none}   /* solo il disegno: il nome è in aria-label */
+  #mappa .tl .btn{width:44px;padding:0;background:none;border-color:transparent}
+}
+@media (max-width:420px){.fasi{padding-left:0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="ph">
+    <div>
+      <h1 data-en="Tonight above you">Stasera sopra di te</h1>
+      <p class="lead" data-en="The satellites you can see with the naked eye.">I satelliti visibili a occhio nudo da dove sei.</p>
+    </div>
+    <div class="dove">
+      <div class="sat" id="cerca">
+        <label class="vh" for="q" data-en="Your town">La tua città</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="ql" placeholder="Cerca la tua città" data-en-placeholder="Search for your town">
+        <ul id="ql" role="listbox" hidden></ul>
+      </div>
+      <button class="btn" type="button" id="geo" aria-label="Usa la mia posizione" data-en-aria-label="Use my location"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 2 9.2 14 7.4 8.6 2 6.8Z"/></svg><span data-en="Use my location">Usa la mia posizione</span></button>
+      <p id="qn" role="status"></p>
+    </div>
+  </div>
+  <section class="lab">
+    <div>
+      <div class="notte">
+        <button class="btn" type="button" id="prima" aria-label="La notte prima" data-en-aria-label="The night before"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 1.5 3.5 6 8 10.5"/></svg></button>
+        <h2 id="notte" aria-live="polite"></h2>
+        <button class="btn" type="button" id="dopo" aria-label="La notte dopo" data-en-aria-label="The night after"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 1.5 8.5 6 4 10.5"/></svg></button>
+      </div>
+      <div class="stato"><p id="stato" role="status"></p><button class="btn" type="button" id="deb" aria-pressed="false" data-en="Faint ones too">Anche i deboli</button></div>
+      <div id="msg"></div>
+      <ol class="passi" id="passi"></ol>
+      <div class="iss" id="iss" hidden></div>
+      <p class="sole" id="sole"></p>
+    </div>
+    <div class="cielo">
+      <div class="view sq" id="mappa" data-live><canvas id="cv" role="img" aria-label="Mappa del cielo con il percorso del satellite scelto" data-en-aria-label="Map of the sky with the path of the chosen satellite"></canvas>
+        <div class="tl"><button class="btn" type="button" id="nord" aria-pressed="false" aria-label="Nord in alto" data-en-aria-label="North up" title="Nord in alto" data-en-title="North up"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 17V8.5l8 8.5V8.5M8 6V1M5.4 3.4 8 1l2.6 2.4"/></svg><span data-en="North up">Nord in alto</span></button>
+        <button class="btn" type="button" id="bus" aria-pressed="false" aria-label="Bussola" data-en-aria-label="Compass" title="Gira con il telefono" data-en-title="Turn with the phone" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="9" r="7.5"/><path d="M12 6 7.9 7.9 6 12l4.1-1.9Z"/></svg><span data-en="Compass">Bussola</span></button></div>
+        <div class="cap"><span id="cap"></span></div></div>
+    </div>
+  </section>
+  <section class="come">
+    <div>
+      <h2 data-en="Reading the map">Come si legge la mappa</h2>
+      <p data-en="It is the whole sky above you: the edge is the horizon, the centre is the point right over your head. The side at the bottom is the one to face: turn that way and lift your eyes from the bottom towards the centre. East and west are swapped with respect to a road map, because you are looking up.">È tutto il cielo sopra di te: il bordo è l'orizzonte, il centro è il punto sopra la tua testa. La parte in basso è quella da guardare: girati da quella parte e alza gli occhi dal basso verso il centro. Est e ovest sono scambiati rispetto a una carta stradale, perché guardi in su.</p>
+      <p data-en="A fist at arm's length covers about 10°: six fists up from the horizon are 60°.">Un pugno a braccio teso copre circa 10°: sei pugni sopra l'orizzonte sono 60°.</p>
+      <ul class="gr" id="scala"></ul>
+    </div>
+    <div>
+      <h2 data-en="When a satellite is visible">Quando un satellite si vede</h2>
+      <p data-en="A satellite has no lights: you see it while the Sun lights it and your sky is already dark. That is why the good hours are the ones after sunset and before dawn, and why some satellites go out halfway: they enter the Earth's shadow.">Un satellite non ha luci: lo vedi quando il Sole lo illumina e il tuo cielo è già scuro. Per questo le ore buone sono quelle dopo il tramonto e prima dell'alba, e certi satelliti si spengono a metà strada: entrano nell'ombra della Terra.</p>
+      <p data-en="The list has the passes above 10° with the Sun at least 6° below your horizon and the satellite in full light. A steady point that moves slowly and does not blink is a satellite; one that blinks is a plane.">L'elenco ha i passaggi sopra i 10°, con il Sole almeno 6° sotto il tuo orizzonte e il satellite in piena luce. Un punto fermo che si sposta piano senza lampeggiare è un satellite; se lampeggia è un aereo.</p>
+    </div>
+    <div>
+      <h2 data-en="How precise it is">Quanto è preciso</h2>
+      <p data-en="Positions: SGP4 with the elements CelesTrak publishes every day, conical shadow of the Earth, Sun, Moon and planets from Astronomy Engine. For tonight the times are right to within a few seconds; days ahead they can shift by a minute or more, because the air slows satellites down and the Station changes its orbit.">Posizioni: SGP4 con gli elementi che CelesTrak pubblica ogni giorno, ombra della Terra a cono, Sole, Luna e pianeti da Astronomy Engine. Per stasera gli orari sono giusti entro qualche secondo; per i giorni dopo possono spostarsi di un minuto o più, perché l'aria frena i satelliti e la Stazione cambia orbita.</p>
+      <p data-en="Brightness: measured for the stations, Hubble, Envisat, the Zenit-2 stages, the BlueBirds and the newly launched Starlinks (Heavens-Above; Mallama and others, 2024 and 2025); for all the others estimated from their size, and it can be off by one magnitude. The big constellations at work (Starlink, OneWeb, Kuiper, Qianfan, Guowang) are left out: thousands of satellites, almost always at the limit of the eye.">Luminosità: misurata per le stazioni, Hubble, Envisat, gli stadi Zenit-2, i BlueBird e gli Starlink appena lanciati (Heavens-Above; Mallama e altri, 2024 e 2025); per tutti gli altri stimata dalle dimensioni, e può sbagliare di una magnitudine. Le grandi costellazioni al lavoro (Starlink, OneWeb, Kuiper, Qianfan, Guowang) restano fuori: migliaia di satelliti quasi sempre al limite dell'occhio.</p>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/astronomy.browser.min.js"></script>
+<script src="vendor/satellite.min.js"></script>
+<!--KIT:JS-->
+<script>
+'use strict';
+K.init('stasera', { nav: false });
+const { $, t, fmt, esc, en } = K, A = Astronomy, D2R = Math.PI / 180, R2D = 180 / Math.PI, TAU = 2 * Math.PI, LOC = en ? 'en-GB' : 'it-IT';
+const MINUTO = 60000, ORA = 3600000, GIORNO = 86400000, NOTTI = 7;
+
+/* ---------- luogo ----------
+   Lo stesso della scheda Passaggi del Cielo (localStorage «atlante-osservatore»), con in più il fuso orario. Un luogo arrivato con un link vale solo
+   per questa visita: quello salvato resta com'era. */
+const CASA = 'atlante-osservatore';
+const P = { lat: 41.9, lon: 12.5, h: 50, place: 'Roma, IT', tz: 'Europe/Rome' };
+const fusoOk = z => { try { return !!z && !!new Intl.DateTimeFormat(LOC, { timeZone: z }); } catch (e) { return false; } };
+const salvato = () => { try { const o = JSON.parse(localStorage.getItem(CASA) || 'null'); return o && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180 ? o : null; } catch (e) { return null; } };
+function salvaLuogo() { try { localStorage.setItem(CASA, JSON.stringify(Object.assign({ minEl: 10, days: 3, vis: true }, salvato() || {}, { lat: P.lat, lon: P.lon, h: P.h, place: P.place, tz: P.tz }))); } catch (e) {} }
+
+const liscio = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+let cittaP = null;
+function citta() {          // elenco GeoNames (data/citta.txt), caricato solo quando serve: la prima riga ha i fusi, poi un luogo per riga
+  if (!cittaP) {
+    cittaP = fetch('data/citta.txt').then(r => { if (!r.ok) throw 0; return r.text(); }).then(tx => {
+      const righe = tx.split('\n'), fusi = righe[0].startsWith('#fusi|') ? righe.shift().slice(6).split('|') : [];
+      return righe.filter(Boolean).map(l => { const f = l.split(';'); return { n: f[0], cc: f[1], lat: +f[2], lon: +f[3], alt: f[4] || '', z: fusi[parseInt(f[5], 36)] || '', k: [f[0], f[4] || ''].filter(Boolean).map(liscio) }; });
+    });
+    cittaP.catch(() => { cittaP = null; });
+  }
+  return cittaP;
+}
+function vicina(L, lat, lon) {
+  let m = null, d0 = 1e9; const c = Math.cos(lat * D2R);
+  for (const x of L) { const a = x.lat - lat; let b = Math.abs(x.lon - lon); if (b > 180) b = 360 - b; const d = a * a + b * b * c * c; if (d < d0) { d0 = d; m = x; } }
+  return { c: m, km: Math.sqrt(d0) * 111.2 };
+}
+const nomeDi = c => (c.alt && !en ? c.alt : c.n) + ', ' + c.cc;
+function vaiA(o, resta) {   // un luogo nuovo: si ricalcola tutto. resta = true: non si salva (arriva da un link)
+  Object.assign(P, o); const gia = fusoOk(P.tz); if (!gia) P.tz = '';
+  $('q').value = P.place || coord(P.lat, P.lon); if (!resta) salvaLuogo();
+  if (gia) return calcola();
+  $('stato').textContent = t('Cerco il fuso orario di questo luogo…', 'Looking for the time zone of this place…');
+  return citta().then(L => { const v = vicina(L, P.lat, P.lon); P.tz = fusoOk(v.c.z) ? v.c.z : ''; }, () => {}).then(() => { if (!resta) salvaLuogo(); return calcola(); });
+}
+const coord = (a, b) => fmt(Math.abs(a), 2) + '° ' + (a < 0 ? 'S' : 'N') + ', ' + fmt(Math.abs(b), 2) + '° ' + (b < 0 ? (en ? 'W' : 'O') : 'E');
+
+/* ---------- date nel fuso del luogo ---------- */
+const ff = {}; const F = (k, o) => { const z = P.tz || '', q = k + '|' + z; return ff[q] || (ff[q] = new Intl.DateTimeFormat(LOC, Object.assign({}, o, z ? { timeZone: z } : {}))); };
+const hm = ms => F('hm', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms);
+const hms = ms => F('hms', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(ms);
+const giornoLungo = ms => F('gl', { weekday: 'long', day: 'numeric', month: 'long' }).format(ms);
+const giornoCorto = ms => F('gc', { weekday: 'short', day: 'numeric' }).format(ms);
+const giornoMese = ms => F('gm', { weekday: 'short', day: 'numeric', month: 'long' }).format(ms);
+const giornoN = ms => F('gn', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
+const fra = d => { const m = Math.max(0, Math.round(d / MINUTO)); return m < 1 ? t('meno di un minuto', 'less than a minute') : m < 60 ? m + '\u00a0min' : Math.floor(m / 60) + '\u00a0h' + (m % 60 ? ' ' + m % 60 + '\u00a0min' : ''); };
+
+/* ---------- la notte: Sole e Luna ---------- */
+const BUIO = -6;            // il Sole 6° sotto l'orizzonte: finito il crepuscolo civile, i satelliti luminosi si vedono
+const ms = x => x ? (x.date || x).getTime() : NaN;
+const osserva = () => new A.Observer(P.lat, P.lon, P.h || 0);
+function altezza(corpo, quando) { const d = new Date(quando), o = osserva(), e = A.Equator(corpo, d, o, true, true); return A.Horizon(d, o, e.ra, e.dec).altitude; }
+// la notte k: dal mezzogiorno del luogo al successivo. a, b: quando comincia e finisce il buio; se il Sole non scende (o non sale) abbastanza, sempre/mai
+function notte(k) {
+  const sfasa = P.lon / 360 * GIORNO, mezzo = Math.floor((Date.now() + sfasa - GIORNO / 2) / GIORNO) * GIORNO + GIORNO / 2 - sfasa;
+  const una = m => {
+    const o = osserva(), S = A.Body.Sun, d = new Date(m), n = { m };
+    n.a = ms(A.SearchAltitude(S, o, -1, d, 1, BUIO)); n.b = ms(A.SearchAltitude(S, o, 1, new Date(isFinite(n.a) ? n.a : m), 1, BUIO));
+    if (!isFinite(n.a) || !isFinite(n.b)) { const buio = altezza(S, m + (isFinite(n.a) || isFinite(n.b) ? 0 : GIORNO / 2)) < BUIO; if (!isFinite(n.a) && !isFinite(n.b)) { n.mai = !buio; n.sempre = buio; } n.a = isFinite(n.a) ? n.a : m; n.b = isFinite(n.b) ? n.b : m + GIORNO; }
+    n.tram = ms(A.SearchRiseSet(S, o, -1, d, 1)); n.alba = ms(A.SearchRiseSet(S, o, 1, new Date(isFinite(n.tram) ? n.tram : m), 1));
+    return n;
+  };
+  const oggi = una(mezzo), salta = Date.now() > oggi.b && !oggi.sempre ? 1 : 0;   // dopo l'alba «stanotte» è quella che viene
+  return k + salta ? una(mezzo + (k + salta) * GIORNO) : oggi;
+}
+function frasiCielo(n) {
+  const o = osserva(), L = A.Body.Moon, s = [];
+  if (n.mai) s.push(t('Il Sole non scende abbastanza: il cielo resta chiaro tutta la notte', 'The Sun does not go low enough: the sky stays bright all night'));
+  else if (n.sempre) s.push(t('È buio per tutto il giorno', 'It is dark all day long'));
+  else s.push(isFinite(n.tram) ? t('Il Sole tramonta alle ', 'Sunset at ') + hm(n.tram) + t(', è buio dalle ', ', dark from ') + hm(n.a) + t(' alle ', ' to ') + hm(n.b) : t('È buio dalle ', 'Dark from ') + hm(n.a) + t(' alle ', ' to ') + hm(n.b));
+  const meta = (n.a + n.b) / 2, f = Math.round(A.Illumination(L, new Date(meta)).phase_fraction * 100), su = altezza(L, n.a) > -0.6;
+  const sorge = ms(A.SearchRiseSet(L, o, 1, new Date(n.a), 1)), cala = ms(A.SearchRiseSet(L, o, -1, new Date(n.a), 1));
+  const c = su ? (cala < n.b ? t('tramonta alle ', 'sets at ') + hm(cala) : t('resta su tutta la notte', 'is up all night')) : sorge < n.b ? t('sorge alle ', 'rises at ') + hm(sorge) : t('non si vede', 'is not up');
+  s.push(t('La Luna, illuminata al ', 'The Moon, ') + f + t('%, ', '% lit, ') + c);
+  return s.join('. ') + '.';
+}
+
+/* ---------- passaggi ----------
+   Posizioni SGP4 (assi TEME), direzione dal luogo sull'ellissoide WGS-84. Fra un passaggio e l'altro si salta in avanti del tempo minimo che serve al
+   satellite per tornare a 10° sopra l'orizzonte: angolo al centro della Terra che manca, diviso per la velocità angolare più alta che può avere. */
+const RT = 6378.137, SCH = 1 / 298.257223563, OMEGA = 7.29211585530e-5, EMIN = 10 * D2R, UA = 149597870.7, RSOLE = 695700;
+let G = null;               // il luogo e l'istante di riferimento del giro in corso
+function geo(ms0) {
+  const la = P.lat * D2R, lo = P.lon * D2R, s = Math.sin(la), c = Math.cos(la), N = RT / Math.sqrt(1 - SCH * (2 - SCH) * s * s), h = (P.h || 0) / 1000;
+  const x = (N + h) * c * Math.cos(lo), y = (N + h) * c * Math.sin(lo), z = (N * (1 - SCH) * (1 - SCH) + h) * s, r = Math.hypot(x, y, z);
+  return { x, y, z, r, u: [c * Math.cos(lo), c * Math.sin(lo), s], e: [-Math.sin(lo), Math.cos(lo)], n: [-s * Math.cos(lo), -s * Math.sin(lo), c], ms0, th0: satellite.gstime(ms0 / GIORNO + 2440587.5), soli: new Map() };
+}
+function oggetto(v) { const rec = satellite.twoline2satrec(v[6], v[7]); return { id: v[0], nome: en && v[2] ? v[2] : v[1], tipo: v[3], m: v[4], stima: v[5], rec, ep: (rec.jdsatepoch + (rec.jdsatepochF || 0) - 2440587.5) * GIORNO }; }
+function guarda(O, quando, v) {
+  const p = satellite.sgp4(O.rec, (quando - O.ep) / MINUTO), q = p && p.position; if (!q || !isFinite(q.x)) return false;
+  const th = G.th0 + OMEGA * (quando - G.ms0) / 1000, c = Math.cos(th), s = Math.sin(th), X = c * q.x + s * q.y, Y = c * q.y - s * q.x, x = X - G.x, y = Y - G.y, z = q.z - G.z, d = Math.hypot(x, y, z);
+  v.q = q; v.d = d; v.c = c; v.s = s; v.r = Math.hypot(q.x, q.y, q.z); v.cosP = (X * G.x + Y * G.y + q.z * G.z) / (v.r * G.r);
+  v.el = Math.asin((x * G.u[0] + y * G.u[1] + z * G.u[2]) / d);
+  v.az = Math.atan2(x * G.e[0] + y * G.e[1], x * G.n[0] + y * G.n[1] + z * G.n[2]); if (v.az < 0) v.az += TAU;
+  return true;
+}
+function sole(quando) {     // Sole negli assi equatoriali della data, km: un valore ogni dieci minuti, in mezzo la retta
+  const P10 = 10 * MINUTO, k = Math.floor(quando / P10), nodo = j => { let v = G.soli.get(j); if (!v) { const T = A.MakeTime(new Date(j * P10)), w = A.RotateVector(A.Rotation_EQJ_EQD(T), A.GeoVector(A.Body.Sun, T, true)); v = [w.x * UA, w.y * UA, w.z * UA]; G.soli.set(j, v); } return v; };
+  const a = nodo(k), b = nodo(k + 1), f = quando / P10 - k; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+// quanta parte del disco del Sole vede il satellite (0 nell'ombra, 1 in piena luce): cono d'ombra della Terra, come nel Cielo
+function discoSole(rm, dd, d) {
+  const a = Math.asin(RSOLE / d), b = Math.asin(Math.min(1, RT / rm)), c = Math.acos(Math.max(-1, Math.min(1, -dd / rm)));
+  if (c >= a + b) return 1; if (c <= b - a) return 0; if (c <= a - b) return 1 - b * b / (a * a);
+  const x = (c * c + a * a - b * b) / (2 * c), y = Math.sqrt(Math.max(0, a * a - x * x));
+  return 1 - (a * a * Math.acos(Math.max(-1, Math.min(1, x / a))) + b * b * Math.acos(Math.max(-1, Math.min(1, (c - x) / b))) - c * y) / (Math.PI * a * a);
+}
+// luce: parte di Sole sul satellite, altezza del Sole per chi guarda, magnitudine (sfera diffondente: a 1000 km e con il Sole di lato vale O.m)
+function luce(O, quando, v) {
+  const S = sole(quando), q = v.q, d = Math.hypot(S[0], S[1], S[2]), lit = discoSole(v.r, (q.x * S[0] + q.y * S[1] + q.z * S[2]) / d, d);
+  const X = v.c * S[0] + v.s * S[1], Y = v.c * S[1] - v.s * S[0], sunEl = Math.asin((X * G.u[0] + Y * G.u[1] + S[2] * G.u[2]) / d) * R2D;
+  if (!(lit > 0.5)) return { lit, sunEl, mag: NaN };
+  const gx = v.c * G.x - v.s * G.y - q.x, gy = v.s * G.x + v.c * G.y - q.y, gz = G.z - q.z, fase = Math.acos(Math.max(-1, Math.min(1, (gx * (S[0] - q.x) + gy * (S[1] - q.y) + gz * (S[2] - q.z)) / (v.d * Math.hypot(S[0] - q.x, S[1] - q.y, S[2] - q.z)))));
+  return { lit, sunEl, mag: O.m + 5 * Math.log10(v.d / 1000) - 2.5 * Math.log10(Math.max(1e-6, ((Math.PI - fase) * Math.cos(fase) + Math.sin(fase)) * lit)) };
+}
+const bisez = (a, b, si) => { for (let k = 0; k < 40 && Math.abs(b - a) > 300; k++) { const m = (a + b) / 2; if (si(m)) b = m; else a = m; } return b; };   // si(a) falso, si(b) vero
+function cerca(O, da, al, limite) {
+  const out = [], v = {}, w = O.rec.no / 60, e = O.rec.ecco, a = Math.cbrt(K.MU / (w * w)), ra = a * (1 + e), wmax = w * Math.sqrt(1 - e * e) / ((1 - e) * (1 - e)) + OMEGA;
+  const arco = Math.acos(Math.min(1, G.r / ra * Math.cos(EMIN))) - EMIN + 0.004, su = x => guarda(O, x, v) && v.el >= EMIN;
+  let x = da, prima = da;
+  if (su(x)) while (su(x) && x > da - 30 * MINUTO) x -= 20000;   // già alto all'inizio: si torna a quando è sorto
+  for (prima = x; x < al;) {
+    if (!guarda(O, x, v)) return out;
+    if (v.el < EMIN) { const manca = Math.acos(Math.max(-1, Math.min(1, v.cosP))) - arco; prima = x; x += Math.max(20000, manca / wmax * 1000); continue; }
+    const t0 = x > prima ? bisez(prima, x, su) : x; let y = x; while (su(y) && y < t0 + 3 * ORA) y += 20000;
+    const t1 = bisez(y, y - 20000, su), p = passaggio(O, t0, t1, limite); if (p && p.v1 > da && p.v0 < al) out.push(p); prima = x = y;
+  }
+  return out;
+}
+function passaggio(O, t0, t1, limite) {
+  const v = {}, n = Math.max(6, Math.min(600, Math.ceil((t1 - t0) / 5000))), vede = x => { if (!guarda(O, x, v)) return false; const l = luce(O, x, v); return l.lit > 0.5 && l.sunEl < BUIO; };
+  let meglio = null, tratto = null, prec = null;
+  for (let k = 0; k <= n; k++) {
+    const x = t0 + (t1 - t0) * k / n; if (!guarda(O, x, v)) return null; const l = luce(O, x, v), si = l.lit > 0.5 && l.sunEl < BUIO;
+    if (si) { if (!tratto) tratto = { a: x, da: prec, mag: 99 }; if (l.mag < tratto.mag) { tratto.mag = l.mag; tratto.tm = x; } if (v.el > (tratto.el || 0)) { tratto.el = v.el; tratto.th = x; } tratto.b = x; tratto.fino = null; }
+    else if (tratto && tratto.fino == null) { tratto.fino = x; if (!meglio || tratto.mag < meglio.mag) meglio = tratto; tratto = null; }
+    prec = x;
+  }
+  if (tratto && (!meglio || tratto.mag < meglio.mag)) meglio = tratto;
+  if (!meglio || meglio.mag > limite) return null;
+  const v0 = meglio.da == null ? t0 : bisez(meglio.da, meglio.a, vede), v1 = meglio.fino == null ? t1 : bisez(meglio.fino, meglio.b, vede);
+  if (v1 - v0 < 10000) return null;
+  // il punto più alto della parte visibile, al secondo
+  let a = Math.max(v0, meglio.th - 6000), b = Math.min(v1, meglio.th + 6000); const alt = x => guarda(O, x, v) ? v.el : -1; while (b - a > 400) { const c = a + (b - a) / 3, d = b - (b - a) / 3; if (alt(c) < alt(d)) a = c; else b = d; }
+  const p = { O, t0, t1, v0, v1, th: (a + b) / 2, mag: meglio.mag, tm: meglio.tm, parte: meglio.da == null ? 'basso' : 'luce', arriva: meglio.fino == null ? 'basso' : 'ombra' };
+  const punto = x => { guarda(O, x, v); return [v.az * R2D, v.el * R2D, v.d]; };
+  p.p0 = punto(v0); p.ph = punto(p.th); p.p1 = punto(v1);
+  if (p.parte === 'luce') { guarda(O, meglio.da, v); if (luce(O, meglio.da, v).lit > 0.5) p.parte = 'chiaro'; }         // prima il cielo era ancora chiaro
+  if (p.arriva === 'ombra') { guarda(O, meglio.fino, v); if (luce(O, meglio.fino, v).lit > 0.5) p.arriva = 'chiaro'; }
+  return p;
+}
+
+/* ---------- dati ---------- */
+let DATI = null, STELLE = null, FIG = null;
+const json = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const pronto = json('data/luminosi.json').then(d => { DATI = { agg: Date.parse(d.updated), ogg: d.sat.map(oggetto), treni: (d.treni || []).map((x, k) => ({ id: 'treno' + k, lancio: x[0], data: x[2], sat: x[4].map(r => oggetto([0, 'Starlink', '', 't', x[3], 0, r[0], r[1]])) })) }; });
+json('data/stars.json').then(a => { STELLE = []; for (let k = 0; k + 3 < a.length; k += 4) { const r = a[k] * D2R, d = a[k + 1] * D2R; STELLE.push([Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d), a[k + 2], a[k + 3]]); } STELLE.sort((x, y) => x[3] - y[3]); disegna(); }).catch(() => {});
+json('data/costellazioni.json').then(d => { const u = (a, b) => [Math.cos(b * D2R) * Math.cos(a * D2R), Math.cos(b * D2R) * Math.sin(a * D2R), Math.sin(b * D2R)];
+  FIG = { c: d.c.map(x => ({ n: en ? x[2] : x[1], g: x[3], p: u(x[4], x[5]), l: x[6].map(q => { const o = []; for (let k = 0; k + 1 < q.length; k += 2) o.push(u(q[k], q[k + 1])); return o; }) })), s: d.s.map(x => ({ n: en ? x[1] : x[0], p: u(x[2], x[3]) })) }; disegna(); }).catch(() => {});
+
+/* ---------- il giro di calcolo di una notte ---------- */
+const LUM = 2.5, DEB = 5;   // magnitudine: quelli che si vedono anche da una città, il limite dell'occhio con un cielo di campagna
+let quale = 0, tutti = false, lista = [], scelto = null, N = null, giro = 0, chiede = null, fatto = false;
+const pausa = () => new Promise(r => setTimeout(r));
+function trenoPassa(T, da, al) {      // il treno si segue con il satello di mezzo; il primo e l'ultimo dicono quanto è lungo
+  const s = T.sat, meta = s[s.length >> 1], out = cerca(meta, da, al, DEB);
+  for (const p of out) {
+    const v = [s[0], s[s.length - 1]].map(o => cerca(o, p.t0 - 50 * MINUTO, p.t1 + 50 * MINUTO, 9).sort((a, b) => Math.abs(a.th - p.th) - Math.abs(b.th - p.th))[0]).filter(Boolean);
+    p.treno = T; p.fila = v.length === 2 ? Math.abs(v[0].th - v[1].th) : 0; p.nome = t('Treno di ', 'Train of ') + s.length + ' Starlink';
+    if (v.length === 2) { p.v0 = Math.min(p.v0, v[0].v0, v[1].v0); p.v1 = Math.max(p.v1, v[0].v1, v[1].v1); }
+  }
+  return out;
+}
+async function calcola() {
+  const io = ++giro; fatto = false; lista = []; scelto = null; N = notte(quale); testa();
+  try { await pronto; } catch (e) { $('stato').textContent = ''; $('passi').innerHTML = ''; K.msg('msg', t('Non riesco a scaricare i dati dei satelliti: controlla la connessione e riapri la pagina.', 'The satellite data could not be downloaded: check the connection and open the page again.')); return; }
+  if (io !== giro) return;
+  avvisi(); $('stato').textContent = N.mai ? '' : t('Calcolo i passaggi…', 'Working out the passes…');
+  G = geo(N.m); const g = G, adesso = Date.now(), da = quale || N.a > adesso ? N.a : Math.max(N.a, adesso - MINUTO), al = N.b, L = []; let t0 = performance.now();
+  if (!N.mai) {
+    for (const O of DATI.ogg.concat(DATI.treni)) {
+      L.push(...(O.sat ? trenoPassa(O, da, al) : cerca(O, da, al, DEB)));
+      if (performance.now() - t0 > 14) { await pausa(); if (io !== giro) return; G = g; t0 = performance.now(); }
+    }
+  }
+  lista = L.sort((a, b) => a.v0 - b.v0); fatto = true;
+  const v = visti(); let p = null;
+  if (chiede) { p = lista.filter(x => String(x.O.id) === chiede.s).sort((a, b) => Math.abs(a.th - chiede.t) - Math.abs(b.th - chiede.t))[0] || null; if (p && !v.includes(p)) { tutti = true; quali(); } chiede = null; }
+  scelto = p || v.find(x => x.v1 > Date.now()) || v[0] || null; if (scelto) scelto.aperto = true;
+  elenco(); correLento(); prossimaStazione(io);
+}
+const visti = () => lista.filter(p => tutti || p.treno || p.mag <= LUM);
+
+/* ---------- testata: la notte, il Sole, la Luna, gli avvisi ---------- */
+function testa() {
+  const a = giornoLungo(N.a), b = giornoLungo(N.b), nome = quale === 0 ? t('Stanotte', 'Tonight') : quale === 1 ? t('Domani notte', 'Tomorrow night') : giornoLungo(N.a);
+  const sotto = a === b ? (quale > 1 ? '' : a) : quale > 1 ? t('fino alla mattina di ', 'until the morning of ') + giornoCorto(N.b) : t('fra ', 'between ') + giornoCorto(N.a) + t(' e ', ' and ') + giornoMese(N.b);
+  $('notte').innerHTML = esc(nome.charAt(0).toUpperCase() + nome.slice(1)) + '<span>' + esc(sotto) + '</span>';
+  $('prima').disabled = quale === 0; $('dopo').disabled = quale >= NOTTI - 1;
+  $('sole').textContent = frasiCielo(N); $('qn').textContent = '';
+}
+function avvisi() {
+  const eta = (Date.now() - DATI.agg) / GIORNO, avanti = (N.a - DATI.agg) / GIORNO;
+  K.msg('msg', eta > 5 ? t('I dati dei satelliti sono di ' + Math.floor(eta) + ' giorni fa: gli orari possono essere sbagliati di qualche minuto.', 'The satellite data are ' + Math.floor(eta) + ' days old: the times can be off by a few minutes.')
+    : avanti > 3 ? t('Mancano ancora dei giorni: gli orari possono spostarsi di un minuto o due. Ricontrolla la sera stessa.', 'It is still some days away: the times can shift by a minute or two. Check again on the day.') : '', eta > 5 ? '' : 'info');
+}
+function quali() { $('deb').setAttribute('aria-pressed', String(tutti)); }
+
+/* ---------- elenco ---------- */
+const SIGLE = en ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] : ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], sigla = az => SIGLE[Math.round(az / 45) % 8];
+const VERSI = en ? ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'] : ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ovest', 'ovest', 'nord-ovest'];
+const verso = az => VERSI[Math.round(az / 45) % 8];
+const gradi = x => fmt(x, 0) + '°';
+const brilla = m => m <= -3 ? t('Brilla quasi come Venere: si vede bene anche dal centro di una città.', 'Almost as bright as Venus: easy to see even from a city centre.') : m <= -1.5 ? t('Brilla più di ogni stella.', 'Brighter than any star.')
+  : m <= 0.6 ? t('Brilla come le stelle più luminose.', 'As bright as the brightest stars.') : m <= 2.2 ? t('Brilla come le stelle del Grande Carro.', 'As bright as the stars of the Plough.') : m <= 3.5 ? t('Brilla come una stella debole: cerca un posto senza lampioni vicino.', 'As bright as a faint star: find a spot away from street lights.') : t('È al limite: serve un cielo di campagna.', 'At the limit: it takes a dark country sky.');
+const raggio = m => Math.max(1, Math.min(7, 4.6 - 0.95 * m));        // il pallino di una luce: lo stesso criterio delle stelle sulla mappa
+const pallino = (m, l) => '<svg width="' + (l || 30) + '" height="' + (l || 30) + '" viewBox="-15 -15 30 30" aria-hidden="true"><circle r="' + raggio(m).toFixed(1) + '" fill="#cfe3f5"/></svg>';
+const nomeP = p => p.nome || (p.O.nome + (p.O.tipo === 'r' ? t(', stadio di razzo', ', rocket stage') : ''));
+const dove = p => { const a = verso(p.p0[0]), b = verso(p.p1[0]); return a === b ? t('verso ', 'in the ') + a : t('da ', 'from ') + a + t(' a ', ' to ') + b; };
+const breve = p => { const a = sigla(p.p0[0]), b = sigla(p.p1[0]); return a === b ? t('verso ', 'towards ') + a : t('da ', 'from ') + a + t(' a ', ' to ') + b; };
+const dura = d => { const m = Math.round(d / MINUTO); return m < 1 ? Math.round(d / 1000) + '\u00a0s' : m + '\u00a0min'; };
+function elenco() {
+  const v = visti(), adesso = Date.now(); let h = '', g0 = v.length ? giornoN(v[0].v0) : '';
+  v.forEach((p, k) => {
+    const g = giornoN(p.v0); if (g !== g0) { h += '<li class="giorno">' + esc(giornoLungo(p.v0)) + '</li>'; g0 = g; }
+    const cl = [p === scelto ? 'scelto' : ''].join(' ').trim();
+    h += '<li' + (cl ? ' class="' + cl + '"' : '') + ' data-k="' + lista.indexOf(p) + '"><button type="button" class="passo" aria-expanded="' + !!p.aperto + '"><span class="o">' + hm(p.v0) + '</span><span class="n">' + esc(nomeP(p)) + '</span>' +
+      '<span class="d">' + (p.v0 <= adesso && p.v1 > adesso ? '<b>' + t('adesso', 'now') + '</b>, ' : '') + breve(p) + ', ' + t('fino a ', 'up to ') + gradi(p.ph[1]) + ', ' + dura(p.v1 - p.v0) + '</span>' + pallino(p.mag) + '</button>' + (p.aperto ? fasi(p) : '') + '</li>';
+  });
+  $('passi').innerHTML = h; stato(); disegna();
+}
+function stato() {
+  if (!fatto) return; const v = visti(), adesso = Date.now(), nd = lista.length - v.length;
+  if (N.mai) { $('stato').textContent = t('In questa stagione da qui i satelliti non si vedono: torna a guardare fra qualche settimana.', 'At this time of year satellites cannot be seen from here: come back in a few weeks.'); return; }
+  if (!v.length) { $('stato').textContent = nd ? t('Nessun passaggio luminoso, ma ce ne sono ' + nd + ' più deboli.', 'No bright pass, but there are ' + nd + ' fainter ones.') : t('Nessun passaggio da qui: prova la notte dopo.', 'No passes from here: try the next night.'); return; }
+  const p = v.find(x => x.v1 > adesso), quanti = v.length + (v.length === 1 ? t(' passaggio', ' pass') : t(' passaggi', ' passes'));
+  $('stato').innerHTML = quanti + (p && quale === 0 ? p.v0 <= adesso ? t('. <b>Uno è in corso adesso.</b>', '. <b>One is on right now.</b>') : t(', il prossimo <b>fra ', ', next in <b>') + fra(p.v0 - adesso) + '</b>.' : '.');
+}
+function fasi(p) {
+  const r = (x, s) => '<tr><td>' + hms(x) + '</td><td>' + s + '</td></tr>', a = t('a ', 'in the '), alto = (q) => gradi(q[1]) + t(' sopra l\'orizzonte', ' above the horizon');
+  const inizio = p.parte === 'basso' ? t('Compare a ', 'It appears in the ') + verso(p.p0[0]) + ', ' + alto(p.p0) : p.parte === 'chiaro' ? t('Il cielo è abbastanza scuro: è a ', 'The sky is dark enough: it is in the ') + verso(p.p0[0]) + ', ' + alto(p.p0) : t('Esce dall\'ombra della Terra a ', 'It leaves the Earth\'s shadow in the ') + verso(p.p0[0]) + ', ' + alto(p.p0);
+  const fine = p.arriva === 'basso' ? t('Scende sotto i 10° a ', 'It sinks below 10° in the ') + verso(p.p1[0]) : p.arriva === 'chiaro' ? t('Il cielo si schiarisce: è a ', 'The sky gets bright: it is in the ') + verso(p.p1[0]) + ', ' + alto(p.p1) : t('Entra nell\'ombra della Terra e si spegne a ', 'It enters the Earth\'s shadow and goes out in the ') + verso(p.p1[0]) + ', ' + alto(p.p1);
+  const cima = p.th - p.v0 > 4000 && p.v1 - p.th > 4000, treno = p.treno;
+  return '<div class="fasi"><table><tbody>' + r(p.v0, inizio) + (cima ? r(p.th, t('Nel punto più alto: ', 'At its highest: ') + gradi(p.ph[1]) + t(' a ', ' in the ') + verso(p.ph[0])) : '') + r(p.v1, fine) + '</tbody></table>' +
+    '<p>' + brilla(p.mag) + ' ' + t('Magnitudine ', 'Magnitude ') + fmt(p.mag, 1) + (p.O.stima ? t(' stimata', ' estimated') : '') + t(', a ', ', ') + fmt(p.ph[2], 0) + ' km' + t(' da te nel punto più alto.', ' from you at its highest.') + '</p>' +
+    (treno ? '<p>' + t('Lanciati ' + (treno.data ? giornoLungo(Date.parse(treno.data + 'T12:00Z')) : 'da poco') + ': passano in fila uno dietro l\'altro' + (p.fila > 5000 ? ' per ' + dura(p.fila) : '') + '. Stanno ancora salendo, quindi l\'orario può sbagliare di un paio di minuti.',
+      'Launched ' + (treno.data ? 'on ' + giornoLungo(Date.parse(treno.data + 'T12:00Z')) : 'recently') + ': they pass in a line one after the other' + (p.fila > 5000 ? ' for ' + dura(p.fila) : '') + '. They are still climbing, so the time can be off by a couple of minutes.') + '</p>' : '') +
+    '<div class="links">' + (p.O.id && p.O.tipo === 's' ? '<a class="btn" href="' + K.sky() + '#sat-' + p.O.id + '-t' + Math.round(p.th / 1000) + '">' + t('Guardalo in 3D', 'See it in 3D') + '</a>' : '') +
+    '<button class="btn" type="button" data-fa="cal">' + t('Metti nel calendario', 'Add to calendar') + '</button><button class="btn" type="button" data-fa="cond">' + t('Condividi', 'Share') + '</button></div></div>';
+}
+// sceglierne uno: la mappa mostra il suo cielo. Si chiudono solo quelli aperti più in basso, così quello che hai premuto non si sposta sotto il dito
+$('passi').addEventListener('click', e => {
+  const li = e.target.closest('li[data-k]'); if (!li) return; const p = lista[+li.dataset.k], fa = e.target.closest('[data-fa]');
+  if (fa) { fa.dataset.fa === 'cal' ? calendario(p, fa) : condividi(p, fa); return; }
+  if (!e.target.closest('.passo')) return;
+  if (p === scelto) p.aperto = !p.aperto; else { const v = visti(), k = v.indexOf(p); v.forEach((x, j) => { if (j > k) x.aperto = false; }); p.aperto = true; scelto = p; }
+  aggiorna(); corri();
+});
+function aggiorna() {       // riscrive solo quello che cambia: il tasto premuto resta lo stesso elemento, con la sua luce
+  document.querySelectorAll('#passi li[data-k]').forEach(li => {
+    const p = lista[+li.dataset.k], f = li.querySelector('.fasi'); li.classList.toggle('scelto', p === scelto); li.firstElementChild.setAttribute('aria-expanded', String(!!p.aperto));
+    if (p.aperto && !f) li.insertAdjacentHTML('beforeend', fasi(p)); else if (!p.aperto && f) f.remove();
+  });
+}
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.passo'); if (b && !e.button) { b.classList.add('giu'); const via = () => { b.classList.remove('giu'); ['pointerup', 'pointercancel', 'scroll'].forEach(k => removeEventListener(k, via, true)); }; ['pointerup', 'pointercancel', 'scroll'].forEach(k => addEventListener(k, via, true)); } }, true);
+
+/* ---------- la prossima volta della Stazione spaziale, se stanotte non passa ---------- */
+async function prossimaStazione(io) {
+  const box = $('iss'), O = DATI.ogg.find(o => o.id === 25544); box.hidden = true; if (!O || visti().some(p => p.O === O && p.v1 > Date.now())) return;
+  const g = G;
+  for (let k = quale + 1; k < NOTTI; k++) {
+    await pausa(); if (io !== giro) return; const n = notte(k); if (n.mai) continue; G = geo(n.m); const p = cerca(O, n.a, n.b, LUM)[0]; G = g; if (!p) continue;
+    box.innerHTML = '<button class="btn" type="button"><span>' + t('La Stazione spaziale si vede ', 'The Space Station is visible on ') + giornoLungo(p.v0) + t(' alle ', ' at ') + hm(p.v0) + '</span><span aria-hidden="true">›</span></button>'; box.hidden = false;
+    box.firstChild.onclick = () => { quale = k; chiede = { s: '25544', t: p.th }; calcola().then(() => { const li = document.querySelector('#passi .scelto'); if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); };
+    return;
+  }
+}
+
+/* ---------- la mappa del cielo ----------
+   Proiezione stereografica: il centro è lo zenit, il bordo l'orizzonte. Le costellazioni tengono la loro forma anche in basso. */
+const cv = $('cv'), cx = cv.getContext('2d'), fondo = document.createElement('canvas'), COL = { filo: '#1f3543', cost: '#5f7d8f', astro: '#cfe3f5', nome: '#9aa5b1', cy: '#35d4f2', ombra: '#85919d', tx: '#e6eaee' };
+let vista = 'come', B = 180, bussola = null, M = null, corsa = 0;
+function cieloA(quando) {     // colore del cielo e stelle visibili secondo l'altezza del Sole: a 6° sotto l'orizzonte solo le più luminose, a 18° tutte
+  const h = altezza(A.Body.Sun, quando), f = Math.max(0, Math.min(1, (-h - 5) / 12)), m = (a, b) => Math.round(a + (b - a) * f); return { col: 'rgb(' + m(20, 4) + ',' + m(42, 8) + ',' + m(62, 13) + ')', lim: 1.6 + 4.4 * f };
+}
+function istante() { return scelto ? scelto.th : N ? (quale === 0 ? Math.min(N.b, Math.max(N.a, Date.now())) : N.a + ORA) : Date.now(); }
+function disegna() {
+  const host = $('mappa'), w = host.clientWidth, h = host.clientHeight; if (!w || !h || !N) return;
+  const dpr = Math.min(3, window.devicePixelRatio || 1), sotto = (K.room('mappa') || { bottom: 0 }).bottom;   // i tasti stanno negli angoli, fuori dal cerchio: conta solo la legenda
+  for (const c of [cv, fondo]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  B = vista === 'nord' ? 180 : vista === 'bussola' && bussola != null ? bussola : scelto ? scelto.ph[0] : 180;
+  const q = istante(), c = fondo.getContext('2d'), alto = h - sotto, R = Math.max(60, Math.min(w, alto) / 2 - 20), X = w / 2, Y = alto / 2, T = A.MakeTime(new Date(q)), rot = A.Rotation_EQJ_HOR(T, osserva()).rot, cl = cieloA(q), grande = R > 230;
+  M = { R, X, Y, w, h, dpr, q };
+  const hor = p => [rot[0][0] * p[0] + rot[1][0] * p[1] + rot[2][0] * p[2], rot[0][1] * p[0] + rot[1][1] * p[1] + rot[2][1] * p[2], rot[0][2] * p[0] + rot[1][2] * p[1] + rot[2][2] * p[2]];   // nord, ovest, alto
+  const sch = o => { const az = Math.atan2(-o[1], o[0]) - B * D2R, r = R * Math.hypot(o[0], o[1]) / (1 + o[2]); return [X + r * Math.sin(az), Y + r * Math.cos(az)]; };
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.lineJoin = c.lineCap = 'round';
+  c.fillStyle = cl.col; c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fill();
+  c.save(); c.beginPath(); c.arc(X, Y, R, 0, TAU); c.clip();
+  // altezze: 30° e 60°
+  c.strokeStyle = COL.filo; c.lineWidth = 1; for (const e of [30, 60]) { c.beginPath(); c.arc(X, Y, R * Math.tan((90 - e) / 2 * D2R), 0, TAU); c.stroke(); }
+  if (FIG) { c.strokeStyle = COL.cost; c.globalAlpha = 0.55; c.lineWidth = grande ? 1.2 : 1; c.beginPath();
+    for (const f of FIG.c) for (const l of f.l) for (let k = 0; k + 1 < l.length; k++) { let a = hor(l[k]), b = hor(l[k + 1]); if (a[2] <= 0 && b[2] <= 0) continue;
+      for (let j = 0; j <= 5; j++) { const s = j / 5, v = [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s], n = Math.hypot(v[0], v[1], v[2]), P2 = sch(v.map(x => x / n)); j ? c.lineTo(P2[0], P2[1]) : c.moveTo(P2[0], P2[1]); } }
+    c.stroke(); c.globalAlpha = 1; }
+  if (STELLE) for (const s of STELLE) { if (s[3] > (grande ? cl.lim : Math.min(4.8, cl.lim))) break; const o = hor(s); if (o[2] <= 0) continue; const p = sch(o), r = Math.max(0.45, (grande ? 1.15 : 0.85) * (2.75 - 0.5 * s[3])); c.fillStyle = s[4] < 0.1 ? '#cfe0ff' : s[4] < 0.7 ? '#f2f5f8' : s[4] < 1.2 ? '#f6ead9' : '#f3dcc4'; c.globalAlpha = s[3] > 4.5 ? 0.6 : s[3] > 3.5 ? 0.8 : 1; c.beginPath(); c.arc(p[0], p[1], r, 0, TAU); c.fill(); }
+  c.globalAlpha = 1; c.restore();
+  c.strokeStyle = '#414b57'; c.lineWidth = 1.5; c.beginPath(); c.arc(X, Y, R, 0, TAU); c.stroke();
+  // scritte: prima quelle che contano di più, le altre solo se c'è posto
+  const posti = [], scrivi = (s, x, y, col, px, al, forza, grasso) => { c.font = (grasso ? '700 ' : '') + px + 'px B612, sans-serif'; const l = c.measureText(s).width, x0 = al === 'c' ? x - l / 2 : al === 'd' ? x - l : x, b = [x0 - 2, y - px * 0.8, x0 + l + 2, y + px * 0.4];
+    if (!forza && (posti.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) || b[0] < 2 || b[2] > w - 2)) return false; posti.push(b); c.textAlign = 'left'; c.lineWidth = 3; c.strokeStyle = cl.col; c.strokeText(s, x0, y); c.fillStyle = col; c.fillText(s, x0, y); return true; };
+  c.textBaseline = 'alphabetic'; SIGLE.forEach((s, k) => { const a = (k * 45 - B) * D2R, gr = k % 2 === 0; c.font = (gr ? '700 13px' : '12px') + ' B612, sans-serif'; c.fillStyle = gr ? COL.tx : COL.ombra; c.textAlign = 'center'; const x = X + (R + 11) * Math.sin(a), y = Y + (R + 11) * Math.cos(a) + 4.5; c.fillText(s, x, y); posti.push([x - 9, y - 11, x + 9, y + 4]); });
+  // Luna e pianeti
+  const ob = osserva(), astri = []; for (const b of ['Moon', 'Venus', 'Jupiter', 'Saturn', 'Mars', 'Mercury']) { const e = A.Equator(A.Body[b], T, ob, true, true), z = A.Horizon(T, ob, e.ra, e.dec); if (z.altitude < 0.5) continue; const a = z.azimuth * D2R, l = z.altitude * D2R, o = [Math.cos(l) * Math.cos(a), -Math.cos(l) * Math.sin(a), Math.sin(l)]; astri.push([b, sch(o), o]); }
+  const NOMI = { Moon: t('Luna', 'Moon'), Venus: t('Venere', 'Venus'), Jupiter: t('Giove', 'Jupiter'), Saturn: t('Saturno', 'Saturn'), Mars: t('Marte', 'Mars'), Mercury: t('Mercurio', 'Mercury') };
+  for (const [b, p, o] of astri) {
+    if (b === 'Moon') { const S = A.Equator(A.Body.Sun, T, ob, true, true), z = A.Horizon(T, ob, S.ra, S.dec), a = z.azimuth * D2R, l = z.altitude * D2R, so = [Math.cos(l) * Math.cos(a), -Math.cos(l) * Math.sin(a), Math.sin(l)], v = o.map((x, k) => x + 0.02 * so[k]), n = Math.hypot(...v), p2 = sch(v.map(x => x / n));
+      luna(c, p[0], p[1], grande ? 9 : 7, A.Illumination(A.Body.Moon, T).phase_fraction, Math.atan2(p2[1] - p[1], p2[0] - p[0])); }
+    else { const m = A.Illumination(A.Body[b], T).mag; if (m > cl.lim) continue; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(p[0], p[1], Math.max(1.6, (grande ? 1.15 : 0.85) * (2.9 - 0.5 * m)), 0, TAU); c.fill(); }
+  }
+  for (const [b, p] of astri) posti.push([p[0] - 8, p[1] - 8, p[0] + 8, p[1] + 8]);
+  // il percorso
+  if (scelto) percorso(c, scelto, scrivi, grande, Q => Q.forEach(q => posti.push([q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6])));
+  for (const [b, p] of astri) if (b === 'Moon' || A.Illumination(A.Body[b], T).mag <= cl.lim) scrivi(NOMI[b], p[0] + (b === 'Moon' ? 12 : 8), p[1] + 4, COL.astro, 12, 's') || scrivi(NOMI[b], p[0] - (b === 'Moon' ? 12 : 8), p[1] + 4, COL.astro, 12, 'd');
+  if (FIG) { for (const s of FIG.s) { const o = hor(s.p); if (o[2] > 0.05 && cl.lim > 2) { const p = sch(o); scrivi(s.n, p[0] + 6, p[1] + 4, COL.nome, 12, 's'); } }
+    for (const g of grande ? [1, 2] : [1]) for (const f of FIG.c) if (f.g === g) { const o = hor(f.p); if (o[2] > 0.12) { const p = sch(o); scrivi(f.n, p[0], p[1] + 4, COL.cost, 12, 'c'); } } }
+  dipingi(scelto && corsa ? null : quandoPunto());
+  $('cap').textContent = t('Il cielo alle ', 'The sky at ') + hm(q) + (vista === 'nord' ? t(', con il nord in alto', ', with north up') : t(' guardando verso ', ' facing ') + verso(B));
+}
+function luna(c, x, y, r, f, ang) {
+  c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = '#39424d'; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
+  c.fillStyle = '#e3e8ee'; c.beginPath(); c.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); const k = 1 - 2 * f; c.ellipse(0, 0, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0); c.fill(); c.restore();
+}
+const sulla = (az, el) => { const a = (az - B) * D2R, r = M.R * Math.tan((90 - el) / 2 * D2R); return [M.X + r * Math.sin(a), M.Y + r * Math.cos(a)]; };
+function tracce(p) {        // i punti del passaggio, ogni 5 secondi, anche sotto i 10° e nell'ombra
+  if (p.tr) return p.tr; const v = {}, L = []; let a = p.t0, b = p.t1; while (a > p.t0 - 6 * MINUTO && guarda(p.O, a, v) && v.el > 0) a -= 5000; while (b < p.t1 + 6 * MINUTO && guarda(p.O, b, v) && v.el > 0) b += 5000;
+  for (let x = a; x <= b; x += 5000) if (guarda(p.O, x, v) && v.el >= 0) L.push([x, v.az * R2D, v.el * R2D]); return p.tr = L;
+}
+function percorso(c, p, scrivi, grande, occupa) {
+  const L = tracce(p), v = {}, linea = (a, b, col, sp, tr) => { const Q = L.filter(q => q[0] > a && q[0] < b).map(q => sulla(q[1], q[2])); for (const x of [a, b]) if (x >= L[0][0] && x <= L[L.length - 1][0] && guarda(p.O, x, v) && v.el >= 0) { const s = sulla(v.az * R2D, v.el * R2D); x === a ? Q.unshift(s) : Q.push(s); } if (Q.length < 2) return Q; c.strokeStyle = col; c.lineWidth = sp; c.setLineDash(tr || []); c.beginPath(); Q.forEach((q, k) => k ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); c.setLineDash([]); return Q; };
+  if (!L.length) return; const da = p.treno ? p.t0 : p.v0, al = p.treno ? p.t1 : p.v1;
+  linea(L[0][0], da, COL.ombra, 1.4, [3, 5]); linea(al, L[L.length - 1][0], COL.ombra, 1.4, [3, 5]);
+  const Q = linea(da, al, COL.cy, grande ? 3 : 2.5); if (!Q || Q.length < 2) return; occupa(Q);
+  // la freccia dice da che parte va
+  const f = Q[Q.length - 1]; let g = Q[0]; for (let k = Q.length - 2; k >= 0; k--) if (Math.hypot(Q[k][0] - f[0], Q[k][1] - f[1]) > 9) { g = Q[k]; break; }
+  const an = Math.atan2(f[1] - g[1], f[0] - g[0]), l = grande ? 12 : 10; c.fillStyle = COL.cy; c.beginPath(); c.moveTo(f[0] + Math.cos(an) * 3, f[1] + Math.sin(an) * 3); c.lineTo(f[0] - l * Math.cos(an - 0.42), f[1] - l * Math.sin(an - 0.42)); c.lineTo(f[0] - l * Math.cos(an + 0.42), f[1] - l * Math.sin(an + 0.42)); c.fill();
+  // gli orari: inizio, punto più alto, fine; di lato rispetto al percorso, dalla parte dove c'è posto
+  const segna = (x, forza) => { guarda(p.O, x, v); const s = sulla(v.az * R2D, v.el * R2D); guarda(p.O, x + 4000, v); const s2 = sulla(v.az * R2D, v.el * R2D), k = Math.atan2(s2[1] - s[1], s2[0] - s[0]) + Math.PI / 2; for (const d of [1, -1]) { const X2 = s[0] + d * 14 * Math.cos(k), Y2 = s[1] + d * 14 * Math.sin(k); if (scrivi(hm(x), X2, Y2 + 4, COL.tx, 13, Math.cos(k) * d > 0.35 ? 's' : Math.cos(k) * d < -0.35 ? 'd' : 'c')) return; } if (forza) scrivi(hm(x), s[0] + 10, s[1] - 8, COL.tx, 13, 's', true); };
+  segna(p.th, true); if (hm(p.v0) !== hm(p.th)) segna(da); if (hm(p.v1) !== hm(p.th)) segna(al);
+}
+const quandoPunto = () => scelto ? (Date.now() > scelto.v0 && Date.now() < scelto.v1 ? Date.now() : scelto.th) : null;
+function dipingi(x) {       // il fondo già disegnato e sopra il satellite all'istante x
+  if (!M) return; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(fondo, 0, 0); if (!scelto || x == null) return; cx.setTransform(M.dpr, 0, 0, M.dpr, 0, 0);
+  const v = {}, punto = (O, r) => { if (!guarda(O, x, v) || v.el < 0) return; const s = sulla(v.az * R2D, v.el * R2D); cx.beginPath(); cx.arc(s[0], s[1], r, 0, TAU); cx.fill(); };
+  cx.fillStyle = '#ffffff'; if (scelto.treno) for (const O of scelto.treno.sat) punto(O, 1.8); else { cx.strokeStyle = '#04080d'; cx.lineWidth = 2; punto(scelto.O, Math.max(3.5, raggio(scelto.mag) * 0.9)); cx.stroke(); }
+}
+function corri() {          // il satellite percorre il suo arco una volta, 60 volte più in fretta del vero
+  const p = scelto; cancelAnimationFrame(corsa); corsa = 0; if (!p) { disegna(); return; } if (matchMedia('(prefers-reduced-motion:reduce)').matches || (Date.now() > p.v0 && Date.now() < p.v1)) { disegna(); return; }
+  corsa = 1; disegna(); const a = p.v0, d = p.v1 - p.v0, dur = Math.max(1500, Math.min(6000, d / 60)), t0 = performance.now();
+  const passo = z => { if (scelto !== p) return; const f = (z - t0) / dur; if (f >= 1) { corsa = 0; dipingi(quandoPunto()); return; } dipingi(a + d * Math.max(0, f)); corsa = requestAnimationFrame(passo); }; corsa = requestAnimationFrame(passo);
+}
+const correLento = () => { if (scelto) corri(); else disegna(); };
+
+/* ---------- calendario e condivisione ---------- */
+const luogoTesto = () => P.place || coord(P.lat, P.lon);
+function indirizzo(p) { const q = new URLSearchParams({ l: P.lat.toFixed(2) + ',' + P.lon.toFixed(2), n: P.place || '', z: P.tz || '', s: String(p.O.id || p.treno.id), t: String(Math.round(p.th / 1000)) }); return location.origin + location.pathname + (en ? '?lang=en' : '') + '#' + q.toString(); }
+const frase = p => nomeP(p) + t(' sopra ', ' over ') + luogoTesto().replace(/, [A-Z]{2}$/, '') + ': ' + giornoLungo(p.v0) + t(' alle ', ' at ') + hm(p.v0) + ', ' + dove(p) + t(', fino a ', ', up to ') + gradi(p.ph[1]) + t(' di altezza.', ' high.');
+function detto(b, s) { const o = b.dataset.o || (b.dataset.o = b.textContent); b.style.minWidth = b.offsetWidth + 'px'; b.textContent = s; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = o; b.style.minWidth = ''; }, 1800); }
+function condividi(p, b) {
+  const u = indirizzo(p), s = frase(p); if (navigator.share) { navigator.share({ title: nomeP(p), text: s, url: u }).catch(() => {}); return; }
+  const si = () => detto(b, t('Copiato', 'Copied')); try { navigator.clipboard.writeText(s + ' ' + u).then(si, () => detto(b, t('Copia non riuscita', 'Copy failed'))); } catch (e) { detto(b, t('Copia non riuscita', 'Copy failed')); }
+}
+function ics(p) {
+  const z = x => new Date(x).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', e = s => String(s).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  const R = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Keplario//Stasera sopra di te//IT', 'BEGIN:VEVENT', 'UID:' + (p.O.id || p.treno.id) + '-' + Math.round(p.th / 1000) + '@keplario', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(p.v0), 'DTEND:' + z(p.v1), 'SUMMARY:' + e(nomeP(p)),
+    'LOCATION:' + e(luogoTesto()), 'DESCRIPTION:' + e(frase(p) + ' ' + brilla(p.mag) + '\n' + indirizzo(p)), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT10M', 'DESCRIPTION:' + e(nomeP(p)), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  // righe di 75 byte al massimo, come chiede il formato (RFC 5545)
+  const B8 = new TextEncoder(); return R.map(r => { let o = '', l = 0; for (const ch of r) { const n = B8.encode(ch).length; if (l + n > 73) { o += '\r\n '; l = 1; } o += ch; l += n; } return o; }).join('\r\n') + '\r\n';
+}
+function calendario(p, b) {   // su iPhone e iPad il foglio di condivisione (un download dall'app installata aprirebbe una pagina senza ritorno), altrove un file
+  const nome = 'passaggio-' + new Date(p.v0).toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.ics', testo = ics(p), IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const scarica = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([testo], { type: 'text/calendar' })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); detto(b, t('Scaricato', 'Downloaded')); };
+  let f = null; try { f = IOS && navigator.canShare ? new File([testo], nome, { type: 'text/calendar' }) : null; if (f && !navigator.canShare({ files: [f] })) f = null; } catch (e) { f = null; }
+  if (f) navigator.share({ files: [f] }).catch(e => { if (!e || e.name !== 'AbortError') scarica(); }); else scarica();
+}
+
+/* ---------- comandi ---------- */
+$('prima').onclick = () => { if (quale > 0) { quale--; calcola(); } };
+$('dopo').onclick = () => { if (quale < NOTTI - 1) { quale++; calcola(); } };
+$('deb').onclick = () => { tutti = !tutti; quali(); const L = visti(); if (scelto && !L.includes(scelto)) { scelto = L.find(p => p.v1 > Date.now()) || L[0] || null; if (scelto) scelto.aperto = true; } elenco(); };
+function cambiaVista(v) { vista = v; $('nord').setAttribute('aria-pressed', String(v === 'nord')); $('bus').setAttribute('aria-pressed', String(v === 'bussola')); disegna(); }
+$('nord').onclick = () => cambiaVista(vista === 'nord' ? 'come' : 'nord');
+// bussola: la mappa gira con il telefono. Su iPhone serve il permesso, e si può chiedere solo quando premi il tasto
+if (matchMedia('(pointer:coarse)').matches && 'DeviceOrientationEvent' in window) {
+  $('bus').hidden = false; let r = 0, ascolta = false;
+  const gira = e => { const h = isFinite(e.webkitCompassHeading) && e.webkitCompassHeading != null ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null; if (h == null || vista !== 'bussola') return; const g = (h + ((screen.orientation && screen.orientation.angle) || 0)) % 360; if (bussola != null && Math.abs((g - bussola + 540) % 360 - 180) < 1) return; bussola = g; if (!r) r = requestAnimationFrame(() => { r = 0; disegna(); }); };
+  const parti = () => { if (!ascolta) { ascolta = true; addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', gira); } cambiaVista('bussola'); setTimeout(() => { if (bussola == null && vista === 'bussola') { cambiaVista('come'); K.msg('msg', t('Questo dispositivo non dà la direzione della bussola.', 'This device does not give a compass heading.')); } }, 2500); };
+  $('bus').onclick = () => { if (vista === 'bussola') return cambiaVista('come'); if (DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(s => { if (s === 'granted') parti(); else K.msg('msg', t('Senza il permesso per il movimento la mappa non può girare con il telefono.', 'Without the motion permission the map cannot turn with the phone.')); }, () => {}); else parti(); };
+}
+// ricerca del luogo
+(() => {
+  const q = $('q'), ul = $('ql'); let L = [], sel = -1;
+  const chiudi = () => { ul.hidden = true; q.setAttribute('aria-expanded', 'false'); sel = -1; };
+  const mostra = () => { ul.innerHTML = L.map((c, k) => '<li role="option" id="ql' + k + '" aria-selected="' + (k === sel) + '" data-k="' + k + '"><span>' + esc(!en && c.alt ? c.alt : c.n) + '</span><small>' + c.cc + ' · ' + coord(c.lat, c.lon) + '</small></li>').join(''); ul.hidden = !L.length; q.setAttribute('aria-expanded', String(!!L.length)); if (sel >= 0) q.setAttribute('aria-activedescendant', 'ql' + sel); else q.removeAttribute('aria-activedescendant'); };
+  const cercaQ = () => citta().then(C => {
+    const s = liscio(q.value.trim()), a = [], b = []; $('qn').textContent = ''; if (s.length < 2) { L = []; chiudi(); return; }
+    for (const c of C) { const m = c.k.some(x => x.startsWith(s)) ? 1 : c.k.some(x => x.includes(s)) ? 2 : 0; if (m === 1) { a.push(c); if (a.length >= 8) break; } else if (m === 2 && b.length < 8) b.push(c); }
+    L = a.concat(b).slice(0, 8); sel = -1; mostra(); if (!L.length) $('qn').textContent = t('Nessun luogo trovato: prova con la città più vicina.', 'No place found: try the nearest town.');
+  }).catch(() => { $('qn').textContent = t('Non riesco a scaricare l\'elenco delle città.', 'The list of towns could not be downloaded.'); });
+  const prendi = c => { chiudi(); q.blur(); vaiA({ lat: c.lat, lon: c.lon, place: nomeDi(c), tz: c.z }); };
+  q.addEventListener('focus', () => { q.select(); citta().catch(() => {}); }); q.addEventListener('input', cercaQ);
+  q.addEventListener('keydown', e => { if (e.key === 'ArrowDown' && L.length) { sel = Math.min(L.length - 1, sel + 1); mostra(); e.preventDefault(); } else if (e.key === 'ArrowUp' && L.length) { sel = Math.max(0, sel - 1); mostra(); e.preventDefault(); } else if (e.key === 'Enter') { if (!ul.hidden && L.length) prendi(L[Math.max(0, sel)]); e.preventDefault(); } else if (e.key === 'Escape') chiudi(); });
+  ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); prendi(L[+li.dataset.k]); } });
+  q.addEventListener('blur', () => setTimeout(() => { chiudi(); if (!q.value.trim() || document.activeElement !== q) q.value = P.place || coord(P.lat, P.lon); }, 150));
+})();
+$('geo').onclick = () => {
+  const dico = s => { $('qn').textContent = s; };
+  if (!window.isSecureContext || !navigator.geolocation) return dico(t('Qui la posizione non si può chiedere: cerca la città.', 'Location is not available here: search for your town.'));
+  dico(t('Chiedo la posizione al dispositivo…', 'Asking the device for its location…'));
+  navigator.geolocation.getCurrentPosition(p => { const c = p.coords, o = { lat: +c.latitude.toFixed(4), lon: +c.longitude.toFixed(4), h: isFinite(c.altitude) && c.altitude != null ? Math.round(c.altitude) : P.h, place: '', tz: '' };
+    citta().then(L => { const v = vicina(L, o.lat, o.lon); o.tz = v.c.z; if (v.km < 25) o.place = nomeDi(v.c); }, () => {}).then(() => { dico(''); vaiA(o); }); },
+  e => dico(e.code === 1 ? t('Permesso negato: nelle impostazioni del browser puoi riattivare la posizione, oppure cerca la città.', 'Permission denied: you can turn location back on in the browser settings, or search for your town.') : t('Il dispositivo non dà la posizione: cerca la città.', 'The device does not give its location: search for your town.')), { timeout: 15000, maximumAge: 600000 });
+};
+// il tasto «Link» della barra: il luogo (arrotondato a un chilometro), la notte e il passaggio scelto
+const EX = {}; K.keep([], EX); document.querySelector('.kb-link').addEventListener('click', () => { Object.assign(EX, { l: P.lat.toFixed(2) + ',' + P.lon.toFixed(2), n: P.place || '', z: P.tz || '', s: scelto ? String(scelto.O.id || scelto.treno.id) : '', t: scelto ? String(Math.round(scelto.th / 1000)) : '' }); }, true);
+
+$('scala').innerHTML = [[-3.5, 'Venere', 'Venus'], [-1.5, 'Sirio', 'Sirius'], [0, 'Vega', 'Vega'], [2, 'Stella polare', 'Pole Star'], [3.5, 'debole', 'faint']].map(x => '<li>' + pallino(x[0], 24) + t(x[1], x[2]) + '</li>').join('');
+if (window.ResizeObserver) new ResizeObserver(() => { if (N) disegna(); }).observe($('mappa'));
+$('mappa')._draw = () => { if (N) disegna(); };
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (N) disegna(); });
+setInterval(() => { if (document.hidden || !N) return; stato(); if (scelto && !corsa && Date.now() > scelto.v0 - 1000 && Date.now() < scelto.v1 + 2000) dipingi(quandoPunto()); if (quale === 0 && Date.now() > N.b + MINUTO && fatto) calcola(); }, 1000);
+addEventListener('visibilitychange', () => { if (!document.hidden && N && quale === 0 && Date.now() > N.b) calcola(); });
+
+/* ---------- partenza: il luogo del link, quello salvato, oppure Roma ---------- */
+(() => {
+  const h = new URLSearchParams((location.hash || '').slice(1)), l = (h.get('l') || '').split(',').map(Number), o = salvato();
+  if (h.get('t') && h.get('s')) chiede = { s: h.get('s'), t: +h.get('t') * 1000 };
+  let dove = null; if (l.length === 2 && l.every(isFinite) && Math.abs(l[0]) <= 90 && Math.abs(l[1]) <= 180) dove = { lat: l[0], lon: l[1], h: 50, place: (h.get('n') || '').slice(0, 60), tz: h.get('z') || '' };
+  else if (o) dove = { lat: +o.lat, lon: +o.lon, h: isFinite(o.h) ? +o.h : 0, place: o.place || '', tz: o.tz || (o.place === 'Roma, IT' ? 'Europe/Rome' : '') };
+  const ospite = !!(dove && l.length === 2); if (dove) Object.assign(P, dove);
+  if (chiede) for (let k = 0; k < NOTTI; k++) { const n = notte(k); if (chiede.t > n.a - ORA && chiede.t < n.b + ORA) { quale = k; break; } }
+  vaiA({}, ospite || !o);
+})();
+if (/[?&]test\b/.test(location.search)) window.stasera = { get lista() { return lista; }, get fatto() { return fatto; }, get N() { return N; }, get scelto() { return scelto; }, get M() { return M; }, get B() { return B; }, P, guarda, luce, cerca, notte, sulla, ics, geo, usa: g => { G = g; }, get G() { return G; }, get DATI() { return DATI; }, disegna, calcola, sceglie: k => { scelto = lista[k]; disegna(); }, get STELLE() { return STELLE; },
+  orizzonte(ra, dec, x) { const r = A.Rotation_EQJ_HOR(A.MakeTime(new Date(x)), osserva()).rot, a = ra * D2R, d = dec * D2R, p = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], h = [0, 1, 2].map(k => r[0][k] * p[0] + r[1][k] * p[1] + r[2][k] * p[2]); return [(Math.atan2(-h[1], h[0]) * R2D + 360) % 360, Math.asin(h[2]) * R2D]; } };
+</script>
+</body>
+</html>

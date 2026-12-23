@@ -393,8 +393,9 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
   </div>
   <section class="mat cielo">
     <h2><span data-en="In the Sky, on a real satellite">Nel Cielo, su un satellite vero</span></h2>
-    <p class="nota" data-en="They open on the Space Station: from there you can pick any satellite.">Si aprono sulla Stazione Spaziale: da lì scegli il satellite che vuoi.</p>
+    <p class="nota" data-en="The first is for tonight. The others open on the Space Station: from there you can pick any satellite.">Il primo è per la sera stessa. Gli altri si aprono sulla Stazione Spaziale: da lì scegli il satellite che vuoi.</p>
     <ul>
+      <li data-k="stasera stanotte occhio nudo iss starlink orario città mappa stelle costellazioni pianeti tonight naked eye time city star map constellations planets"><a href="stasera.html"><b data-en="Tonight above you">Stasera sopra di te</b><span data-en="Every satellite you can see tonight from your town, with a map of the sky.">Tutti i satelliti che si vedono stanotte dalla tua città, con la mappa del cielo.</span></a></li>
       <li data-k="visibile iss orario città visible time city"><a href="./#sat-25544-passaggi"><b data-en="Passes over you">Passaggi sopra di te</b><span data-en="When the satellite passes and whether the naked eye sees it.">Quando il satellite passa e se si vede a occhio nudo.</span></a></li>
       <li data-k="posizione position r v eci"><a href="./#sat-25544-stato"><b data-en="Where it is now">Dov'è adesso</b><span data-en="Altitude, speed, latitude, longitude and state vector.">Quota, velocità, latitudine, longitudine e vettore di stato.</span></a></li>
       <li data-k="tle sgp4"><a href="./#sat-25544-orbita"><b data-en="Osculating and mean elements">Elementi osculanti e medi</b><span data-en="The true orbit of this instant and the mean one of the TLE.">L'orbita vera di questo istante e quella media del TLE.</span></a></li>
@@ -468,13 +469,15 @@ const K = (() => {
     return qp.toString() ? '?' + qp.toString() : '';
   }
   const sky = () => en ? 'en/' : './';
-  function bar(cur) {
-    const q = passo();
+  // opt.nav === false: una pagina che non è una materia (Stasera sopra di te) ha solo i comandi, con «Laboratorio» accanto a «Cielo»
+  function bar(cur, opt) {
+    const q = passo(), materie = !(opt && opt.nav === false);
     const h = document.createElement('header'); h.className = 'kb';
     h.innerHTML = '<div class="kb-in"><a class="kb-home" href="' + sky() + '">Keplario</a>' +
-      '<nav class="kb-nav" aria-label="' + t('Laboratorio', 'Lab') + '">' +
-      SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '" title="' + (en ? s[4] : s[3]) + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') +
-      '</nav><div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
+      (materie ? '<nav class="kb-nav" aria-label="' + t('Laboratorio', 'Lab') + '">' +
+        SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '" title="' + (en ? s[4] : s[3]) + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') + '</nav>' : '') +
+      '<div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
+      (materie ? '' : '<a href="laboratorio.html' + q + '">' + t('Laboratorio', 'Lab') + '</a>') +
       '<button class="kb-link" type="button" title="' + t('Copia il link con i parametri attuali', 'Copy link with current parameters') + '">Link</button>' +
       '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
     const c = document.createElement('div'); c.className = 'kb-cima'; c.setAttribute('aria-hidden', 'true');
@@ -509,7 +512,7 @@ const K = (() => {
     // le materie non stanno in una riga (inglese, finestre medie): la barra va su due righe come sul telefono
     const nav = h.querySelector('.kb-nav');
     const fit = () => { h.classList.remove('kb-two'); if (innerWidth <= 760 || nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
-    fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    if (nav) { fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); }
     watchScroll(nav);
     const cn = h.querySelector('[aria-current=page]'); if (cn && cn.scrollIntoView) setTimeout(() => cn.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
     const f = document.createElement('footer'); f.className = 'foot';
@@ -620,8 +623,8 @@ const K = (() => {
       b.animate([{ backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--giu').trim() }, {}], { duration: 450, easing: 'ease-out' });
     });
   }
-  function init(cur) {
-    applyLang(); bar(cur); press();
+  function init(cur, opt) {
+    applyLang(); bar(cur, opt); press();
     document.querySelectorAll('.seg').forEach(watchScroll);
     noAutoZoom(); liveView();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { setTimeout(() => { navigator.serviceWorker.register('sw.js').catch(() => {}); }, 3500); });
@@ -1058,8 +1061,8 @@ if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
 
 /* prova interna (?test): ogni ricerca deve mettere per primo lo strumento giusto, ogni collegamento deve portare a una scheda che c'è */
 function selfTest() {
-  const casi = [['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'passaggi'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['zzz', null]];
-  const ko = casi.filter(([s, u]) => { q.value = s; cerca(); return u === null ? primo !== null : !(primo && primo.li.querySelector('a').href.includes(u)); }).map(c => c[0] + ' → ' + (primo && primo.nome));
+  const casi = [['hohmann', 'mv=hoh'], ['lambert', 'mv=lam'], ['quaternioni', 'm=rep'], ['batterie', 'm=pow'], ['orbite eliosincrone', 'm=orb'], ['fionda', 'mv=fly'], ['marte', 'mv=ipl'], ['gps', 'm=nav'], ['razzo', 'm=razzo'], ['buckling', 'm=ins'], ['iss', 'stasera'], ['passaggi', 'passaggi'], ['starlink', 'stasera'], ['eclipse', 'm=pow'], ['link budget', 'm=link'], ['temperatura', 'm=th'], ['yo-yo', 'cm=yoyo'], ['collisione', 'ing_cong'], ['zzz', null]];
+  const ko = casi.map(([s, u]) => { q.value = s; cerca(); return (u === null ? !primo : primo && primo.li.querySelector('a').href.includes(u)) ? '' : s + ' → ' + (primo && primo.nome); }).filter(Boolean);
   q.value = ''; cerca();
   console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK (' + casi.length + ' ricerche, ' + voci.length + ' strumenti)');
 }

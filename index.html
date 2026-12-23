@@ -278,8 +278,8 @@ a.chip:focus-visible{outline:2px solid var(--mg);outline-offset:1px}
 .hv-card{pointer-events:auto;width:min(460px,100%);background:var(--pn);border:1px solid var(--ln2);padding:18px 20px 16px;display:flex;flex-direction:column;gap:14px}
 .hv-card h2{font:700 clamp(19px,1.9vw,23px)/1.2 var(--ui);margin:0;color:var(--tx);text-wrap:balance}
 .hv-lead{margin:0;font-size:13px;line-height:1.5;color:var(--tx2)}
-.hv-act{display:flex;flex-wrap:wrap;gap:8px}
-.hv-act .sk{padding:8px 14px;font-size:13px}
+.hv-act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}   /* le tre strade, larghe come le colonne del Laboratorio qui sotto */
+.hv-act .sk{display:flex;align-items:center;justify-content:center;padding:6px 8px;font-size:13px;min-height:48px;line-height:1.3;text-align:center;text-wrap:balance;white-space:normal;text-decoration:none}
 .hv-act .hv-pri{background:var(--cy);border-color:var(--cy);color:#00141a;font-weight:700}
 @media (hover:hover){.hv-act .hv-pri:hover{background:#62e0f7;border-color:#62e0f7;color:#00141a}}
 .hv-lbl{margin:0 0 6px;font-size:12px;color:var(--tx3);font-weight:600}
@@ -736,7 +736,8 @@ table.tb tr[data-tm],table.tb tr[data-ck]{cursor:pointer}table.tb tr[data-tm]:ho
           <p class="hv-lead" id="hvLead"></p>
           <div class="hv-act">
             <button class="sk hv-pri" id="btnGo" type="button" data-l-it="Esplora il Cielo 3D" data-l-en="Explore the 3D Sky">Esplora il Cielo 3D</button>
-            <button class="sk tourgo" id="btnTour" type="button" data-l-it="Visita guidata · 6 tappe" data-l-en="Guided tour · 6 stops">Visita guidata · 6 tappe</button>
+            <a class="sk" id="hvSera" href="stasera.html" data-l-it="Stasera sopra di te" data-l-en="Tonight above you">Stasera sopra di te</a>
+            <button class="sk tourgo" id="btnTour" type="button" data-l-it="Visita guidata in 6 tappe" data-l-en="Guided tour in 6 stops">Visita guidata in 6 tappe</button>
           </div>
           <div>
             <p class="hv-lbl" id="hvNavLbl"></p>
@@ -5998,13 +5999,29 @@ function csvOut(name,text,btn){ fileOut(name,text,/\.csv$/.test(name)?'text/csv'
 /* SGP4 positions in TEME, look angles from the observer's WGS-84 position (satellite.js), horizon crossings refined by bisection to 0.5 s and the
    highest point by golden-section search. Visible: the satellite is in sunlight (conical shadow of the Earth, as for the disturbances) while the
    observer's Sun is at least 6° below the horizon and its magnitude is not above MAG_EYE, the faintest the naked eye sees under a dark sky.
-   Brightness: a diffuse sphere with the vehicle's mean cross-section and albedo 0.2. */
+   Brightness: from the magnitude somebody measured, brought to 1000 km with the Sun to one side (phase angle 90°), when there is one: the stations, Hubble and
+   Envisat from Heavens-Above, the BlueBirds and the big constellations from Mallama and others (arXiv 2505.05820, 2507.00107, 2601.07708; for the constellations a
+   mean over all phase angles). For every other vehicle a diffuse sphere with its mean cross-section and albedo 0.2. The page stasera.html uses the same values
+   (strumenti/aggiorna_luminosi.py). */
+const MAG_MIS={25544:-1.8,48274:0,20580:2.2,27386:3.7}, MAG_FAM=[[/^QIANFAN/,5.24],[/^HULIANWANG/,4.21],[/^ONEWEB/,7.05],[/^KUIPER/,6.83]];
+function magRef(s){ if(MAG_MIS[s.norad]!=null) return {m:MAG_MIS[s.norad]}; const st=/^STARLINK-(\d+)/.exec(s.name), bb=/^SPACEMOBILE-(\d+)/.exec(s.name);
+  if(st) return {m:/DTC/.test(s.name)?6.47:+st[1]>=30000?7.15:+st[1]>=3000?6.34:(s.cospar||'').slice(0,8)<='2020-054'?5.89:7.21,flat:true};   // direct to cell, V2 Mini, V1.5, V1.0, VisorSat
+  if(bb) return +bb[1]<6?{m:3.84}:{m:2.5,est:true};   // from the sixth on they are three times as large: 1.3 magnitudes brighter, not measured yet
+  for(const f of MAG_FAM) if(f[0].test(s.name)) return {m:f[1],flat:true}; return null; }
 const MAG_EYE=6, MAG_BINO=9;   // the faintest magnitudes for the naked eye and for a common pair of binoculars
-const OBS={lat:41.9,lon:12.5,h:50,minEl:10,days:3,vis:true,place:'Roma, IT'};
-try{ const o=JSON.parse(localStorage.getItem('atlante-osservatore')||'null'); if(o&&Math.abs(o.lat)<=90&&Math.abs(o.lon)<=180&&isFinite(o.h)) Object.assign(OBS,o); }catch(e){}
+const OBS={lat:41.9,lon:12.5,h:50,minEl:10,days:3,vis:true,place:'Roma, IT',tz:'Europe/Rome'};   // the same place as the page «Stasera sopra di te» (stasera.html)
+const tzOk=z=>{ try{ return !!z&&!!new Intl.DateTimeFormat('it',{timeZone:z}); }catch(e){ return false; } };
+try{ const o=JSON.parse(localStorage.getItem('atlante-osservatore')||'null'); if(o&&Math.abs(o.lat)<=90&&Math.abs(o.lon)<=180&&isFinite(o.h)){ if(o.place!=='Roma, IT') OBS.tz=''; Object.assign(OBS,o); if(!tzOk(OBS.tz)) OBS.tz=''; } }catch(e){}
 const CITY={list:null,p:null}, cityFlat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function cityLoad(){ if(CITY.p) return CITY.p; CITY.p=fetch('data/citta.txt').then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ CITY.list=t.split('\n').filter(Boolean).map(l=>{ const f=l.split(';'); return {n:f[0],cc:f[1],lat:+f[2],lon:+f[3],alt:f[4]||'',k:[cityFlat(f[0])].concat(f[4]?[cityFlat(f[4])]:[])}; }); }).catch(()=>{ CITY.p=null; }); return CITY.p; }
-function saveObs(){ try{ localStorage.setItem('atlante-osservatore',JSON.stringify(OBS)); }catch(e){} }
+// data/citta.txt: the first line lists the time zones, then one place per line: name; country; latitude; longitude; other name; zone (its place in the list, base 36)
+function cityLoad(){ if(CITY.p) return CITY.p; CITY.p=fetch('data/citta.txt').then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const L=t.split('\n'), Z=L[0].startsWith('#fusi|')?L.shift().slice(6).split('|'):[];
+    CITY.list=L.filter(Boolean).map(l=>{ const f=l.split(';'); return {n:f[0],cc:f[1],lat:+f[2],lon:+f[3],alt:f[4]||'',z:Z[parseInt(f[5],36)]||'',k:[cityFlat(f[0])].concat(f[4]?[cityFlat(f[4])]:[])}; }); }).catch(()=>{ CITY.p=null; }); return CITY.p; }
+// time zone of a place given by its coordinates: the one of the nearest town. Until it is known the times are in the zone of the device
+function obsZone(){ if(OBS.tz||OBS.cerca) return; OBS.cerca=true; const la=OBS.lat, lo=OBS.lon; cityLoad().then(()=>{ delete OBS.cerca; if(!CITY.list||OBS.tz) return; if(la!==OBS.lat||lo!==OBS.lon) return obsZone(); let z='', d0=1e9; const c=Math.cos(la*D2R);
+    for(const q of CITY.list){ let b=Math.abs(q.lon-lo); if(b>180) b=360-b; const d=(q.lat-la)**2+(b*c)**2; if(d<d0){ d0=d; z=q.z; } } if(tzOk(z)){ OBS.tz=z; saveObs(); if($('oList')){ passShow(); obsNote(); } } }); }
+const obsNote=()=>{ const el=$('oTz'); if(!el) return; let z=OBS.tz; if(!z) try{ z=Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){}
+  el.textContent=L2('Si parte dall\'ora dell\'orologio in alto. Orari nel fuso di ','The search starts from the time of the clock at the top. Times in the time zone of ')+(OBS.tz?L2('questo luogo','this place'):L2('questo dispositivo','this device'))+(z?' ('+z.replace(/_/g,' ')+')':'')+'.'; };
+function saveObs(){ try{ localStorage.setItem('atlante-osservatore',JSON.stringify(Object.assign({},OBS,{cerca:undefined}))); }catch(e){} }
 const PASS={key:'',list:null,info:''};
 const PL={el:0,az:0,rng:0,r:[0,0,0]};
 function passLook(rec,ms,gd,o){ const d=new Date(ms), pv=rec._s?satPv(rec._s,jdOf(ms)):satellite.propagate(rec,d); if(!pv||!pv.position) return null; const p=pv.position, g=gst(jdOf(ms)), c=Math.cos(g), s=Math.sin(g), it=Motore.pmApply(EOQ,[c*p.x+s*p.y,-s*p.x+c*p.y,p.z],[0,0,0]), la=satellite.ecfToLookAngles(gd,{x:it[0],y:it[1],z:it[2]});
@@ -6012,15 +6029,16 @@ function passLook(rec,ms,gd,o){ const d=new Date(ms), pv=rec._s?satPv(rec._s,jdO
 // Sun in TEME (≈ equator of date), km; rotation from J2000 fixed at the start of the search
 function passSun(ms,rot,o){ const v=A.RotateVector(rot,A.GeoVector(A.Body.Sun,A.MakeTime(new Date(ms)),true)); o[0]=v.x*AU; o[1]=v.y*AU; o[2]=v.z*AU; return o; }
 const psS=[0,0,0];
-// lighting at time ms: {lit: fraction of the solar disc seen by the satellite, sunEl: Sun elevation at the observer (°), mag}
-function passLight(L,ms,gd,rot,A0){ passSun(ms,rot,psS); const r=L.r, rm=Math.hypot(r[0],r[1],r[2]), d=Math.hypot(psS[0],psS[1],psS[2]), dd=(r[0]*psS[0]+r[1]*psS[1]+r[2]*psS[2])/d, lit=sunFraction(rm,dd,d,BODY.earth.R);
+// lighting at time ms: {lit: fraction of the solar disc seen by the satellite, sunEl: Sun elevation at the observer (°), mag}. Q: {A0 mean cross-section, ref: measured magnitude}
+function passLight(L,ms,gd,rot,Q){ passSun(ms,rot,psS); const r=L.r, rm=Math.hypot(r[0],r[1],r[2]), d=Math.hypot(psS[0],psS[1],psS[2]), dd=(r[0]*psS[0]+r[1]*psS[1]+r[2]*psS[2])/d, lit=sunFraction(rm,dd,d,BODY.earth.R);
   const ecf=satellite.geodeticToEcf(gd), c=Math.cos(L.g), s=Math.sin(L.g), ox=c*ecf.x-s*ecf.y, oy=s*ecf.x+c*ecf.y, oz=ecf.z, om=Math.hypot(ox,oy,oz);   // observer in TEME
   const sunEl=Math.asin((ox*psS[0]+oy*psS[1]+oz*psS[2])/(om*d))*R2D;
   let mag=NaN; if(lit>0){ const ux=ox-r[0], uy=oy-r[1], uz=oz-r[2], um=Math.hypot(ux,uy,uz), sx=psS[0]-r[0], sy=psS[1]-r[1], sz=psS[2]-r[2], sm=Math.hypot(sx,sy,sz), ph=Math.acos(Math.max(-1,Math.min(1,(ux*sx+uy*sy+uz*sz)/(um*sm))));
-    const F=((Math.PI-ph)*Math.cos(ph)+Math.sin(ph))/Math.PI, f=2/3*0.2*A0*F*lit/(Math.PI*um*um*1e6); if(f>0) mag=-26.74-2.5*Math.log10(f); }
+    const F=((Math.PI-ph)*Math.cos(ph)+Math.sin(ph))/Math.PI, f=2/3*0.2*Q.A0*F*lit/(Math.PI*um*um*1e6);
+    if(Q.ref) mag=Q.ref.m+5*Math.log10(um/1000)-2.5*Math.log10(Math.max(1e-6,Q.ref.flat?lit:F*Math.PI*lit)); else if(f>0) mag=-26.74-2.5*Math.log10(f); }
   return {lit,sunEl,mag}; }
 function passFind(o,ms0){ if(satInd(sats[o.i],jdOf(ms0))) return {list:[],info:indMsg(sats[o.i])}; const s=sats[o.i], rec=s.rec, gd={latitude:OBS.lat*D2R,longitude:OBS.lon*D2R,height:OBS.h/1000}, T=TAU/rec.no*60, step=Math.max(10,Math.min(300,T/180)), msEnd=ms0+OBS.days*864e5, h0=OBS.minEl;
-  const rot=A.Rotation_EQJ_EQD(A.MakeTime(new Date(ms0))), sc=scModel(o), A0=evoAreas(sc,'free').drag, out=[], L={el:0,az:0,rng:0,r:[0,0,0],g:0};
+  const rot=A.Rotation_EQJ_EQD(A.MakeTime(new Date(ms0))), sc=scModel(o), A0={A0:evoAreas(sc,'free').drag,ref:magRef(s)}, out=[], L={el:0,az:0,rng:0,r:[0,0,0],g:0};
   const el=ms=>passLook(rec,ms,gd,L)?L.el:NaN;
   const cross=(a,b,up)=>{ for(let k=0;k<40&&b-a>500;k++){ const m=(a+b)/2, e=el(m); if((e>=h0)===up) b=m; else a=m; } return b; };
   let prev=el(ms0); if(!isFinite(prev)) return {list:[],info:'Il propagatore SGP4 non dà una posizione per questo satellite (elementi troppo vecchi o rientrato).'};
@@ -6044,18 +6062,18 @@ function passDetail(rec,gd,rot,A0,t0,t1,now,open){ const L={el:0,az:0,rng:0,r:[0
 const COMPASS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
 const COMPASS_EN=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const cmp=az=>(LANG==='en'?COMPASS_EN:COMPASS)[Math.round(az/22.5)%16];
-function passTime(ms,withDay){ const d=new Date(ms); return (withDay?d.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})+' ':'')+d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function passTime(ms,withDay){ const d=new Date(ms), z=OBS.tz?{timeZone:OBS.tz}:{}; return (withDay?d.toLocaleDateString(LOC,Object.assign({weekday:'short',day:'numeric',month:'short'},z))+' ':'')+d.toLocaleTimeString(LOC,Object.assign({hour:'2-digit',minute:'2-digit',second:'2-digit'},z)); }
 function htmlPassi(){
   return '<div class="form"><label for="oCity">Luogo</label><div class="cityw"><input id="oCity" type="search" autocomplete="off" placeholder="'+esc(tr('Cerca una città (es. Milano)'))+'" value="'+esc(OBS.place||'')+'"><div id="oCityL" class="cityl" hidden></div></div></div>'+
     '<div class="tasti"><button class="sk" id="oVis" aria-pressed="'+OBS.vis+'">Solo visibili a occhio nudo</button><button class="sk" id="oGeo">Usa la mia posizione</button></div>'+
-    '<p class="note" id="oNote"></p><div id="oList"></div><div class="tasti"><button class="sk" id="oCsv">'+(STANDALONE?'Scarica CSV':'Copia CSV')+'</button></div>'+
+    '<p class="note" id="oNote"></p><div id="oList"></div><div class="tasti"><button class="sk" id="oCsv">'+(STANDALONE?'Scarica CSV':'Copia CSV')+'</button><a class="sk" href="stasera.html'+(LANG==='en'?'?lang=en':'')+'">'+L2('Tutti i satelliti di stasera','All of tonight\'s satellites')+'</a></div>'+
     '<details class="altri" id="oAltri"'+(PASS.aperto?' open':'')+'><summary>'+L2('Coordinate, elevazione minima, giorni','Coordinates, minimum elevation, days')+'</summary><div class="form"><label for="oLat">Latitudine, ° (nord positiva)</label><input id="oLat" type="number" step="any" min="-90" max="90" value="'+OBS.lat+'"><label for="oLon">Longitudine, ° (est positiva)</label><input id="oLon" type="number" step="any" min="-180" max="180" value="'+OBS.lon+'">'+
     '<label for="oH">Quota, m</label><input id="oH" type="number" step="any" value="'+OBS.h+'"><label for="oMin">Elevazione minima, °</label><input id="oMin" type="number" step="any" min="0" max="80" value="'+OBS.minEl+'"><label for="oDays">Giorni</label><input id="oDays" type="number" step="1" min="1" max="10" value="'+OBS.days+'"></div></details>'+
-    '<p class="note">'+L2('Si parte dall\'ora dell\'orologio in alto. Orari nel fuso del dispositivo','The search starts from the time of the clock at the top. Times in the device\'s time zone')+(tz=>tz?' ('+esc(tz)+')':'')((()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){ return ''; } })())+'.</p>'+
-    '<div class="sheet"><p>'+L2('Un passaggio è <b>visibile</b> quando il satellite è illuminato dal Sole mentre per chi guarda il Sole è almeno 6° sotto l\'orizzonte (dopo il crepuscolo civile), e la sua magnitudine stimata non supera 6: è il limite dell\'occhio sotto un cielo buio, in città è circa 4. La magnitudine è stimata come per una sfera diffusa con la sezione media del veicolo (scheda Disturbi) e albedo 0,2: utile per confrontare i passaggi, non una previsione fotometrica (pannelli e superfici speculari danno lampi molto più brillanti). Orizzonte geometrico, senza rifrazione; elementi TLE vecchi di qualche giorno spostano gli orari di decine di secondi.',
-      'A pass is <b>visible</b> when the satellite is lit by the Sun while, for the observer, the Sun is at least 6° below the horizon (after civil twilight), and its estimated magnitude is not above 6: that is the limit of the eye under a dark sky, in a city it is about 4. The magnitude is estimated as for a diffuse sphere with the vehicle\'s mean cross-section (Disturbances sheet) and albedo 0.2: useful to compare passes, not a photometric prediction (panels and specular surfaces give much brighter flares). Geometric horizon, no refraction; TLE elements a few days old shift the times by tens of seconds.')+'</p></div>'; }
+    '<p class="note" id="oTz"></p>'+
+    '<div class="sheet"><p>'+L2('Un passaggio è <b>visibile</b> quando il satellite è illuminato dal Sole mentre per chi guarda il Sole è almeno 6° sotto l\'orizzonte (dopo il crepuscolo civile), e la sua magnitudine non supera 6: è il limite dell\'occhio sotto un cielo buio, in città è circa 4. La magnitudine parte da quella misurata per le stazioni, Hubble, Envisat, i BlueBird e le grandi costellazioni (Heavens-Above; Mallama e altri); per gli altri è stimata come per una sfera diffusa con la sezione media del veicolo (scheda Disturbi) e albedo 0,2: utile per confrontare i passaggi, non una previsione fotometrica (pannelli e superfici speculari danno lampi molto più brillanti). Orizzonte geometrico, senza rifrazione; elementi TLE vecchi di qualche giorno spostano gli orari di decine di secondi.',
+      'A pass is <b>visible</b> when the satellite is lit by the Sun while, for the observer, the Sun is at least 6° below the horizon (after civil twilight), and its magnitude is not above 6: that is the limit of the eye under a dark sky, in a city it is about 4. The magnitude starts from the measured one for the stations, Hubble, Envisat, the BlueBirds and the big constellations (Heavens-Above; Mallama and others); for the others it is estimated as for a diffuse sphere with the vehicle\'s mean cross-section (Disturbances sheet) and albedo 0.2: useful to compare passes, not a photometric prediction (panels and specular surfaces give much brighter flares). Geometric horizon, no refraction; TLE elements a few days old shift the times by tens of seconds.')+'</p></div>'; }
 function passKey(){ return scId(sel)+'|'+OBS.lat+'|'+OBS.lon+'|'+OBS.h+'|'+OBS.minEl+'|'+OBS.days+'|'+Math.floor(simMs/60000); }
-function passRun(){ if(!sel||sel.t!=='sat'||!$('oList')) return; const k=passKey(); if(PASS.key!==k){ const r=passFind(sel,simMs); PASS.list=r.list; PASS.info=r.info; PASS.key=k; } passShow(); }
+function passRun(){ if(!sel||sel.t!=='sat'||!$('oList')) return; obsZone(); const k=passKey(); if(PASS.key!==k){ const r=passFind(sel,simMs); PASS.list=r.list; PASS.info=r.info; PASS.key=k; } passShow(); }
 function passShow(){ const L=(PASS.list||[]).filter(p=>!OBS.vis||p.vis), box=$('oList'); if(!box) return; const nv=(PASS.list||[]).filter(p=>p.vis).length, nd=(PASS.list||[]).filter(p=>p.dark).length;
   set('oNote',PASS.info||((PASS.list||[]).length+' passaggi sopra '+OBS.minEl+'° in '+OBS.days+' giorni, '+nv+' visibili a occhio nudo'+'.'+(nd>nv?L2(' Altri '+(nd-nv)+' sono illuminati nel buio ma troppo deboli.',' Another '+(nd-nv)+' are sunlit in the dark but too faint.'):'')));
   if(!L.length){ box.innerHTML=''; return; }
@@ -6073,15 +6091,16 @@ function wirePassi(){ if(!$('oList')) return; const rd=()=>{ const g=(id,lo,hi,d
   $('oAltri').ontoggle=()=>{ PASS.aperto=$('oAltri').open; };
   $('oVis').onclick=()=>{ OBS.vis=!OBS.vis; $('oVis').setAttribute('aria-pressed',OBS.vis); saveObs(); passShow(); };
   $('oCsv').onclick=passCsv;
-  const setPlace=(lat,lon,h,name)=>{ OBS.lat=+lat.toFixed(4); OBS.lon=+lon.toFixed(4); if(h!=null) OBS.h=h; OBS.place=name||''; saveObs();
-    if($('oLat')){ $('oLat').value=OBS.lat; $('oLon').value=OBS.lon; $('oH').value=OBS.h; $('oCity').value=OBS.place; } passRun(); };
-  for(const id of ['oLat','oLon']) $(id).addEventListener('change',()=>{ OBS.place=''; saveObs(); if($('oCity')) $('oCity').value=''; });
+  const setPlace=(lat,lon,h,name,tz)=>{ OBS.lat=+lat.toFixed(4); OBS.lon=+lon.toFixed(4); if(h!=null) OBS.h=h; OBS.place=name||''; OBS.tz=tzOk(tz)?tz:''; saveObs();
+    if($('oLat')){ $('oLat').value=OBS.lat; $('oLon').value=OBS.lon; $('oH').value=OBS.h; $('oCity').value=OBS.place; } obsNote(); passRun(); };
+  obsNote();
+  for(const id of ['oLat','oLon']) $(id).addEventListener('change',()=>{ OBS.place=''; OBS.tz=''; saveObs(); if($('oCity')) $('oCity').value=''; obsNote(); obsZone(); });
   // place search in the GeoNames list (data/citta.txt, loaded the first time it is needed)
   const cin=$('oCity'), cl=$('oCityL'); let pick=[];
   const show=()=>{ const q=cityFlat(cin.value.trim()); if(q.length<2||!CITY.list){ cl.hidden=true; return; } const a=[], b=[];
     for(const c of CITY.list){ const m=c.k.some(k=>k.startsWith(q))?1:c.k.some(k=>k.includes(q))?2:0; if(m===1){ a.push(c); if(a.length>=8) break; } else if(m===2&&b.length<8) b.push(c); }
     pick=a.concat(b).slice(0,8); cl.innerHTML=pick.length?pick.map((c,i)=>'<button type="button" data-i="'+i+'">'+esc(c.n)+(c.alt?' <i>'+esc(c.alt)+'</i>':'')+' <u>'+c.cc+' · '+fmt(c.lat,2)+'°, '+fmt(c.lon,2)+'°</u></button>').join(''):'<p class="note">'+esc(tr('Nessun luogo trovato: scrivi le coordinate qui sotto.'))+'</p>'; cl.hidden=false;
-    cl.querySelectorAll('button').forEach(bt=>bt.onmousedown=bt.onclick=e=>{ e.preventDefault(); const c=pick[+bt.dataset.i]; cl.hidden=true; setPlace(c.lat,c.lon,null,(c.alt&&LANG==='it'?c.alt:c.n)+', '+c.cc); }); };
+    cl.querySelectorAll('button').forEach(bt=>bt.onmousedown=bt.onclick=e=>{ e.preventDefault(); const c=pick[+bt.dataset.i]; cl.hidden=true; setPlace(c.lat,c.lon,null,(c.alt&&LANG==='it'?c.alt:c.n)+', '+c.cc,c.z); }); };
   cin.oninput=()=>{ if(!CITY.list){ cityLoad().then(show); return; } show(); };
   cin.onfocus=()=>{ cityLoad(); };
   cin.onkeydown=e=>{ if(e.key==='Enter'&&pick.length){ e.preventDefault(); cl.querySelector('button')&&cl.querySelector('button').click(); } if(e.key==='Escape') cl.hidden=true; };
@@ -6882,6 +6901,7 @@ function showToolsTab(k){ toolsTab='mis'; labTab='mis'; toolsUi(); const pl=$('b
 function labMenuClose(){ const lp=$('labPop'); if(lp&&!lp.hidden){ lp.hidden=true; $('btnTools').setAttribute('aria-expanded','false'); } }
 function labMenuRender(){ const lp=$('labPop'); if(!lp) return; const q=labQuery(), nm=sel?selName():'';
   lp.innerHTML=(nm?'<p class="lp-sub">'+L2('Dati da «'+esc(nm)+'»','Preloaded from “'+esc(nm)+'”')+'</p>':'')+
+    '<a href="stasera.html'+(LANG==='en'?'?lang=en':'')+'"><b>'+L2('Stasera sopra di te','Tonight above you')+'</b><span>'+L2('I satelliti che vedi a occhio nudo dalla tua città.','The satellites you can see with the naked eye from your town.')+'</span></a>'+
     '<a href="laboratorio.html'+q+'"><b>'+L2('Che cosa vuoi calcolare?','What do you want to work out?')+'</b><span>'+L2('Tutti gli strumenti per nome, con la ricerca.','All the tools by name, with a search.')+'</span></a>'+
     LABS.map(l=>'<a href="'+l[0]+'.html'+q+'"><b>'+L2(l[1],l[3])+'</b><span>'+L2(l[2],l[4])+'</span></a>').join(''); }
 $('btnTools').onclick=e=>{ e.stopPropagation(); const lp=$('labPop'), open=lp.hidden; if(!$('pop').hidden){ $('pop').hidden=true; $('btnData').setAttribute('aria-expanded','false'); } if(open) labMenuRender(); lp.hidden=!open; $('btnTools').setAttribute('aria-expanded',String(open)); };
@@ -6893,7 +6913,7 @@ const LABS=[
   ['assetto','Assetto e controllo','Rotazione libera, disturbi, ruote, quaternioni.','Attitude and control','Free rotation, disturbances, wheels, quaternions.'],
   ['propulsione','Propulsione e lanciatori','Equazione del razzo, ugelli, stadi.','Propulsion and launchers','Rocket equation, nozzles, staging.'],
   ['strutture','Strutture e materiali','Carichi di lancio, frequenze, instabilità.','Structures and materials','Launch loads, frequencies, buckling.'],
-  ['comunicazioni','Comunicazioni e navigazione','Bilancio RF, copertura, GPS.','Communications and navigation','RF link budget, coverage, GPS.'],
+  ['comunicazioni','Comunicazioni e navigazione','Bilancio RF, copertura, GPS.','Communications and navigation','RF link budget, coverage, GPS.','Comms'],
   ['sistemi','Sistemi e missione','Pannelli, batterie, termica, massa.','Systems and mission','Arrays, batteries, thermal, mass.']];
 function labQuery(){ const q=[]; if(sel){ if(sel.t==='sat') q.push('sat='+sats[sel.i].norad);
     else if(sel.t==='probe'){ const st=probeState(sel.p,jdOf(simMs)), el=st&&st.el; if(el&&el.e<1&&el.a>0&&isFinite(el.a)){ const sc=scModel(sel);
@@ -6959,14 +6979,14 @@ function introPick(ms){ const h=helio.earth, dS=Math.hypot(h[0],h[1],h[2]); if(!
   $('hvNavLbl').textContent=EN?'Engineering lab':'Laboratorio di calcolo';
   $('hvVer').innerHTML=(EN?'Checked against Basilisk and JPL Horizons · ':'Verificato su Basilisk e JPL Horizons · ')+'<a href="https://github.com/ottonspace/KEPLARIO/blob/main/VALIDAZIONE.md" target="_blank" rel="noopener">'+(EN?'Validation':'Validazione')+'</a>';
   $('hvLang').textContent=EN?'IT':'EN'; $('hvLang').title=EN?'Passa all\'italiano':'Switch to English'; $('hvLang').onclick=()=>setLang(EN?'it':'en');
-  document.querySelectorAll('.tourgo,#btnGo').forEach(b=>{ b.textContent=EN?b.dataset.lEn:b.dataset.lIt; });
+  document.querySelectorAll('.tourgo,#btnGo,#hvSera').forEach(b=>{ b.textContent=EN?b.dataset.lEn:b.dataset.lIt; }); if(EN) $('hvSera').href='stasera.html?lang=en';
   window.hvSyncCounts=()=>{ const el=$('hvStat'); if(!el) return;
     if(N>0||probes.length>0){ const n=nOrbit>=0?nOrbit:N; el.textContent=EN?(fmt(n,0)+' satellites · '+probes.length+' probes'):(fmt(n,0)+' satelliti · '+probes.length+' sonde'); }
     else el.textContent=EN?'1:1 scale · SGP4 · JPL Horizons':'Scala 1:1 · SGP4 · JPL Horizons'; };
   window.hvSyncCounts();
   const labsEl=$('hvLabs');
   window.hvSyncLinks=()=>{ const q=typeof labQuery==='function'?labQuery():(EN?'?lang=en':'');
-    labsEl.innerHTML=LABS.map(l=>'<a href="'+l[0]+'.html'+q+'"><b>'+esc(EN?l[3].split(' ')[0]:l[1].split(' ')[0])+'</b><span>'+esc(EN?l[4]:l[2])+'</span></a>').join('')+
+    labsEl.innerHTML=LABS.map(l=>'<a href="'+l[0]+'.html'+q+'"><b>'+esc(L2(l[1].split(' ')[0],l[5]||l[3].split(' ')[0]))+'</b><span>'+esc(EN?l[4]:l[2])+'</span></a>').join('')+
       '<a class="tutti" href="laboratorio.html'+q+'"><b>'+(EN?'All tools':'Tutti gli strumenti')+'</b><span>'+(EN?'By name, with a search.':'Per nome, con la ricerca.')+'</span></a>'; };
   window.hvSyncLinks();
   window.enterIntroView=(instant)=>{ introSat=introPick(simMs); if(!byNorad.has(introSat[0])) return;
@@ -8256,7 +8276,7 @@ ING_PAGES.cong={html:htmlCong,wire:wireCong};
 const ING_API={planetFlux,orbitSamples,betaOf,lnkBudget,lookFrom,STATIONS,powCos,startState,temeToEqj,eqjToTeme,forceJob,motRun,needField,fieldNow};
 /* ================= fine strumenti di ingegneria ================= */
 
-window.atlante={introPick,STC,MED,swAt,satInd,get IGH(){return IGH;},terra:{gst,temeToItrs,eoq:EOQ},trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,bodyShine,sup:{Motore,supTab,evoAreas,selIncE,forceJob,motRun,startState,mulA,newTQ,scJoints,get sel(){return sel;},get simMs(){return simMs;}},get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,satPv,cerca,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
+window.atlante={passaggi:()=>PASS.list||[],introPick,STC,MED,swAt,satInd,get IGH(){return IGH;},terra:{gst,temeToItrs,eoq:EOQ},trj:{TDB_UTC,jtOf,utcMsOfJt,ttu,trjCorr,TRJ,STO,realAt,trjEval,trjEvents,rpParts,realTarget,idealTarget,probeRel,probeOsc,get rpVis(){return rpVis;},get evList(){return evList;},jumpTo,TGT},ing:ING_API,limbOf,ephAt,loadCcsds,ommToTle,aemAt,aemBody,ccTime,get imported(){return imported;},get attFile(){return attFile;},elementsFull,sgp4Mean,rgtSolve,frozenOf,betaYear,ssoIncl,j2Rates,closeUp,realShape,bodyShine,sup:{Motore,supTab,evoAreas,selIncE,forceJob,motRun,startState,mulA,newTQ,scJoints,get sel(){return sel;},get simMs(){return simMs;}},get near(){ let drawn=0; nearScene.traverse(o=>{ if(o.isMesh) drawn++; }); return {on:nearOn,real:scReal,size:scSize,drawn,loaded:Object.keys(glb).filter(k=>glb[k].st===1),cut:Object.fromEntries(Object.keys(glb).filter(k=>glb[k].st===1).map(k=>[k,glb[k].cut]))};},transferPlan,twoBurn,helioHohmann,planePasses,launchInfo,TRS,SITE,realLaunch,sunFraction,bField,torques,pErr,get lanci(){return LANCI;},stateFromEl,eig3,inv3,rk4,q2A,mulAT,newDesign,deleteDesign,orbitBudget,recommend,get designs(){return designs;},att,env,TQ,scModel,satPv,cerca,setTab:t=>{ tab=t; if(sel){ renderDetail(); updateSelState(); } },get prof(){return prof;},get rel(){return relNow;},setRel:c=>{ relT=relFrom(c); },elementsFromState,probeState,BODY,helio,jdOf,get sats(){return sats;},get probes(){return probes;},select:n=>byNorad.has(n)&&select({t:'sat',i:byNorad.get(n)}),probe:id=>probeById[id]&&select({t:'probe',p:probeById[id]}),goto:setCentre,follow:setFollow,
   state:()=>({simMs,N,follow,centre,sel:sel?(sel.t==='sat'?sats[sel.i].norad:sel.p.id):null,pr:renderer.getPixelRatio(),cam:camera.position.length(),P:probes.length}),setTime:ms=>{ simMs=ms; liveLock=false; },
   /* inside of the catalogue filters, for the tests */ filtri:{QK,RG,tr,calcDyn,applyFilter,propagateAll,select:i=>select(i===null?null:{t:'sat',i}),setSim:ms=>{ simMs=ms; },get simMs(){return simMs;},get N(){return N;},get alive(){return alive;},get vis(){return vis;},get sizes(){return sizes;},get ssoA(){return ssoA;},get satCat(){return satCat;},get tdepOn(){return tdepOn;},get ACT(){return ACT;},get p0(){return p0;},get v0(){return v0;},get MISF(){return MISF;},get byNorad(){return byNorad;}}};
 })();

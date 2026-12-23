@@ -93,6 +93,7 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Data e sito reali dei lanci | `data/lanci.json` | catalogo SATCAT di CelesTrak | `strumenti/aggiorna_tle.py`, ogni giorno |
 | Catalogo storico dal 1957, masse e misure di satelliti e sonde | `data/gcat.json` | SATCAT di CelesTrak e GCAT di J. McDowell | `strumenti/aggiorna_gcat.py`, ogni settimana |
 | Elementi orbitali dei satelliti spenti | `data/spenti.json` | CelesTrak, per nome, per lancio o per numero, poche richieste al giorno: gli elementi si raccolgono a poco a poco | `strumenti/aggiorna_spenti.py`, ogni giorno |
+| Satelliti e stadi di razzo visibili a occhio nudo, treni di Starlink | `data/luminosi.json` | i due cataloghi qui sopra, i gruppi «visual» e «last-30-days» di CelesTrak, le misure di GCAT, le magnitudini misurate di Heavens-Above e A. Mallama | `strumenti/aggiorna_luminosi.py`, ogni giorno |
 | Attività solare e geomagnetica | `data/meteo_spaziale.json` | CelesTrak («Space Weather Data», ultimi cinque anni e previsioni, uniti ai giorni già raccolti) | `strumenti/aggiorna_meteo_spaziale.py`, ogni giorno |
 | Tipo di missione dei satelliti | `data/missioni.json` | gruppi GP di CelesTrak, più i nomi delle costellazioni | `strumenti/aggiorna_missioni.py`, ogni giorno |
 | Sonde oltre l'orbita terrestre | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno; quelle del passato solo a mano, con `--solo` |
@@ -106,6 +107,8 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Pianeti del laboratorio (Tra pianeti, sorvoli) | `data/pianeti/<pianeta>_<anno>.json`, `data/pianeti/indice.json` | JPL DE440 | `strumenti/aggiorna_pianeti.py`, a mano: DE440 non cambia |
 | Pianeti e lune del Cielo | calcolati nella pagina | Astronomy Engine | niente da aggiornare |
 | Stelle, texture | `data/stars.json`, `tex/` | fissi | niente da aggiornare |
+| Figure delle costellazioni | `data/costellazioni.json` | d3-celestial di O. Frohn | fisso (`strumenti/genera_costellazioni.py`) |
+| Città con il fuso orario | `data/citta.txt` | GeoNames | fisso (`strumenti/citta/genera_citta.py`) |
 
 Un file nuovo sostituisce quello vecchio solo se supera i controlli (formato, cifre di controllo
 dei TLE, nome della sonda restituito da Horizons, scarto del modello dalle effemeridi). Se una
@@ -120,8 +123,10 @@ python3 strumenti/prove/prova_catalogo.py      # prova senza rete
 python3 strumenti/aggiorna_missioni.py         # serve data/active.txt; con --prova non scrive nulla
 python3 strumenti/aggiorna_gcat.py             # catalogo storico, masse e misure; rifà il file se ha più di una settimana, o con --forza
 python3 strumenti/aggiorna_spenti.py           # elementi dei satelliti spenti; con --prova stampa il piano delle richieste e non scrive
-python3 strumenti/prove/prova_gcat.py          # prove senza rete dei due strumenti qui sopra e dell'attività solare
+python3 strumenti/aggiorna_luminosi.py         # satelliti visibili a occhio nudo, dopo i tre qui sopra; con --prova non scrive
+python3 strumenti/prove/prova_gcat.py          # prove senza rete degli strumenti qui sopra e dell'attività solare
 python3 strumenti/prove/prova_spenti.py
+python3 strumenti/prove/prova_luminosi.py
 python3 strumenti/prove/prova_meteo.py
 python3 strumenti/aggiorna_sonde.py            # tutte le sonde, circa due minuti
 python3 strumenti/aggiorna_sonde.py --solo MRO,JUNO --prova
@@ -361,6 +366,7 @@ python3 strumenti/prove/prova_passato.py . /tmp/schermate   # orbite di allora c
 python3 strumenti/prove/prova_forme.py . /tmp/schermate     # forme reali: camera vicina a più veicoli (serve Playwright)
 python3 strumenti/prove/prova_elementi.py                   # elementi orbitali, posizione a terra e rotazione della Terra (UT1, polo) contro python-sgp4 e un calcolo da capo (servono Playwright e sgp4)
 python3 strumenti/prove/prova_laboratorio.py . /tmp/schermate # ogni scheda del Laboratorio su computer e telefono, stile comune (serve Playwright)
+python3 strumenti/prove/prova_stasera.py . /tmp/schermate   # passaggi visibili contro un calcolo indipendente, mappa del cielo, telefono (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
 ```
@@ -401,7 +407,7 @@ motore (metodo numerico a inviluppo); il vecchio metodo a elementi medi resta co
 ## Laboratorio
 
 Il sito ha due posti. Il **Cielo** (`index.html`) mostra i satelliti veri. Il **Laboratorio** sono le pagine di calcolo,
-una per materia, che partono dai numeri che hai oppure da un satellite reale del catalogo, più l'elenco di tutti gli strumenti:
+una per materia, che partono dai numeri che hai oppure da un satellite reale del catalogo, più l'elenco di tutti gli strumenti e la pagina della sera:
 
 | pagina | materia |
 |---|---|
@@ -412,6 +418,7 @@ una per materia, che partono dai numeri che hai oppure da un satellite reale del
 | `strutture.html` | Strutture e materiali (carichi del lancio, frequenze proprie, instabilità, materiali) |
 | `comunicazioni.html` | Comunicazioni e navigazione (bilancio del collegamento, copertura, GNSS) |
 | `sistemi.html` | Sistemi e missione (pannelli e batterie, termica, bilanci di massa, Δv e potenza) |
+| `stasera.html` | Stasera sopra di te (scelta la città, i satelliti visibili a occhio nudo in ognuna delle prossime sette notti: orario, da dove a dove, altezza, luminosità, mappa del cielo con il percorso; treni di Starlink, promemoria nel calendario, bussola sul telefono) |
 
 Nell'app ci si arriva dal bottone **Laboratorio** in alto, dalla scheda di un satellite (bottone «Laboratorio»: la pagina
 parte dalla sua orbita, con `?sat=NUMERO` nell'indirizzo) e dall'ingresso. `calcolatore.html` rimanda a `orbite.html`.
@@ -444,6 +451,7 @@ Gli oggetti importati restano finché la pagina è aperta.
 ```
 index.html              la pagina del sito (generata)
 laboratorio.html, orbite.html, …  l'elenco degli strumenti e le pagine del laboratorio (generate da sorgente/laboratorio/)
+stasera.html            i satelliti che si vedono a occhio nudo dalla tua città (generata da sorgente/laboratorio/)
 en/index.html           la stessa pagina in inglese, per i motori di ricerca (generata)
 manifest.webmanifest    nome, icone e colori dell'app installata
 sw.js                   tiene una copia del sito sul dispositivo per l'uso senza rete
