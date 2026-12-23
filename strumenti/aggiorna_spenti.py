@@ -12,8 +12,9 @@ il sito li mostra con la scritta «posizione indicativa».
 
 Per pesare poco su CelesTrak (https://celestrak.org/usage-policy.php): un giro al giorno al massimo, in CSV compresso, una richiesta ogni
 due secondi, prima quelle che ne coprono di più (un nome serve se porta abbastanza satelliti utili rispetto a tutti gli oggetti con quel
-nome, detriti compresi), poi un numero limitato di richieste singole a partire dagli elementi più vecchi. Al primo rifiuto (403) o a tre
-errori ci si ferma: quello che c'è già resta. Un satellite rientrato esce dal file; elementi più vecchi di 60 giorni non si usano.
+nome, detriti compresi), poi le richieste singole che stanno nelle 160 del giro: prima i satelliti di cui non c'è ancora niente, dal più
+pesante (Envisat, Terra…), poi quelli con gli elementi più vecchi. Al primo rifiuto (403) o a tre errori ci si ferma: quello che c'è già
+resta. Un satellite rientrato esce dal file; elementi più vecchi di 60 giorni non si usano.
 
 Uso:   python3 strumenti/aggiorna_spenti.py [--in-linea INDIRIZZO] [--solo-ripresa] [--prova]
        --solo-ripresa: prende solo il file del sito in linea, se è più recente (quando cambia il sito, senza rifare il giro)
@@ -28,10 +29,11 @@ import fonti
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 FILE = RADICE / 'data' / 'spenti.json'
+CATALOGO = RADICE / 'data' / 'gcat.json'            # masse, per dare la precedenza ai satelliti più grandi
 API = 'https://celestrak.org/NORAD/elements/gp.php?'
 ORE_MINIME = 20            # fra un giro e l'altro
 ETA_MASSIMA = 60           # giorni: oltre, gli elementi di un satellite spento non dicono più dov'è
-MAX_NOMI, MAX_LANCI, MAX_SINGOLI = 40, 30, 90      # richieste per giro
+MAX_RICHIESTE, MAX_NOMI, MAX_LANCI = 160, 40, 30    # per giro; quelle che nomi e lanci non usano vanno ai satelliti presi uno alla volta
 PAUSA = 2.0                # secondi fra due richieste
 RESA_NOME = 25             # oggetti ricevuti per ogni satellite utile: oltre non conviene
 
@@ -49,8 +51,16 @@ def da_cercare(satcat, attivi):
     return out
 
 
-def piano(servono, satcat, eta):
-    """Richieste da fare, nell'ordine: [(tipo, valore, utili attesi)]. eta: numero -> giorni degli elementi già in mano."""
+def masse(percorso=CATALOGO):
+    """{numero: kg al lancio} dal catalogo storico del sito; vuoto se il file non c'è."""
+    try:
+        return {r[0]: r[10] for r in json.loads(pathlib.Path(percorso).read_text(encoding='utf-8'))['rows'] if r[0] > 0}
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return {}
+
+
+def piano(servono, satcat, eta, kg=None):
+    """Richieste da fare, nell'ordine: [(tipo, valore, utili attesi)]. eta: numero -> giorni degli elementi già in mano; kg: numero -> massa."""
     restano = {n: v for n, v in servono.items() if eta.get(n, 1e9) > 2.5}          # quelli freschi possono aspettare il prossimo giro
     if not restano:
         return []
@@ -76,7 +86,8 @@ def piano(servono, satcat, eta):
         piano_.append(('INTDES', sigla, k))
         for n in [n for n, v in restano.items() if v[1] == sigla]:
             del restano[n]
-    for n in sorted(restano, key=lambda n: (-eta.get(n, 1e9), n))[:MAX_SINGOLI]:
+    kg = kg or {}
+    for n in sorted(restano, key=lambda n: (-eta.get(n, 1e9), -kg.get(n, 0), n))[:MAX_RICHIESTE - len(piano_)]:
         piano_.append(('CATNR', str(n), 1))
     return piano_
 
@@ -187,7 +198,7 @@ def main():
         return 1
     servono, naif = da_cercare(cat, attivi), adesso.replace(tzinfo=None)
     eta = {n: (naif - T.epoca(v[0])).total_seconds() / 86400 for n, v in vecchi.items()}
-    richieste = piano(servono, cat, eta)
+    richieste = piano(servono, cat, eta, masse())
     print('%d satelliti spenti con elementi pubblici, %d già in mano, %d richieste' % (len(servono), len(set(vecchi) & set(servono)), len(richieste)))
     trovati, riuscite, stop = raccogli(richieste, servono, fonti.scarica)
     if stop:

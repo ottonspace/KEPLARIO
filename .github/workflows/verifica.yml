@@ -122,6 +122,9 @@ jobs:
           - nome: Tre corpi (punti di Lagrange, orbite halo, sonde vere)
             prova: prova_lagrange
             argomenti: . /tmp/schermate
+          - nome: Lancio (otto razzi contro un secondo calcolo, Apollo 11)
+            prova: prova_lancio
+            argomenti: . /tmp/schermate
           - nome: Avvicinamento e rientro (attracco, voli veri)
             prova: prova_volo
             argomenti: . /tmp/schermate

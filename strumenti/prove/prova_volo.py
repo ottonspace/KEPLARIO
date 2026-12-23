@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prove di «Avvicinamento e rientro» (volo.html) in un browser vero.   Uso: python3 strumenti/prove/prova_volo.py [cartella del sito] [cartella delle immagini]
+"""Prove di «Avvicinamento» e «Rientro» (volo.html) in un browser vero; la scheda «Lancio» ha la sua, prova_lancio.py.   Uso: python3 strumenti/prove/prova_volo.py [cartella del sito] [cartella delle immagini]
 
 I numeri della pagina si confrontano con un calcolo rifatto qui da capo, senza una riga in comune:
 1. le formule di Clohessy e Wiltshire contro l'esponenziale della matrice del sistema lineare; il moto «esatto» contro due corpi integrati in assi fermi;
@@ -169,7 +169,7 @@ try:
         osserva(pc, URL, problemi)
         esiti = []
         pc.on('console', lambda m: esiti.append(m.text) if m.text.startswith('selfTest') else None)
-        pc.goto(URL + 'volo.html?test', wait_until='load', timeout=TEMPO_MAX_MS)
+        pc.goto(URL + 'volo.html?test#m=avv', wait_until='load', timeout=TEMPO_MAX_MS)
         pc.wait_for_function('typeof AV !== "undefined" && AV.S', timeout=TEMPO_MAX_MS)
         for _ in range(60):
             if esiti:
@@ -324,7 +324,7 @@ try:
         ctx = contesto(br, URL, viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, locale='en-GB', service_workers='block')
         en = ctx.new_page()
         osserva(en, URL, problemi)
-        en.goto(URL + 'volo.html', wait_until='load', timeout=TEMPO_MAX_MS)
+        en.goto(URL + 'volo.html#m=avv', wait_until='load', timeout=TEMPO_MAX_MS)
         en.wait_for_function('typeof AV !== "undefined" && AV.S', timeout=TEMPO_MAX_MS)
         testo = ''
         for m in ['avv', 'rie', 'info']:

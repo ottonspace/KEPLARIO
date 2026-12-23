@@ -19,7 +19,7 @@ Verifica del 14 novembre 2026, sulla versione con atmosfera NRLMSISE-00, forme v
 | Evoluzione mediata delle orbite | integrazione diretta (Cowell) con le stesse forze | vedi tabella sotto |
 | Passaggi visibili da Roma | Skyfield 1.55 | 0,5 s sugli orari, 0,003° sull'elevazione, visibilità 21 su 21 |
 | Gravità in armoniche sferiche (EGM2008 120×120, GRGM900C, GMM-2B, MGNP180U) | SHTOOLS 4.14 (pyshtools) | 7·10⁻¹⁵ (relativo) |
-| Propagatore numerico, 5 orbite da 1 a 3 giorni, stessi dati d'ingresso | riferimento indipendente in Python (SHTOOLS, ERFA, DE421, SciPy DOP853) | da 0,7 mm a 0,9 m |
+| Propagatore numerico, 5 orbite da 1 a 3 giorni, stessi dati d'ingresso | riferimento indipendente in Python (SHTOOLS, ERFA, DE421, SciPy DOP853) | da 0,04 mm a 0,42 m |
 | Propagatore numerico con le effemeridi della pagina | stesso riferimento con DE421 ed ERFA | da 0,16 a 1,06 m |
 | Vita orbitale con il metodo a inviluppo, 4 casi da 7 giorni a 3 anni | integrazione diretta (Cowell) giro per giro | da 0,03 % a 0,22 % sulla data di rientro |
 | Problema di Lambert (Izzo), 1 722 casi casuali | propagazione a due corpi dell'arco trovato | 1,7 mm all'arrivo |
@@ -123,17 +123,17 @@ Il propagatore della scheda Ingegneria integra le equazioni del moto di Cowell i
 
 - **Orekit 14.0**, la libreria di CS GROUP (`orekit/Confronto.java`): tutti i modelli sono i suoi, compresi rotazione IERS 2010, effemeridi JPL DE440 e maree;
 - **GMAT R2026a**, il programma della NASA (`gmat/rif_gmat.py`): senza maree, che tratta con un altro modello, e con gli assi terrestri del 1980 (sezione 37);
-- un riferimento scritto da capo in Python (`rif_propagatore.py`): gravità con SHTOOLS, rotazione IAU 2006/2000A con ERFA (`c2t06a`), effemeridi JPL DE421 con `jplephem`, densità con `pymsis`, integratore DOP853 di SciPy con tolleranza 10⁻¹³; relatività, maree e ombra conica riscritte dalle formule pubblicate.
+- un riferimento scritto da capo in Python (`rif_propagatore.py`): gravità con SHTOOLS, rotazione IAU 2006/2000A con ERFA (`c2t06a`), effemeridi JPL DE421 con `jplephem`, densità con `pymsis`, integratore DOP853 di SciPy con tolleranza 10⁻¹³, che ai bordi dell'ombra si ferma, rifà il passo fino al bordo e riparte; relatività, maree e ombra conica riscritte dalle formule pubblicate.
 
 | Caso | Durata | Orekit | GMAT | Python | Con Sole e Luna della pagina |
 |---|---|---|---|---|---|
 | Orbita bassa 400 km, 51,6°, EGM2008 70×70, Sole, Luna, relatività, maree | 1 giorno | 0,1 mm | 2,7 mm | 0,2 mm | 7,6 mm |
 | Orbita bassa 400 km, EGM2008 120×120, Sole, Luna, Venere, Marte, Giove, Saturno, relatività, maree | 1 giorno | 0,05 mm | 2,6 mm | 0,04 mm | 4,8 mm |
-| Orbita bassa 300 km eliosincrona, 20×20, resistenza NRLMSISE-00 e radiazione con ombra | 1 giorno | 3,4 cm | 1,4 mm | 0,49 m | 0,49 m |
-| GPS, 26 560 km, 12×12, Sole, Luna, Giove, relatività, maree, radiazione con ombra | 2 giorni | 0,4 mm | 0,5 mm | 3,1 mm | 0,20 m |
+| Orbita bassa 300 km eliosincrona, 20×20, resistenza NRLMSISE-00 e radiazione con ombra | 1 giorno | 3,4 cm | 1,4 mm | 0,42 m | 0,42 m |
+| GPS, 26 560 km, 12×12, Sole, Luna, Giove, relatività, maree, radiazione con ombra | 2 giorni | 0,4 mm | 0,5 mm | 0,4 mm | 0,21 m |
 | Geostazionaria, 8×8, Sole, Luna, relatività, radiazione | 3 giorni | 0,7 mm | 1,0 mm | 0,7 mm | 1,05 m |
 
-Sono gli scarti massimi di posizione. Nelle prime tre colonne il motore della pagina riceve le effemeridi JPL e la rotazione ERFA campionate dal riferimento, così resta solo la differenza fra i programmi. Per GMAT conta lo scarto di traverso: lungo la traccia ci sono fino a 5 µs di ritardo (3,7 cm in orbita bassa), perché GMAT conta il tempo a passi di qualche microsecondo, come avverte il suo manuale. Nel caso con resistenza il mezzo metro del Python è tutto di `pymsis`, che lavora in precisione semplice (5·10⁻⁵ sulla densità, su un decadimento di circa 150 km lungo la traccia in un giorno). L'ultima colonna è la pagina com'è, contro il riferimento in Python: il Sole e la Luna di Astronomy Engine distano da DE421 circa 600 km e 12 km, e in orbita alta questo pesa più di tutto il resto.
+Sono gli scarti massimi di posizione. Nelle prime tre colonne il motore della pagina riceve le effemeridi JPL e la rotazione ERFA campionate dal riferimento, così resta solo la differenza fra i programmi. Per GMAT conta lo scarto di traverso: lungo la traccia ci sono fino a 5 µs di ritardo (3,7 cm in orbita bassa), perché GMAT conta il tempo a passi di qualche microsecondo, come avverte il suo manuale. Nel caso con resistenza lo scarto del Python è tutto di `pymsis`, che lavora in precisione semplice (5·10⁻⁵ sulla densità, su un decadimento di circa 150 km lungo la traccia in un giorno). L'ultima colonna è la pagina com'è, contro il riferimento in Python: il Sole e la Luna di Astronomy Engine distano da DE421 circa 600 km e 12 km, e in orbita alta questo pesa più di tutto il resto.
 
 `prova_motore.js` ripete i confronti a ogni modifica con i risultati salvati nel repository, quindi senza Java, GMAT o Python.
 
@@ -925,3 +925,59 @@ I coefficienti istantanei tornano con quelli di Orekit entro 5·10⁻¹⁴, quan
 - la marea polare di Orekit è attorno al polo medio delle convenzioni del 2010, quella della pagina attorno al polo secolare adottato dall'IERS nel 2018 (0,3 m in un giorno a 400 km).
 
 Per rifare i confronti: `orekit/Confronto.java` (Java 21, le istruzioni sono in cima al file, 15 secondi), `gmat/rif_gmat.py` (6 secondi), `rif_propagatore.py` (due minuti).
+
+## 38. La salita di un razzo (23 dic 2026)
+
+La scheda «Lancio» di `volo.html` porta in orbita otto razzi, da terra all'ultimo spegnimento, o un razzo con i numeri cambiati a mano.
+
+**Come calcola.** Equazioni del moto in assi fermi, Terra WGS-84 con J₂ e aria che gira con lei, atmosfera standard 1976, spinta che cresce quando la pressione cala, resistenza tipica di un razzo lungo e
+dritto secondo il numero di Mach. Il razzo sale in verticale, si piega, segue il vento finché l'aria conta e poi la legge tan θ = a + b·t. La pagina cerca a, b e l'azimut perché il volo finisca alla quota,
+in piano e con la velocità dell'orbita chiesta, e la piega iniziale che lascia più propellente, senza superare 78 kPa per grado fra pressione dinamica e angolo contro il vento (il limite usato da Federici e altri, 2019).
+
+**Un secondo calcolo.** `prova_lancio.py` rifà i voli in Python senza una riga in comune: assi che girano con la Terra, forza centrifuga e di Coriolis, gravità dal potenziale, atmosfera scritta a strati.
+Alla pagina chiede solo la rotta. Differenze all'arrivo in orbita, pagina meno prova; tutte le tappe cadono entro 0,12 s.
+
+| Razzo | Quota | Velocità di salita | Propellente avanzato |
+|---|---|---|---|
+| Falcon 9, il primo stadio torna | −38 m | −0,13 m/s | −1,7 kg |
+| Falcon 9, il primo stadio non torna | −58 m | −0,20 m/s | −1,3 kg |
+| Soyuz-2.1b | −2 m | −0,003 m/s | 0,02 kg |
+| Ariane 62 | 253 m | 0,22 m/s | −0,2 kg |
+| Ariane 64 | 52 m | 0,27 m/s | 0,4 kg |
+| Vega-C | 258 m | 0,30 m/s | −0,5 kg |
+| SLS | 8 m | −0,38 m/s | −14 kg |
+| Saturn V | −15 m | −0,02 m/s | 0,8 kg |
+
+**Apollo 11.** Alla pagina si danno le masse, le spinte e i consumi misurati il 16 luglio 1969 (NASA SP-4029 e il rapporto sul volo AS-506), il carico e l'orbita. Tempi, quote e punti di caduta escono dal calcolo.
+
+| Che cosa | Pagina | Volo vero |
+|---|---|---|
+| Velocità del suono | 64,4 s | 66,3 s |
+| Pressione dell'aria più alta | 33,4 kPa | 35,2 kPa |
+| Il primo stadio si spegne | 161,3 s, a 65,4 km | 161,6 s, a 66,1 km |
+| Il secondo stadio si spegne | 548,1 s, a 185,9 km | 548,2 s, a 187,3 km |
+| In orbita | 699,2 s | 699,3 s |
+| Propellente rimasto nel terzo stadio | 75,3 t | 75,7 t |
+| Il primo stadio cade a | 657 km, 528 s dopo il lancio | 661 km, 544 s |
+| Il secondo stadio cade a | 4 542 km, 1 222 s | 4 393 km, 1 214 s |
+
+**Soyuz e Vega-C contro i loro manuali.** Soyuz: i razzi di fianco si spengono a 118,0 s (118), lo stadio centrale a 284,7 s (288), l'ultimo a 549,2 s (559), accelerazione massima 4,5 g (4,3).
+Vega-C: i tre stadi a propellente solido finiscono a 141,7, 244,5 e 414,7 s (142, 245, 417), a 70,8, 136 e 185 km (60, 121, 190).
+
+**Il carico più grande** è quello con cui il serbatoio si svuota proprio all'arrivo. Diviso per il carico dichiarato dà:
+
+| Razzo e orbita | Pagina / dichiarato |
+|---|---|
+| Falcon 9 a 200 km, il primo stadio torna o non torna | 1,04 |
+| Falcon 9 verso l'orbita geostazionaria | 1,06 |
+| Soyuz-2.1b a 200 km | 0,94 |
+| Ariane 62 e 64 a 500 km sui poli | 1,19 e 1,18 |
+| Ariane 64 verso l'orbita geostazionaria | 1,07 |
+| Vega-C a 500 km sui poli | 1,24 |
+| Saturn V a 185 km | 1,02 |
+
+**Dove sbaglia.** La salita è la migliore sulla carta: motori al massimo a parte il limite di accelerazione, nessuna riserva, niente vento, nessuna deviazione per far cadere gli stadi dove non abita nessuno.
+Per questo i carichi escono più grandi, soprattutto verso i poli, dove Ariane e Vega fanno una curva e l'ultimo stadio tiene il propellente per la discesa. Le 23 t che il Falcon 9 tiene per l'atterraggio sono una stima.
+
+**Prove.** Oltre al secondo calcolo, `prova_lancio.py` ricava l'orbita dallo stato finale, controlla che con pieghe diverse avanzi meno propellente e che il carico più grande non dipenda da quello di partenza,
+e usa la pagina da telefono e in inglese. Con `?test` la pagina rifà Apollo 11, controlla che i metri al secondo tornino (velocità guadagnata = Δv meno gravità, aria e sterzate, entro 0,05 m/s) e che con passi quattro volte più corti il risultato resti lo stesso entro 60 m.

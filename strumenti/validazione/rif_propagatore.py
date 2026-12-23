@@ -20,7 +20,8 @@ così la stessa propagazione si può rifare nel motore con gli stessi dati d'ing
 import base64, json, multiprocessing, pathlib, sys
 import numpy as np, erfa, pyshtools as pysh
 from jplephem.spk import SPK
-from scipy.integrate import solve_ivp
+from scipy.integrate import DOP853
+from scipy.optimize import brentq
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent.parent
 BSP = sys.argv[sys.argv.index('--bsp') + 1] if '--bsp' in sys.argv else '/tmp/gmat/application/data/planetary_ephem/spk/de421.bsp'
@@ -202,36 +203,43 @@ def tabelle(caso):
 
 
 def integra(caso, f, jd0, te):
-    """DOP853 a tratti: ogni volta che il satellite entra o esce dalla penombra o dall'ombra di Terra o Luna l'integrazione finisce lì e riparte"""
-    eventi = []
-    if caso.get('srp'):
-        for corpo, R in (('earth', 6378.137), ('moon', 1737.4)):
-            for k in (0, 1):
-                def g(t, y, corpo=corpo, R=R, k=k):
-                    q = tempi(jd0, t / 86400)
-                    return margini(y[:3], np.zeros(3) if corpo == 'earth' else pos_geo('moon', *q), R, pos_geo('sun', *q))[k]
-                g.terminal = True; eventi.append(g)
-    t, y, T, Y, n, bordi = 0.0, np.array(caso['y0'], float), [], [], 0, 0
+    """DOP853 a tratti: ogni volta che il satellite entra o esce dalla penombra o dall'ombra di Terra o Luna il passo che scavalca il bordo si rifà
+    fino al bordo e l'integrazione riparte da lì. Rifarlo serve: dentro un passo con uno spigolo l'uscita densa sbaglia fino a 10⁻⁷ m/s, un centimetro in
+    due giorni, e quanto dipende da dove cadono i passi, cioè dagli arrotondamenti del processore."""
+    corpi = [('earth', 6378.137), ('moon', 1737.4)] if caso.get('srp') else []
+
+    def bordo(t, y):
+        q = tempi(jd0, t / 86400)
+        return np.array([m for c, R in corpi for m in margini(y[:3], np.zeros(3) if c == 'earth' else pos_geo('moon', *q), R, pos_geo('sun', *q))])
+    t, y, T, Y, n, bordi, fine = 0.0, np.array(caso['y0'], float), [], [], 0, 0, float(caso['durata_s'])
     # passo massimo: metà della lunghezza d'onda dei termini più fini del campo che contano ancora a quella quota, che la stima dell'errore non vede
     r0, v0 = np.linalg.norm(y[:3]), np.linalg.norm(y[3:]); passo = 0.5 * 2 * np.pi * r0 / v0 / min(caso['N'], 18.4 / np.log(r0 / R_E))
-    while t < caso['durata_s']:
-        q = te[(te > t + 1e-9) | ((te == 0) & (t == 0))]
-        # subito dopo un bordo il margine di quel bordo vale zero: si fa un tratto di un secondo senza guardare gli eventi
-        if bordi and t == ultimo:
-            fine = min(t + 1.0, caso['durata_s']); s = solve_ivp(f, (t, fine), y, method='DOP853', rtol=1e-13, atol=ATOL, t_eval=np.append(q[q < fine], fine))
-        else:
-            s = solve_ivp(f, (t, caso['durata_s']), y, method='DOP853', rtol=1e-13, atol=ATOL, t_eval=q, events=eventi or None, max_step=min(600.0, passo) if eventi else passo)
-        n += s.nfev
-        if bordi and t == ultimo:
-            T += list(s.t[:-1]); Y += list(s.y.T[:-1]); t, y = float(s.t[-1]), s.y[:, -1]
-            if fine in te: T.append(fine); Y.append(y)
-            continue
-        if len(s.t):
-            T += list(s.t); Y += list(s.y.T)
-        if s.status == 1:
-            j = next(i for i, x in enumerate(s.t_events) if len(x)); t, y = float(s.t_events[j][0]), s.y_events[j][0]; ultimo = t; bordi += 1
-        else:
+    regole = dict(rtol=1e-13, atol=ATOL, max_step=min(600.0, passo) if corpi else passo)
+    if te[0] == 0:
+        T.append(0.0); Y.append(y)
+
+    def leggi(S):
+        q = te[(te > S.t_old + 1e-9) & (te <= S.t + 1e-9)]
+        if len(q):
+            T.extend(q); Y.extend(S.dense_output()(q).T)
+    segni = np.sign(bordo(t, y))
+    while t < fine:
+        S = DOP853(f, t, y, fine, **regole); inizio = t; t = fine
+        while S.status == 'running':
+            a, ya = S.t, S.y.copy(); S.step()
+            if S.status == 'failed':
+                raise RuntimeError('%s: il passo a %.1f s non riesce' % (caso['nome'], a))
+            g = bordo(S.t, S.y) if corpi else []; cambiati = [k for k in range(len(g)) if g[k] * segni[k] < 0]
+            if not cambiati:
+                leggi(S); continue
+            D = S.dense_output(); a1 = a + 1e-4 if bordi and a == inizio else a          # appena dopo un bordo il suo margine è zero
+            t, k = min((brentq(lambda x: bordo(x, D(x))[k], a1, S.t, xtol=1e-9), k) for k in cambiati)
+            Q = DOP853(f, a, ya, t, **regole)
+            while Q.status == 'running':
+                Q.step(); leggi(Q)
+            y = Q.y; n += Q.nfev; segni[k] = -segni[k]; bordi += 1
             break
+        n += S.nfev
     return np.array(T), np.array(Y), n, bordi
 
 
