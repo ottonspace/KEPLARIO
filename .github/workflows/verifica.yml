@@ -48,7 +48,12 @@ jobs:
       - name: Installa le librerie del riferimento indipendente
         run: |
           python3 -m venv /tmp/venv
-          /tmp/venv/bin/pip install --quiet numpy scipy pyshtools pyerfa jplephem pymsis
+          /tmp/venv/bin/pip install --quiet numpy scipy pyshtools pyerfa jplephem pymsis sgp4
+
+      - name: Prove delle orbite degli anni passati (elementi SGP4 dei satelliti, elementi medi delle sonde; senza rete)
+        run: |
+          /tmp/venv/bin/python strumenti/aggiorna_storici.py --prova
+          /tmp/venv/bin/python strumenti/aggiorna_orbiter.py --prova
 
       - name: Scarica le effemeridi JPL DE421
         run: curl -sSfL -o /tmp/de421.bsp https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/a_old_versions/de421.bsp
@@ -102,6 +107,9 @@ jobs:
             argomenti: .
           - nome: Ricerca, satelliti spenti, masse e passaggi
             prova: prova_satelliti
+            argomenti: . /tmp/schermate
+          - nome: Il passato (orbite di allora, attività solare, campo magnetico, Artemis II)
+            prova: prova_passato
             argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository

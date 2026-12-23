@@ -93,12 +93,15 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    Jonathan C. McDowell, https://planet4589.org/space/gcat (file satcat.tsv e psatcat.tsv). Licenza Creative Commons
    Attribution 4.0 International (CC BY 4.0, sezione 13). Ridotto ai carichi utili orbitali terrestri con date di lancio e rientro,
    perigeo, apogeo, inclinazione, massa al lancio e a vuoto e ingombri; massa e ingombri anche per le sonde del sito.
- - Effemeridi delle sonde (data/probes.json), traiettorie reali (data/traiettorie/) ed effemeridi degli asteroidi (data/asteroidi/):
+ - Effemeridi delle sonde (data/probes.json), traiettorie reali (data/traiettorie/), orbite degli anni passati (data/storici/) ed effemeridi degli
+   asteroidi (data/asteroidi/):
    JPL Horizons, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/horizons/.
    Citazione: Giorgini, J.D., et al. 1996, «JPL's On-Line Solar System Data Service», Bulletin of the AAS 28(3), 1158.
    In probes.json sono sintesi calcolate (elementi medi e deriva lineare), non l'output originale; l'accuratezza è indicata nel file.
    In data/traiettorie/ sono posizioni e velocità di Horizons ridotte ai punti necessari (tolleranza dichiarata nel LEGGIMI), con gli eventi
    (sorvoli, cattura, partenza) calcolati da quei dati; scaricate con una richiesta alla volta e una pausa di almeno un secondo.
+   In data/storici/ sono elementi orbitali ricavati dalle posizioni di Horizons (elementi per SGP4 dei satelliti terrestri, che non sono i TLE
+   originali, ed elementi medi delle sonde): lo scarto dalle posizioni di partenza è scritto in ogni file e nella pagina.
    In data/asteroidi/ sono posizioni di Horizons ridotte a polinomi di Chebyshev (errore massimo dichiarato in ogni file, circa 0,1 km al massimo).
  - Effemeridi dei pianeti del laboratorio (data/pianeti/): JPL DE440, NASA/JPL-Caltech, https://ssd.jpl.nasa.gov/planets/eph_export.html.
    Citazione: Park, R.S., Folkner, W.M., Williams, J.G., Boggs, D.H. 2021, «The JPL Planetary and Lunar Ephemerides DE440 and DE441»,
@@ -109,8 +112,8 @@ per 25 × 48 direzioni, usati per resistenza atmosferica e pressione di radiazio
    (Perryman, M.A.C., et al. 1997, A&A 323, L49), limitato alla magnitudine 6.
  - Campo geomagnetico: coefficienti IGRF-14 (International Geomagnetic Reference Field, quattordicesima generazione),
    International Association of Geomagnetism and Aeronomy, gruppo di lavoro V-MOD, https://www.ngdc.noaa.gov/IAGA/vmod/igrf.html.
-   Sono inclusi nella pagina fino al grado 13 (epoche 2025 e 2030, interpolate): sono dati scientifici pubblicati liberamente,
-   la cui fonte va citata.
+   Fino al grado 13: le epoche 2025 e 2030 sono nella pagina, quelle dal 1900 al 2020 in data/igrf.json. Sono dati scientifici pubblicati
+   liberamente, la cui fonte va citata.
  - Campi magnetici degli altri corpi (coefficienti di Gauss nella pagina e, per Marte, nel file data/campo_marte.json):
    Giove JRM33 (Connerney et al. 2022, J. Geophys. Res. Planets 127, e2021JE007055); Saturno Cassini 11 (Dougherty et al. 2018,
    Science 362, eaat5434); Urano AH5 (Herbert 2009, J. Geophys. Res. 114, A11206); Nettuno O8 (Connerney et al. 1991, J. Geophys. Res. 96,

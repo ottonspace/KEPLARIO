@@ -100,7 +100,7 @@ FINE_VIAGGIO_L = {'WIND': (2004, 7, 31)}
 # i passi di 10 minuti tornano coerenti entro 1 km.
 INIZIO_DATI = {'LPF': (2015, 12, 14, 15.0)}
 FINO_ALLA_FINE = S.FINO_ALLA_FINE   # sonde il cui file non finisce alla cattura: continua attorno al corpo che le tiene, fino alla fine della missione
-FINE = {s['id']: S.fine_missione(s) for s in S.SONDE if s['id'] in FINO_ALLA_FINE}
+FINE = {s['id']: S.fine_missione(s) for s in S.SONDE if s['id'] in FINO_ALLA_FINE and s.get('fine')}      # senza: missione ancora in corso (Juno), fino a oggi almeno
 # Sonde interplanetarie che prima di partire girano per settimane attorno alla Terra: la prima fase è attorno alla Terra. Mangalyaan (MOM):
 # lancio il 5 novembre 2013, sei accensioni per alzare l'apogeo, partenza per Marte il 30 novembre. STEREO-A e B: lancio il 26 ottobre 2006,
 # orbite che arrivano alla Luna, poi un suo sorvolo le spinge via: la prima il 15 dicembre, la seconda il 21 gennaio 2007.
@@ -909,7 +909,7 @@ def controlla_documento(doc):
         # rifà al primo giro.
         centri, ultimo, sigla = [c for c, _, _ in percorso], max([a for _, _, a in percorso] or [0.0]), doc.get('id')
         if (sigla in ORBITE_TERRESTRI and centri[:2] != ['earth', 'sun']) or (
-                sigla in FINO_ALLA_FINE and (centri[-1:] != [CATTURA[sigla]] or ultimo < FINE[sigla] - 1)):
+                sigla in FINO_ALLA_FINE and (centri[-1:] != [CATTURA[sigla]] or ultimo < FINE.get(sigla, doc['oggi']) - 1)):
             p.append('percorso di una versione vecchia dello strumento, da rifare')
         for ev in doc['eventi']:
             if 'jd' in ev and not any(da - 1e-6 <= ev['jd'] <= a + 1e-6 for _, da, a in percorso):
