@@ -111,6 +111,9 @@ jobs:
           - nome: Il passato (orbite di allora, attività solare, campo magnetico, Artemis II)
             prova: prova_passato
             argomenti: . /tmp/schermate
+          - nome: Sezioni, indice degli strumenti, missioni nel link e in un file
+            prova: prova_sezioni
+            argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7

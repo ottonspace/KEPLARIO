@@ -25,7 +25,7 @@ a{color:var(--cy)}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* barra in alto, uguale a quella del Cielo: a sinistra Keplario, a destra i comandi come testo e per ultima la lingua; in mezzo le sei materie */
+/* barra in alto, uguale a quella del Cielo: a sinistra Keplario, a destra i comandi come testo e per ultima la lingua; in mezzo le pagine del Laboratorio (SUBJ in kit.js) */
 /* app installata su iPhone: senza un elemento fermo in cima iOS sfoca la zona dell'ora e la prima parte della pagina. Questa striscia dichiara il colore
    della barra e non disegna niente; il perché è scritto accanto a .cima in pagina-sorgente.html */
 .kb-cima{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--pn);-webkit-background-clip:text;background-clip:text}

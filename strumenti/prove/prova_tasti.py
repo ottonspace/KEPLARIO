@@ -143,12 +143,12 @@ def scheda(br, nome, w, h, sopra, sotto, lingua, dito):
     page.wait_for_selector('#btnNear', timeout=TEMPO_MAX_MS)
     page.wait_for_function("document.querySelector('.vis [data-v=corpo][aria-pressed=true]')", timeout=TEMPO_MAX_MS)
     page.evaluate(ASCOLTA); page.wait_for_timeout(300)
-    d, ko, luce, gruppo = Dito(page, dito), [], page.evaluate(LUCE), '.d-actions .sk,.gt,#btnClose,#nav .sk'
+    d, ko, luce, gruppo = Dito(page, dito), [], page.evaluate(LUCE), '.d-actions .sk,.d-link .sk,.gt,#btnClose,#nav .sk'
     t = lambda sel: page.locator('#detail ' + sel)
-    # la prima riga: una sola, oppure due con le tre viste che riempiono la prima (telefoni stretti e nomi lunghi, come «Vista Mercurio»)
+    # la riga delle viste: una sola, oppure due con le tre viste che riempiono la prima (telefoni stretti e nomi lunghi, come «Vista Mercurio»)
     nome_corpo = page.evaluate("document.querySelector('#btnBody').textContent")
     for testo in (nome_corpo, nome_corpo.split(' ')[0] + (' Mercury' if lingua == 'en' else ' Mercurio')):
-        m = page.evaluate('''t=>{document.querySelector('#btnBody').textContent=t;const r=e=>e.getBoundingClientRect(),q=document.querySelector('.d-actions'),v=r(q.querySelector('.vis')),l=r(q.querySelector('#btnLink'));
+        m = page.evaluate('''t=>{document.querySelector('#btnBody').textContent=t;const r=e=>e.getBoundingClientRect(),q=document.querySelector('.d-actions'),v=r(q.querySelector('.vis')),l=r(q.querySelector('#btnLink')||q.querySelector('#btnLab'));
           return {righe:new Set([...q.querySelectorAll('.sk')].map(e=>Math.round((r(e).top+r(e).bottom)/2))).size,vuoto:Math.round((l.top>=v.bottom?r(q).right-6:l.left)-v.right),fuori:[...q.querySelectorAll('.sk')].some(e=>e.scrollWidth>e.clientWidth+1)}}''', testo)
         if m['righe'] > 2 or not 0 <= m['vuoto'] <= 8 or m['fuori']:
             ko.append(f'prima riga della scheda con «{testo}»: {m}')

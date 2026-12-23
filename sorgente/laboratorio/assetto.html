@@ -102,7 +102,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
   <div class="ph">
     <div>
       <h1 data-en="Attitude and control">Assetto e controllo</h1>
-      <p class="lead" data-en="Spin a rigid body with no external torque, check its stability in orbit, estimate the torques that disturb it, find the attitude from measured directions, size wheels, magnetorquers, thrusters and yo-yos, simulate on/off thruster control and closed-loop control with wheels and magnetorquers, convert between quaternions, Euler angles and matrices.">Fai ruotare un corpo rigido senza coppie esterne, controlla se è stabile in orbita, stima le coppie che lo disturbano, ricava l'assetto da direzioni misurate, dimensiona ruote, magnetotorquer, propulsori e yo-yo, simula il controllo con propulsori on/off e quello in anello chiuso con ruote e magnetotorquer, passa da quaternioni ad angoli di Eulero e matrici.</p>
+      <p class="lead" data-en="How a satellite turns, what disturbs it, how it knows where it is pointing and how to keep it there.">Come gira un satellite, che cosa lo disturba, come sa dove punta e come si tiene fermo.</p>
     </div>
   </div>
 
@@ -931,6 +931,10 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
   <!-- ===================== come funziona ===================== -->
   <section id="m-info" role="tabpanel" aria-labelledby="tb-info" hidden>
     <div class="info">
+      <div class="pnl">
+        <h2 data-en="What this page does">Che cosa trovi qui</h2>
+        <p data-en="Spin a rigid body with no external torque, check whether it is stable in orbit, estimate the torques that disturb it and find the attitude from measured directions. In “Control” you size wheels, CMGs, magnetorquers, thrusters and yo-yos, then you simulate on/off thrusters and closed-loop control with wheels and magnetorquers. The last tab goes from quaternions to Euler angles and matrices, and back.">Fai ruotare un corpo rigido senza coppie esterne, controlla se è stabile in orbita, stima le coppie che lo disturbano e ricava l'assetto da direzioni misurate. In «Controllo» dimensioni ruote, CMG, magnetotorquer, propulsori e yo-yo, poi simuli i propulsori on/off e il controllo in anello chiuso con ruote e magnetotorquer. L'ultima scheda passa dai quaternioni agli angoli di Eulero e alle matrici, e ritorno.</p>
+      </div>
       <div class="pnl">
         <h2 data-en="Free rotation">Rotazione libera</h2>
         <p data-en="The body is rigid and no external torque acts on it. In principal axes the Euler equations hold:">Il corpo è rigido e nessuna coppia esterna agisce su di lui. In assi principali valgono le equazioni di Eulero:</p>
@@ -5070,12 +5074,13 @@ IDS.push(...IDS_B);
 IDS.push(...IDS_ARR);                      // configurazioni di ruote e CMG
 IDS.push(...CC_IDS);                       // controllo in anello chiuso
 const ST = K.keep(IDS);
-if (!ST) ['free', 'dist', 'ctl', 'rep'].forEach(example);
+const DATI = ST && !ST.vuoto ? ST : null;   // null: nessun dato nell'indirizzo, ogni scheda parte dal suo esempio
+if (!DATI) ['free', 'dist', 'ctl', 'rep'].forEach(example);
 else autoSpeed();
 playIcon(); cplayIcon(); speedLabel();
 runDist(); runCtl(); runRep(); runFree();
-bootA(ST);
-bootB(ST);
+bootA(DATI);
+bootB(DATI);
 booted = true;
 const m0 = fromSat ? 'dist' : ST && ST.get('m');
 if (m0 && m0 !== 'free' && $('m-' + m0)) tabs.set(m0); else onTab('free');

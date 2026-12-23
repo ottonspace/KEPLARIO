@@ -929,7 +929,8 @@ const st = K.keep(['mat', 'R', 't', 'L', 'mass', 'hcg', 'E', 'nu', 'rho', 'sy', 
 ['mat', 'lv', 'bc'].forEach(id => { if (!$(id).value) $(id).selectedIndex = 0; });
 prevMat = $('mat').value;
 if (prevMat === 'my' || PROPS.some(K.given)) $('mp').open = true;
-if (!st) example(); else if (st.get('m')) tabs.set(st.get('m')); else run();
+if (!st || st.vuoto) example();
+if (st && st.get('m')) tabs.set(st.get('m')); else if (st) run();
 if (/[?&]test\b/.test(location.search)) selfTest();
 </script>
 </body>
