@@ -127,9 +127,13 @@ print('5. SATCAT: la copia di riserva se CelesTrak tace, poi si rilegge il file 
 f = SITO / 'data' / 'spenti.json'
 if f.exists():
     d, el = P.leggi(f.read_text(encoding='utf-8'))
-    assert d['count'] == len(el) > 1500, d['count']
-    assert all(T.cifra_ok(a) and T.cifra_ok(b) and a[2:7] == b[2:7] for a, b in el.values())
-    comuni = set(el) & fonti.numeri_tle(SITO / 'data' / 'active.txt')
-    assert len(comuni) < 0.02 * len(el), len(comuni)          # il catalogo degli attivi può essere più recente di qualche giorno
-    print('6. data/spenti.json: %d satelliti, righe valide: ok' % len(el))
+    if not el:                                                # il file di partenza: lo riempie il primo giro di pubblicazione
+        assert d['count'] == 0 and d['updated'] < '2026-12', (d['count'], d['updated'])
+        print('6. data/spenti.json: ancora vuoto')
+    else:
+        assert d['count'] == len(el) > 1500, d['count']
+        assert all(T.cifra_ok(a) and T.cifra_ok(b) and a[2:7] == b[2:7] for a, b in el.values())
+        comuni = set(el) & fonti.numeri_tle(SITO / 'data' / 'active.txt')
+        assert len(comuni) < 0.02 * len(el), len(comuni)      # il catalogo degli attivi può essere più recente di qualche giorno
+        print('6. data/spenti.json: %d satelliti, righe valide: ok' % len(el))
 print('Tutte le prove dei satelliti spenti sono superate.')
