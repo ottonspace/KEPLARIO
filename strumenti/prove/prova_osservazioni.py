@@ -7,7 +7,8 @@
 2. Le stesse misure riferite alle stelle (ascensione retta e declinazione J2000, con precessione, nutazione e aberrazione rifatte qui) e nel formato IOD;
    un orologio che sbaglia; un satellite che accende i motori fra due passaggi.
 3. L'incertezza è onesta: su molti satelliti veri scelti a caso l'errore vero sta entro una deviazione standard due volte su tre.
-4. «Che cos'era?»: passaggi veri raccontati male (direzioni sbagliate di otto gradi, ora di un minuto): il satellite giusto esce quasi sempre per primo.
+4. «Che cos'era?»: passaggi veri, visibili a occhio nudo, raccontati male (direzioni sbagliate di otto gradi, ora di un minuto): il satellite giusto
+   esce quasi sempre per primo.
 5. Cerere: con le tre misure di Gauss il punto del cielo rifatto qui dagli elementi, contro quello di JPL Horizons del 7 e del 31 dicembre 1801.
 6. La pagina: tasti che non si spostano, cerchi trascinati con il dito, copia nel riquadro, collegamento, telefono, inglese.
 Serve: playwright, sgp4, numpy."""
@@ -224,6 +225,17 @@ def buio(sat, S, ms):
     return k > 0 or np.linalg.norm(r - k * q) > RT
 
 
+def magnitudine(sat, S, da, a, m):
+    """la più luminosa fra due istanti: m è quella a 1000 km con il Sole di lato, sfera diffondente"""
+    out = 99
+    for ms in np.arange(da, a + 1, 20e3):
+        v, q = vista(sat, S, ms, False), sole(ms)
+        d = np.linalg.norm(v)
+        f = math.acos(max(-1, min(1, -(v @ q) / d / np.linalg.norm(q))))
+        out = min(out, m + 5 * math.log10(d / 1000) - 2.5 * math.log10(max(1e-6, (math.pi - f) * math.cos(f) + math.sin(f))))
+    return out
+
+
 SAT = {
     'ISS': ('1 25544U 98067A   26354.80248597  .00003030  00000+0  61201-4 0  9992', '2 25544  51.6321  96.4588 0006895 150.0174 210.1211 15.49933219600680'),
     'Hubble': ('1 20580U 90037B   26354.94270860  .00002414  00000+0  67155-4 0  9998', '2 20580  28.4722 242.3205 0002331  62.3183 297.7650 15.32665544817230'),
@@ -374,13 +386,13 @@ try:
             LUM = json.loads((SITO / 'data' / 'luminosi.json').read_text())['sat']
             g = np.random.default_rng(23)
             luoghi, casi, k = [ROMA, SIDNEY, NAIROBI, Luogo(51.5, -0.1, 20), Luogo(40.7, -74, 10), Luogo(-23.5, -46.6, 760)], [], 0
-            while len(casi) < 24 and k < 400:
+            while len(casi) < 48 and k < 1000:
                 x, S = LUM[int(g.integers(len(LUM)))], luoghi[k % len(luoghi)]
                 k += 1
                 t = Satrec.twoline2rv(x[6], x[7])
                 da = (t.jdsatepoch + t.jdsatepochF - 2440587.5) * GIORNO + GIORNO * (0.5 + g.random())
                 pp = passaggi(t, S, da, 1, giorni=1.5, buono=lambda ms: buio(t, S, ms))
-                if not pp:
+                if not pp or magnitudine(t, S, *pp[0], x[4]) > 4.5:
                     continue
                 q = []
                 for ms in pp[0]:
@@ -389,9 +401,9 @@ try:
                     h = math.asin(w[2])
                     q += [math.atan2(w[0], w[1]) + 8 * D2R * g.normal() / max(0.2, math.cos(h)), min(89 * D2R, max(2 * D2R, h + 7 * D2R * g.normal()))]
                 casi.append((x[0], luogo(S), {'ms': round((pp[0][0] + 60e3 * g.normal()) / 60e3) * 60000, 'a1': q[0] % (2 * math.pi), 'h1': q[1], 'a2': q[2] % (2 * math.pi), 'h2': q[3], 'st': 1.5, 'mag': None}))
-            posti = pc.evaluate('''async C=>{ const Q=window.osservazioni, o=[]; for (const [id,S,D] of C) { Object.assign(Q.LU,S); delete Q.LU._x; const r=await Q.identifica(D); o.push(r.L.findIndex(x=>x.o.id===id)); } return o; }''', casi)
+            posti = pc.evaluate('''async C=>{ const Q=window.osservazioni, o=[]; for (const [id,S,D] of C) { Object.assign(Q.LU,S); delete Q.LU._x; const r=await Q.identifica(D); o.push(r.L.findIndex(x=>x.o.id===id||(x.con||[]).includes(id))); } return o; }''', casi)
             primi, tre = sum(x == 0 for x in posti), sum(0 <= x < 3 for x in posti)
-            controlla(len(casi) == 24 and primi >= 19 and tre >= 22, 'che cos\'era: il satellite giusto', 'primo %d volte su %d, nei primi tre %d' % (primi, len(casi), tre))
+            controlla(len(casi) == 48 and primi >= 36 and tre >= 43, 'che cos\'era: il satellite giusto', 'primo %d volte su %d, nei primi tre %d' % (primi, len(casi), tre))
 
             # ---- 5. Cerere: dagli elementi trovati con le tre misure di Gauss al punto del cielo, contro JPL Horizons (ascensione retta e declinazione J2000 dal centro della Terra)
             c = pc.evaluate('''()=>{ const {CER,CE,mancaC}=window.osservazioni, o=CER.gauss(0,8,18), e=CER.elementi(o), v=CE.o, G=Date.UTC(1801,0,1)/864e5; CE.o=o; const m=[340,364].map(d=>mancaC(G+d)); CE.o=v; return { a:e.a, e:e.e, i:e.i, O:e.O, w:e.w, nu:e.nu, t:o.t, m }; }''')

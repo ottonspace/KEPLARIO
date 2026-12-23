@@ -550,7 +550,7 @@ const K = (() => {
   // quello che arriva dal Cielo (satellite, orbita, massa, nome) e la lingua passano da una pagina all'altra
   function passo() {
     const curQ = new URLSearchParams(location.search), qp = new URLSearchParams();
-    for (const k of ['sat', 'orb', 'c', 'm', 'nm']) if (curQ.has(k)) qp.set(k, curQ.get(k));
+    for (const k of ['sat', 'orb', 'ep', 'ang', 'c', 'm', 'nm']) if (curQ.has(k)) qp.set(k, curQ.get(k));
     if (en) qp.set('lang', 'en');
     return qp.toString() ? '?' + qp.toString() : '';
   }
@@ -871,6 +871,12 @@ const K = (() => {
     CAT.catch(() => { CAT = null; });
     return CAT;
   }
+  // dal numero NORAD: fra i satelliti attivi, poi fra quelli spenti con elementi pubblici (un file a parte, senza nomi: il nome lo porta il Cielo); null se non ce ne sono
+  async function satellite(n) {
+    const s = (await catalog()).find(x => x.norad === n); if (s) return s;
+    const r = await fetch('data/spenti.json'), T = r.ok ? (await r.json()).tle || [] : [], k = T.findIndex(l => l[0] === '1' && decodeNorad(l.slice(2, 7)) === n); if (k < 0) return null;
+    const sp = new URLSearchParams(location.search); return { name: decodeNorad(sp.get('sat')) === n && sp.get('nm') || 'NORAD ' + n, l1: T[k], l2: T[k + 1], norad: n };
+  }
   function elements(s) {   // elementi medi del TLE (non osculanti): bastano per i calcoli del laboratorio
     const l1 = s.l1, l2 = s.l2;
     const i = +l2.slice(8, 16), raan = +l2.slice(17, 25), e = +('0.' + l2.slice(26, 33).trim()), argp = +l2.slice(34, 42), M = +l2.slice(43, 51), nrev = +l2.slice(52, 63);
@@ -882,7 +888,7 @@ const K = (() => {
   }
   const POP = [25544, 20580, 48274, 40697, 41866, 49260, 43013, 39084];
   let satN = 0;
-  function sat(host, onPick) {
+  function sat(host, onPick, corpi) {      // corpi: attorno a che cosa può girare l'orbita che arriva dal Cielo (di solito solo la Terra)
     host = $(host); host.classList.add('sat'); const id = 'sat' + (++satN);
     host.innerHTML = '<label class="vh" for="' + id + 'Q">' + t('Cerca un satellite', 'Search for a satellite') + '</label>' +
       '<input id="' + id + 'Q" type="search" autocomplete="off" spellcheck="false" placeholder="' + t('Nome o numero NORAD, es. ISS', 'Name or NORAD number, e.g. ISS') + '" role="combobox" aria-expanded="false" aria-controls="' + id + 'L">' +
@@ -916,20 +922,26 @@ const K = (() => {
     });
     ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(list[+li.dataset.k]); } });
     q.addEventListener('blur', () => setTimeout(close, 120));
-    // ?sat=25544 o ?orb=a,e,i,raan,argp,nu&c=...&nm=... (arriva dal Cielo 3D)
+    // ?sat=25544 o ?orb=a,e,i,raan,argp,nu&c=corpo&ep=secondi dal 1970&nm=... (arriva dal Cielo 3D); ang=no: dell'orbita si conoscono solo a, e, i
     const sp = new URLSearchParams(location.search);
     const wantM = sp.get('sat'), want = wantM ? decodeNorad(wantM) : 0;
     const orbM = sp.get('orb');
-    if (want) catalog().then(cat => { const s = cat.find(x => x.norad === want); if (s) pick(s); }).catch(() => {});
+    if (want) satellite(want).then(s => { if (s) pick(s); else note.textContent = t('Di questo satellite non ci sono elementi pubblici: inserisci i tuoi numeri qui sotto.', 'There are no public elements for this satellite: type your own numbers below.'); }).catch(() => {});
     else if (orbM) {
-      const a6 = orbM.split(',').map(Number);
+      const a6 = orbM.split(',').map(Number), c = sp.get('c') || 'earth', nm = sp.get('nm') || t('Oggetto dal Cielo 3D', 'Object from 3D Sky');
       if (a6.length >= 6 && a6.every(Number.isFinite) && a6[0] > 0 && a6[1] >= 0 && a6[1] < 1) {
-        const [a, e, i, raan, argp, nu] = a6, nm = sp.get('nm') || t('Oggetto dal Cielo 3D', 'Object from 3D Sky');
-        const n = Math.sqrt(MU / (a * a * a));
+        const torna = '<a href="' + location.pathname + (en ? '?lang=en' : '') + '">' + t('Ripristina valori d\'esempio', 'Reset example') + '</a>';
+        if (!(corpi || ['earth']).includes(c)) {
+          note.textContent = t('L\'orbita di ' + nm + ' non è attorno alla Terra, e questi conti valgono solo per la Terra. Inserisci i tuoi numeri qui sotto.', 'The orbit of ' + nm + ' is not around the Earth, and these calculations hold only for the Earth. Type your own numbers below.');
+          return { pick };
+        }
+        const [a, e, i, raan, argp, nu] = a6, E = 2 * Math.atan2(Math.sqrt(1 - e) * Math.sin(nu * D2R / 2), Math.sqrt(1 + e) * Math.cos(nu * D2R / 2)), ep = +sp.get('ep');
         q.value = nm;
         note.innerHTML = t('Dati caricati da «', 'Loaded from “') + esc(nm) + t('» · ', '” · ') +
-          '<a href="' + location.pathname + (en ? '?lang=en' : '') + '">' + t('Ripristina valori d\'esempio', 'Reset example') + '</a>';
-        onPick({ name: nm, norad: 0, a, e, i, raan, argp, nu, M: nu, n, revDay: n * 86400 / (2 * Math.PI), hp: a * (1 - e) - RE, ha: a * (1 + e) - RE, T: 2 * Math.PI / n, fromOrb: true });
+          (sp.get('ang') === 'no' ? t('quota e inclinazione sono del catalogo; nodo, perigeo e posizione non sono pubblici, quindi qui valgono zero · ', 'altitude and inclination come from the catalogue; node, perigee and position are not public, so here they are zero · ') : '') + torna;
+        const el = { name: nm, norad: 0, c, a, e, i, raan, argp, nu, M: ((E - e * Math.sin(E)) / D2R + 360) % 360, epoch: ep ? new Date(ep * 1000) : new Date(), fromOrb: true };
+        if (c === 'earth') { const n = Math.sqrt(MU / (a * a * a)); Object.assign(el, { n, revDay: n * 86400 / (2 * Math.PI), hp: a * (1 - e) - RE, ha: a * (1 + e) - RE, T: 2 * Math.PI / n }); }
+        setTimeout(() => onPick(el), 0);     // come dal catalogo: quando la pagina ha finito di prepararsi
       }
     }
     return { pick };
@@ -1108,7 +1120,7 @@ const K = (() => {
   }
 
   return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
-    MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
+    MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, satellite, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
 })();
 </script>
 <script>

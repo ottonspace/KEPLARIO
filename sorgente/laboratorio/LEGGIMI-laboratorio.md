@@ -42,7 +42,7 @@ Keplario ha due posti:
 5. **Compila un esempio** (dati realistici di un caso vero) e **Svuota**. I dati restano nell'indirizzo (`K.keep` + `K.save`) così il calcolo si può condividere.
    Un indirizzo che dice solo quale scheda aprire (`#m=man`, con `&vai=ID` per arrivare a un riquadro) mostra gli esempi: `K.keep(…).vuoto` è vero.
    Ogni strumento ha la sua voce in `laboratorio.html`, con le parole con cui lo si può cercare in `data-k`; la prova interna di quella pagina controlla la ricerca.
-6. **Satellite reale** (`K.sat`) dove l'orbita conta: compila i campi con gli elementi del TLE. Funziona anche con `?sat=25544` nell'indirizzo (arriva dalla scheda di un satellite nel Cielo).
+6. **Satellite reale** (`K.sat`) dove l'orbita conta: compila i campi con gli elementi del TLE. Funziona anche con `?sat=25544` nell'indirizzo (arriva dalla scheda di un satellite nel Cielo; un satellite spento si cerca in `data/spenti.json`) e con `?orb=a,e,i,Ω,ω,ν&c=corpo&ep=istante&nm=nome` (arriva da una sonda, o da un satellite nel passato). Se la pagina sa lavorare attorno ad altri corpi li dà come terzo argomento, come `orbite.html`; se no un'orbita attorno a Giove o al Sole non riempie i campi e la pagina dice perché.
 7. **Prova interna**: una funzione `selfTest()` nello script confronta 2–4 casi con valori noti dei libri (tolleranza scritta) e scrive l'esito in console con `console.info('selfTest', …)`. Va chiamata solo con `?test` nell'indirizzo.
 
 ## Aspetto

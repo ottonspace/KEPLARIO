@@ -118,6 +118,22 @@ with tempfile.TemporaryDirectory() as d:
     p = json.loads(f.read_text(encoding='utf-8'))
     stadi = [v for v in p['sat'] if v[3] == 'r']
     assert len(chieste) == 2 and [v[1] for v in stadi] and {v[1] for v in stadi} == {'Zenit-2', 'Kosmos-3M', 'Lunga Marcia 4'} and len(p['treni']) == 1, (chieste, stadi)
+    def altri(doc):
+        """numero NORAD -> magnitudine a 1000 km, dal campo «luce»"""
+        out = {}
+        for m, salti in doc['luce'].items():
+            n = 0
+            for s in salti:
+                n += s
+                assert n not in out, n
+                out[n] = float(m)
+        return out
+
+    luce = altri(p)
+    flotte = {fonti.da_alfa5(a[2:7]) for n, a, b in CATALOGO if L.FUORI.match(n)}
+    assert len(luce) > 2500 and not set(luce) & (flotte | {v[0] for v in p['sat']}) and max(luce.values()) == L.DEBOLE, len(luce)
+    palla, cubo = 5, next(fonti.da_alfa5(a[2:7]) for n, a, b in CATALOGO if n.startswith('FLOCK') and L.elementi(a, b)['hp'] > 300)
+    assert luce[palla] == 9 and luce[cubo] >= 8, (luce[palla], luce[cubo])          # Vanguard 1 è una palla di 16 cm, un Flock è lungo 30 cm
     assert not any(L.FUORI.match(v[1]) for v in p['sat']) and {25544, 48274, 20580} <= {v[0] for v in p['sat']} and not {25575, 53239} & {v[0] for v in p['sat']}
     assert L.main(['--cartella', str(d)], celestrak, ora + datetime.timedelta(hours=6)) == 0 and len(chieste) == 2, 'entro 12 ore non si richiede'
     q = json.loads(f.read_text(encoding='utf-8'))
@@ -127,7 +143,7 @@ with tempfile.TemporaryDirectory() as d:
     assert len([v for v in q['sat'] if v[3] == 'r']) == 3 and len(q['treni']) == 1 and q['gruppi'] == p['gruppi']
     assert L.main(['--cartella', str(d)], spento, ora + datetime.timedelta(days=5)) == 0
     assert json.loads(f.read_text(encoding='utf-8'))['treni'] == [], 'un treno di cinque giorni fa non è più un treno'
-print('4. giro intero: tre stadi e un treno con due richieste, niente entro 12 ore, dati di prima se CelesTrak non risponde: ok')
+print('4. giro intero: tre stadi e un treno con due richieste, niente entro 12 ore, dati di prima se CelesTrak non risponde; luce stimata di altri %d satelliti: ok' % len(luce))
 
 # ---- 5. il file pubblicato
 doc = L.leggi((SITO / 'data' / 'luminosi.json').read_text(encoding='utf-8'))
@@ -135,6 +151,7 @@ numeri = [v[0] for v in doc['sat']]
 assert 25544 in numeri and len(set(numeri)) == len(numeri) <= L.MAX_SATELLITI
 for v in doc['sat'] + [[0, '', '', 't', 4.6, 0] + r for t in doc['treni'] for r in t[4]]:
     assert T.cifra_ok(v[6]) and T.cifra_ok(v[7]) and v[6][2:7] == v[7][2:7] and (not v[0] or fonti.da_alfa5(v[6][2:7]) == v[0]) and -3 < v[4] < 7, v[:6]
+assert sum(map(len, doc['luce'].values())) > 2500 and not set(altri(doc)) & set(numeri)
 luce = [v[4] + 5 * math.log10(L.elementi(v[6], v[7])['hp'] / 1000) for v in doc['sat']]
 assert all(a <= b + 1e-9 for a, b in zip(luce, luce[1:])) and luce[-1] <= L.LIMITE
 print('5. file pubblicato: %d satelliti e %d stadi dal più luminoso, %d treni: ok' % (sum(v[3] == 's' for v in doc['sat']), sum(v[3] == 'r' for v in doc['sat']), len(doc['treni'])))

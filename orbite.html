@@ -403,7 +403,9 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
           <option value="moon" data-en="Moon">Luna</option>
           <option value="mars" data-en="Mars">Marte</option>
           <option value="venus" data-en="Venus">Venere</option>
+          <option value="mercury" data-en="Mercury">Mercurio</option>
           <option value="jupiter" data-en="Jupiter">Giove</option>
+          <option value="saturn" data-en="Saturn">Saturno</option>
           <option value="sun" data-en="Sun">Sole</option>
         </select></div>
         <p class="hint" id="bodyN"></p>
@@ -875,7 +877,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
       <div class="pnl">
         <h2 data-en="Central bodies">Corpi centrali</h2>
         <div class="tblw" id="btab"></div>
-        <p class="note" data-en="J2 is used only for the Earth, Mars, Venus and Jupiter. Around the Moon the Earth's pull and the lumps of the lunar field matter more, so the page does not compute it there.">J2 serve solo per Terra, Marte, Venere e Giove. Attorno alla Luna contano di più l'attrazione della Terra e le irregolarità del campo lunare, quindi lì la pagina non lo calcola.</p>
+        <p class="note" data-en="J2 is used only for the planets. Around the Moon the Earth's pull and the lumps of the lunar field matter more, so the page does not compute it there. Radii, years, rotations and J2 are those of NASA's Planetary Fact Sheets; μ comes from JPL.">J2 serve solo per i pianeti. Attorno alla Luna contano di più l'attrazione della Terra e le irregolarità del campo lunare, quindi lì la pagina non lo calcola. Raggi, anni, rotazioni e J2 sono quelli delle schede dei pianeti della NASA (Planetary Fact Sheet); μ viene da JPL.</p>
       </div>
       <div class="pnl">
         <h2 data-en="Limits">Limiti</h2>
@@ -964,7 +966,7 @@ const K = (() => {
   // quello che arriva dal Cielo (satellite, orbita, massa, nome) e la lingua passano da una pagina all'altra
   function passo() {
     const curQ = new URLSearchParams(location.search), qp = new URLSearchParams();
-    for (const k of ['sat', 'orb', 'c', 'm', 'nm']) if (curQ.has(k)) qp.set(k, curQ.get(k));
+    for (const k of ['sat', 'orb', 'ep', 'ang', 'c', 'm', 'nm']) if (curQ.has(k)) qp.set(k, curQ.get(k));
     if (en) qp.set('lang', 'en');
     return qp.toString() ? '?' + qp.toString() : '';
   }
@@ -1285,6 +1287,12 @@ const K = (() => {
     CAT.catch(() => { CAT = null; });
     return CAT;
   }
+  // dal numero NORAD: fra i satelliti attivi, poi fra quelli spenti con elementi pubblici (un file a parte, senza nomi: il nome lo porta il Cielo); null se non ce ne sono
+  async function satellite(n) {
+    const s = (await catalog()).find(x => x.norad === n); if (s) return s;
+    const r = await fetch('data/spenti.json'), T = r.ok ? (await r.json()).tle || [] : [], k = T.findIndex(l => l[0] === '1' && decodeNorad(l.slice(2, 7)) === n); if (k < 0) return null;
+    const sp = new URLSearchParams(location.search); return { name: decodeNorad(sp.get('sat')) === n && sp.get('nm') || 'NORAD ' + n, l1: T[k], l2: T[k + 1], norad: n };
+  }
   function elements(s) {   // elementi medi del TLE (non osculanti): bastano per i calcoli del laboratorio
     const l1 = s.l1, l2 = s.l2;
     const i = +l2.slice(8, 16), raan = +l2.slice(17, 25), e = +('0.' + l2.slice(26, 33).trim()), argp = +l2.slice(34, 42), M = +l2.slice(43, 51), nrev = +l2.slice(52, 63);
@@ -1296,7 +1304,7 @@ const K = (() => {
   }
   const POP = [25544, 20580, 48274, 40697, 41866, 49260, 43013, 39084];
   let satN = 0;
-  function sat(host, onPick) {
+  function sat(host, onPick, corpi) {      // corpi: attorno a che cosa può girare l'orbita che arriva dal Cielo (di solito solo la Terra)
     host = $(host); host.classList.add('sat'); const id = 'sat' + (++satN);
     host.innerHTML = '<label class="vh" for="' + id + 'Q">' + t('Cerca un satellite', 'Search for a satellite') + '</label>' +
       '<input id="' + id + 'Q" type="search" autocomplete="off" spellcheck="false" placeholder="' + t('Nome o numero NORAD, es. ISS', 'Name or NORAD number, e.g. ISS') + '" role="combobox" aria-expanded="false" aria-controls="' + id + 'L">' +
@@ -1330,20 +1338,26 @@ const K = (() => {
     });
     ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(list[+li.dataset.k]); } });
     q.addEventListener('blur', () => setTimeout(close, 120));
-    // ?sat=25544 o ?orb=a,e,i,raan,argp,nu&c=...&nm=... (arriva dal Cielo 3D)
+    // ?sat=25544 o ?orb=a,e,i,raan,argp,nu&c=corpo&ep=secondi dal 1970&nm=... (arriva dal Cielo 3D); ang=no: dell'orbita si conoscono solo a, e, i
     const sp = new URLSearchParams(location.search);
     const wantM = sp.get('sat'), want = wantM ? decodeNorad(wantM) : 0;
     const orbM = sp.get('orb');
-    if (want) catalog().then(cat => { const s = cat.find(x => x.norad === want); if (s) pick(s); }).catch(() => {});
+    if (want) satellite(want).then(s => { if (s) pick(s); else note.textContent = t('Di questo satellite non ci sono elementi pubblici: inserisci i tuoi numeri qui sotto.', 'There are no public elements for this satellite: type your own numbers below.'); }).catch(() => {});
     else if (orbM) {
-      const a6 = orbM.split(',').map(Number);
+      const a6 = orbM.split(',').map(Number), c = sp.get('c') || 'earth', nm = sp.get('nm') || t('Oggetto dal Cielo 3D', 'Object from 3D Sky');
       if (a6.length >= 6 && a6.every(Number.isFinite) && a6[0] > 0 && a6[1] >= 0 && a6[1] < 1) {
-        const [a, e, i, raan, argp, nu] = a6, nm = sp.get('nm') || t('Oggetto dal Cielo 3D', 'Object from 3D Sky');
-        const n = Math.sqrt(MU / (a * a * a));
+        const torna = '<a href="' + location.pathname + (en ? '?lang=en' : '') + '">' + t('Ripristina valori d\'esempio', 'Reset example') + '</a>';
+        if (!(corpi || ['earth']).includes(c)) {
+          note.textContent = t('L\'orbita di ' + nm + ' non è attorno alla Terra, e questi conti valgono solo per la Terra. Inserisci i tuoi numeri qui sotto.', 'The orbit of ' + nm + ' is not around the Earth, and these calculations hold only for the Earth. Type your own numbers below.');
+          return { pick };
+        }
+        const [a, e, i, raan, argp, nu] = a6, E = 2 * Math.atan2(Math.sqrt(1 - e) * Math.sin(nu * D2R / 2), Math.sqrt(1 + e) * Math.cos(nu * D2R / 2)), ep = +sp.get('ep');
         q.value = nm;
         note.innerHTML = t('Dati caricati da «', 'Loaded from “') + esc(nm) + t('» · ', '” · ') +
-          '<a href="' + location.pathname + (en ? '?lang=en' : '') + '">' + t('Ripristina valori d\'esempio', 'Reset example') + '</a>';
-        onPick({ name: nm, norad: 0, a, e, i, raan, argp, nu, M: nu, n, revDay: n * 86400 / (2 * Math.PI), hp: a * (1 - e) - RE, ha: a * (1 + e) - RE, T: 2 * Math.PI / n, fromOrb: true });
+          (sp.get('ang') === 'no' ? t('quota e inclinazione sono del catalogo; nodo, perigeo e posizione non sono pubblici, quindi qui valgono zero · ', 'altitude and inclination come from the catalogue; node, perigee and position are not public, so here they are zero · ') : '') + torna;
+        const el = { name: nm, norad: 0, c, a, e, i, raan, argp, nu, M: ((E - e * Math.sin(E)) / D2R + 360) % 360, epoch: ep ? new Date(ep * 1000) : new Date(), fromOrb: true };
+        if (c === 'earth') { const n = Math.sqrt(MU / (a * a * a)); Object.assign(el, { n, revDay: n * 86400 / (2 * Math.PI), hp: a * (1 - e) - RE, ha: a * (1 + e) - RE, T: 2 * Math.PI / n }); }
+        setTimeout(() => onPick(el), 0);     // come dal catalogo: quando la pagina ha finito di prepararsi
       }
     }
     return { pick };
@@ -1522,7 +1536,7 @@ const K = (() => {
   }
 
   return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, fill, wipe, decodeNorad,
-    MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
+    MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, satellite, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
 })();
 </script>
 <script>
@@ -1760,7 +1774,9 @@ const BODIES = {
   moon:    { it: 'Luna', en: 'Moon', the: ['la Luna', 'the Moon'], of: ['della Luna', 'of the Moon'], mu: 4902.800, R: 1737.4, rot: 27.321661 * DAY, tex: 'moon', pe: ['perilunio', 'perilune'], ap: ['apolunio', 'apolune'] },
   mars:    { it: 'Marte', en: 'Mars', the: ['Marte', 'Mars'], of: ['di Marte', 'of Mars'], mu: 42828.37, R: 3396.19, J2: 1960.45e-6, year: 686.980, rot: 88642.66, tex: 'mars', pe: ['pericentro', 'periapsis'], ap: ['apocentro', 'apoapsis'] },
   venus:   { it: 'Venere', en: 'Venus', the: ['Venere', 'Venus'], of: ['di Venere', 'of Venus'], mu: 324858.59, R: 6051.8, J2: 4.458e-6, year: 224.701, rot: -243.0226 * DAY, tex: 'venus', pe: ['pericentro', 'periapsis'], ap: ['apocentro', 'apoapsis'] },
+  mercury: { it: 'Mercurio', en: 'Mercury', the: ['Mercurio', 'Mercury'], of: ['di Mercurio', 'of Mercury'], mu: 22031.8686, R: 2439.7, J2: 5.03e-5, year: 87.969, rot: 58.6462 * DAY, tex: 'mercury', pe: ['pericentro', 'periapsis'], ap: ['apocentro', 'apoapsis'] },
   jupiter: { it: 'Giove', en: 'Jupiter', the: ['Giove', 'Jupiter'], of: ['di Giove', 'of Jupiter'], mu: 126686534, R: 71492, J2: 14736e-6, year: 4332.589, rot: 35730, tex: 'jupiter', pe: ['perigiovio', 'perijove'], ap: ['apogiovio', 'apojove'] },
+  saturn:  { it: 'Saturno', en: 'Saturn', the: ['Saturno', 'Saturn'], of: ['di Saturno', 'of Saturn'], mu: 37931206.2, R: 60268, J2: 16298e-6, year: 10755.699, rot: 38362.4, tex: 'saturn', pe: ['pericentro', 'periapsis'], ap: ['apocentro', 'apoapsis'] },
   sun:     { it: 'Sole', en: 'Sun', the: ['il Sole', 'the Sun'], of: ['del Sole', 'of the Sun'], mu: 132712440018, R: 695700, rot: 25.38 * DAY, tex: 'sun', pe: ['perielio', 'perihelion'], ap: ['afelio', 'aphelion'] },
 };
 Object.keys(BODIES).forEach(k => { BODIES[k].key = k; });
@@ -2038,7 +2054,7 @@ function runOrb() {
     O.nuLim = Math.acos(Math.max(-1, Math.min(1, (o.p / rl - 1) / o.e)));
     O.tl = tOf(o, O.nuLim);
   }
-  AN.O = O; AN.clock = 0; AN.warp = o.closed ? o.T / 20 : 2 * O.tl / 14; capOrb();
+  AN.O = O; if ($('osky')) $('osky').disabled = !o.closed; AN.clock = 0; AN.warp = o.closed ? o.T / 20 : 2 * O.tl / 14; capOrb();
   const tm = $('otm'); tm.disabled = false; $('oplay').disabled = false;
   tm.min = o.closed ? 0 : -O.tl; tm.max = o.closed ? o.T : O.tl;
   orbResults(O, S);
@@ -2051,7 +2067,7 @@ function noOrbit(B) {
   AN.O = null; capOrb();
   K.rows('oo1', []); K.rows('oo2', []);
   clearChart('och1'); clearChart('och2'); $('ochn').textContent = '';
-  $('otm').disabled = true; $('oplay').disabled = true; $('otl').textContent = '—';
+  $('otm').disabled = true; $('oplay').disabled = true; $('otl').textContent = '—'; if ($('osky')) $('osky').disabled = true;
   if (VIEW === '3d') draw3(null, B); else draw2(null, B);
   gtRun(null); if (VIEW === 'gt') gtShow();
   K.save({ m: tabs.get(), v: VIEW });
@@ -2126,6 +2142,10 @@ function bodyMesh(B) {
   const tx = new THREE.TextureLoader().load('tex/' + B.tex + '.jpg'); tx.anisotropy = 8;
   const mat = B.key === 'sun' ? new THREE.MeshBasicMaterial({ map: tx }) : new THREE.MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0 });
   const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), mat)); S3.scene.add(g);
+  if (B.key === 'saturn') {     // gli anelli principali, da 74 500 a 140 200 km dal centro
+    const ri = 74500 / B.R, ro = 140200 / B.R, r = new THREE.RingGeometry(ri, ro, 160, 1), p = r.attributes.position, uv = r.attributes.uv; for (let k = 0; k < p.count; k++) uv.setXY(k, (Math.hypot(p.getX(k), p.getY(k)) - ri) / (ro - ri), 0.5);
+    const m = new THREE.Mesh(r, new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load('tex/ring.png'), transparent: true, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; g.add(m);
+  }
   return (S3.bod[B.key] = { g });
 }
 const toV3 = (O, x, y) => K.v3(THREE, K.pqw2eci(x, y, O.i, O.raan, O.argp), O.B.R);
@@ -6565,15 +6585,9 @@ MFIELDS.push(...LFIELDS);
 const KEEP = ['body'].concat(SH, ['inc', 'raan', 'argp', 'nu'], Object.keys(SELS).filter(k => k !== 'body'), ['mv'], MFIELDS);
 KEEP.push('gep', 'gtn', 'gtsun', 'rgk', 'rgm', 'rge', 'rgi', 'rgs', 'tiob', 'tieq', 'syb', 'syu', 'syp1', 'sya1', 'syT1', 'syp2', 'sya2', 'syT2', ...TIF);
 const oskyBtn = $('osky');
-if (oskyBtn) oskyBtn.onclick = () => {
-  const aV = K.num('a'), hpV = K.num('hp'), haV = K.num('ha'), eV = K.num('e');
-  let a = aV, e = eV;
-  if (!(a > 0) && hpV != null && haV != null) { a = K.RE + 0.5 * (hpV + haV); e = Math.abs(haV - hpV) / (2 * a); }
-  else if (!(a > 0) && hpV != null && e != null && e < 1) a = (K.RE + hpV) / (1 - e);
-  else if (!(a > 0) && hpV != null) { a = K.RE + hpV; e = 1e-5; }
-  if (!(a > K.RE)) a = K.RE + 550;
-  if (!(e >= 0 && e < 1)) e = 1e-5;
-  K.openInSky({ c: 'earth', a, e, i: K.num('inc') || 51.6, raan: K.num('raan') || 0, argp: K.num('argp') || 0, nu: K.num('nu') || 0, nm: ($('satQ') && $('satQ').value.trim()) || K.t('Orbita da Laboratorio', 'Lab Orbit') });
+if (oskyBtn) oskyBtn.onclick = () => {      // l'orbita che la pagina ha trovato, da qualunque coppia di valori
+  const O = AN.O, q = document.querySelector('#sat input'); if (!O || !O.o.closed) return;
+  K.openInSky({ c: O.B.key, a: O.o.a, e: O.o.e, i: O.i * R2D, raan: O.raan * R2D, argp: O.argp * R2D, nu: O.nu * R2D, nm: (q && q.value.trim()) || t('Orbita dal Laboratorio', 'Lab orbit') });
 };
 const st = K.keep(KEEP);
 if (!st || !SH.some(id => st.has(id))) fillOrb(OEX[0]);
@@ -6584,9 +6598,9 @@ playBtn('oplay', AN.play); playBtn('mplay', MA.play);
 bodyTable();
 K.sat('sat', el => {
   tabs.set('orb');
-  K.fill(locAll({ body: 'earth', a: el.a.toFixed(3), e: el.e.toFixed(7), rp: '', ra: '', hp: '', ha: '', T: '', p: '', eps: '', vp: '', inc: el.i.toFixed(4), raan: el.raan.toFixed(4), argp: el.argp.toFixed(4), nu: el.nu.toFixed(4) }));
+  K.fill(locAll({ body: el.c || 'earth', a: el.a.toFixed(3), e: el.e.toFixed(7), rp: '', ra: '', hp: '', ha: '', T: '', p: '', eps: '', vp: '', inc: el.i.toFixed(4), raan: el.raan.toFixed(4), argp: el.argp.toFixed(4), nu: el.nu.toFixed(4) }));
   ORD = []; AN.epoch = el.epoch; gtEpochSet(el.epoch); setSun(); $('oexn').textContent = ''; runOrb();
-});
+}, Object.keys(BODIES));
 K.live('fo', runOrb); K.live('fm', runMan);
 $('fm').addEventListener('input', () => { LSEL = null; PK.sel = null; });
 if (window.ResizeObserver) { let rPk = 0; new ResizeObserver(() => { cancelAnimationFrame(rPk); rPk = requestAnimationFrame(() => drawPork()); }).observe($('pkw')); }

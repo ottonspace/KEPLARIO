@@ -3682,6 +3682,7 @@ function mergeGcat(g){
     if(keep!=null&&byNorad.has(keep)&&sel&&sel.t==='sat') sel.i=byNorad.get(keep);
   } else { applyFilter(); }
   if(window.hvSyncCounts) window.hvSyncCounts();
+  if(hashDopo){ const h=hashDopo; hashDopo=''; if(location.hash===h) fromHash(); }
 }
 function buildCatalog(text,updatedIso,manualLoad){
   const list=parseTle(text); if(!list.length) return 0;
@@ -4125,6 +4126,12 @@ function notYet(p,jt){ const l=launchJt(p); return l!==null&&jt<l; }
 function ended(p,jt){ const e=endJt(p); return e!==null&&jt>e; }
 function probeAlive(p,jt){ return !notYet(p,jt)&&!ended(p,jt); }
 const selPre=()=>!!sel&&sel.t==='probe'&&!!(sel.p.pre||sel.p.ended);
+/* Where the clock goes to show something that is not there at the simulated instant: the first day of a satellite, the last one of a probe that has ended,
+   the departure of one that has not left. Null when it is there, or when its dates are not known. */
+function tempoSuo(o){
+  if(o.t==='sat'){ const s=sats[o.i], l=s.lMs, d=s.dMs; return l==null||satExisted(o.i,simMs)?null:l+Math.min(864e5,d!=null?(d-l)/2:864e5); }
+  if(o.t!=='probe') return null; const p=o.p, jt=jtOf(jdOf(simMs)), pre=notYet(p,jt); if(!pre&&!ended(p,jt)) return null;
+  const l=launchJt(p), a=l!=null?utcMsOfJt(l)+6e4:-Infinity; return pre?a:Math.max(a,utcMsOfJt(endJt(p))-864e5); }
 function updateProbes(jd){ const jt=jtOf(jd); let ch=false; if(jt<probesFrom-2){ if(!MED.by) needMED(); trjPast(); } else if(jt>probesFrom+60) trjPast();
   for(let i=0;i<probes.length;i++){ const p=probes[i]; p.c=probeRel(p,jd,p.rel); toEqd(p.rel[0],p.rel[1],p.rel[2],tA); const h=helio[p.c], w=p.world;
     w[0]=h[0]+tA[0]; w[1]=h[1]+tA[1]; w[2]=h[2]+tA[2];
@@ -4964,10 +4971,12 @@ function desOpen(text,fname){ let j; try{ j=JSON.parse(text.replace(/^\ufeff/,''
   desMsg((n?(n===1?L2('Aperta una missione da '+f+'.','Opened one mission from '+f+'.'):L2('Aperte '+n+' missioni da '+f+'.','Opened '+n+' missions from '+f+'.')):gia?L2('Le missioni di '+f+' ci sono già.','The missions of '+f+' are already here.'):L2('In '+f+' non ci sono missioni valide.','There are no valid missions in '+f+'.'))+
     (n&&gia?L2(gia===1?' Un\'altra c\'era già.':' Altre '+gia+' c\'erano già.',gia===1?' Another one was already here.':' Another '+gia+' were already here.'):'')+(ko&&(n||gia)?L2(ko===1?' Una non è valida e l\'ho saltata.':' '+ko+' non sono valide e le ho saltate.',ko===1?' One is not valid and was skipped.':' '+ko+' are not valid and were skipped.'):''),!(n||gia));
   if(n+gia===1&&!ko){ tab='missione'; select({t:'probe',p:ult}); } return true; }
+let hashDopo='';   // an address with a satellite that only the archive has: the archive arrives after the catalogue, and the address is read again then
 function fromHash(){ const h=(location.hash||'').slice(1), parts=h.split('-'); if(!parts[0]) return; let o=null, k=2;
   if(parts[0]==='sat'&&byNorad.has(+parts[1])) o={t:'sat',i:byNorad.get(+parts[1])};
+  else if(parts[0]==='sat'&&!gcatLoaded){ hashDopo=location.hash; return; }
   else if(parts[0]==='sonda'&&probeById[parts[1]]) o={t:'probe',p:probeById[parts[1]]};
-  else if(parts[0]==='des'&&parts[1]){ let j=2; while(j<parts.length&&!/^t\d{1,12}$/.test(parts[j])) j++;   // a name or an angle can hold a hyphen too: everything up to the time belongs to the mission
+  else if(parts[0]==='des'&&parts[1]){ let j=2; while(j<parts.length&&!/^tm?\d{1,12}$/.test(parts[j])) j++;   // a name or an angle can hold a hyphen too: everything up to the time belongs to the mission
     const dp=parts.slice(1,j).join('-').split('_'), vh=parts.slice(j).find(q=>/^veh_[A-Za-z0-9._]+$/.test(q)); k=j;
     if(dp.length>=7){ let nm=''; try{ nm=decodeURIComponent(dp.slice(7).join('_')); }catch(e){}
       let ex=null; const w=vh&&desMake(desUntok(vh,dp[0],nm));
@@ -4981,7 +4990,8 @@ function fromHash(){ const h=(location.hash||'').slice(1), parts=h.split('-'); i
   else if(parts[0]==='en'||parts[0]==='it') k=0; else return;
   let tt=NaN, tb='', ingSub='', fltTok='', lg='';
   for(;k<parts.length;k++){ const q=parts[k];
-    if(/^t\d{1,12}$/.test(q)) tt=+q.slice(1)*1000;
+    if(/^tm?\d{1,12}$/.test(q)) tt=+q.replace('t','').replace('m','-')*1000;   // tm: before 1970
+    else if(q==='t'&&/^\d{1,12}$/.test(parts[k+1]||'')) tt=-parts[++k]*1000;    // the same in the links copied before 24 December 2026
     else if(q==='en'||q==='it') lg=q;
     else if(q.startsWith('ing_')){ tb='ing'; ingSub=q.slice(4); }
     else if(q.startsWith('flt_')) fltTok=q;
@@ -4989,6 +4999,7 @@ function fromHash(){ const h=(location.hash||'').slice(1), parts=h.split('-'); i
   if(lg&&lg!==LANG) setLang(lg,true);
   if(fltTok) fltApply(fltTok);
   if(isFinite(tt)&&Math.abs(tt-simMs)>500){ simMs=prevSim=tt; liveLock=false; playing=false; setSpeedUi(); if(N) propagateAll(); lastOrb=0; prof=null; }
+  const suo=o&&tempoSuo(o); if(suo!=null) jumpMs(suo);   // without this a mission that has ended would show up today, still in orbit
   if(o&&!sameSel(o,sel)) select(o,true);
   if(o&&(tb&&tb!==tab||ingSub)){ if(tb) tab=tb; if(ingSub&&typeof ING==='object'&&ING_PAGES&&ING_PAGES[ingSub]) ING.sub=ingSub; renderDetail(); updateSelState(); } }
 function sceneHash(){
@@ -4999,7 +5010,7 @@ function sceneHash(){
   else if(sel.p.type==='des'){ const p=sel.p; const g=(x,d)=>(((x%360)+360)%360).toFixed(d); id='des-'+[p.c,p.a.toFixed(1),p.e.toFixed(5),(p.i*R2D).toFixed(2),g(p.Om*R2D,2),g(p.w*R2D,2),g(p.nu0||0,1),encodeURIComponent(p.name).replace(/-/g,'%2D')].join('_'); }
   else id='sonda-'+sel.p.id;
   const tbPart=tab==='ing'&&typeof ING==='object'&&ING.sub?'ing_'+ING.sub:tab;
-  return id+'-t'+Math.round(simMs/1000)+'-'+tbPart+(flt?'-'+flt:'')+(sel.t==='probe'&&sel.p.type==='des'?'-'+desTok(sel.p):''); }
+  const s=Math.round(simMs/1000); return id+'-t'+(s<0?'m':'')+Math.abs(s)+'-'+tbPart+(flt?'-'+flt:'')+(sel.t==='probe'&&sel.p.type==='des'?'-'+desTok(sel.p):''); }
 window.addEventListener('hashchange',fromHash);
 function selLines(){ const o=sel, has=!!o, inI=app.classList.contains('intro');
   orb.line.visible=has&&o.t==='sat'&&!inI; trk.line.visible=has&&o.t==='sat'&&$('chkTrack').checked&&!inI; pTrk.line.visible=has&&o.t==='probe'&&o.p.type!=='L'&&o.p.c!=='sun'&&$('chkTrack').checked&&!inI; nadLine.visible=has&&(o.t==='sat'||o.p.c!=='sun'&&o.p.type!=='L')&&!inI; pOrb.line.visible=has&&o.t==='probe'&&!inI;   // no nadir line at L1/L2: 1.5 million km down to the Earth it only confuses
@@ -6949,7 +6960,7 @@ function cerca(text,max,opt){ opt=opt||{}; const raw=String(text).trim(), q=nrmQ
   for(const p of probes){ const nick=NOMI_SONDA[p.id], sc=Math.min(qScore(q,nrmQ(p.name)),nick?nickScore(q,nick):9,p.id===q?0:9); if(sc>8) continue;
     if(!p.pre&&!p.ended){ add({t:'probe',p},sc,-0.2,p.name,p.type==='des'?'progetto':'sonda','var(--tx)'); continue; } if(opt.now) continue;
     const l=launchJt(p), e=endJt(p), msL=l!=null?utcMsOfJt(l):null, msE=e!=null?utcMsOfJt(e):null;   // not flying at the simulated instant: a click moves the clock into its time
-    add({t:'probe',p},sc,-0.2,p.name,p.pre?(msL!=null?L2('dal ','from ')+yr(msL):''):(msE!=null?L2('fino al ','until ')+yr(msE):''),'var(--tx3)',p.pre?(msL!=null?msL+6e4:null):(msE!=null?Math.max(msL!=null?msL+6e4:-Infinity,msE-864e5):null)); }
+    add({t:'probe',p},sc,-0.2,p.name,p.pre?(msL!=null?L2('dal ','from ')+yr(msL):''):(msE!=null?L2('fino al ','until ')+yr(msE):''),'var(--tx3)',tempoSuo({t:'probe',p})); }
   const num=/^\d{1,6}$/.test(raw), cos=/^(\d{4})[\s-]?(\d{3})([A-Za-z]{0,3})$/.exec(raw), cosp=cos&&+cos[1]>1956?cos[1]+'-'+cos[2]+cos[3].toUpperCase():'', nick=new Map(), fam=FAM_CERCA.filter(f=>nickScore(q,f[0])<2).map(f=>f[1]);
   NOMI_SAT.forEach(([n,t],k)=>{ const sc=nickScore(q,t); if(sc<9&&byNorad.has(n)) nick.set(byNorad.get(n),[sc,k/1000]); });
   const cnt=[0,0,0,0,0,0,0,0]; let past=0;
@@ -6962,7 +6973,7 @@ function cerca(text,max,opt){ opt=opt||{}; const raw=String(text).trim(), q=nrmQ
     if(sc>8) continue; const now=satExisted(i,simMs);
     if(now){ if(cnt[sc]++>=120&&nk===undefined) continue; add({t:'sat',i},sc,w+(s.off?0.15:0),s.name+(NOME_NOTO[s.norad]?' · '+NOME_NOTO[s.norad]:''),s.norad+(s.off&&nOrbitAct&&isFinite(catTleMs)&&simMs>=catTleMs-2*864e5?L2(' · non attivo',' · not active'):''),'var('+REG[s.regime].css+')'); }
     // an object of the past everybody knows (Mir, Skylab) comes before a small satellite of today that shares its name as a nickname
-    else if(!opt.now&&s.lMs!=null&&(nk!==undefined||past<200)){ past++; const l=s.lMs, d=s.dMs, a=yr(l), b=d!=null?yr(d):null; add({t:'sat',i},sc,w-(nk!==undefined&&nk[0]===0?2.2:0),s.name,b==null?L2('dal ','from ')+a:a===b?String(a):a+'–'+b,'var(--tx3)',l+Math.min(864e5,d!=null?(d-l)/2:864e5)); } }
+    else if(!opt.now&&s.lMs!=null&&(nk!==undefined||past<200)){ past++; const l=s.lMs, d=s.dMs, a=yr(l), b=d!=null?yr(d):null; add({t:'sat',i},sc,w-(nk!==undefined&&nk[0]===0?2.2:0),s.name,b==null?L2('dal ','from ')+a:a===b?String(a):a+'–'+b,'var(--tx3)',tempoSuo({t:'sat',i})); } }
   const coll=cerca.coll||(cerca.coll=new Intl.Collator('it',{numeric:true}));
   return out.sort((a,b)=>a.sc-b.sc||coll.compare(a.name,b.name)).slice(0,max); }
 let trovati=[];
@@ -7037,10 +7048,15 @@ const LABS=[
   ['lagrange','Tre corpi e punti di Lagrange','Orbite halo, giro attorno alla Luna.','Three bodies and Lagrange points','Halo orbits, around the Moon.','Three bodies','Tre corpi'],
   ['volo','Dal lancio al rientro','Salita in orbita, attracco, ritorno a terra.','From launch to re-entry','Climb to orbit, docking, coming home.','Flight','Volo'],
   ['osservazioni','Dalle osservazioni all\'orbita','Trova un\'orbita dalle misure, riconosci un satellite.','From observations to the orbit','Find an orbit from measurements, recognise a satellite.','Observations','Osservazioni']];
-function labQuery(){ const q=[]; if(sel){ if(sel.t==='sat') q.push('sat='+sats[sel.i].norad);
+function labQuery(){ const q=[], g=x=>((isFinite(x)?x:0)*R2D).toFixed(3), orb=el=>'orb='+[el.a.toFixed(2),el.e.toFixed(6),g(el.i),g(el.raan),g(el.argp),g(el.nu)].join(',');
+  const ep='ep='+Math.round(simMs/1000);
+  if(sel){ if(sel.t==='sat'){ const s=sats[sel.i], jd=jdOf(simMs), pv=stoOn(s)&&!satInd(s,jd)?satPv(s,jd):null, r=pv&&pv.position, v=pv&&pv.velocity;
+      if(r&&v) q.push(orb(elementsFromState([r.x,r.y,r.z],[v.x,v.y,v.z],MU_E)),ep);   // in the past, for a satellite with the elements of those years: the orbit of that day
+      else if(s.hist){ const o=histOrb(s); q.push(orb({a:o.a,e:o.e,i:o.i*D2R}),'ang=no'); }   // no public elements: only the size, the shape and the tilt of the orbit are known
+      else q.push('sat='+s.norad);
+      if(r&&v||s.off) q.push('nm='+encodeURIComponent(s.name)); }
     else if(sel.t==='probe'){ const st=probeState(sel.p,jdOf(simMs)), el=st&&st.el; if(el&&el.e<1&&el.a>0&&isFinite(el.a)){ const sc=scModel(sel);
-        q.push('orb='+[el.a.toFixed(2),el.e.toFixed(6),(el.i*R2D).toFixed(3),((isFinite(el.raan)?el.raan:0)*R2D).toFixed(3),((isFinite(el.argp)?el.argp:0)*R2D).toFixed(3),((isFinite(el.nu)?el.nu:0)*R2D).toFixed(3)].join(','));
-        q.push('c='+st.c); if(sc&&sc.m) q.push('m='+Math.round(sc.m)); q.push('nm='+encodeURIComponent(sel.p.name)); } } }
+        q.push(orb(el),'c='+st.c,ep); if(sc&&sc.m) q.push('m='+Math.round(sc.m)); q.push('nm='+encodeURIComponent(sel.p.name)); } } }
   if(LANG==='en') q.push('lang=en'); return q.length?'?'+q.join('&'):''; }
 function labHub(){ labMenuRender(); }
 /* left column: the filter sections fold (closed at first, the choice is remembered) */
