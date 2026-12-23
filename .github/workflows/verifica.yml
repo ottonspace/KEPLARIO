@@ -131,6 +131,9 @@ jobs:
           - nome: Spinta elettrica (spirale di Edelbaum, motori a ioni veri)
             prova: prova_spinta
             argomenti: . /tmp/schermate
+          - nome: Osservazioni (orbite da misure contro un secondo calcolo, Cerere)
+            prova: prova_osservazioni
+            argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7

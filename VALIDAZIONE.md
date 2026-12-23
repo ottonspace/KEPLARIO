@@ -981,3 +981,68 @@ Per questo i carichi escono più grandi, soprattutto verso i poli, dove Ariane e
 
 **Prove.** Oltre al secondo calcolo, `prova_lancio.py` ricava l'orbita dallo stato finale, controlla che con pieghe diverse avanzi meno propellente e che il carico più grande non dipenda da quello di partenza,
 e usa la pagina da telefono e in inglese. Con `?test` la pagina rifà Apollo 11, controlla che i metri al secondo tornino (velocità guadagnata = Δv meno gravità, aria e sterzate, entro 0,05 m/s) e che con passi quattro volte più corti il risultato resti lo stesso entro 60 m.
+
+## 39. Dalle osservazioni all'orbita (23 dic 2026)
+
+`osservazioni.html` fa la strada al contrario: dalle direzioni in cui si vede un satellite ricava la sua orbita, dice quale satellite del catalogo può essere una luce vista passare, e rifà il conto con cui Gauss ritrovò Cerere.
+
+**Come calcola.** La prima orbita viene dal minimo indispensabile: tre direzioni con il metodo di Gauss (equazione di ottavo grado, poi migliorata con i coefficienti di Lagrange esatti), tre posizioni con Gibbs o, se sono
+vicine, con Herrick e Gibbs, due posizioni con Lambert. Con misure grossolane si provano anche molte coppie di distanze. Poi i minimi quadrati (Gauss e Newton con lo smorzamento di Levenberg e Marquardt) spostano gli elementi medi di
+SGP4 finché gli scarti, divisi per l'errore dello strumento, sono i più piccoli possibili, un passaggio alla volta. Il posto sta sull'ellissoide WGS-84 e gira con UT1 e il polo misurati dallo IERS; con telescopio e occhio il satellite
+è dov'era quando la luce è partita. Le direzioni riferite alle stelle passano da J2000 agli assi di SGP4 con precessione, nutazione, equazione degli equinozi e aberrazione annua. L'aria (B*) si ricava solo da mezza giornata di misure in su: prima vale il
+valore tipico del catalogo a quella quota, con la sua incertezza (2·10⁻⁴ ± 3·10⁻⁴ sotto i 500 km, 0,7·10⁻⁴ ± 1,2·10⁻⁴ fino a 1000 km).
+
+**Contro i libri.**
+
+| Esempio | Pagina | Libro |
+|---|---|---|
+| Curtis 5.11 e 5.12, Gauss: posizione, km | 5 662,7; 6 539,0; 3 268,8 | 5 662,1; 6 538,0; 3 269,0 |
+| velocità, km/s | −3,8848; 5,1254; −2,2446 | −3,8856; 5,1214; −2,2433 |
+| a, e, i, nodo, perigeo, anomalia | 10 012 km; 0,1011; 30,01°; 269,98°; 90,2°; 44,8° | 10 000 km; 0,1; 30°; 270°; 90°; 45° |
+| Curtis 5.1, Gibbs, km/s | −6,2174; −4,0122; 1,5990 | gli stessi |
+| Vallado 7-4, Herrick e Gibbs, km/s | −6,441557; 3,777560; −1,720568 | gli stessi |
+| Curtis 5.2, Lambert, km/s | −5,9925; 1,9254; 3,2456 | gli stessi |
+| Vallado 2-4, Keplero, km | −4 219,753; 4 363,029; −3 958,767 | gli stessi |
+
+**Un secondo calcolo.** `prova_osservazioni.py` fa le misure in Python (python-sgp4, posto sulla Terra che gira e tempo della luce scritti da capo, errori a caso), le scrive nella pagina come farebbe una persona e rifà i minimi quadrati con
+NumPy, in altre variabili. Le due orbite coincidono entro 3 m in tutti i casi, le incertezze entro lo 0,1%. Errori alla fine delle misure, in su, lungo il percorso e di lato:
+
+| Satellite e posto | Misure | Errore vero, km | Previsto (1 σ), km |
+|---|---|---|---|
+| Stazione spaziale, Roma, radar | 1 passaggio, 12 | 0,055; 0,008; 0,023 | 0,234; 0,129; 0,185 |
+| Stazione spaziale, Roma, telescopio | 3 passaggi, 24 | 0,008; 0,018; 0,012 | 0,023; 0,302; 0,024 |
+| Hubble, Nairobi, radar | 2 passaggi, 20 | 0,053; 0,029; 0,002 | 0,116; 0,058; 0,088 |
+| Sentinel-2A, Tromsø, telescopio | 2 passaggi, 20 | 0,033; 0,010; 0,007 | 0,021; 0,011; 0,018 |
+| Sentinel-2A, Sydney, occhio | 2 passaggi, 40 | 4,8; 15,3; 1,6 | 6,4; 6,7; 6,2 |
+| Galileo 24, Sydney, telescopio | 2 passaggi, 24 | 0,36; 0,26; 0,10 | 0,25; 0,29; 0,19 |
+| Meridian 7 (e = 0,66), Roma, telescopio | 2 passaggi, 24 | 0,27; 0,48; 0,02 | 0,39; 0,40; 0,32 |
+| Astra 1P, Roma, radar | 2 notti, 16 | 0,24; 1,10; 2,03 | 0,83; 4,78; 7,17 |
+| Astra 1P, Nairobi, telescopio | 2 notti, 20 | 0,68; 0,55; 0,78 | 0,79; 0,57; 0,34 |
+
+Il TLE che la pagina scrive, letto da python-sgp4, riporta il satellite nello stesso posto: entro 50 m in orbita bassa, entro 300 m in alto (sono le cifre che il formato consente). La strada dalle stelle (J2000) agli assi di SGP4, rifatta con la
+precessione IAU 1976 e i termini principali della nutazione, differisce al massimo di 0,1″.
+
+**Quanto vale il ±.** Satelliti attivi scelti a caso, posti a caso, errori a caso: 398 orbite cercate, 398 trovate. L'errore vero sta entro una volta quello dichiarato il 72% delle volte, entro due il 96%, entro tre il 99,5% (con errori gaussiani: 68, 95 e 99,7).
+
+**Misure che non tornano.** Un orologio che sbaglia di un quarto di secondo, con l'errore dichiarato, dà scarti normali; senza, la pagina avverte che le misure non stanno su nessuna orbita. Con una cifra copiata male in una riga la pagina dice quale
+riga è e la lascia fuori. Se il satellite accende i motori fra un passaggio e l'altro (3 km più in alto) tiene i passaggi che vanno d'accordo e lo dice.
+
+**Che cos'era?** Il conto cerca fra tutti i satelliti del catalogo quelli che nei minuti attorno all'ora passavano vicino ai due punti detti. Ogni differenza conta per quanto sbaglia di solito un testimone (9° per le direzioni, il margine scelto per l'ora),
+e i satelliti luminosi contano di più, perché si notano di più. Con passaggi veri raccontati male (errori medi di 8° nelle direzioni e di un minuto nell'ora) il satellite giusto è il primo 22 volte su 24 e fra i primi tre 23 volte su 24.
+
+**Cerere.** Le 19 misure di Piazzi sono quelle stampate nella *Monatliche Correspondenz* di settembre 1801. Dal posto apparente si tolgono nutazione, aberrazione e precessione, e Piazzi sta a Palermo, non al centro della Terra.
+
+| | Tre misure (1 e 21 gennaio, 11 febbraio) | Tutte e 19 | JPL Horizons |
+|---|---|---|---|
+| Semiasse, UA | 2,754 | 2,788 | 2,766 |
+| Eccentricità | 0,079 | 0,093 | 0,081 |
+| Inclinazione | 10,60° | 10,59° | 10,63° |
+| Nodo ascendente | 83,68° | 83,66° | 83,63° |
+| Quanto manca Cerere il 7 dicembre 1801 | 0,21° | 0,96° | |
+| Quanto manca Cerere il 31 dicembre 1801 | 0,28° | 1,15° | |
+
+Le tre misure danno un punto più giusto di tutte e 19: in parte è un caso, perché il 31 dicembre altre tre misure altrettanto lontane fra loro sbagliano da 0,3° a 1,1°. Con tre vicine (1, 10 e 21 gennaio) si sbaglia di 4,7°. Le misure di Piazzi hanno errori di
+circa 4″ (3,6″ in media rispetto all'orbita trovata; contro la posizione di JPL fino a 10″ in ascensione retta e 8″ in declinazione). Gauss non pubblicò questi numeri: rifinì il conto più volte, qui si rifà il suo metodo.
+
+**Dove sbaglia.** La rifrazione dell'aria (5′ a 10° di altezza) va tolta prima dalle misure di azimut e altezza; con ascensione retta e declinazione non serve. Gli strumenti simulati sbagliano a caso, quelli veri anche sempre nello stesso verso. SGP4 è giusto
+entro circa un chilometro: con misure al metro su molti giorni gli scarti sono del modello. Per riconoscere un satellite servono elementi di quei giorni: la pagina ha solo quelli di oggi, e avverte se sono passati più di dieci giorni.

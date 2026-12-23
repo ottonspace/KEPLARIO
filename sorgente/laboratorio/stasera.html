@@ -48,6 +48,8 @@
 .iss{margin-top:14px}
 .iss .btn{width:100%;justify-content:space-between;text-align:left;min-height:44px;line-height:1.35}
 .sole{font-size:13px;color:var(--tx2);margin:16px 0 0}
+.sole a{display:inline-block;padding:4px 0}
+@media (max-width:760px){.sole a{padding:12px 0}}
 #mappa{touch-action:pan-y}
 #mappa .tl{left:10px;justify-content:space-between;pointer-events:none}
 #mappa .tl .btn{pointer-events:auto}
@@ -104,6 +106,7 @@
       <ol class="passi" id="passi"></ol>
       <div class="iss" id="iss" hidden></div>
       <p class="sole" id="sole"></p>
+      <p class="sole"><a href="osservazioni.html#m=che" data-en="Did you see one that is not here? Find out which it was">Ne hai visto uno che qui non c'è? Scopri qual era</a></p>
     </div>
     <div class="cielo">
       <div class="view sq" id="mappa" data-live><canvas id="cv" role="img" aria-label="Mappa del cielo con il percorso del satellite scelto" data-en-aria-label="Map of the sky with the path of the chosen satellite"></canvas>

@@ -203,7 +203,7 @@ def strumenti(browser, base):
         page.goto(href, wait_until='load')
         h = dict(x.split('=') for x in href.split('#')[1].split('&'))
         try:
-            page.wait_for_function("""()=>[...document.querySelectorAll('main .row .v')].some(e=>e.getClientRects().length&&/\\d/.test(e.textContent))""", timeout=15000)
+            page.wait_for_function("""()=>[...document.querySelectorAll('main .row .v, main .row .n')].some(e=>e.getClientRects().length&&/\\d/.test(e.textContent))""", timeout=15000)
         except Exception:
             male.append(nome + ': nessun risultato')
             continue
@@ -213,7 +213,11 @@ def strumenti(browser, base):
             male.append('%s: %s' % (nome, s))
         if 'vai' in h:
             page.wait_for_timeout(700)
-            y = page.evaluate("i=>document.getElementById(i).getBoundingClientRect().top", h['vai'])
+            for _ in range(20):        # una macchina lenta compone la pagina più tardi: il riquadro torna in cima da solo
+                y = page.evaluate("i=>document.getElementById(i).getBoundingClientRect().top", h['vai'])
+                if -5 <= y <= 300:
+                    break
+                page.wait_for_timeout(250)
             if not -5 <= y <= 300:
                 male.append('%s: il riquadro è a %d px' % (nome, y))
     vedi('%d collegamenti del Laboratorio' % len(lab), len(lab) > 45 and not male, male[:6])

@@ -6972,7 +6972,8 @@ const LABS=[
   ['comunicazioni','Comunicazioni e navigazione','Bilancio RF, copertura, GPS.','Communications and navigation','RF link budget, coverage, GPS.','Comms'],
   ['sistemi','Sistemi e missione','Pannelli, batterie, termica, massa.','Systems and mission','Arrays, batteries, thermal, mass.'],
   ['lagrange','Tre corpi e punti di Lagrange','Orbite halo, giro attorno alla Luna.','Three bodies and Lagrange points','Halo orbits, around the Moon.','Three bodies','Tre corpi'],
-  ['volo','Dal lancio al rientro','Salita in orbita, attracco, ritorno a terra.','From launch to re-entry','Climb to orbit, docking, coming home.','Flight','Volo']];
+  ['volo','Dal lancio al rientro','Salita in orbita, attracco, ritorno a terra.','From launch to re-entry','Climb to orbit, docking, coming home.','Flight','Volo'],
+  ['osservazioni','Dalle osservazioni all\'orbita','Trova un\'orbita dalle misure, riconosci un satellite.','From observations to the orbit','Find an orbit from measurements, recognise a satellite.','Observations','Osservazioni']];
 function labQuery(){ const q=[]; if(sel){ if(sel.t==='sat') q.push('sat='+sats[sel.i].norad);
     else if(sel.t==='probe'){ const st=probeState(sel.p,jdOf(simMs)), el=st&&st.el; if(el&&el.e<1&&el.a>0&&isFinite(el.a)){ const sc=scModel(sel);
         q.push('orb='+[el.a.toFixed(2),el.e.toFixed(6),(el.i*R2D).toFixed(3),((isFinite(el.raan)?el.raan:0)*R2D).toFixed(3),((isFinite(el.argp)?el.argp:0)*R2D).toFixed(3),((isFinite(el.nu)?el.nu:0)*R2D).toFixed(3)].join(','));

@@ -372,6 +372,7 @@ python3 strumenti/prove/prova_stasera.py . /tmp/schermate   # passaggi visibili 
 python3 strumenti/prove/prova_lagrange.py . /tmp/schermate   # tre corpi: punti, orbite halo, sonde vere e traiettorie contro un calcolo indipendente (servono Playwright e numpy)
 python3 strumenti/prove/prova_lancio.py . /tmp/schermate     # salita di otto razzi contro un secondo calcolo, Apollo 11, manuali e carichi dichiarati (serve Playwright)
 python3 strumenti/prove/prova_volo.py . /tmp/schermate       # avvicinamento alla Stazione e rientro contro un calcolo indipendente e contro i voli veri (servono Playwright e numpy)
+python3 strumenti/prove/prova_osservazioni.py . /tmp/schermate # orbite ricavate da misure fatte con un calcolo indipendente, incertezze, riconoscimento, Cerere (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_spinta.py . /tmp/schermate     # spirale con il motore elettrico e spinta vera delle sonde contro un calcolo indipendente e contro i percorsi di JPL (serve Playwright)
 python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
@@ -429,6 +430,7 @@ una per materia, che partono dai numeri che hai oppure da un satellite reale del
 | `sistemi.html` | Sistemi e missione (pannelli e batterie, termica, bilanci di massa, Δv e potenza) |
 | `lagrange.html` | Tre corpi e punti di Lagrange (i cinque punti e le zone vietate secondo l'energia, orbite halo e di Lissajous accanto al percorso vero delle sonde, vie d'arrivo gratuite, ritorno libero dalla Luna, orbita retrograda lontana, Troiani e ferri di cavallo) |
 | `volo.html` | Dal lancio al rientro (la salita di otto razzi veri o di uno tuo: tappe, propellente, carico più grande, dove ricadono gli stadi; dalla prima orbita all'attracco con la Stazione, il moto relativo, le spinte fra due punti; il rientro di una capsula con decelerazione, calore, corridoio e punto di atterraggio) |
+| `osservazioni.html` | Dalle osservazioni all'orbita (da poche direzioni misurate con radar, telescopio o a occhio, anche scritte a mano, a tutta l'orbita con le sue incertezze e il suo TLE; quale satellite era quello che hai visto passare; Cerere ritrovata con il metodo di Gauss e le misure di Piazzi) |
 | `stasera.html` | Stasera sopra di te (scelta la città, i satelliti visibili a occhio nudo in ognuna delle prossime sette notti: orario, da dove a dove, altezza, luminosità, mappa del cielo con il percorso, che si legge come una bussola: in alto la direzione da guardare, est a destra; treni di Starlink, promemoria nel calendario, mappa che gira con il telefono) |
 
 Nell'app ci si arriva dal bottone **Laboratorio** in alto, dalla scheda di un satellite (bottone «Laboratorio»: la pagina
