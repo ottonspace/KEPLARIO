@@ -148,6 +148,9 @@ jobs:
           - nome: Controlla il tuo risultato (passaggi ed errori tipici)
             prova: prova_verifica
             argomenti: . /tmp/schermate
+          - nome: Domande vere (numeri rifatti e strumenti aperti)
+            prova: prova_domande
+            argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7

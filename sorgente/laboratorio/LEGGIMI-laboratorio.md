@@ -7,6 +7,9 @@ Keplario ha due posti:
   materia. Ognuna parte dai numeri dell'utente oppure da un satellite reale.
 - **Stasera sopra di te** (`stasera.html`): i satelliti che si vedono a occhio nudo da un luogo. È costruita con lo stesso kit, ma non è una materia:
   non sta in `SUBJ`, non ha schede e la sua barra porta solo a Cielo e Laboratorio (`K.init('stasera', {nav: false})`).
+- **Domande vere, con i numeri** (`domande.html`): i dubbi di chi fa un conto che non torna. Come Stasera, non è una materia. Ogni domanda è un `<details class="dom" id="…">`
+  con risposta breve, tabella «se ti viene… vuol dire…» e collegamento allo strumento con i dati già dentro. I numeri della tabella sono collegamenti: `vq=riquadro.grandezza&vx=numero`.
+  Una domanda nuova va anche in `prova_domande.py`: i suoi numeri in `numeri()`, rifatti da capo, e la causa che lo strumento deve nominare in `CAUSE`.
 
 | file | materia (it / en) |
 |---|---|
@@ -21,6 +24,7 @@ Keplario ha due posti:
 | `volo.html` | Dal lancio al rientro / From launch to re-entry |
 | `osservazioni.html` | Dalle osservazioni all'orbita / From observations to the orbit |
 | `stasera.html` | Stasera sopra di te / Tonight above you |
+| `domande.html` | Domande vere, con i numeri / Real questions, with the numbers |
 
 ## File
 
@@ -44,6 +48,10 @@ Keplario ha due posti:
    grandezza `v_p`; le altre si possono controllare lo stesso, senza passaggi. Le formule si scrivono una volta sola come testo (`'v_p = sqrt(mu*(2/r_p - 1/a))'`, angoli in
    gradi): passaggi, valore giusto ed errori tipici vengono tutti da lì. Un tasto con `data-vk="ID"` accanto a «Compila un esempio» porta al riquadro.
    In `selfTest` chiama `K.verifica.prova(ck, riquadro, nome)` per ogni esempio: controlla che i passaggi diano il numero scritto nei risultati.
+   Altre cose del motore: `K.verifica.catena(F, regole)` sceglie da sola i passi quando i dati possono essere diversi; `K.verifica.FX.nome = {f, scrivi}` aggiunge una funzione che si
+   risolve per tentativi; `varianti: [{id, e, it, en}]` nel foglio dice le altre scelte possibili (`'@ + mu*(1 - mu)'`, dove `@` è la formula giusta); `alt` in un simbolo dice i fattori
+   sbagliati di un dato; una riga con `'@'` da solo non ha passaggi. Un `<div class="pnl" data-vkinfo></div>` vuoto in «Come funziona» prende la spiegazione comune.
+   Il principio: la pagina nomina un errore solo se rifacendo il conto con quell'errore viene proprio quel numero. I casi stanno in `prova_verifica.py`, scheda per scheda.
 5. **Compila un esempio** (dati realistici di un caso vero) e **Svuota**. I dati restano nell'indirizzo (`K.keep` + `K.save`) così il calcolo si può condividere.
    Un indirizzo che dice solo quale scheda aprire (`#m=man`, con `&vai=ID` per arrivare a un riquadro) mostra gli esempi: `K.keep(…).vuoto` è vero.
    Ogni strumento ha la sua voce in `laboratorio.html`, con le parole con cui lo si può cercare in `data-k`; la prova interna di quella pagina controlla la ricerca.

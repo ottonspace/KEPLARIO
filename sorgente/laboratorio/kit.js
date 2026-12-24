@@ -35,7 +35,7 @@ const K = (() => {
   // «28 000 km/h» resta intero a fine riga: nei testi di spiegazione lo spazio fra le cifre e quello prima dell'unità diventano fissi
   const LEGA = /(\d) (?=\d{3}(?!\d)|(?:(?:[kcmµn]?m|k?m\/s|km\/h)[²³]?|m\/s²|k?g|t|[kMm]?N|[kMGh]?Pa|[kMGm]?W|[kMG]?Hz|[kMG]?J|[km]?V|dB|K|°C|UA|AU|mas|%|s|min|h)(?![\wà-ù²³/]))/g;
   function lega(root) {
-    (root || document).querySelectorAll('.lead,.pnl p,.pnl li,.hint,.why,.sub,.note').forEach(el => {
+    (root || document).querySelectorAll('.lead,.pnl p,.pnl li,.ris p,.spie td,.hint,.why,.sub,.note').forEach(el => {
       const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { const s = n.nodeValue; if (/\d /.test(s)) { const r = s.replace(LEGA, '$1\u00a0'); if (r !== s) n.nodeValue = r; } }
     });

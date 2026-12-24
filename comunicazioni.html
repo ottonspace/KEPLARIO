@@ -808,7 +808,7 @@ const K = (() => {
   // «28 000 km/h» resta intero a fine riga: nei testi di spiegazione lo spazio fra le cifre e quello prima dell'unità diventano fissi
   const LEGA = /(\d) (?=\d{3}(?!\d)|(?:(?:[kcmµn]?m|k?m\/s|km\/h)[²³]?|m\/s²|k?g|t|[kMm]?N|[kMGh]?Pa|[kMGm]?W|[kMG]?Hz|[kMG]?J|[km]?V|dB|K|°C|UA|AU|mas|%|s|min|h)(?![\wà-ù²³/]))/g;
   function lega(root) {
-    (root || document).querySelectorAll('.lead,.pnl p,.pnl li,.hint,.why,.sub,.note').forEach(el => {
+    (root || document).querySelectorAll('.lead,.pnl p,.pnl li,.ris p,.spie td,.hint,.why,.sub,.note').forEach(el => {
       const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { const s = n.nodeValue; if (/\d /.test(s)) { const r = s.replace(LEGA, '$1\u00a0'); if (r !== s) n.nodeValue = r; } }
     });
@@ -1468,6 +1468,7 @@ K.verifica = (() => {
         const a = n.a.map(x => ev(x, v, o)), k = o && o.rad ? 1 : R2D;
         if (DIR[n.f]) return Math[n.f](a[0] / k);
         if (INV[n.f]) return Math[n.f](...a) * k;
+        if (n.f === 'rad' && o && o.gradi) return a[0];
         if (FX[n.f]) return FX[n.f].f(...a);
         if (!FN[n.f]) throw new Error('funzione ' + n.f); return FN[n.f](...a);
       }
@@ -1580,6 +1581,7 @@ K.verifica = (() => {
         for (let j = 0; j < n.a.length; j++) yield* walk(n.a[j], sub('a', j));
         return;
       }
+      if (n.t === 'neg') yield [2, 'perdi il segno meno', 'you lose the minus sign', put(L)];
       if (n.t === '^' && n.b.t === 'n') {
         if (n.b.v === 2) yield [1.6, 'non fai il quadrato di ' + lit(L), 'you do not square ' + lit(L), put(L)];
         if (n.b.v === 3) { yield [1.8, 'non fai il cubo di ' + lit(L), 'you do not cube ' + lit(L), put(L)]; yield [1.8, 'fai il quadrato di ' + lit(L) + ' invece del cubo', 'you square ' + lit(L) + ' instead of cubing it', put({ t: '^', a: L, b: { t: 'n', v: 2 } })]; }
@@ -1617,6 +1619,9 @@ K.verifica = (() => {
     // tutta la calcolatrice in radianti
     const trig = n => n.t === 'f' && (DIR[n.f] || INV[n.f]) || [].concat(n.a || [], n.b || []).some(x => x && x.t && trig(x));
     const kT = st.findIndex(s => trig(s.e)); if (kT >= 0) yield { peso: 1.2, it: 'tieni la calcolatrice in radianti invece che in gradi', en: 'your calculator is in radians instead of degrees', k: kT, steps: st, opt: { rad: true } };
+    // tutte le velocità angolari lasciate in gradi
+    const quanti = n => n.t === 'f' && n.f === 'rad' ? 1 : [].concat(n.a || [], n.b || []).reduce((s, x) => s + (x && x.t ? quanti(x) : 0), 0), kG = st.findIndex(s => quanti(s.e));
+    if (kG >= 0 && st.reduce((s, x) => s + quanti(x.e), 0) > 1) yield { peso: 1.2, it: 'lasci gli angoli in gradi invece di passare ai radianti', en: 'you leave the angles in degrees instead of turning them into radians', k: kG, steps: st, opt: { gradi: true } };
     // la quota al posto del raggio: dappertutto, oppure in un passo solo
     const rq = st.filter(s => s.e.t === '+' && s.e.a.t === 's' && s.e.a.id === 'R' && s.e.b.t === 's').map(s => [s.id, s.e.b.id]);
     if (rq.length > 1) yield { peso: 0.9, it: 'usi le quote al posto dei raggi, senza aggiungere R', en: 'you use the altitudes instead of the radii, without adding R', k: st.findIndex(s => s.id === rq[0][0]), steps: st.map(s => rq.some(x => x[0] === s.id) ? { id: s.id, e: s.e.b } : s) };
@@ -1635,7 +1640,9 @@ K.verifica = (() => {
     }
   }
   function* inputFaults(F, C, S, sym) {
-    const primo = id => C.steps.findIndex(s => syms(s.e).has(id));
+    const primo = id => C.steps.findIndex(s => syms(s.e).has(id)), uno = id => (sym[id] || [])[1] || '';
+    // lunghezze in metri con μ in km³/s²
+    if (C.dati.some(id => uno(id) === 'km³/s²')) { const km = C.dati.filter(id => uno(id) === 'km'); if (km.length) yield { peso: 1.3, scala: 1, it: 'metti le lunghezze in metri e lasci ' + S(C.dati.find(id => uno(id) === 'km³/s²')) + ' in km³/s²', en: 'you enter the lengths in metres and leave ' + S(C.dati.find(id => uno(id) === 'km³/s²')) + ' in km³/s²', k: primo(km[0]), steps: C.steps, opt: { dati: Object.fromEntries(km.map(id => [id, F.dati[id] * 1000])) } }; }
     for (const id of C.dati) {
       const x = F.dati[id], q = sym[id] || [], u = q[1] || '', o = q[4] || {}, f = fam(u), k = primo(id), con = COST[id];
       if (con) for (const y of con) if (Math.abs(y / x - 1) < 0.07 && Math.abs(y / x - 1) > 1e-9) yield { peso: 0.4, costante: 1, it: 'usi ' + S(id) + ' = ' + nf(y) + (u ? ' ' + u : '') + ' (qui ' + nf(x, 10) + ')', en: 'you use ' + S(id) + ' = ' + nf(y) + (u ? ' ' + u : '') + ' (here ' + nf(x, 10) + ')', k, steps: C.steps, opt: { dati: { [id]: y } } };
@@ -1806,7 +1813,8 @@ K.verifica = (() => {
       'Enter your data as usual, then scroll below the results: pick a quantity and type the number you got. If it matches, the page says so, taking into account how many digits you wrote. If it does not, the page redoes the calculation with the typical mistakes, one at a time: a skipped root or square, a wrong sign, a unit not converted, one quantity instead of another, the calculator in radians. It names a mistake only when that calculation gives your number.') + '</p><p>' +
     t('Due errori diversi possono dare quasi lo stesso numero: allora la pagina ne elenca più di uno. Se ne hai fatti due insieme può non trovarli, e allora servono i passaggi: confrontali con i tuoi partendo dal primo.',
       'Two different mistakes can give almost the same number: then the page lists more than one. If you made two mistakes together it may find neither, and then the steps help: compare them with yours from the top.') + '</p><p>' +
-    t('Un libro può usare costanti un po\' diverse: il risultato cambia alla quarta o quinta cifra, e la pagina te lo dice.', 'A book may use slightly different constants: the result changes in the fourth or fifth digit, and the page tells you.') + '</p>'; });
+    t('Un libro può usare costanti un po\' diverse: il risultato cambia alla quarta o quinta cifra, e la pagina te lo dice.', 'A book may use slightly different constants: the result changes in the fourth or fifth digit, and the page tells you.') + '</p><p>' +
+    '<a href="domande.html' + K.passo() + '">' + t('Domande vere, con i numeri', 'Real questions, with the numbers') + '</a>' + t(': perché un conto non torna, caso per caso.', ': why a calculation does not match, case by case.') + '</p>'; });
   return Object.assign(crea, { FX, catena, parse, show, calc, run, ready, closure, judge, read, faults, PAN, prova, fam });
 })();
 </script>

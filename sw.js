@@ -20,7 +20,7 @@ const BASE = new URL('./', self.location).href;          // cartella in cui vive
 const INDICE = new URL('index.html', BASE).href, INDICE_EN = new URL('en/index.html', BASE).href;
 
 const FISSI = [
-  'index.html', 'en/index.html', 'stasera.html',
+  'index.html', 'en/index.html', 'stasera.html', 'domande.html',
   'laboratorio.html', 'orbite.html', 'assetto.html', 'propulsione.html', 'strutture.html', 'comunicazioni.html', 'sistemi.html', 'lagrange.html', 'volo.html', 'osservazioni.html', 'calcolatore.html',
   'manifest.webmanifest', 'LICENZE.txt',
   'vendor/three.min.js', 'vendor/OrbitControls.js', 'vendor/LineSegmentsGeometry.js', 'vendor/LineGeometry.js',

@@ -7030,6 +7030,7 @@ function labMenuRender(){ const lp=$('labPop'); if(!lp) return; const q=labQuery
   lp.innerHTML=(nm?'<p class="lp-sub">'+L2('Dati da «'+esc(nm)+'»','Preloaded from “'+esc(nm)+'”')+'</p>':'')+
     '<a href="stasera.html'+(LANG==='en'?'?lang=en':'')+'"><b>'+L2('Stasera sopra di te','Tonight above you')+'</b><span>'+L2('I satelliti che vedi a occhio nudo dalla tua città.','The satellites you can see with the naked eye from your town.')+'</span></a>'+
     '<a href="laboratorio.html'+q+'"><b>'+L2('Che cosa vuoi calcolare?','What do you want to work out?')+'</b><span>'+L2('Tutti gli strumenti per nome, con la ricerca.','All the tools by name, with a search.')+'</span></a>'+
+    '<a href="domande.html'+q+'"><b>'+L2('Domande vere, con i numeri','Real questions, with the numbers')+'</b><span>'+L2('Perché un conto non torna, e lo strumento per controllarlo.','Why a calculation does not match, and the tool to check it.')+'</span></a>'+
     LABS.map(l=>'<a href="'+l[0]+'.html'+q+'"><b>'+L2(l[1],l[3])+'</b><span>'+L2(l[2],l[4])+'</span></a>').join(''); }
 $('btnTools').onclick=e=>{ e.stopPropagation(); const lp=$('labPop'), open=lp.hidden; if(!$('pop').hidden){ $('pop').hidden=true; $('btnData').setAttribute('aria-expanded','false'); } if(open) labMenuRender(); lp.hidden=!open; $('btnTools').setAttribute('aria-expanded',String(open)); };
 document.addEventListener('pointerdown',e=>{ const lp=$('labPop'); if(lp&&!lp.hidden&&!e.target.closest('#labPop,#btnTools')) labMenuClose(); });
