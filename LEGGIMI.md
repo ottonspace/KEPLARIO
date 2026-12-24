@@ -96,10 +96,10 @@ che progetti restano salvate nel browser del dispositivo su cui le hai create.
 | Satelliti e stadi di razzo visibili a occhio nudo, treni di Starlink | `data/luminosi.json` | i due cataloghi qui sopra, i gruppi «visual» e «last-30-days» di CelesTrak, le misure di GCAT, le magnitudini misurate di Heavens-Above e A. Mallama; con la luce stimata di tutti gli altri, per «Che cos'era?» | `strumenti/aggiorna_luminosi.py`, ogni giorno |
 | Attività solare e geomagnetica | `data/meteo_spaziale.json` | CelesTrak («Space Weather Data», ultimi cinque anni e previsioni, uniti ai giorni già raccolti) | `strumenti/aggiorna_meteo_spaziale.py`, ogni giorno |
 | Tipo di missione dei satelliti | `data/missioni.json` | gruppi GP di CelesTrak, più i nomi delle costellazioni | `strumenti/aggiorna_missioni.py`, ogni giorno |
-| Sonde oltre l'orbita terrestre; per gli orbiter di Luna e Marte elementi medi a pezzi, da dieci giorni fa alla fine delle previsioni | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno (gli elementi a pezzi vogliono numpy); quelle del passato solo a mano, con `--solo` |
+| Sonde oltre l'orbita terrestre; per chi gira attorno a Luna, Marte, Mercurio e, molto in alto, alla Terra (TESS) elementi medi a pezzi, da dieci giorni fa alla fine delle previsioni | `data/probes.json` | JPL Horizons | `strumenti/aggiorna_sonde.py`, ogni giorno (gli elementi a pezzi vogliono numpy); quelle del passato solo a mano, con `--solo` |
 | Traiettorie reali delle sonde | `data/traiettorie/<SIGLA>.json`, `data/traiettorie/indice.json` | JPL Horizons | `strumenti/aggiorna_traiettorie.py`, un file si rifà dopo 7 giorni, al giro di ogni giorno, finché la missione è in corso; quando cambia solo il sito restano i file già in linea |
 | Orbite degli anni passati: un'ottantina di satelliti (ISS, Mir, Hubble, Tiangong, geostazionari storici) | `data/storici/<NORAD>.json`, `data/storici/indice.json` | JPL Horizons, che le ricava dai TLE pubblicati allora | `strumenti/aggiorna_storici.py`, ogni settimana si aggiungono gli ultimi giorni |
-| Orbite degli anni passati: sonde attorno a Luna, Mercurio, Venere e Marte | `data/storici/sonde.json` | JPL Horizons | `strumenti/aggiorna_orbiter.py`, ogni settimana si aggiungono gli ultimi giorni |
+| Orbite degli anni passati: sonde attorno a Luna, Mercurio, Venere, Marte e, molto in alto, alla Terra (TESS) | `data/storici/sonde.json` | JPL Horizons | `strumenti/aggiorna_orbiter.py`, ogni settimana si aggiungono gli ultimi giorni |
 | Spinta vera dei motori elettrici (Dawn, Deep Space 1, Hayabusa 2, BepiColombo, Psyche), giorno per giorno | `data/spinta.json` | posizioni e velocità di JPL Horizons, meno la gravità | `strumenti/aggiorna_spinta.py`, una missione in corso si rifà ogni 14 giorni |
 | Fasce di radiazione (Sistemi e missione): mappe AE-8 e AP-8, i loro campi magnetici, IGE-2006, MEO-V2, tempeste solari, dose dietro l'alluminio | `data/fasce.json` | NASA, ONERA, NIST e norma ECSS-E-ST-10-04C, attraverso i pacchetti Python radbelt e SpacePy | `strumenti/radiazioni/prepara_dati.py`, a mano: i modelli non cambiano |
 | Attività solare dal 1° ottobre 1957 al 1999 | `data/meteo_passato.json` | CelesTrak («Space Weather Data») | fisso (`strumenti/aggiorna_meteo_spaziale.py --passato`) |
@@ -119,7 +119,9 @@ fonte non risponde, il sito resta con i dati di prima. Se il catalogo pubblicato
 la pagina chiede i TLE direttamente a CelesTrak dal browser di chi la apre.
 
 Ogni strumento parte dai file già in linea, più freschi di quelli del repository (che si salvano il lunedì). Se il server del sito
-dà un errore passeggero riprova per circa un minuto: `in_linea` in `strumenti/fonti.py`.
+dà un errore passeggero riprova per circa un minuto: `in_linea` in `strumenti/fonti.py`. Quando cambia il sito, e non al giro di ogni
+giorno, il catalogo dei satelliti in linea resta com'è se viene da CelesTrak e ha meno di sei ore (`aggiorna_tle.py --ore 6`). Un sito
+che non risponde a uno strumento, gli altri dello stesso giro lo aspettano solo 15 secondi.
 
 Gli strumenti si possono lanciare anche a mano, dalla cartella del sito:
 
@@ -163,7 +165,8 @@ elementi: oltre 45 giorni se vola sotto i 500 km, 90 sotto i 700, 180 sotto i 1 
 
 Per un'ottantina di satelliti il passato c'è: JPL Horizons ne conserva le posizioni di tutta la vita, ricavate dai TLE di allora, e
 `strumenti/aggiorna_storici.py` le trasforma di nuovo in elementi per SGP4, un gruppo per ogni tratto di giorni in cui bastano. La pagina li scarica solo
-quando la data va indietro. Per le sonde attorno alla Luna e ai pianeti `strumenti/aggiorna_orbiter.py` fa lo stesso con elementi medi.
+quando la data va indietro. Per le sonde attorno alla Luna e ai pianeti, e per TESS, `strumenti/aggiorna_orbiter.py` fa lo stesso con elementi medi; quelle
+trovate da `scopri_sonde.py` che girano attorno a un corpo ci entrano da sole.
 
 Le sonde nuove si aggiungono da sole: ogni giorno `strumenti/scopri_sonde.py` incrocia il SATCAT di CelesTrak (ogni oggetto
 lanciato, con stato e centro dell'orbita) con l'elenco dei veicoli di JPL Horizons, e ogni carico utile operativo fuori

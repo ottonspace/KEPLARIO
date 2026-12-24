@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggiorna data/storici/sonde.json: le orbite vere di ieri per le sonde attorno alla Luna, a Mercurio, a Venere e a Marte.
+"""Aggiorna data/storici/sonde.json: le orbite vere di ieri per le sonde attorno alla Luna, a Mercurio, a Venere, a Marte e, molto in alto, alla Terra (TESS).
 
 data/probes.json descrive l'orbita di oggi di ogni orbiter e vale qualche settimana; data/traiettorie/ ha il viaggio, dal lancio alla cattura.
 In mezzo restano gli anni passati in orbita: migliaia di giri, troppi per un file del percorso. Questo strumento li riassume in elementi orbitali
@@ -34,24 +34,28 @@ TOLL = 0.02                            # scarto ammesso sui campioni, in frazion
 GIRO = 0.7236                          # passo dei campioni, in giri: una frazione poco regolare, così cadono su tutta l'orbita
 CAMPIONI_MIN = 6                       # campioni del pezzo più corto
 PEZZO_MAX = 120.0                      # giorni
-# ARTEMIS P1 e P2 girano attorno alla Luna fino a 19 000 km, e la Terra ne cambia l'orbita a ogni giro: campioni più fitti (giri) e tolleranza più larga,
-# se no i pezzi sarebbero migliaia.
-PARTICOLARI = {'ARTP1': (0.2618, 0.05), 'ARTP2': (0.2618, 0.05)}
+# Passo dei campioni (giri), tolleranza e passo massimo (minuti) di chi non segue la regola, per sigla o per corpo. ARTEMIS P1 e P2 girano attorno alla Luna
+# fino a 19 000 km, e la Terra ne cambia l'orbita a ogni giro: campioni più fitti e tolleranza più larga, se no i pezzi sarebbero migliaia. BepiColombo è
+# arrivata il 21 novembre 2026 con giri di dieci giorni, accorciati a nove ore in tre settimane: campioni fitti, se no fra una manovra e l'altra non bastano.
+# Attorno alla Terra ci va chi sta troppo in alto per avere un TLE: TESS fa un giro in 13,7 giorni, e la Luna ne cambia l'orbita di continuo.
+PARTICOLARI = {'ARTP1': (0.2618, 0.05, 1e9), 'ARTP2': (0.2618, 0.05, 1e9), 'BEPI': (0.0618, 0.005, 90), 'earth': (0.0118, 0.002, 1e9)}
 # Per i giorni attorno a oggi (di_oggi) i pezzi sono pochi, quindi la tolleranza è più stretta: frazione della distanza e mai più di KM_OGGI chilometri.
 # Si allarga solo se di pezzi ne servono più di PEZZI_OGGI.
 TOLL_OGGI, KM_OGGI, PEZZI_OGGI = 0.005, 20.0, 80
 VUOTO = 0.4                            # giorni: un buco più corto non si segnala
 CODA = 20.0                            # giorni in fondo che si rifanno quando il file si allunga
 ETA_MAX = 7.0                          # giorni: più giovane non si rifà
-J2 = {'moon': 2.0323e-4, 'mercury': 5.03e-5, 'venus': 4.458e-6, 'mars': 1.95545e-3}
-RAGGIO = {'moon': 1738.0, 'mercury': 2440.5, 'venus': 6051.0, 'mars': 3396.0}
+J2 = {'earth': 1.08263e-3, 'moon': 2.0323e-4, 'mercury': 5.03e-5, 'venus': 4.458e-6, 'mars': 1.95545e-3}
+RAGGIO = {'earth': 6378.137, 'moon': 1738.0, 'mercury': 2440.5, 'venus': 6051.0, 'mars': 3396.0}
 
 # Orbiter: sigla, corpo, fine della missione (None = in corso). Il numero Horizons e il nome atteso stanno in aggiorna_sonde.py.
 # Mancano, perché ci sono già: MAVEN (probes.json) e quelli il cui percorso intero sta in data/traiettorie (Kaguya, Clementine, CAPSTONE, Mangalyaan...).
 ORBITER = [('MRO', 'mars', None), ('ODY', 'mars', '2026-12-07'), ('MEX', 'mars', None), ('TGO', 'mars', None), ('HOPE', 'mars', None),
            ('LRO', 'moon', None), ('CH2', 'moon', None), ('KPLO', 'moon', None), ('ARTP1', 'moon', None), ('ARTP2', 'moon', None),
            ('LP', 'moon', '1999-07-31'), ('GRAILA', 'moon', '2012-12-17'), ('GRAILB', 'moon', '2012-12-17'), ('LADEE', 'moon', '2014-04-18'),
-           ('MESSENGER', 'mercury', '2015-04-30'), ('VEX', 'venus', '2014-11-28')]
+           ('MESSENGER', 'mercury', '2015-04-30'), ('BEPI', 'mercury', None), ('VEX', 'venus', '2014-11-28'), ('TESS', 'earth', None)]
+# In più quelle trovate da scopri_sonde.py, se girano attorno a un corpo: arrivano qui da sole.
+ORBITER += [(s['id'], s['c'], None) for s in S.SONDE if s.get('scoperta') and not s.get('storica') and s['tipo'] in ('fit', 'kep') and s.get('c') in J2 and s['id'] not in {q[0] for q in ORBITER}]
 
 
 # ---------------------------------------------------------------- modello
@@ -278,9 +282,18 @@ def giri(corpo, P, V):
     return TAU * np.sqrt(a ** 3 / mu) / 86400
 
 
+def fine_viaggio(sigla):
+    """JD in cui finisce il percorso vero (data/traiettorie), che la pagina preferisce a questi elementi; infinito se non c'è."""
+    try:
+        doc = json.loads((FILE.parent.parent / 'traiettorie' / (sigla + '.json')).read_text(encoding='utf-8'))
+        return max(f['a'] for f in doc['fasi'])
+    except (OSError, ValueError, KeyError):
+        return 1e9
+
+
 def fai(hz, sigla, corpo, fine, adesso, vecchio=None, log=print):
     s = next(q for q in S.SONDE if q['id'] == sigla)
-    passo, toll = PARTICOLARI.get(sigla, (GIRO, TOLL))
+    passo, toll, passo_max = PARTICOLARI.get(sigla) or PARTICOLARI.get(corpo) or (GIRO, TOLL, 1e9)
     cmd = s['cmd']
     if vecchio:
         t_a = max(vecchio['a'] - CODA, vecchio['da'])
@@ -306,7 +319,7 @@ def fai(hz, sigla, corpo, fine, adesso, vecchio=None, log=print):
     if not vecchio:
         libera = np.nonzero(~np.isfinite(g))[0]
         libera = libera[libera < len(g) - 1]
-        while len(libera) and libera[-1] > 0.98 * len(g):                      # gli ultimi istanti di una missione finita (impatto) non contano
+        while fine and len(libera) and libera[-1] > 0.98 * len(g):             # gli ultimi istanti di una missione finita (impatto) non contano
             libera = libera[:-1]
         if len(libera):
             j = int(libera[-1])
@@ -315,13 +328,14 @@ def fai(hz, sigla, corpo, fine, adesso, vecchio=None, log=print):
             q = int(np.nonzero(~np.isfinite(giri(corpo, P1, V1)))[0][-1]) + 1
             m0 = T.minuto(t1[min(q, len(t1) - 1)])
             t, P, V, g = t[j + 1:], P[j + 1:], V[j + 1:], g[j + 1:]
+        m0 = min(m0, T.minuto(fine_viaggio(sigla)) - 30)                       # il percorso vero finisce poco prima, se la cattura è lenta: nessun buco in mezzo
     g = np.where(np.isfinite(g), g, np.nan)
     # periodo del momento: mediana mobile su due giorni, per non inseguire le oscillazioni
     med = np.array([np.nanmedian(g[max(0, k - 4):k + 5]) if np.isfinite(g[max(0, k - 4):k + 5]).any() else np.nanmedian(g) for k in range(len(g))])
     minuti, m = [], m0
     while m <= m1:
         minuti.append(m)
-        m += max(5, int(passo * 1440 * float(med[min(len(med) - 1, max(0, (m - T.minuto(t[0])) // 360))])))
+        m += max(5, int(min(passo_max, passo * 1440 * float(med[min(len(med) - 1, max(0, (m - T.minuto(t[0])) // 360))]))))
     t, P, V = campioni(hz, cmd, corpo, minuti)
     tratti = dividi(corpo, t, P, V, toll)
     if not tratti:
@@ -376,7 +390,7 @@ def di_oggi(corpo, righe):
 
 def controlla(sigla, d):
     """Solleva ValueError se la voce non ha la forma che la pagina si aspetta."""
-    if d.get('c') not in S.POLO or not d.get('pezzi') or len(d.get('scarto_km', [])) != 2:
+    if d.get('c') not in J2 or not d.get('pezzi') or len(d.get('scarto_km', [])) != 2:
         raise ValueError('%s: formato' % sigla)
     prima = 0
     for p in d['pezzi']:

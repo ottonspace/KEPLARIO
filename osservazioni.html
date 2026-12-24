@@ -1821,8 +1821,9 @@ function disegnaO(cam) {
    Per ogni satellite del catalogo: il percorso nel cielo del posto nei minuti attorno all'ora detta, e quanto si discosta da quello che il testimone ricorda.
    Si sommano i quadrati degli scarti, ognuno diviso per l'errore che un testimone fa di solito: 9° per le direzioni, il margine scelto per l'ora, una magnitudine per la luce.
    Se la luce non la ricorda, conta che uno luminoso si nota molto più facilmente di uno debole: ogni magnitudine in più dimezza la probabilità */
-// le grandi costellazioni al lavoro: magnitudine media misurata, riportata a 1000 km (Mallama e altri, arXiv 2507.00107 e 2601.07708; gli Starlink sotto i 400 km sono più grandi e più luminosi)
-const FLOTTE = [[/^STARLINK/i, 7.2, 6.4], [/^ONEWEB/i, 7.1], [/^KUIPER/i, 6.9], [/^QIANFAN/i, 5.2], [/^HULIANWANG/i, 4.2]], LUCE = new Map();
+// le grandi costellazioni al lavoro: magnitudine media misurata, riportata a 1000 km (Mallama e altri, arXiv 2507.00107, 2601.07708 e 2612.15623;
+// gli Starlink sotto i 400 km e quelli portati da Starship, dal numero 40000 in su, sono più grandi e più luminosi)
+const FLOTTE = [[/^STARLINK-4\d{4}/i, 6.4], [/^STARLINK/i, 7.2, 6.4], [/^ONEWEB/i, 7.1], [/^KUIPER/i, 6.9], [/^QIANFAN/i, 5.2], [/^HULIANWANG/i, 4.2]], LUCE = new Map();
 const CHE = { giro: 0, tutti: null, R: [], sel: 0, pronto: false, SA: 9 * D2R };
 let STELLE = null, FIG = null;
 function stelleGiu() { if (STELLE) return; STELLE = []; json('data/stars.json').then(a => { for (let k = 0; k + 3 < a.length; k += 4) { const r = a[k] * D2R, d = a[k + 1] * D2R; STELLE.push([Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d), a[k + 2], a[k + 3]]); } STELLE.sort((x, y) => x[3] - y[3]); disegnaV(); disegnaS(); }).catch(() => { STELLE = null; });

@@ -20,6 +20,7 @@
     "24 Sep 2025",
     "Observes from L1 the geocorona, the hydrogen halo that forms the outermost layer of Earth's atmosphere."
    ],
+   "sito": "AFETR",
    "punto": 1
   },
   {
@@ -40,6 +41,7 @@
     "24 Sep 2025",
     "Interstellar Mapping and Acceleration Probe: from L1 it measures the solar wind and maps the edge of the heliosphere."
    ],
+   "sito": "AFETR",
    "punto": 1
   },
   {
@@ -59,7 +61,8 @@
     "JAXA",
     "19 Oct 2026",
     "Martian Moons eXploration: on its way to Mars to study Phobos and Deimos and bring samples of Phobos back to Earth."
-   ]
+   ],
+   "sito": "TANSC"
   },
   {
    "id": "ROMAN",
@@ -79,6 +82,7 @@
     "30 Aug 2026",
     "2.4 m wide-field near-infrared telescope in a halo orbit around L2: dark energy, microlensing planets, galaxies."
    ],
+   "sito": "AFETR",
    "punto": 2
   },
   {
@@ -99,6 +103,7 @@
     "24 Sep 2025",
     "NOAA space-weather satellite around L1, in service since June 2026: solar wind and coronal mass ejections, for warnings on Earth."
    ],
+   "sito": "AFETR",
    "punto": 1
   },
   {
@@ -119,6 +124,7 @@
     "18 Apr 2018",
     "Searches for planets around nearby stars with the transit method, on a high Earth orbit in 2:1 resonance with the Moon."
    ],
+   "sito": "AFETR",
    "c": "earth",
    "modello": [
     "tess",

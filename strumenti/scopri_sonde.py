@@ -293,6 +293,8 @@ def scopri(satcat, mb, tle, rete, jd, schede, vecchio, log=print):
         parole = [re.escape(x) for x in {mb[cmd][0], nome_hz.split('(')[0].strip()} if x]
         voce = dict(id=sigla, cmd=cmd, tipo=tipo['tipo'], nome='|'.join(parole) or re.escape(sigla), norad=norad, cospar=sat['OBJECT_ID'],
                     info=info, info_en=info_en)
+        if (sat.get('LAUNCH_SITE') or '').strip():               # la pagina ne ricava il sito del lancio, se non ha una scheda scritta a mano
+            voce['sito'] = sat['LAUNCH_SITE'].strip()
         if tipo['tipo'] == 'L':
             voce['punto'] = tipo['punto']
         if tipo.get('c'):

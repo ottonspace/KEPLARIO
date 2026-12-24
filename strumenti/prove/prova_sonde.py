@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Prove di strumenti/aggiorna_sonde.py senza rete.   Uso: python3 strumenti/prove/prova_sonde.py [SIGLA ...]
 
-1. Le formule Python danno le stesse posizioni del codice JavaScript della pagina, anche per gli elementi medi a pezzi (MAVEN e gli orbiter di Luna e Marte).
+1. Le formule Python danno le stesse posizioni del codice JavaScript della pagina, anche per gli elementi medi a pezzi (MAVEN e chi gira attorno a Luna, Marte,
+   Mercurio e, molto in alto, alla Terra).
 2. Con effemeridi generate dal modello pubblicato (data/probes.json) lo strumento ritrova le stesse orbite.
 3. Con un'orbita integrata numericamente attorno a Marte (con J2) il modello adattato la segue
    e la precessione del nodo coincide con il valore teorico.
 4. Lettura di una risposta di Horizons, compreso il messaggio di fine effemeridi.
 5. Missioni finite: ora esatta della fine, difetti noti dei dati di SLIM, elementi medi a pezzi attraverso due accensioni, corpo che tiene la sonda
    dopo la cattura, sonde del passato riprese dal repository e non dal sito in linea.
+6. Siti di lancio: ogni sigla usata dalla pagina per una sonda, e quelle delle sonde scoperte da sole, stanno nell'elenco dei siti con le coordinate.
+   (Fino al 24 dicembre 2026 dodici sonde, da Insight a Hayabusa, avevano una sigla sbagliata e il loro lancio partiva da Kourou.)
 """
 import bisect, copy, io, json, math, pathlib, re, subprocess, sys, tempfile
 
@@ -47,9 +50,9 @@ for(const p of data.probes){ if(p.type==='L') continue; for(const d of [0.3,3.7,
   else { let s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; }
     const k=s.k, a=Math.abs(k[0]/(1-k[1])), n=Math.sqrt(GM[s.c]/(a*a*a)); perifocal(k[0],k[1],n*(jt-k[5])*86400,xy); rotOrb(xy[0],xy[1],k[2]*D2R,k[3]*D2R,k[4]*D2R,o); c=s.c; }
   out.push([p.id,d,c,o]); } }
-const BODY={}; for(const c of Object.keys(POLE)) BODY[c]={gm:GM[c],basis:basis(c)};
+const BODY={earth:{gm:GM.earth}}; for(const c of Object.keys(POLE)) BODY[c]={gm:GM[c],basis:basis(c)};
 const medi=[]; for(const p of data.probes) if(p.medi){ const P=p.medi.pezzi; for(let k=0;k<200;k++){ const jt=P[0][0]-1+((p.medi.a||p.until)-P[0][0]+2)*k/199, K=medOsc(p.medi,jt,{}), o=[0,0,0]; perifocal(K.q,K.e,K.M,xy); rotOrb(xy[0],xy[1],K.i,K.O,K.w,tB);
-  for(let j=0;j<3;j++) o[j]=K.fr[0][j]*tB[0]+K.fr[1][j]*tB[1]+K.fr[2][j]*tB[2]; medi.push([p.id,jt,K.c,o]); } }
+  for(let j=0;j<3;j++) o[j]=K.fr?K.fr[0][j]*tB[0]+K.fr[1][j]*tB[1]+K.fr[2][j]*tB[2]:tB[j]; medi.push([p.id,jt,K.c,o]); } }
 console.log(JSON.stringify([out,medi]));
 '''
 with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f:
@@ -62,7 +65,8 @@ for pid, d, c, o in res:
     peggio = max(peggio, math.dist(o, p2) / max(1.0, math.sqrt(sum(x * x for x in o))))
 print('1. Python = JavaScript della pagina: %d confronti, scarto relativo massimo %.1e' % (len(res), peggio))
 assert peggio < 1e-9
-con_medi, attese = {p['id'] for p in dati['probes'] if 'medi' in p}, {s['id'] for s in S.SONDE if s['tipo'] == 'fit' and not s.get('storica') and s['id'] not in S.FINO_ALLA_FINE}
+con_medi = {p['id'] for p in dati['probes'] if 'medi' in p}
+attese = {s['id'] for s in S.SONDE if not s.get('storica') and s['id'] not in S.FINO_ALLA_FINE and (s['tipo'] == 'fit' or s.get('cattura') or s.get('c') == 'earth')}
 assert {m[0] for m in medi} == con_medi and {'MAVEN', 'ARTP1', 'ARTP2'} <= con_medi <= {'MAVEN'} | attese, con_medi        # ARTEMIS senza pezzi sta a migliaia di km dal posto vero
 peggio = max(math.dist(o, S.posizione_medi(per_id[pid]['medi'], jt)) / math.hypot(*o) for pid, jt, c, o in medi if c == per_id[pid]['medi']['c'])
 print('1b. Elementi medi a pezzi, Python = JavaScript: %d confronti, scarto relativo massimo %.1e' % (len(medi), peggio))
@@ -109,7 +113,8 @@ for s in S.SONDE:
     stato = 'ok' if peggio < soglia else 'DIVERSA'
     print('2. %-8s %s · scarto relativo dal modello pubblicato %.1e su %d istanti · %s' % (s['id'], stato, peggio, n, nota))
     assert stato == 'ok', s['id']
-    assert 'medi' not in voce or voce['medi']['scarto_km'][1] < 0.02 * voce['a'], (s['id'], voce['medi']['scarto_km'])      # i pezzi si rifanno solo se c'è numpy
+    if 'medi' in voce:                                    # i pezzi si rifanno solo se c'è numpy
+        assert voce['medi']['scarto_km'][1] < 0.02 * voce['medi']['pezzi'][0][1] and len(voce.get('seg', [0])) == 1, (s['id'], voce['medi']['scarto_km'], len(voce['seg']))
 
 # ---- 3. orbita integrata attorno a Marte con J2
 mu, Rm, J2 = S.GM['mars'], 3396.19, 1.96045e-3
@@ -249,3 +254,20 @@ with tempfile.TemporaryDirectory() as tmp:
     dopo = {q['id']: q for q in json.loads(copia.read_text(encoding='utf-8'))['probes']}
 assert dopo['CASSINI'] == per_id['CASSINI'] and dopo['LRO']['until'] == 1.0 and dopo['APOLLO10'] == per_id['APOLLO10'] and set(dopo) == set(per_id)
 print('5. Missioni finite: ora della fine, righe di SLIM, %d pezzi di elementi medi (scarto massimo %.0f km), corpo dopo la cattura, dati del repository: ok' % (len(m['pezzi']), max(scarti)))
+
+# ---- 6. siti di lancio
+sorgente = (SITO / 'sorgente' / 'pagina-sorgente.html').read_text(encoding='utf-8')
+def tabella(inizio, fine):
+    i = sorgente.index(inizio)
+    return sorgente[i:sorgente.index(fine, i)]
+siti = {k: (float(la), float(lo)) for k, la, lo in re.findall(r"(\w+):\['(?:[^'\\]|\\.)*',(-?[\d.]+),(-?[\d.]+)", tabella('const LSITE={', '};'))}
+assert len(siti) >= 29 and all(abs(la) <= 90 and abs(lo) <= 180 for la, lo in siti.values()), siti
+lanci = dict(re.findall(r"^ (\w+):\['(\w+)',", tabella('const PLAUNCH={', '};'), re.M))
+assert len(lanci) > 80 and set(lanci.values()) <= set(siti), {k: v for k, v in lanci.items() if v not in siti}
+scoperte = {s['id']: s.get('sito') for s in S.SONDE if s.get('scoperta')}
+senza = [k for k, p in per_id.items() if k not in lanci and p.get('site') not in siti]
+assert not senza and all(v in siti for v in scoperte.values()), (senza, scoperte)
+# le sigle dei satelliti arrivano ogni giorno dal SATCAT: una nuova non ferma la prova, ma si dice
+ignote = sorted({v[1] for v in json.loads((SITO / 'data' / 'lanci.json').read_text(encoding='utf-8'))['l'].values()} - set(siti))
+print('6. Siti di lancio: %d nella pagina, %d sonde con la loro scheda, %d scoperte da sole: ok%s' % (
+    len(siti), len(lanci), len(scoperte), '; ATTENZIONE, sigle del SATCAT da aggiungere a LSITE: ' + ', '.join(ignote) if ignote else ''))

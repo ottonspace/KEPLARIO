@@ -4,7 +4,7 @@
 1. Satelliti con le orbite di allora (data/storici/): ISS, Mir, Hubble e Tiangong-1 stanno dove li mette JPL Horizons in dieci istanti fra il 1987 e il
    2020 (posizioni scritte qui sotto), e la pagina propaga quegli elementi come python-sgp4.
 2. Dove quegli elementi non ci sono la pagina lo dice: nei buchi dei dati, e per un satellite di oggi portato indietro oltre il limite della sua quota.
-3. Sonde attorno a Luna, Marte, Venere e Giove negli anni passati: vicino a Horizons entro lo scarto che la pagina dichiara.
+3. Sonde attorno a Luna, Marte, Venere, Giove, Mercurio e, molto in alto, alla Terra (TESS) nel passato: vicino a Horizons entro lo scarto che la pagina dichiara.
 4. Attività solare: Ap e F10.7 misurati il 13 marzo 1989 (la tempesta che spense il Québec) e il primo giorno della serie, nel 1957.
 5. Campo magnetico nel 1961, 1986 e 1999 contro la libreria ppigrf (IGRF-14).
 6. Artemis II: distanza dalla Luna e dalla Terra il 6 aprile 2026, prima del lancio e dopo l'ammaraggio non c'è.
@@ -21,13 +21,15 @@ SITO = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
 OUT = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/schermate')
 OUT.mkdir(parents=True, exist_ok=True)
 
-# Posizioni da JPL Horizons il 23 dicembre 2026: [istante UTC in ms, x, y, z in km]; satelliti nella terna TEME, sonde rispetto al corpo in ICRF.
+# Posizioni da JPL Horizons il 23 e 24 dicembre 2026: [istante UTC in ms, x, y, z in km]; satelliti nella terna TEME, sonde rispetto al corpo in ICRF.
 HORIZONS = json.loads('''{"25544":[[994247935816,-240.029,4196.957,5290.961],[1337961533816,3536.492,-2274.44,5304.757],[1590933530816,-1715.517,5078.257,4168.549]],
 "16609":[[542354344816,-647.961,5776.151,3389.341],[804430738816,-3960.437,-1740.859,5200.385],[965764735816,6448.318,-1710.268,-927.112]],
 "20580":[[755243939816,5019.181,4732.757,942.046],[1242647933816,-6261.591,249.909,-2988.981],[1572746330816,5450.127,4160.968,896.135]],
 "37820":[[1371099532816,5535.601,3649.916,1028.448]],
 "MRO":[[1211756334816,248.996,2573.792,-2557.855],[1551441530816,546.92,-2537.945,-2575.04]],"LRO":[[1314878333816,1754.765,-71.071,357.021],[1642226330816,-1776.273,-337.509,-269.594]],
-"VEX":[[1181080734816,-7459.815,42218.239,-54094.281],[1338951533816,-3576.794,11217.298,2466.803]],"JUNO":[[1563681530816,-8482.267,44277.307,65309.232],[1664444090816,158191.877,-589134.544,-277980.596]]}''')
+"VEX":[[1181080734816,-7459.815,42218.239,-54094.281],[1338951533816,-3576.794,11217.298,2466.803]],"JUNO":[[1563681530816,-8482.267,44277.307,65309.232],[1664444090816,158191.877,-589134.544,-277980.596]],
+"BEPI":[[1795589930816,-6759.512,-39067.748,-2817.551],[1796840930816,-2058.185,-12378.913,-877.659]],
+"TESS":[[1561982330816,-205432.813,123490.254,-65070.253],[1678856330816,206011.975,219074.507,-115154.848],[1795946330816,-188339.833,-184850.529,-94390.994]]}''')
 NOMI = {'25544': 'ISS', '16609': 'Mir', '20580': 'Hubble', '37820': 'Tiangong-1'}
 PASSATO = re.compile(r'/data/(storici/(\d+|sonde)|igrf|meteo_passato)\.json')
 MESI = 'gen feb mar apr mag giu lug ago set ott nov dic'.split()
@@ -117,8 +119,7 @@ try:
         # ---- 3. sonde attorno agli altri corpi
         doc = json.loads((SITO / 'data' / 'storici' / 'sonde.json').read_text(encoding='utf-8'))['sonde']
         righe = []
-        for sigla in ('MRO', 'LRO', 'VEX', 'JUNO'):
-            corpo = {'MRO': 'mars', 'LRO': 'moon', 'VEX': 'venus', 'JUNO': 'jupiter'}[sigla]
+        for sigla, corpo in (('MRO', 'mars'), ('LRO', 'moon'), ('VEX', 'venus'), ('JUNO', 'jupiter'), ('BEPI', 'mercury'), ('TESS', 'earth')):
             for quando, *r in HORIZONS[sigla]:
                 ev(VAI, [quando, 'atlante.trj.realAt(atlante.probes.find(p=>p.id==="JUNO"),2458000)' if sigla == 'JUNO' else 'atlante.MED.by'])
                 ev('id => atlante.probe(id)', sigla)

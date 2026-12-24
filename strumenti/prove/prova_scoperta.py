@@ -87,6 +87,7 @@ controlla(per['-211']['id'] == 'ROMAN' and per['-211']['tipo'] == 'L' and per['-
 controlla(all(per[c]['tipo'] == 'L' and per[c]['punto'] == 1 for c in ('-43', '-231', '-171')), 'IMAP, SWFO-L1 e Carruthers a L1')
 controlla(per['-239']['tipo'] == 'kep' and 'c' not in per['-239'], 'MMX attorno al Sole')
 controlla(per['-95']['tipo'] == 'kep' and per['-95'].get('c') == 'earth' and per['-95'].get('modello') == ['tess', 'TESS'], 'TESS attorno alla Terra, con il suo modello 3D')
+controlla(per['-211']['sito'] == 'AFETR' and per['-239']['sito'] == 'TANSC', 'sito del lancio dal SATCAT')
 controlla(per['-211']['info'][2] == '30 ago 2026' and per['-211']['info_en'][1] == '30 Aug 2026', 'data di lancio dal SATCAT, in italiano e in inglese')
 controlla(any(m['nome'] == 'QUEQIAO-2' and m['motivo'] == 'non in Horizons' for m in mancanti), 'Queqiao-2 fra i mancanti (Horizons non la segue)')
 controlla(any(m['nome'] == 'MARCO-B' for m in mancanti) and '-66' not in per, 'MarCO-B esclusa: Horizons non ha effemeridi dopo il 2019')
@@ -108,7 +109,7 @@ with tempfile.TemporaryDirectory() as d:
     controlla(sorted(s['id'] for s in lette) == sorted(s['id'] for s in sonde), 'carica_scoperte tiene le %d buone e scarta le 4 rotte: %s' % (len(sonde), sorted(s['id'] for s in lette)))
     controlla(all(s['scoperta'] for s in lette), 'le voci lette sono marcate come scoperte')
 voce = S.con_scheda(dict(id='ROMAN', type='L', point=2), dict(per['-211'], scoperta=True))
-controlla(voce['info'][0] == 'Nancy Grace Roman' and voce['info_en'][2].startswith('2.4 m'), 'la voce di probes.json porta la scheda')
+controlla(voce['info'][0] == 'Nancy Grace Roman' and voce['info_en'][2].startswith('2.4 m') and voce['site'] == 'AFETR', 'la voce di probes.json porta la scheda e il sito del lancio')
 
 print('Tutto bene.' if not errori else '%d errori.' % errori)
 sys.exit(1 if errori else 0)

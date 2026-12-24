@@ -43,7 +43,7 @@ POLO = {'mercury': (281.0103, 61.4155), 'venus': (272.76, 67.16), 'moon': (269.9
         'jupiter': (268.057, 64.495), 'saturn': (40.589, 83.537), 'uranus': (257.311, -15.175), 'neptune': (299.36, 43.46)}
 CENTRO = {'sun': '500@10', 'mercury': '500@199', 'venus': '500@299', 'earth': '500@399', 'moon': '500@301',
           'mars': '500@499', 'jupiter': '500@599', 'saturn': '500@699', 'uranus': '500@799', 'neptune': '500@899'}
-SFERA = {'moon': 6.6e4, 'mercury': 1.1e5, 'venus': 6.2e5, 'mars': 5.8e5, 'jupiter': 4.8e7, 'saturn': 5.5e7}   # sfera d'influenza, km
+SFERA = {'earth': 9.25e5, 'moon': 6.6e4, 'mercury': 1.1e5, 'venus': 6.2e5, 'mars': 5.8e5, 'jupiter': 4.8e7, 'saturn': 5.5e7}   # sfera d'influenza, km
 
 # Sonde: sigla usata dalla pagina, numero Horizons, tipo, corpo centrale, parola attesa nel nome restituito.
 # Per aggiungerne una a mano: una riga qui e la sua scheda in PINFO dentro index.html.
@@ -325,7 +325,9 @@ def campioni(sonda, centro, t0, fine, passo_min):
 # ---------------------------------------------------------------- meccanica orbitale (stesse formule della pagina)
 
 def base_corpo(corpo):
-    """Terna equatoriale del corpo in componenti ICRF: Z sul polo, X sul nodo con l'equatore celeste."""
+    """Terna equatoriale del corpo in componenti ICRF: Z sul polo, X sul nodo con l'equatore celeste. Per la Terra la terna ICRF stessa."""
+    if corpo == 'earth':
+        return (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
     ra, de = POLO[corpo][0] * D2R, POLO[corpo][1] * D2R
     Z = (math.cos(de) * math.cos(ra), math.cos(de) * math.sin(ra), math.sin(de))
     l = math.hypot(Z[0], Z[1])
@@ -518,25 +520,42 @@ def adatta(corpo, righe, t0):
     return voce, peggio
 
 
-def pezzi_di_oggi(sonda, t0, periodo_min):
+def pezzi_di_oggi(sonda, corpo, t0, periodo_min, fino=None):
     """Elementi medi a pezzi per i giorni attorno a oggi, come quelli di data/storici/sonde.json (li calcola aggiorna_orbiter.py, che vuole numpy).
     Un modello solo non segue le orbite che cambiano di continuo: il 24 dicembre 2026 ARTEMIS P2, che la Terra tira a ogni giro, stava a 1 900 km dal
     posto vero e il modello non si aggiornava più."""
     import aggiorna_orbiter
     aggiorna_orbiter.carica_librerie()
-    passo = max(math.ceil((GIORNI_DIETRO + GIORNI_ORBITER) * 1440 / CAMPIONI_OGGI), int(periodo_min / 80))
-    medi = aggiorna_orbiter.di_oggi(sonda['c'], campioni(sonda, sonda['c'], t0 - GIORNI_DIETRO, t0 + GIORNI_ORBITER, passo))
+    fino = fino or t0 + GIORNI_ORBITER
+    passo = max(math.ceil((fino - t0 + GIORNI_DIETRO) * 1440 / CAMPIONI_OGGI), min(60, int(periodo_min / 80)))
+    medi = aggiorna_orbiter.di_oggi(corpo, campioni(sonda, corpo, t0 - GIORNI_DIETRO, fino, passo))
     aggiorna_orbiter.controlla(sonda['id'], medi)
     return medi
 
 
+def con_pezzi(voce, nota, sonda, corpo, t0, periodo_min, fino=None):
+    """(voce, nota) con gli elementi a pezzi, se si riescono a fare. Dei tratti kepleriani attorno allo stesso corpo ne basta allora uno."""
+    try:
+        m = pezzi_di_oggi(sonda, corpo, t0, periodo_min, fino)
+    except Exception as e:
+        return voce, nota + '; elementi a pezzi non rifatti (%s: %s)' % (type(e).__name__, e)
+    voce = dict(voce, medi=m)
+    if 'seg' in voce:
+        voce.update(until=m['a'], seg=[g for k, g in enumerate(voce['seg']) if g['c'] != corpo or not k or voce['seg'][k - 1]['c'] != corpo])
+    return voce, nota + '; elementi a pezzi (%d) per %.0f giorni, scarto mediano %d km, 99%% sotto %d km' % (len(m['pezzi']), m['a'] - m['da'], *m['scarto_km'])
+
+
+def periodo_ora(riga, corpo):
+    """Periodo osculante in minuti dallo stato a un istante."""
+    a = elementi(riga[1:4], riga[4:7], GM[corpo])['a']
+    if not a > 0:
+        raise RuntimeError('orbita aperta rispetto a ' + corpo)
+    return TAU * math.sqrt(a ** 3 / GM[corpo]) / 60
+
+
 def orbiter(sonda, t0):
     corpo = sonda['c']
-    primo = campioni(sonda, corpo, t0, t0 + 1 / 24, 30)
-    e0 = elementi(primo[0][1:4], primo[0][4:7], GM[corpo])
-    if not (e0['a'] > 0):
-        raise RuntimeError('orbita aperta rispetto a ' + corpo)
-    periodo_min = TAU * math.sqrt(e0['a'] ** 3 / GM[corpo]) / 60
+    periodo_min = periodo_ora(campioni(sonda, corpo, t0, t0 + 1 / 24, 30)[0], corpo)
     passo = int(max(5, min(360, periodo_min / 40), math.ceil(GIORNI_ORBITER * 1440 / CAMPIONI_MAX)))
     righe = campioni(sonda, corpo, t0, t0 + GIORNI_ORBITER, passo)
     durata = righe[-1][0] - t0
@@ -552,11 +571,7 @@ def orbiter(sonda, t0):
         durata = max(5.0, durata / 2)
     voce, nota = dict(id=sonda['id'], **voce), 'finestra %.0f giorni, scarto massimo %.1f%% del semiasse' % (durata, 100 * scarto)
     if sonda['id'] not in FINO_ALLA_FINE:                # chi è lì ha il percorso vero (Juno)
-        try:
-            m = voce['medi'] = pezzi_di_oggi(sonda, t0, periodo_min)
-            nota += '; elementi a pezzi (%d) per %.0f giorni, scarto mediano %d km, 99%% sotto %d km' % (len(m['pezzi']), m['a'] - m['da'], *m['scarto_km'])
-        except Exception as e:
-            nota += '; elementi a pezzi non rifatti (%s: %s)' % (type(e).__name__, e)
+        voce, nota = con_pezzi(voce, nota, sonda, corpo, t0, periodo_min)
     if scarto > SCARTO_MAX and 'medi' not in voce:
         raise RuntimeError('il modello non segue le effemeridi (scarto %.0f%% del semiasse)' % (100 * scarto) + nota[nota.find(';'):])
     return voce, nota
@@ -683,7 +698,8 @@ def crociera(sonda, t0, fine=None):
         righe = campioni(sonda, 'earth', t0, fine, 120)
         tratti = spezza_entro(righe, 'earth', TOLL_PIANETA, 50.0)
         tratti[0]['frm'] = 0
-        return dict(id=sonda['id'], type='kep', until=righe[-1][0], seg=tratti), '%d tratti attorno alla Terra fino al JD %.1f' % (len(tratti), righe[-1][0])
+        voce, nota = dict(id=sonda['id'], type='kep', until=righe[-1][0], seg=tratti), '%d tratti attorno alla Terra fino al JD %.1f' % (len(tratti), righe[-1][0])
+        return con_pezzi(voce, nota, sonda, 'earth', t0, periodo_ora(righe[0], 'earth'), righe[-1][0])
     pianeta = sonda.get('cattura')
     massimo = TRATTI_RISERVA if sonda['id'] in FINO_ALLA_FINE else TRATTI_MAX
     righe = campioni(sonda, 'sun', t0, fine, passo_per(t0, fine, 360))
@@ -724,17 +740,22 @@ def crociera(sonda, t0, fine=None):
         nota = ', in orbita attorno a %s dal JD %.2f' % (pianeta, arrivo) + nota
     tratti[0]['frm'] = 0
     voce = dict(id=sonda['id'], type='kep', until=fine, seg=tratti, **extra)
-    return voce, '%d tratt%s fino al JD %.1f%s' % (len(tratti), 'o' if len(tratti) == 1 else 'i', fine, nota)
+    nota = '%d tratt%s fino al JD %.1f%s' % (len(tratti), 'o' if len(tratti) == 1 else 'i', fine, nota)
+    if len(vicino) >= 2 and vicino[0][0] < t0 + 1 and not extra and sonda['id'] not in FINO_ALLA_FINE:    # è già lì (BepiColombo): come gli orbiter
+        voce, nota = con_pezzi(voce, nota, sonda, pianeta, t0, periodo_ora(vicino[0], pianeta), fine)
+    return voce, nota
 
 
 # ---------------------------------------------------------------- programma
 
 def con_scheda(voce, s):
-    """Le sonde scoperte in automatico portano con sé la scheda (la pagina non ne ha una scritta a mano), il numero NORAD e il modello 3D, se c'è."""
+    """Le sonde scoperte in automatico portano con sé la scheda (la pagina non ne ha una scritta a mano), il numero NORAD, il sito del lancio e il modello 3D, se c'è."""
     if s.get('scoperta'):
         voce = dict(voce, info=s['info'], info_en=s.get('info_en'))
         if s.get('norad'):   # la pagina non la mostra una seconda volta fra i satelliti del catalogo storico
             voce['norad'] = s['norad']
+        if s.get('sito'):
+            voce['site'] = s['sito']
         if s.get('modello'):
             voce['model'] = s['modello']
     return voce
@@ -794,7 +815,7 @@ def main():
             else:
                 voce, nota = (orbiter if s['tipo'] == 'fit' else crociera)(s, t0)
                 prima = vecchie.get(s['id'], {}).get('medi')
-                if s['tipo'] == 'fit' and 'medi' not in voce and prima:
+                if 'medi' not in voce and prima:
                     ferme.append(s['id'])
                     if prima.get('a', 0) > t0 + 1:       # quelli di prima valgono ancora
                         voce['medi'] = prima

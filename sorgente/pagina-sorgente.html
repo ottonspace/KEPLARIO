@@ -3160,6 +3160,7 @@ const SHEETS={
  41866:{m:'Satellite meteorologico geostazionario della serie GOES-R.',op:'NOAA e NASA',la:'19 nov 2016, Atlas V 541 (Cape Canaveral)',ma:'≈ 5 200 kg al lancio',pl:'Camera ABI a 16 bande, rilevatore di fulmini GLM, strumenti per la meteorologia spaziale'},
 };
 const FAMILY_SHEETS=[
+ [/^STARLINK-4\d{4}/,{m:'Costellazione per l\'accesso a Internet a banda larga e bassa latenza: terza generazione (V3), portata in orbita da Starship dal 28 settembre 2026.',op:'SpaceX',ma:'≈ 2 000 kg (stima: SpaceX non la pubblica)',di:'Corpo piatto di 6,4 × 2,7 m, due ali solari di 20,2 × 6,4 m',pl:'Antenne phased array, collegamenti laser fra satelliti',se:'Sensori stellari, giroscopi, magnetometri',at:'Ruote di reazione, magnetotorquer, propulsori a effetto Hall ad argon'}],
  [/^STARLINK/,{m:'Costellazione per l\'accesso a Internet a banda larga e bassa latenza.',op:'SpaceX',ma:'≈ 300 kg (v1.5), ≈ 800 kg (V2 Mini)',di:'Corpo piatto di ≈ 3 × 1,5 m (v1.5) o ≈ 4 × 2,7 m (V2 Mini), con una o due ali solari',pl:'Antenne phased array in banda Ku e Ka, collegamenti laser fra satelliti',se:'Sensori stellari, giroscopi, magnetometri',at:'Ruote di reazione, magnetotorquer, propulsore a effetto Hall (kripton sui v1.5, argon sui V2 Mini)'}],
  [/^ONEWEB/,{m:'Costellazione per connettività a banda larga in orbita polare a 1 200 km.',op:'Eutelsat OneWeb',ma:'≈ 150 kg',pl:'Carico utile in banda Ku per gli utenti e Ka per le stazioni di terra',at:'Ruote di reazione, magnetotorquer, propulsore a effetto Hall allo xeno'}],
  [/^IRIDIUM/,{m:'Costellazione per telefonia e dati satellitari con copertura globale: 66 satelliti operativi a 780 km.',op:'Iridium Communications',ma:'≈ 860 kg',pl:'Antenna phased array in banda L, collegamenti fra satelliti in banda Ka'}],
@@ -3945,9 +3946,10 @@ const sK=[0,0,0], sV=[0,0,0];
 function kFromState(r,v,c,K){ const f=elementsFull(r,v,BODY[c].gm), e=f.e; K.c=c; K.q=f.a*(1-e); K.e=e; K.i=f.i; K.O=f.O; K.w=f.w;
   if(e<1){ const E=2*Math.atan2(Math.sqrt(1-e)*Math.sin(f.nu/2),Math.sqrt(1+e)*Math.cos(f.nu/2)); K.M=E-e*Math.sin(E); } else { const H=2*Math.atanh(Math.sqrt((e-1)/(e+1))*Math.tan(f.nu/2)); K.M=e*Math.sinh(H)-H; } K.mu=BODY[c].gm; K.fr=null; return K; }
 /* Mean elements in pieces: for an orbiter followed for years (MAVEN, 25,000 turns around Mars: too many for a file of its path) and, for the ones still working around the
-   Moon and Mars, for the days around today, from ten days ago to the end of the predictions (medi.da, medi.a). A piece is [start, a, e, i, Ω, Ω', ω, ω', u, u', u"/2]:
-   km, degrees and days (TDB), equator of the body, like the model «fit»; it lasts as long as it follows the ephemerides (medi_a_pezzi and pezzi_di_oggi in strumenti/aggiorna_sonde.py). */
-const MED={by:null};   // data/storici/sonde.json (strumenti/aggiorna_orbiter.py): the same pieces for the probes around the Moon, Mercury, Venus and Mars, from their arrival to a few days ago or to the end of the mission; asked for when the date goes back
+   Moon, Mercury, Mars and, far out, the Earth (TESS), for the days around today, from ten days ago to the end of the predictions (medi.da, medi.a). A piece is
+   [start, a, e, i, Ω, Ω', ω, ω', u, u', u"/2]: km, degrees and days (TDB), equator of the body (ICRF for the Earth), like the model «fit»; it lasts as long as it follows
+   the ephemerides (medi_a_pezzi and pezzi_di_oggi in strumenti/aggiorna_sonde.py). */
+const MED={by:null};   // data/storici/sonde.json (strumenti/aggiorna_orbiter.py): the same pieces for the probes around the Moon, Mercury, Venus, Mars and the Earth, from their arrival to a few days ago or to the end of the mission; asked for when the date goes back
 const needMED=()=>MED.by?null:lazy('data/storici/sonde.json',d=>{ if(!(d&&d.v===1&&d.sonde)) throw new Error('orbiter'); MED.by=d.sonde; lastOrb=0; navSig=''; updateProbes(jdOf(simMs)); if(sel&&sel.t==='probe'){ renderDetail(); computeSel(); } });
 const medPast=(p,jt)=>{ const m=MED.by&&!TRJ.off&&MED.by[p.id]; return m&&BODY[m.c]&&jt>=m.da&&jt<=m.a?m:null; };
 const medEnd=p=>p.medi?p.medi.a||p.until+1:0;   // MAVEN has no «a»: its pieces end with the mission
@@ -3955,7 +3957,7 @@ const medNow=(p,jt)=>p.medi&&jt>=p.medi.pezzi[0][0]-0.1&&jt<=medEnd(p)?p.medi:me
 const medGap=(m,jt)=>!!m.vuoti&&m.vuoti.some(v=>jt>v[0]&&jt<v[1]);
 function medOsc(m,jt,K){ const P=m.pezzi, b=BODY[m.c]; let lo=0, hi=P.length; while(hi-lo>1){ const q=(lo+hi)>>1; if(P[q][0]<=jt) lo=q; else hi=q; }
   const g=P[lo], tau=jt-g[0], w=(g[6]+g[7]*tau)*D2R, u=(g[8]+g[9]*tau+g[10]*tau*tau)*D2R;
-  K.c=m.c; K.q=g[1]*(1-g[2]); K.e=g[2]; K.i=g[3]*D2R; K.O=(g[4]+g[5]*tau)*D2R; K.w=w; K.M=u-w; K.mu=b.gm; K.fr=b.basis; return K; }
+  K.c=m.c; K.q=g[1]*(1-g[2]); K.e=g[2]; K.i=g[3]*D2R; K.O=(g[4]+g[5]*tau)*D2R; K.w=w; K.M=u-w; K.mu=b.gm; K.fr=b.basis||null; return K; }
 function probeOsc(p,jt,segFix,K){ K=K||KO;
   if(p.type==='eph'){ ephAt(p,utcMsOfJt(jt),sK,sV); return kFromState(sK,sV,p.c,K); }
   if(p.type!=='des'&&p.type!=='L'){ const f=realAt(p,jt); if(f){ trjEval(f,jt,sK,sV); return kFromState(sK,sV,f.c,K); } }   // a real trajectory covers this instant: the conic through its state
@@ -3966,7 +3968,7 @@ function probeOsc(p,jt,segFix,K){ K=K||KO;
   if(p.type==='fit'){ const c=p.fc, tau=jt-p.t0, w=(p.w[0]+p.w[1]*tau)*D2R, u=(p.u[0]+p.u[1]*tau+p.u[2]*tau*tau)*D2R;
     K.c=c; K.q=p.a*(1-p.e); K.e=p.e; K.i=p.i*D2R; K.O=(p.om[0]+p.om[1]*tau)*D2R; K.w=w; K.M=u-w; K.mu=BODY[c].gm; K.fr=BODY[c].basis; return K; }
   let s=segFix; if(!s){ s=p.seg[0]; for(const g of p.seg){ if(g.frm<=jt) s=g; else break; } }
-  if(p.medi&&s.c===p.medi.c) return medOsc(p.medi,jt,K); if(mp&&s.c===mp.c) return medOsc(mp,jt,K);
+  { const m=mp||p.medi; if(m&&s.c===m.c) return medOsc(m,jt,K); }
   const k=s.k, a=Math.abs(k[0]/(1-k[1])), mu=BODY[s.c].gm;
   K.c=s.c; K.q=k[0]; K.e=k[1]; K.i=k[2]*D2R; K.O=k[3]*D2R; K.w=k[4]*D2R; K.M=Math.sqrt(mu/(a*a*a))*(jt-k[5])*86400; K.mu=mu; K.fr=null; return K;
 }
@@ -4380,7 +4382,7 @@ function realSrc(p,jd){ if(!realAt(p,jtOf(jd))) return ''; return L2('Posizione 
 /* ================= spacecraft model: a box with two wings along ±z, as flat faces ================= */
 const SC_EDIT={}, WE=7.2921159e-5, P_SUN=4.54e-6;   // Earth rotation rad/s; solar pressure at 1 AU, N/m^2
 const SC_KNOWN={25544:{m:420000,bus:[12,60,12],pw:24,pl:52,dip:50},20580:{m:11100,bus:[4.2,13.2,4.2],pw:2.45,pl:7.1},48274:{m:68000,bus:[5,18,20],pw:6,pl:14},39634:{m:2300,bus:[2.6,3.9,2.5],pw:1.9,pl:9.8},40697:{m:1140,bus:[1.8,3.4,2.35],pw:1.5,pl:2.4},49260:{m:2700,bus:[2.4,3,2.4],pw:2,pl:4.5},41866:{m:3500,bus:[2.7,3.8,2.7],pw:2.5,pl:5}};
-const SC_FAM=[[/^STARLINK/,s=>s.year>=2023?{m:800,bus:[0.3,4.1,2.7],pw:4,pl:13}:{m:300,bus:[0.2,3.2,1.6],pw:2.8,pl:4}],[/^ONEWEB/,()=>({m:150,bus:[1,1,1.3],pw:1,pl:1.3})],[/^IRIDIUM/,()=>({m:680,bus:[1.5,3.1,2.4],pw:1.5,pl:3})],
+const SC_FAM=[[/^STARLINK-4\d{4}/,()=>({m:2000,bus:[0.3,6.4,2.7],pw:6.4,pl:20.2})],[/^STARLINK/,s=>s.year>=2023?{m:800,bus:[0.3,4.1,2.7],pw:4,pl:13}:{m:300,bus:[0.2,3.2,1.6],pw:2.8,pl:4}],[/^ONEWEB/,()=>({m:150,bus:[1,1,1.3],pw:1,pl:1.3})],[/^IRIDIUM/,()=>({m:680,bus:[1.5,3.1,2.4],pw:1.5,pl:3})],
   [/^(NAVSTAR|GPS |GSAT0\d|BEIDOU|QZS-|IRNSS|NVS-)/,()=>({m:900,bus:[1.2,2.7,1.1],pw:1.1,pl:5})],[/^KUIPER/,()=>({m:600,bus:[0.4,2.5,2],pw:2,pl:4})],[/^(LEMUR|FLOCK|SPIRE|KINEIS|CUBESAT)/,()=>({m:5,bus:[0.1,0.1,0.34],pw:0.1,pl:0.3})]];
 /* Mass and size of every other vehicle: GCAT, the catalogue of J. McDowell (data/gcat.json, CC BY 4.0). It gives the mass at launch and dry, the
    length, diameter and span of each one. The model of the page is a box with two flat wings, so: the length goes along the track, the diameter
@@ -5129,11 +5131,11 @@ function updateSelState(){
     set('sCn',LANG==='en'?'above '+ap('',b):ap('su',b)); set('sAlt',fmt(el.rm-b.R,dd)); set('sV',fmt(el.vm,4)); set('sR',fmt(el.rm,dd)); set('sFpa',deg(el.fpa,3));
     set('sFrame',helioc?'Eclittica J2000':'Equat. '+b.name); set('rx',fmt(st.r[0],dd)); set('ry',fmt(st.r[1],dd)); set('rz',fmt(st.r[2],dd)); set('vx',fmt(st.v[0],4)); set('vy',fmt(st.v[1],4)); set('vz',fmt(st.v[2],4));
     const jt=jtOf(jd), re=!!realAt(p,jt), mq=re||p.type==='L'?null:medNow(p,jt), gap=!!mq&&medGap(mq,jt), med=!!mq&&!gap, stale=!re&&!med&&!!p.until&&(jt>p.until+2||jt<(p.medi?p.medi.pezzi[0][0]-0.1:probesFrom-30)), note=$('sNote');
-    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Le linee sono nel riferimento che ruota con il Sole e la Terra, con l\'origine nel centro della Terra: il Sole resta sempre dalla stessa parte e ogni punto è alla sua vera distanza dalla Terra. ','Position from JPL Horizons ephemerides. The lines are in the frame that turns with the Sun and the Earth, with its origin at the centre of the Earth: the Sun always stays on the same side and every point is at its true distance from the Earth. ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):LARR_NO[p.id]?L2('Linea verde chiaro: tutto il percorso dei dati. '+LARR_NO[p.id][0]+', quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. '+LARR_NO[p.id][1]+', so journey and orbit are not told apart.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Per questa data le effemeridi JPL Horizons caricate non ci sono: la sonda è segnata nel punto L'+p.point+' Sole-Terra, senza la sua orbita attorno al punto (posizione indicativa, l\'orbita vera è larga centinaia di migliaia di km).','The loaded JPL Horizons ephemerides do not cover this date: the probe is marked on the Sun-Earth L'+p.point+' point itself, without its orbit around it (indicative position; the real orbit is hundreds of thousands of km wide).'):med?L2('Posizione da elementi orbitali medi, adattati alle effemeridi JPL Horizons: scarto mediano '+mq.scarto_km[0]+' km, sotto '+mq.scarto_km[1]+' km in 99 istanti su 100.','Position from mean orbital elements fitted to the JPL Horizons ephemerides: median error '+mq.scarto_km[0]+' km, below '+mq.scarto_km[1]+' km at 99 instants out of 100.'):gap?L2('In questi giorni i dati di JPL Horizons non descrivono un\'orbita sola (una manovra, o due archi che non combaciano): posizione indicativa.','On these days the JPL Horizons data do not describe a single orbit (a manoeuvre, or two arcs that do not match): indicative position.'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
+    const msg=re?(p.type==='L'?L2('Posizione dalle effemeridi JPL Horizons. Le linee sono nel riferimento che ruota con il Sole e la Terra, con l\'origine nel centro della Terra: il Sole resta sempre dalla stessa parte e ogni punto è alla sua vera distanza dalla Terra. ','Position from JPL Horizons ephemerides. The lines are in the frame that turns with the Sun and the Earth, with its origin at the centre of the Earth: the Sun always stays on the same side and every point is at its true distance from the Earth. ')+(LARR[p.id]?L2('Linea verde chiaro: il viaggio vero, dal lancio all\'inserimento in orbita attorno a L'+p.point+' ('+lArrText(p.id)+'). Linea viola: l\'orbita attorno al punto, ±90 giorni, dalle stesse effemeridi.','Light green line: the real journey, from launch to the orbit insertion around L'+p.point+' ('+lArrText(p.id)+'). Violet line: the orbit about the point, ±90 days, from the same ephemerides.'):LARR_NO[p.id]?L2('Linea verde chiaro: tutto il percorso dei dati. '+LARR_NO[p.id][0]+', quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. '+LARR_NO[p.id][1]+', so journey and orbit are not told apart.'):L2('Linea verde chiaro: tutto il percorso dei dati. La data d\'inserimento in orbita non è ancora nel catalogo, quindi viaggio e orbita non sono separati.','Light green line: the whole path in the data. The orbit insertion date is not in the catalogue yet, so journey and orbit are not told apart.')):L2('Posizione dalle effemeridi JPL Horizons; linea verde chiaro: il viaggio vero.','Position from JPL Horizons ephemerides; light green line: the real journey.')):p.type==='L'?L2('Per questa data le effemeridi JPL Horizons caricate non ci sono: la sonda è segnata nel punto L'+p.point+' Sole-Terra, senza la sua orbita attorno al punto (posizione indicativa, l\'orbita vera è larga centinaia di migliaia di km).','The loaded JPL Horizons ephemerides do not cover this date: the probe is marked on the Sun-Earth L'+p.point+' point itself, without its orbit around it (indicative position; the real orbit is hundreds of thousands of km wide).'):med?L2('Posizione da elementi orbitali medi, adattati alle effemeridi JPL Horizons: scarto mediano '+mq.scarto_km[0]+' km, sotto '+mq.scarto_km[1]+' km in 99 istanti su 100.','Position from mean orbital elements fitted to the JPL Horizons ephemerides: median error '+mq.scarto_km[0]+' km, below '+mq.scarto_km[1]+' km at 99 instants out of 100.'):gap?L2('In questi giorni i dati di JPL Horizons mancano o non descrivono un\'orbita sola (una manovra, un sorvolo, due archi che non combaciano): posizione indicativa.','On these days the JPL Horizons data are missing or do not describe a single orbit (a manoeuvre, a flyby, two arcs that do not match): indicative position.'):stale?'Istante fuori dalla finestra delle effemeridi caricate: posizione indicativa.':'';
     if(note){ if(note.textContent!==msg) note.textContent=msg; note.className='note'+(stale?' warn':''); }
     if(tab==='orbita'){ set('eFrame',(p.type==='L'?L2('Attorno a un punto di Lagrange il moto è a tre corpi (Sole-Terra): la conica osculante a due corpi è solo indicativa. ','Around a Lagrange point the motion is three-body (Sun-Earth): the two-body osculating conic is indicative only. '):'')+'Elementi osculanti rispetto '+ap('a',b)+', piano di riferimento: '+st.frame+'.'); fillElements(el,b.R); }
     if(tab==='dati'&&p.type==='eph') ephSource(p,jd);
-    else if(tab==='dati'){ set('srcTxt',realSrc(p,jd)+(p.type==='L'?(realAt(p,jtOf(jd))?L2('il punto L'+p.point+' Sole-Terra stesso (posizione indicativa).','the Sun-Earth L'+p.point+' point itself (indicative position).'):L2('Posizione indicativa: il punto L'+p.point+' Sole-Terra stesso.','Indicative position: the Sun-Earth L'+p.point+' point itself.')):'Elementi orbitali da JPL Horizons, generati il '+fmtDate.format(new Date(probesGen+'T00:00:00Z'))+(p.type==='fit'?(mq&&mq===p.medi?'.':'; modello con precessione lineare di nodo e pericentro, adattato alle effemeridi previste.'):'; propagazione kepleriana a tratti.')+(p.medi&&p.type!=='fit'?L2(' Attorno '+ap('a',BODY[p.medi.c])+': elementi medi con precessione lineare di nodo e pericentro, rifatti ogni volta che l\'orbita cambia.',' Around '+bnm(p.medi.c)+': mean elements with linear precession of node and pericentre, fitted anew each time the orbit changes.'):mq?L2(' Per questa data: elementi medi ricavati dalle effemeridi JPL Horizons di quei giorni, '+fmt(mq.pezzi.length)+' gruppi dal '+fmtDate.format(new Date(utcMsOfJt(mq.da)))+' al '+fmtDate.format(new Date(utcMsOfJt(mq.a)))+', uno nuovo ogni volta che l\'orbita cambia.',' For this date: mean elements derived from the JPL Horizons ephemerides of those days, '+fmt(mq.pezzi.length)+' sets from '+fmtDate.format(new Date(utcMsOfJt(mq.da)))+' to '+fmtDate.format(new Date(utcMsOfJt(mq.a)))+', a new one each time the orbit changes.'):'')));
+    else if(tab==='dati'){ set('srcTxt',realSrc(p,jd)+(p.type==='L'?(realAt(p,jtOf(jd))?L2('il punto L'+p.point+' Sole-Terra stesso (posizione indicativa).','the Sun-Earth L'+p.point+' point itself (indicative position).'):L2('Posizione indicativa: il punto L'+p.point+' Sole-Terra stesso.','Indicative position: the Sun-Earth L'+p.point+' point itself.')):'Elementi orbitali da JPL Horizons, generati il '+fmtDate.format(new Date(probesGen+'T00:00:00Z'))+(mq&&mq===p.medi&&mq.a?'.':p.type==='fit'?'; modello con precessione lineare di nodo e pericentro, adattato alle effemeridi previste.':'; propagazione kepleriana a tratti.')+(p.medi&&!p.medi.a?L2(' Attorno '+ap('a',BODY[p.medi.c])+': elementi medi con precessione lineare di nodo e pericentro, rifatti ogni volta che l\'orbita cambia.',' Around '+bnm(p.medi.c)+': mean elements with linear precession of node and pericentre, fitted anew each time the orbit changes.'):mq?L2(' Per questa data: elementi medi ricavati dalle effemeridi JPL Horizons di quei giorni, '+fmt(mq.pezzi.length)+' gruppi dal '+fmtDate.format(new Date(utcMsOfJt(mq.da)))+' al '+fmtDate.format(new Date(utcMsOfJt(mq.a)))+', uno nuovo ogni volta che l\'orbita cambia.',' For this date: mean elements derived from the JPL Horizons ephemerides of those days, '+fmt(mq.pezzi.length)+' sets from '+fmtDate.format(new Date(utcMsOfJt(mq.da)))+' to '+fmtDate.format(new Date(utcMsOfJt(mq.a)))+', a new one each time the orbit changes.'):'')));
       const v=$('srcVal'); if(v){ const t=p.until?('Effemeridi valide fino al '+fmtDate.format(new Date(msOfJd(Math.max(p.until,trjEnd(p),p.medi&&p.medi.a||0,mq&&mq.a||0))))+'.'+(stale?' Oltre questa data la posizione è indicativa.':'')):''; if(v.textContent!==t) v.textContent=t; v.className='note'+(stale?' warn':''); } }
   }
 }
@@ -6071,12 +6073,12 @@ function csvOut(name,text,btn){ fileOut(name,text,/\.csv$/.test(name)?'text/csv'
    highest point by golden-section search. Visible: the satellite is in sunlight (conical shadow of the Earth, as for the disturbances) while the
    observer's Sun is at least 6° below the horizon and its magnitude is not above MAG_EYE, the faintest the naked eye sees under a dark sky.
    Brightness: from the magnitude somebody measured, brought to 1000 km with the Sun to one side (phase angle 90°), when there is one: the stations, Hubble and
-   Envisat from Heavens-Above, the BlueBirds and the big constellations from Mallama and others (arXiv 2505.05820, 2507.00107, 2601.07708; for the constellations a
-   mean over all phase angles). For every other vehicle a diffuse sphere with its mean cross-section and albedo 0.2. The page stasera.html uses the same values
+   Envisat from Heavens-Above, the BlueBirds and the big constellations from Mallama and others (arXiv 2505.05820, 2507.00107, 2601.07708, 2612.15623; for the
+   constellations a mean over all phase angles). For every other vehicle a diffuse sphere with its mean cross-section and albedo 0.2. The page stasera.html uses the same values
    (strumenti/aggiorna_luminosi.py). */
 const MAG_MIS={25544:-1.8,48274:0,20580:2.2,27386:3.7}, MAG_FAM=[[/^QIANFAN/,5.24],[/^HULIANWANG/,4.21],[/^ONEWEB/,7.05],[/^KUIPER/,6.83]];
 function magRef(s){ if(MAG_MIS[s.norad]!=null) return {m:MAG_MIS[s.norad]}; const st=/^STARLINK-(\d+)/.exec(s.name), bb=/^SPACEMOBILE-(\d+)/.exec(s.name);
-  if(st) return {m:/DTC/.test(s.name)?6.47:+st[1]>=30000?7.15:+st[1]>=3000?6.34:(s.cospar||'').slice(0,8)<='2020-054'?5.89:7.21,flat:true};   // direct to cell, V2 Mini, V1.5, V1.0, VisorSat
+  if(st) return {m:/DTC/.test(s.name)?6.47:+st[1]>=40000?6.42:+st[1]>=30000?7.15:+st[1]>=3000?6.34:(s.cospar||'').slice(0,8)<='2020-054'?5.89:7.21,flat:true};   // direct to cell, V3 (arXiv 2612.15623), V2 Mini, V1.5, V1.0, VisorSat
   if(bb) return +bb[1]<6?{m:3.84}:{m:2.5,est:true};   // from the sixth on they are three times as large: 1.3 magnitudes brighter, not measured yet
   for(const f of MAG_FAM) if(f[0].test(s.name)) return {m:f[1],flat:true}; return null; }
 const MAG_EYE=6, MAG_BINO=9;   // the faintest magnitudes for the naked eye and for a common pair of binoculars
@@ -6348,7 +6350,8 @@ const LSITE={AFETR:['Cape Canaveral e Kennedy Space Center, Florida',28.5,-80.6]
   XICLF:['Xichang, Cina',28.25,102.03],WSC:['Wenchang, Cina',19.61,110.95],YSLA:['piattaforma nel Mar Giallo, Cina',35,121.5,true],SCSLA:['piattaforma nel Mar Cinese Meridionale',21,112.5,true],
   SRILR:['Sriharikota, India',13.72,80.23],TANSC:['Tanegashima, Giappone',30.4,130.97],KSCUT:['Uchinoura, Giappone',31.25,131.08],RLLB:['Mahia, Nuova Zelanda',-39.26,177.86],WLPIS:['Wallops Island, Virginia',37.85,-75.47],
   KODAK:['Kodiak, Alaska',57.44,-152.34],SEAL:['piattaforma Sea Launch, Pacifico equatoriale',0,-154,true],NSC:['Naro, Corea del Sud',34.43,127.54],JJSLA:['piattaforma al largo di Jeju, Corea del Sud',33.2,126.4,true],
-  ERAS:['lancio da aereo al largo della Florida',28.5,-78.5,true],WRAS:['lancio da aereo al largo della California',36,-123,true],SEMLS:['Semnan, Iran',35.23,53.92],SMTS:['Shahrud, Iran',36.2,55.33],YUN:['Sohae, Corea del Nord',39.66,124.71]};
+  ERAS:['lancio da aereo al largo della Florida',28.5,-78.5,true],WRAS:['lancio da aereo al largo della California',36,-123,true],SEMLS:['Semnan, Iran',35.23,53.92],SMTS:['Shahrud, Iran',36.2,55.33],YUN:['Sohae, Corea del Nord',39.66,124.71],
+  ANDSP:['Andøya, Norvegia',69.11,15.59],STARB:['Starbase, Texas',26,-97.16]};
 let LANCI={};   // launch id (year-number) → [date, site code], from data/lanci.json
 /* Real launch vehicle and ascent, written by hand from the operators' public pages. Satellites by NORAD number, then families, then probes. */
 const LREAL={
@@ -6361,13 +6364,17 @@ const LREAL={
  43013:['Delta II 7920','Immissione diretta sull\'orbita eliosincrona a circa 824 km.'],
  25994:['Atlas IIAS','Immissione su un\'orbita eliosincrona poco sotto quella operativa, poi salita a 705 km con i propulsori di bordo.'],
  41866:['Atlas V 541','Lo stadio Centaur ha lasciato il satellite su un\'orbita di trasferimento geostazionaria con il perigeo già rialzato; il motore di apogeo del satellite ha poi circolarizzato l\'orbita in una decina di giorni.']};
+// The third item of a family: launchers and paths that go with a launch site (Starlink from Starbase flies on Starship).
 const LFAM=[
- [/^STARLINK/,['Falcon 9','Rilascio a gruppi su un\'orbita bassa, di solito sotto i 350 km; ogni satellite sale poi alla quota operativa in alcune settimane con il proprio propulsore elettrico.']],
+ [/^STARLINK/,['Falcon 9','Rilascio a gruppi su un\'orbita bassa, di solito sotto i 350 km; ogni satellite sale poi alla quota operativa in alcune settimane con il proprio propulsore elettrico.'],
+  {STARB:['Starship','Rilascio a gruppi su un\'orbita a circa 270 km, inclinata di 30,5° nei primi due lanci; ogni satellite sale poi con il proprio propulsore elettrico.']}],
  [/^ONEWEB/,['Sojuz, Falcon 9 o LVM3, secondo il lancio','Rilascio a gruppi su un\'orbita quasi polare fra 450 e 600 km, poi salita a 1 200 km con la propulsione elettrica in alcuni mesi.']],
  [/^IRIDIUM/,['Falcon 9','Dieci satelliti per lancio, rilasciati a circa 625 km e poi saliti a 780 km con i propulsori di bordo.']],
  [/^(NAVSTAR|GPS )/,['Delta II, Atlas V, Delta IV o Falcon 9, secondo il blocco','I satelliti IIF sono stati portati dallo stadio superiore direttamente in orbita operativa; i IIR e i III salgono su un\'orbita di trasferimento e circolarizzano a 20 200 km con il proprio motore di apogeo.']],
  [/^GSAT0\d/,['Sojuz ST-B con Fregat, Ariane 5 ES, Falcon 9 o Ariane 6, secondo il lancio','Lo stadio superiore porta i satelliti direttamente su un\'orbita circolare vicina a quella operativa, a 23 222 km; ogni satellite raggiunge poi la propria posizione con piccole correzioni.']],
  [/^COSMO-SKYMED/,['Delta II per la prima generazione, Sojuz e Falcon 9 per la seconda','Immissione diretta sull\'orbita eliosincrona alba-tramonto a circa 620 km.']]];
+/* Launch of each probe: site (a code of LSITE, from the satellite catalogue; prova_sonde.py checks that it is there), vehicle, path. A probe found automatically and not
+   listed here has the site of the catalogue (field «site» in data/probes.json). */
 const PLAUNCH={
  LRO:['AFETR','Atlas V 401','Trasferimento diretto verso la Luna in circa quattro giorni e mezzo, inserimento in orbita lunare il 23 giugno 2009, poi discesa all\'orbita polare di lavoro a circa 50 km.'],
  CH2:['SRILR','LVM3 (GSLV Mk III)','Orbita terrestre molto ellittica alzata con cinque accensioni, iniezione translunare a metà agosto 2019, inserimento in orbita lunare il 20 agosto e discesa all\'orbita polare a 100 km.'],
@@ -6403,7 +6410,7 @@ const PLAUNCH={
  CASSINI:['AFETR','Titan IVB / Centaur','Due sorvoli di Venere (1998 e 1999), uno della Terra (1999) e uno di Giove (2000), fino all\'inserimento in orbita attorno a Saturno il 1° luglio 2004.'],
  GALILEO:['AFETR','Space Shuttle Atlantis / IUS','Sorvolo di Venere (1990) e due sorvoli della Terra (1990 e 1992) fino all\'inserimento in orbita attorno a Giove il 7 dicembre 1995.'],
  MESSENGER:['AFETR','Delta II 7925H','Un sorvolo della Terra (2005), due di Venere (2006 e 2007) e tre di Mercurio prima dell\'inserimento in orbita il 18 marzo 2011.'],
- VEX:['TYRAT','Soyuz-FG / Fregat','Trasferimento diretto verso Venere in cinque mesi; inserimento in orbita polare l\'11 aprile 2006.'],
+ VEX:['TYMSC','Soyuz-FG / Fregat','Trasferimento diretto verso Venere in cinque mesi; inserimento in orbita polare l\'11 aprile 2006.'],
  ROSETTA:['FRGUI','Ariane 5 G+','Tre sorvoli della Terra e uno di Marte, più i passaggi agli asteroidi Šteins e Lutetia, fino all\'incontro con la cometa 67P nell\'agosto 2014.'],
  DAWN:['AFETR','Delta II 7925H','Spinta ionica allo xeno e sorvolo di Marte nel febbraio 2009 per raggiungere Vesta (2011) e poi Cerere (2015).'],
  ULYSSES:['AFETR','Space Shuttle Discovery / IUS + PAM-S','Diretta verso Giove: il sorvolo dell\'8 febbraio 1992 inclinò l\'orbita di circa 80° sull\'eclittica verso i poli solari.'],
@@ -6414,30 +6421,30 @@ const PLAUNCH={
  PIO8:['AFETR','Delta E1','Inserita in orbita eliocentrica esterna tra 0,99 e 1,09 UA.'],
  APOLLO10:['AFETR','Saturn V','Trasferimento lunare diretto; dopo il test in orbita lunare il modulo di salita Snoopy fu immesso in orbita eliocentrica.'],
  ICE:['AFETR','Delta 2914','Inserita in orbita halo attorno a L1 (1978), poi cinque sorvoli lunari nel 1983 la inviarono verso la cometa Giacobini-Zinner.'],
- CLEM:['WTR','Titan IIG','Trasferimento fasato verso la Luna con inserimento in orbita polare il 19 febbraio 1994.'],
+ CLEM:['AFWTR','Titan IIG','Trasferimento fasato verso la Luna con inserimento in orbita polare il 19 febbraio 1994.'],
  WIND:['AFETR','Delta II 7925-10','Serie di orbite a doppio sorvolo lunare prima di stabilizzarsi attorno al punto L1 Sole-Terra.'],
  NEAR:['AFETR','Delta II 7925','Sorvolo di 253 Mathilde (1997), sorvolo terrestre (1998) e inserimento in orbita attorno a 433 Eros nel febbraio 2000.'],
  MPF:['AFETR','Delta II 7925','Trasferimento diretto di sette mesi fino all\'ingresso atmosferico diretto su Marte il 4 luglio 1997.'],
  LP:['AFETR','Athena II','Trasferimento diretto verso la Luna in 105 ore e inserimento in orbita polare a 100 km.'],
- NOZOMI:['KSCJ','M-V','Sorvoli lunari e terrestri fino al 2003; un guasto impedì l\'inserimento in orbita marziana.'],
+ NOZOMI:['KSCUT','M-V','Sorvoli lunari e terrestri fino al 2003; un guasto impedì l\'inserimento in orbita marziana.'],
  DS1:['AFETR','Delta II 7326','Crociera a spinta ionica allo xeno verso l\'asteroide 9969 Braille (1999) e la cometa 19P/Borrelly (2001).'],
  STARDUST:['AFETR','Delta II 7426','Sorvolo terrestre (2001), incontro con Wild 2 (2004), rilascio della capsula nel 2006 e sorvolo di Tempel 1 (2011).'],
  WMAP:['AFETR','Delta II 7425','Tre orbite terrestri e un sorvolo lunare per raggiungere l\'orbita di Lissajous attorno a L2 nell\'ottobre 2001.'],
  GENESIS:['AFETR','Delta II 7326','Trasferimento a bassa energia verso L1 e rientro verso la Terra con passaggio vicino a L2 nel settembre 2004.'],
- HAYABUSA:['KSCJ','M-V','Spinta ionica, sorvolo terrestre (2004), arrivo a Itokawa (2005) e rientro della capsula nel giugno 2010.'],
+ HAYABUSA:['KSCUT','M-V','Spinta ionica, sorvolo terrestre (2004), arrivo a Itokawa (2005) e rientro della capsula nel giugno 2010.'],
  SPIRIT:['AFETR','Delta II 7925','Trasferimento diretto di sette mesi fino all\'atterraggio nel cratere Gusev il 4 gennaio 2004.'],
  OPPORTUNITY:['AFETR','Delta II 7925H','Trasferimento diretto di sei mesi e mezzo fino a Meridiani Planum il 25 gennaio 2004.'],
  SPITZER:['AFETR','Delta II 7920H','Immissione diretta in orbita eliocentrica al seguito della Terra, allontanandosi di circa 0,1 UA all\'anno.'],
  EPOXI:['AFETR','Delta II 7925','Incontro con Tempel 1 nel luglio 2005, poi tre sorvoli terrestri fino a Hartley 2 nel novembre 2010.'],
  STB:['AFETR','Delta II 7925-10L','Sorvolo lunare nel dicembre 2006 per entrare in orbita eliocentrica leggermente più larga di 1 UA.'],
  PHOENIX:['AFETR','Delta II 7925','Trasferimento diretto verso Marte con arrivo nella pianura artica Vastitas Borealis il 25 maggio 2008.'],
- OUNA:['TNSC','H-IIA 2022','Trasferimento fasato lunare con la sonda madre Kaguya e rilascio in orbita lunare ellittica nell\'ottobre 2007.'],
+ OUNA:['TANSC','H-IIA 2022','Trasferimento fasato lunare con la sonda madre Kaguya e rilascio in orbita lunare ellittica nell\'ottobre 2007.'],
  CH1:['SRILR','PSLV-C11','Orbite terrestri rialzate fino all\'iniezione translunare e inserimento in orbita lunare l\'8 novembre 2008.'],
  KEPLER:['AFETR','Delta II 7925-10L','Immissione diretta in orbita eliocentrica al seguito della Terra (periodo 372,5 giorni).'],
  HERSCHEL:['FRGUI','Ariane 5 ECA','Trasferimento diretto verso un\'ampia orbita di Lissajous attorno a L2 (con Planck sullo stesso lancio).'],
  PLANCK:['FRGUI','Ariane 5 ECA','Trasferimento diretto verso il punto L2 Sole-Terra, raggiunto nel luglio 2009.'],
  LCROSS:['AFETR','Atlas V 401','Lanciata con LRO: sorvolo lunare e orbita terrestre inclinata prima dell\'impatto al polo sud lunare nell\'ottobre 2009.'],
- AKATSUKI:['TNSC','H-IIA 202','Dopo il mancato inserimento del 2010, cinque anni in orbita eliocentrica fino alla cattura attorno a Venere nel dicembre 2015.'],
+ AKATSUKI:['TANSC','H-IIA 202','Dopo il mancato inserimento del 2010, cinque anni in orbita eliocentrica fino alla cattura attorno a Venere nel dicembre 2015.'],
  GRAILA:['AFETR','Delta II 7920H','Trasferimento balistico a bassa energia via L1 Sole-Terra (3,5 mesi) fino all\'orbita lunare il 31 dicembre 2011.'],
  GRAILB:['AFETR','Delta II 7920H','Trasferimento balistico a bassa energia via L1 fino all\'inserimento in orbita lunare il 1° gennaio 2012.'],
  MSL:['AFETR','Atlas V 541','Crociera diretta di otto mesi e mezzo fino all\'atterraggio nel cratere Gale il 6 agosto 2012.'],
@@ -6447,18 +6454,24 @@ const PLAUNCH={
  GAIA:['FRGUI','Soyuz ST-B / Fregat','Trasferimento diretto verso un\'orbita di Lissajous attorno a L2, raggiunta nel gennaio 2014.'],
  LPF:['FRGUI','Vega','Sei accensioni al perigeo e trasferimento verso l\'orbita di Lissajous attorno a L1 nel gennaio 2016.'],
  STARMAN:['AFETR','Falcon Heavy','Immissione diretta in orbita eliocentrica ellittica con afelio oltre l\'orbita di Marte (1,66 UA).'],
- INSIGHT:['WTR','Atlas V 401','Trasferimento diretto di sei mesi e mezzo fino a Elysium Planitia il 26 novembre 2018.'],
- MARCOA:['WTR','Atlas V 401','Rilasciato dopo l\'iniezione marziana di InSight; sorvolò Marte il 26 novembre 2018 continuando in orbita eliocentrica.'],
- TIANWEN1:['WENCS','Long March 5','Crociera di sette mesi con correzioni di rotta fino alla cattura marziana il 10 febbraio 2021.'],
+ INSIGHT:['AFWTR','Atlas V 401','Trasferimento diretto di sei mesi e mezzo fino a Elysium Planitia il 26 novembre 2018.'],
+ MARCOA:['AFWTR','Atlas V 401','Rilasciato dopo l\'iniezione marziana di InSight; sorvolò Marte il 26 novembre 2018 continuando in orbita eliocentrica.'],
+ TIANWEN1:['WSC','Long March 5','Crociera di sette mesi con correzioni di rotta fino alla cattura marziana il 10 febbraio 2021.'],
  M2020:['AFETR','Atlas V 541','Trasferimento diretto di sette mesi fino all\'atterraggio nel cratere Jezero il 18 febbraio 2021.'],
- DART:['WTR','Falcon 9','Crociera eliocentrica di dieci mesi fino all\'impatto cinetico su Dimorphos il 26 settembre 2022.'],
- CAPSTONE:['MAHIA','Electron / Photon','Trasferimento balistico a bassa energia di quattro mesi e mezzo fino all\'orbita lunare NRHO nel novembre 2022.'],
+ DART:['AFWTR','Falcon 9','Crociera eliocentrica di dieci mesi fino all\'impatto cinetico su Dimorphos il 26 settembre 2022.'],
+ CAPSTONE:['RLLB','Electron / Photon','Trasferimento balistico a bassa energia di quattro mesi e mezzo fino all\'orbita lunare NRHO nel novembre 2022.'],
  ARTEMIS2:['AFETR','SLS Block 1','Un giorno in un\'orbita terrestre molto ellittica (fino a 70 400 km), accensione verso la Luna il 2 aprile 2026, passaggio a 6 545 km dal suolo lunare il 6 aprile e rientro senza altre grandi accensioni.'],
  ARTEMIS1:['AFETR','SLS Block 1','Iniezione translunare, sorvolo lunare, inserimento in orbita retrograda distante (DRO) e rientro l\'11 dicembre 2022.'],
  CH3:['SRILR','LVM3-M4','Cinque manovre terrestri, cattura lunare il 5 agosto 2023 e allunaggio morbido il 23 agosto 2023.'],
- SLIM:['TNSC','H-IIA 202','Trasferimento balistico a bassa energia di tre mesi e mezzo, cattura il 25 dicembre 2023 e allunaggio il 19 gennaio 2024.'],
+ SLIM:['TANSC','H-IIA 202','Trasferimento balistico a bassa energia di tre mesi e mezzo, cattura il 25 dicembre 2023 e allunaggio il 19 gennaio 2024.'],
  ESCAPADEB:['AFETR','New Glenn','Trasferimento verso Marte in coppia con ESCAPADE Gold.'],
- ESCAPADEG:['AFETR','New Glenn','Trasferimento verso Marte in coppia con ESCAPADE Blue.']};
+ ESCAPADEG:['AFETR','New Glenn','Trasferimento verso Marte in coppia con ESCAPADE Blue.'],
+ TESS:['AFETR','Falcon 9','Tre giri e mezzo attorno alla Terra, sempre più larghi, sorvolo della Luna a 8 254 km dal suolo il 17 maggio 2018 e ultima accensione il 30 maggio: da allora fa un giro ogni 13,7 giorni, due per ogni giro della Luna.'],
+ IMAP:['AFETR','Falcon 9','Trasferimento diretto verso L1, con Carruthers e SOLAR-1 (SWFO-L1) sullo stesso lancio; in orbita attorno a L1 dal 10 gennaio 2026.'],
+ SWFOL1:['AFETR','Falcon 9','Trasferimento diretto verso L1, con IMAP e Carruthers sullo stesso lancio; in orbita attorno a L1 dal 23 gennaio 2026.'],
+ CARRUTH:['AFETR','Falcon 9','Trasferimento diretto verso L1, con IMAP e SOLAR-1 (SWFO-L1) sullo stesso lancio; in orbita attorno a L1 dall\'8 gennaio 2026.'],
+ ROMAN:['AFETR','Falcon Heavy','Trasferimento diretto verso L2, circa cento giorni, fino all\'ultima piccola accensione dell\'8 dicembre 2026.'],
+ MMX:['TANSC','H3-24L','Crociera di circa dieci mesi e inserimento in orbita marziana nell\'agosto 2027; i campioni di Phobos sono attesi a Terra nel luglio 2031.']};
 /* English versions of the hand-written sheets, probe notes, launch stories and launch sites (inserted in the page after PLAUNCH). */
 if(LANG==='en'){
  const MON={gen:'Jan',feb:'Feb',mar:'Mar',apr:'Apr',mag:'May',giu:'Jun',lug:'Jul',ago:'Aug',set:'Sep',ott:'Oct',nov:'Nov',dic:'Dec'};
@@ -6476,6 +6489,7 @@ if(LANG==='en'){
  for(const k in SE) if(SHEETS[k]) Object.assign(SHEETS[k],SE[k]);
  for(const k in SHEETS) for(const f of ['ma','di']) if(SHEETS[k][f]&&!(SE[k]&&SE[k][f])) SHEETS[k][f]=SHEETS[k][f].replace(/(\d) (\d{3})/g,'$1,$2').replace(/(\d),(\d)(?!\d{2})/g,'$1.$2');
  const FE=[
+  {m:'Constellation for broadband, low-latency Internet access: third generation (V3), carried to orbit by Starship since 28 September 2026.',ma:'≈ 2 000 kg (estimate: SpaceX does not publish it)',di:'Flat body of 6.4 × 2.7 m, two solar wings of 20.2 × 6.4 m',pl:'Phased-array antennas, laser links between satellites',se:'Star trackers, gyroscopes, magnetometers',at:'Reaction wheels, magnetorquers, argon Hall-effect thrusters'},
   {m:'Constellation for broadband, low-latency Internet access.',ma:'≈ 300 kg (v1.5), ≈ 800 kg (V2 Mini)',di:'Flat body of ≈ 3 × 1.5 m (v1.5) or ≈ 4 × 2.7 m (V2 Mini), with one or two solar wings',pl:'Ku- and Ka-band phased-array antennas, laser links between satellites',se:'Star trackers, gyroscopes, magnetometers',at:'Reaction wheels, magnetorquers, Hall-effect thruster (krypton on v1.5, argon on V2 Mini)'},
   {m:'Constellation for broadband connectivity in polar orbit at 1 200 km.',pl:'Ku-band payload for users and Ka-band for ground stations',at:'Reaction wheels, magnetorquers, xenon Hall-effect thruster'},
   {m:'Constellation for satellite telephony and data with global coverage: 66 operational satellites at 780 km.',pl:'L-band phased-array antenna, Ka-band links between satellites'},
@@ -6596,6 +6610,7 @@ if(LANG==='en'){
   ['Soyuz ST-B with Fregat, Ariane 5 ES, Falcon 9 or Ariane 6, depending on the launch','The upper stage takes the satellites directly into a circular orbit close to the operational one, at 23 222 km; each satellite then reaches its own slot with small corrections.'],
   ['Delta II for the first generation, Soyuz and Falcon 9 for the second','Direct insertion into the dawn-dusk Sun-synchronous orbit at about 620 km.']];
  FL.forEach((x,i)=>{ if(LFAM[i]){ LFAM[i][1][0]=x[0]; LFAM[i][1][1]=x[1]; } });
+ LFAM[0][2].STARB[1]='Released in batches into an orbit about 270 km high, inclined by 30.5° on the first two launches; each satellite then climbs with its own electric thruster.';
  const PL={
   LRO:'Direct transfer to the Moon in about four and a half days, lunar orbit insertion on 23 June 2009, then descent to the working polar orbit at about 50 km.',
   CH2:['LVM3 (GSLV Mk III)','Highly elliptical Earth orbit raised with five burns, trans-lunar injection in mid-August 2019, lunar orbit insertion on 20 August and descent to the polar orbit at 100 km.'],
@@ -6686,20 +6701,26 @@ if(LANG==='en'){
   CH3:'Five Earth burns, lunar capture on 5 August 2023 and soft landing on 23 August 2023.',
   SLIM:'Three-and-a-half-month ballistic transfer, lunar capture on 25 December 2023 and landing on 19 January 2024.',
   ESCAPADEB:'Transfer to Mars paired with ESCAPADE Gold.',
-  ESCAPADEG:'Transfer to Mars paired with ESCAPADE Blue.'};
+  ESCAPADEG:'Transfer to Mars paired with ESCAPADE Blue.',
+  TESS:'Three and a half ever wider turns around the Earth, a lunar flyby 8 254 km above the surface on 17 May 2018 and a last burn on 30 May: since then one turn every 13.7 days, two for each turn of the Moon.',
+  IMAP:'Direct transfer to L1, with Carruthers and SOLAR-1 (SWFO-L1) on the same launch; in orbit around L1 since 10 January 2026.',
+  SWFOL1:'Direct transfer to L1, with IMAP and Carruthers on the same launch; in orbit around L1 since 23 January 2026.',
+  CARRUTH:'Direct transfer to L1, with IMAP and SOLAR-1 (SWFO-L1) on the same launch; in orbit around L1 since 8 January 2026.',
+  ROMAN:'Direct transfer to L2, about a hundred days, until the last small burn on 8 December 2026.',
+  MMX:'Cruise of about ten months and Mars orbit insertion in August 2027; the samples of Phobos are due on Earth in July 2031.'};
  for(const k in PL){ const e=PL[k]; if(!PLAUNCH[k]) continue; if(Array.isArray(e)){ PLAUNCH[k][1]=e[0]; PLAUNCH[k][2]=e[1]; } else PLAUNCH[k][2]=e; }
  const SN={AFETR:'Cape Canaveral and Kennedy Space Center, Florida',FRGUI:'Kourou, French Guiana',TYMSC:'Baikonur, Kazakhstan',PLMSC:'Plesetsk, Russia',VOSTO:'Vostochny, Russia',DLS:'Dombarovsky (Yasny), Russia',
   JSC:'Jiuquan, China',TAISC:'Taiyuan, China',XICLF:'Xichang, China',WSC:'Wenchang, China',YSLA:'platform in the Yellow Sea, China',SCSLA:'platform in the South China Sea',TANSC:'Tanegashima, Japan',KSCUT:'Uchinoura, Japan',
-  RLLB:'Mahia, New Zealand',SEAL:'Sea Launch platform, equatorial Pacific',NSC:'Naro, South Korea',JJSLA:'platform off Jeju, South Korea',ERAS:'air launch off Florida',WRAS:'air launch off California',YUN:'Sohae, North Korea'};
+  RLLB:'Mahia, New Zealand',SEAL:'Sea Launch platform, equatorial Pacific',NSC:'Naro, South Korea',JJSLA:'platform off Jeju, South Korea',ERAS:'air launch off Florida',WRAS:'air launch off California',YUN:'Sohae, North Korea',ANDSP:'Andøya, Norway'};
  for(const k in SN) if(LSITE[k]) LSITE[k][0]=SN[k];
  SITES.baikonur[0]='Baikonur'; SITES.altro[0]='Other site';
 }
 // Real launch data of the selected object, or null when nothing is known.
 function realLaunch(o){
   if(!o) return null;
-  if(o.t==='sat'){ const s=sats[o.i], id=(s.cospar||'').slice(0,8), L=LANCI[id]; let pr=LREAL[s.norad], fam=false; if(!pr) for(const f of LFAM) if(f[0].test(s.name)){ pr=f[1]; fam=true; break; }
+  if(o.t==='sat'){ const s=sats[o.i], id=(s.cospar||'').slice(0,8), L=LANCI[id]; let pr=LREAL[s.norad], fam=false; if(!pr) for(const f of LFAM) if(f[0].test(s.name)){ pr=L&&f[2]&&f[2][L[1]]||f[1]; fam=true; break; }
     return L||pr?{date:L?L[0]:'',code:L?L[1]:'',veh:pr?pr[0]:'',text:pr?pr[1]:'',fam,id,geo:s.regime===2,cat:!!L}:null; }
-  if(o.p.type==='des') return null; const pl=PLAUNCH[o.p.id]; return pl?{dateTxt:PINFO[o.p.id][2],code:pl[0],veh:pl[1],text:pl[2],fam:false,id:'',geo:false,cat:false}:null;
+  if(o.p.type==='des') return null; const pl=PLAUNCH[o.p.id]||(o.p.site?[o.p.site,'','']:null); return pl?{dateTxt:PINFO[o.p.id][2],code:pl[0],veh:pl[1],text:pl[2],fam:false,id:'',geo:false,cat:!pl[1]}:null;
 }
 function setSite(R){ const ls=R&&R.code&&LSITE[R.code], k=SITES[TRS.site]?TRS.site:'reale';
   if(k==='reale'){ const s=ls||SITES.kourou; SITE.name=s[0]; SITE.lat=s[1]; SITE.lon=s[2]; SITE.real=!!ls; SITE.approx=!!(ls&&ls[3]); }
@@ -6759,8 +6780,9 @@ let trAt=0, trHtml='', trDraw=null, matesId='', matesN=0;
 function htmlLancio(R){
   const sat=sel.t==='sat', ls=R&&R.code&&LSITE[R.code], sto=!sat&&hasStory(sel.p), line=(k,v)=>v?'<div class="row"><span>'+k+'</span><span>'+v+'</span></div>':'';
   if(!R) return sat?'<p class="hd" style="padding-top:0">Lancio reale</p><p class="note">Per questo satellite non ho dati di lancio'+(isFinite(sats[sel.i].year)?': dalla sigla internazionale risulta lanciato nel '+sats[sel.i].year:'')+'.</p>':'';
-  if(sat&&R.id!==matesId){ matesId=R.id; matesN=0; for(const s of sats) if(s.cospar&&s.cospar.slice(0,8)===R.id) matesN++; }
-  return '<p class="hd" style="padding-top:0">Lancio reale</p><div class="sheet">'+line('Data',R.date?fmtDate.format(new Date(R.date+'T00:00:00Z')):esc(R.dateTxt||''))+line('Sito',ls?esc(ls[0]):R.code?L2('sigla ','code ')+esc(R.code):'')+line('Lanciatore',esc(R.veh))+line('Sigla',esc(R.id))+line('Stessa sigla',sat&&matesN>1?fmt(matesN-1)+(matesN===2?' altro satellite oggi attivo':' altri satelliti oggi attivi'):'')+
+  if(sat&&R.id!==matesId){ matesId=R.id; matesN=0; for(const s of sats) if(!s.off&&s.cospar&&s.cospar.slice(0,8)===R.id) matesN++; }
+  const altri=sat?matesN-(sats[sel.i].off?0:1):0;   // the active ones of the same launch, besides this
+  return '<p class="hd" style="padding-top:0">Lancio reale</p><div class="sheet">'+line('Data',R.date?fmtDate.format(new Date(R.date+'T00:00:00Z')):esc(R.dateTxt||''))+line('Sito',ls?esc(ls[0]):R.code?L2('sigla ','code ')+esc(R.code):'')+line('Lanciatore',esc(R.veh))+line('Sigla',esc(R.id))+line('Stessa sigla',altri>0?fmt(altri)+(altri===1?' altro satellite oggi attivo':' altri satelliti oggi attivi'):'')+
     (sto?'':R.text?'<p>'+(R.fam?'Percorso tipico di questa famiglia. ':'Percorso reale. ')+'<span'+''+'>'+esc(R.text)+'</span></p>':'<p>'+(R.geo?'Di norma un satellite geostazionario viene lasciato dal lanciatore su un\'orbita di trasferimento e circolarizza con il proprio motore: chimico in pochi giorni, elettrico in alcuni mesi. ':'')+'Di questo lancio il catalogo pubblico riporta data e sito, non la quota di parcheggio né le accensioni: il percorso qui sotto è ricostruito a partire dal sito reale.</p>')+
     '<p class="note">'+(R.cat?'Data e sito dal catalogo SATCAT di CelesTrak. ':'')+(R.veh?'Lanciatore e percorso scritti a mano dalle pagine pubbliche degli operatori.':'')+'</p></div>';
 }
