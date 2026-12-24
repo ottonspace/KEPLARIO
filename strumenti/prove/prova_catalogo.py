@@ -4,10 +4,12 @@
 1. Epoca degli elementi e unione di due cataloghi: elementi più recenti, numeri da 100 000 in su, limite d'età.
 2. Giro completo sul catalogo vero (data/active.txt) quando risponde solo la copia di riserva, che non ha i numeri da 100 000 in su.
 3. Giro completo quando CelesTrak risponde: il suo elenco vale così com'è.
-4. Sito muto: dopo tre tentativi a vuoto, agli altri suoi file si chiede una volta sola; un errore HTTP non conta come silenzio.
+4. Catalogo fresco: con --ore, se quello in linea viene da CelesTrak e ha poche ore, non si chiede niente; i lanci si riprendono dal sito in linea.
+5. Sito muto: dopo due tentativi a vuoto, agli altri suoi file si chiede una volta sola; un errore HTTP non conta come silenzio.
 """
-import datetime, io, json, pathlib, sys, tempfile, urllib.error
+import datetime, io, json, os, pathlib, sys, tempfile, urllib.error
 
+os.environ['KEPLARIO_CACHE'] = tempfile.mkdtemp()           # la memoria dei siti muti di questa prova, non quella vera
 SITO = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(SITO / 'strumenti'))
 import aggiorna_tle as T
@@ -41,24 +43,37 @@ print('1. epoca, elementi più recenti, numeri da 100 000 in su tenuti fino a %d
 
 
 # ---- 2 e 3. giro completo con il catalogo vero
-def giro(risposte, prima):
-    """Esegue catalogo() in una cartella finta; risposte: pezzo dell'indirizzo -> testo (assente: il sito non risponde)."""
-    def finta(url, tentativi=3):
+richieste = []
+
+
+def giro(risposte, prima, opzioni=(), scaricato='2026-01-01T00:00:00Z', fonte='prova', lanci=None):
+    """Esegue main() in una cartella finta; risposte: pezzo dell'indirizzo -> testo (assente: il sito non risponde)."""
+    richieste.clear()
+
+    def finta(url, tentativi=2):
+        richieste.append(url)
         for pezzo, testo in risposte.items():
             if pezzo in url:
                 return testo
         raise urllib.error.URLError('timed out')
-    vera, argv, T.scarica = T.scarica, sys.argv, finta
+    def satcat(**k):
+        richieste.append('satcat')
+        raise RuntimeError('SATCAT finto: non serve')
+    vera, argv, vero_satcat, T.scarica, T.fonti.satcat = T.scarica, sys.argv, T.fonti.satcat, finta, satcat
     try:
         with tempfile.TemporaryDirectory() as d:
             dati = pathlib.Path(d)
             (dati / 'active.txt').write_text(prima, encoding='utf-8')
-            (dati / 'meta.json').write_text(json.dumps({'updated': '2026-01-01T00:00:00Z', 'count': len(nomi(prima)), 'source': 'prova'}), encoding='utf-8')
-            sys.argv = ['aggiorna_tle.py', '--cartella', d]
-            esito = T.catalogo()
+            (dati / 'meta.json').write_text(json.dumps({'updated': scaricato, 'count': len(nomi(prima)), 'source': fonte}), encoding='utf-8')
+            if lanci:
+                (dati / 'lanci.json').write_text(json.dumps(lanci), encoding='utf-8')
+            sys.argv = ['aggiorna_tle.py', '--cartella', d, *opzioni]
+            esito = T.main()
+            if lanci:
+                lanci.update(json.loads((dati / 'lanci.json').read_text(encoding='utf-8')))
             return esito, (dati / 'active.txt').read_text(encoding='utf-8'), json.loads((dati / 'meta.json').read_text(encoding='utf-8'))
     finally:
-        T.scarica, sys.argv = vera, argv
+        T.scarica, sys.argv, T.fonti.satcat = vera, argv, vero_satcat
 
 
 vero, quanti, _ = T.controlla((SITO / 'data' / 'active.txt').read_text(encoding='utf-8'))
@@ -82,7 +97,27 @@ esito, testo, meta = giro({'FORMAT=json': omm, 'tle-mirror': copia}, vero)
 assert esito == 0 and meta['source'] == 'CelesTrak (OMM in JSON)' and meta['count'] == max(T.MINIMO, quanti) and 'ISS (ZARYA)' not in testo
 print('3. CelesTrak risponde: il suo elenco sostituisce tutto il catalogo: ok')
 
-# ---- 4. sito muto
+# ---- 4. catalogo fresco: con --ore non si chiede niente a nessuno, e i lanci vengono dal sito in linea
+def fa(ore):
+    return (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=ore)).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+risposte, celestrak = {'FORMAT=json': omm, 'tle-mirror': copia}, T.FONTI[0][0]
+in_linea = {'data/meta.json': json.dumps({'updated': fa(2), 'count': quanti, 'source': celestrak}), 'data/active.txt': vero,
+            'data/lanci.json': json.dumps({'updated': fa(2), 'source': 'prova', 'l': {'%d-%03d' % (1990 + k // 100, k % 100): ['2020-01-01', 'X'] for k in range(1500)}})}
+vera_linea, T.fonti.in_linea = T.fonti.in_linea, lambda base, nome, *a, **k: in_linea[nome]
+try:
+    lanci = {'updated': '2026-01-01T00:00:00Z', 'l': {}}
+    esito, testo, meta = giro(risposte, vero, ['--in-linea', 'https://esempio.it', '--ore', '6'], lanci=lanci)
+    assert esito == 0 and not richieste and testo == vero and meta['source'] == celestrak and len(lanci['l']) == 1500, (esito, richieste, meta, len(lanci['l']))
+finally:
+    T.fonti.in_linea = vera_linea
+for opzioni, scaricato, fonte in ((['--ore', '6'], fa(7), celestrak), (['--ore', '6'], fa(2), T.FONTI[2][0] + ', più 1204 satelliti'), ([], fa(2), celestrak), (['--ore', '6'], '', celestrak)):
+    esito, testo, meta = giro(risposte, vero, opzioni, scaricato, fonte)
+    assert esito == 0 and richieste[:1] == [T.FONTI[0][1]] and meta['count'] == max(T.MINIMO, quanti), (opzioni, scaricato, fonte, richieste)
+print('4. catalogo di due ore fa e --ore 6: nessuna richiesta; se è più vecchio, se viene dalla copia o senza --ore si chiede: ok')
+
+# ---- 5. sito muto
 chieste = []
 
 
@@ -90,20 +125,22 @@ def apri(rich, timeout):
     chieste.append((rich.full_url, timeout))
     if 'muto' in rich.full_url:
         raise TimeoutError('timed out')
-    if 'rifiuta' in rich.full_url:
-        raise urllib.error.HTTPError(rich.full_url, 403, 'Forbidden', {}, None)
+    for pezzo, codice in (('rifiuta', 403), ('guasto', 503)):
+        if pezzo in rich.full_url:
+            raise urllib.error.HTTPError(rich.full_url, codice, 'finto', {}, None)
     return io.BytesIO(b'ok')
 
 
 T.urllib.request.urlopen = apri
-for url in ['https://muto.it/a', 'https://muto.it/b', 'https://rifiuta.it/a', 'https://rifiuta.it/b']:
+INDIRIZZI = ['https://muto.it/a', 'https://muto.it/b', 'https://rifiuta.it/a', 'https://guasto.it/a']
+for url in INDIRIZZI:
     try:
         T.scarica(url)
         raise SystemExit('doveva fallire: ' + url)
     except (TimeoutError, urllib.error.HTTPError):
         pass
 assert T.scarica('https://buono.it/a') == 'ok'
-assert [sum(u == x for u, _ in chieste) for x in ['https://muto.it/a', 'https://muto.it/b', 'https://rifiuta.it/a', 'https://rifiuta.it/b']] == [3, 1, 3, 3], chieste
-assert T.MUTI == {'muto.it'} and ('https://muto.it/b', 20) in chieste
-print('4. sito muto: tre tentativi, poi uno solo e breve; un errore HTTP si riprova come prima: ok')
+assert [sum(u == x for u, _ in chieste) for x in INDIRIZZI] == [2, 1, 1, 2], chieste
+assert ('https://muto.it/b', 20) in chieste and [T.fonti.sito_muto(u) for u in INDIRIZZI] == [True, True, False, False]
+print('5. sito muto: due tentativi, poi uno solo e breve; un rifiuto (403) non si riprova, un guasto (503) una volta: ok')
 print('Tutte le prove del catalogo sono superate.')

@@ -1187,3 +1187,65 @@ Ora `prova_schede.py` ripete un giro più piccolo a ogni modifica, in italiano e
 
 Prove: `prova_schede.py` nel browser (la pagina mette ogni orbiter dove dicono gli elementi, entro 0,05 km), `prova_sonde.py` (stesse formule in Python e in JavaScript),
 `aggiorna_orbiter.py --prova` (un'orbita lunare integrata con l'attrazione della Terra: il modello unico sbaglia di 3 144 km in cinque giorni, i pezzi di 35).
+
+## 43. BepiColombo e TESS, da quando sono in orbita (24 dic 2026)
+
+Confrontando con JPL Horizons tutte le quaranta sonde in volo ne restavano due che la pagina metteva nel posto giusto solo da oggi in avanti. BepiColombo è arrivata a
+Mercurio il 21 novembre 2026: il file del suo viaggio finisce due giorni prima, gli elementi di oggi cominciavano oggi, e in mezzo il punto era ricavato all'indietro da
+un'orbita che intanto le manovre avevano cambiato più volte. TESS gira attorno alla Terra dal 2018 in 13,7 giorni, tanto in alto che la Luna ne cambia l'orbita di continuo. Più di
+trenta giorni indietro la scheda diceva «posizione indicativa»; nell'ultimo mese non diceva niente.
+
+Ora hanno anche loro gli elementi medi a pezzi: per i giorni attorno a oggi (§ 42) e, in `data/storici/sonde.json`, da quando sono in orbita (§ 32). Per BepiColombo cominciano
+dove finisce il file del viaggio, così non resta un buco.
+
+**Contro JPL Horizons**, in minuti a caso, chiedendo la posizione alla pagina; scarti in km:
+
+| Sonda e periodo | Istanti | Prima: mediana, 99 su 100, massimo | Ora: mediana, 99 su 100, massimo |
+| --- | --- | --- | --- |
+| BepiColombo, 19 novembre – 4 dicembre 2026 | 298 | 27 486, 96 211, 105 511 | 18, 145, 197 |
+| BepiColombo, 4 – 14 dicembre | 197 | 9 212, 18 892, 19 559 | 4, 15, 19 |
+| BepiColombo, 14 – 24 dicembre | 202 | 24, 134, 141 | 3, 11, 15 |
+| BepiColombo, fino al 4 aprile 2027 | 300 | 4, 45, 47 | 4, 18, 40 |
+| TESS, 19 aprile 2018 – 14 dicembre 2026 | 1 276 | 292 526, 684 145, 737 774 | 166, 647, 820 |
+| TESS, 14 – 24 dicembre 2026 | 87 | 7 792, 14 070, 14 070 | 8, 24, 24 |
+| TESS, fino al 22 giugno 2027 | 399 | 327, 3 656, 5 146 | 7, 28, 31 |
+
+In quei minuti TESS stava fra 66 000 e 453 000 km dal centro della Terra: lo scarto mediano è di 6,5 decimillesimi della distanza. Il passato è diviso in 351 gruppi, uno ogni
+nove giorni.
+
+**Due buchi, dichiarati nella scheda.** Il 17 maggio 2018, per mezza giornata, TESS passò accanto alla Luna, e un'orbita attorno alla Terra non la descrive. Dal 12 novembre 2026
+alle 13:02 al 16 novembre alle 13:01 (TDB) Horizons ripete per quattro giorni la stessa posizione e poi salta di 400 478 km: lì i dati mancano, e la pagina prolunga i gruppi che
+stanno ai due lati. La tabella non conta quei quattro giorni.
+
+**La pubblicazione non aspetta più CelesTrak.** Lo stesso giorno CelesTrak non rispondeva, e la pubblicazione di una modifica al sito è durata un quarto d'ora invece di tre minuti: ogni strumento
+è un programma a sé e ognuno lo aspettava per conto suo. Ora chi non risponde a uno strumento viene aspettato solo 15 secondi dagli altri, e quando cambia il sito un catalogo di
+CelesTrak che ha meno di sei ore resta quello che è: nessuna richiesta.
+
+Prove: `prova_passato.py` (cinque posizioni di Horizons scritte nella prova, fra il 2019 e il 2026), `prova_schede.py`, `prova_sonde.py`, `prova_fonti.py`, `prova_catalogo.py`.
+
+## 44. La scheda «Lancio reale» e gli Starlink di terza generazione (24 dic 2026)
+
+Aprendo la scheda del percorso di ogni sonda e di un satellite per ogni sito di lancio sono usciti quattro errori. Per dodici sonde (Insight, DART, MarCO-A, Clementine, Hayabusa, Nozomi, Akatsuki,
+SLIM, Ouna, Tianwen-1, CAPSTONE, Venus Express) la sigla del sito era scritta male: la scheda mostrava la sigla e la ricostruzione partiva da Kourou. Le sei scoperte da sole
+non avevano una scheda del lancio. I satelliti partiti da Andøya e da Starbase, da cui si è arrivati in orbita per la prima volta nel 2026, avevano una sigla che la pagina non conosceva. E alla voce
+«Stessa sigla» il numero dei satelliti «oggi attivi» contava anche quelli spenti e rientrati.
+
+| Controllo sulla pagina | Prima | Ora |
+| --- | --- | --- |
+| Sonde il cui percorso non parte dal sito vero, su 96 | 18 | 0 |
+| Satelliti attivi con un sito sconosciuto alla pagina | 58 | 0 |
+| Lanci con il numero dei compagni attivi sbagliato, su 1 979 | 531 | 0 |
+| Starlink portati in orbita da Starship che risultavano su Falcon 9 | 52 | 0 |
+
+Le sonde trovate da `scopri_sonde.py` portano ora il sito di lancio del SATCAT. Il numero dei compagni si controlla con le righe di `data/active.txt`, contate a parte.
+
+**Starlink V3.** Vola solo su Starship, dal 28 settembre 2026, e i suoi satelliti hanno i numeri dal 40000 in su. La pagina li trattava come i V2 Mini. Le misure vengono da Mallama, Cole, McNaught e Harrington,
+[*The Brightness of Starlink Version 3 Satellites*](https://arxiv.org/abs/2612.15623), 10 dicembre 2026; la massa non è pubblica e 2 000 kg è una stima, come dice la scheda.
+
+| Starlink V3 | Prima (come V2 Mini) | Ora | Fonte |
+| --- | --- | --- | --- |
+| Corpo e due ali | 4,1 × 2,7 m; 13 × 4 m | 6,4 × 2,7 m; 20,2 × 6,4 m | corpo 6,4 × 2,7 m, ali 20,2 × 6,36 m |
+| Superficie in tutto | 115 m² | 276 m² | 274 m² |
+| Magnitudine media a 1 000 km | 7,15 | 6,42 | 6,42 ± 0,05 su 118 misure |
+
+Prove: `prova_sonde.py` (sigle dei siti), `prova_scoperta.py`, `prova_schede.py` (percorso di ogni sonda dal sito vero, compagni di lancio di 39 lanci).

@@ -5,9 +5,10 @@ CelesTrak chiede di scaricare ogni file una volta per aggiornamento, compresso e
 (https://celestrak.org/usage-policy.php). Il SATCAT (circa 7 MB) serve a tre strumenti dello stesso flusso: il primo che lo scarica
 lo lascia in una cartella temporanea e gli altri lo leggono da lì, se ha meno di sei ore.
 
-C'è anche la lettura dei file del sito già pubblicato (in_linea), da cui parte ogni strumento.
+C'è anche la lettura dei file del sito già pubblicato (in_linea), da cui parte ogni strumento, e la memoria di chi non risponde: ogni strumento è un
+programma a sé, e il 24 dicembre 2026, con CelesTrak muto, ognuno lo aveva aspettato per conto suo; una pubblicazione era durata un quarto d'ora invece di tre minuti.
 """
-import csv, gzip, io, os, pathlib, tempfile, time, urllib.error, urllib.request
+import csv, gzip, io, json, os, pathlib, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 AGENTE = 'keplario/1.0 (aggiornamento dei dati)'
 FONTI_SATCAT = [
@@ -16,13 +17,45 @@ FONTI_SATCAT = [
 ]
 CARTELLA = pathlib.Path(os.environ.get('KEPLARIO_CACHE') or pathlib.Path(tempfile.gettempdir()) / 'keplario-fonti')
 ETA_SATCAT = 6 * 3600          # secondi: il SATCAT di CelesTrak cambia una o due volte al giorno
+ETA_MUTO, ATTESA_MUTO = 3600, 15           # secondi: per quanto ci si ricorda che un sito non risponde, e quanto lo si aspetta in quel tempo
 
 
-def scarica(url, attesa=120, agente=AGENTE):
-    """Una richiesta sola, compressa. Gli errori HTTP e di rete arrivano a chi chiama, che decide se fermarsi."""
+def _muti():
+    try:
+        return {s: t for s, t in json.loads((CARTELLA / 'muti.json').read_text(encoding='utf-8')).items() if 0 <= time.time() - t < ETA_MUTO}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def sito_muto(url):
+    """Vero se nell'ultima ora questo sito non ha risposto, anche a un altro strumento dello stesso giro."""
+    return urllib.parse.urlsplit(url).netloc in _muti()
+
+
+def segna(url, muto):
+    """Annota, per gli altri strumenti del giro, che un sito non risponde o che ha ripreso."""
+    sito, muti = urllib.parse.urlsplit(url).netloc, _muti()
+    if muto or sito in muti:
+        muti.pop(sito, None)
+        if muto:
+            muti[sito] = time.time()
+        try:
+            CARTELLA.mkdir(parents=True, exist_ok=True)
+            (CARTELLA / 'muti.json').write_text(json.dumps(muti), encoding='utf-8')
+        except OSError:
+            pass
+
+
+def scarica(url, attesa=60, agente=AGENTE):
+    """Una richiesta sola, compressa. Gli errori HTTP e di rete arrivano a chi chiama, che decide se fermarsi. attesa: secondi senza che arrivi niente."""
     rich = urllib.request.Request(url, headers={'User-Agent': agente, 'Accept-Encoding': 'gzip'})
-    with urllib.request.urlopen(rich, timeout=attesa) as r:
-        dati = r.read()
+    try:
+        with urllib.request.urlopen(rich, timeout=min(attesa, ATTESA_MUTO) if sito_muto(url) else attesa) as r:
+            dati = r.read()
+    except Exception as e:
+        segna(url, not isinstance(e, urllib.error.HTTPError))       # un errore HTTP è pur sempre una risposta
+        raise
+    segna(url, False)
     if dati[:2] == b'\x1f\x8b':                                     # compresso: lo dicono i primi due byte
         dati = gzip.decompress(dati)
     return dati.decode('utf-8', 'replace')

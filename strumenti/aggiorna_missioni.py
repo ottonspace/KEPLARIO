@@ -172,16 +172,19 @@ _APRI_CELESTRAK = urllib.request.build_opener(_SenzaReindirizzamenti)
 def scarica(url, tentativi=2):
     """Scarica un testo da CelesTrak: niente reindirizzamenti, un codice diverso da 200 ferma tutto senza riprovare.
     Si riprova solo se la rete stessa non risponde (timeout, DNS)."""
-    ultimo = None
+    ultimo, attesa = None, ATTESA
+    if fonti.sito_muto(url):                         # non ha risposto agli strumenti di prima: un tentativo solo, breve
+        tentativi, attesa = 1, fonti.ATTESA_MUTO
     for n in range(tentativi):
         try:
             rich = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': 'text/csv,text/plain,*/*', 'Accept-Encoding': 'gzip'})
-            with _APRI_CELESTRAK.open(rich, timeout=ATTESA) as r:
+            with _APRI_CELESTRAK.open(rich, timeout=attesa) as r:
                 if r.status != 200:
                     raise ErroreHttp(r.status)
                 dati = r.read()
                 if (r.headers.get('Content-Encoding') or '').lower() == 'gzip':
                     dati = gzip.decompress(dati)
+                fonti.segna(url, False)
                 return dati.decode('utf-8', 'replace')
         except urllib.error.HTTPError as e:
             raise ErroreHttp(e.code) from None
@@ -191,6 +194,7 @@ def scarica(url, tentativi=2):
             ultimo = e
             if n < tentativi - 1:
                 time.sleep(10 * (n + 1))
+    fonti.segna(url, True)
     raise ultimo
 
 

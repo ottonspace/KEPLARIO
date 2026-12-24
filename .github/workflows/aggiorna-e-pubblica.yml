@@ -37,11 +37,12 @@ jobs:
       # Gli strumenti partono dai dati del sito in linea (l'ultimo aggiornamento riuscito) e li sostituiscono
       # solo con dati nuovi che superano i controlli. Se una fonte non risponde, il sito resta com'era: ogni passo ha un tempo massimo
       # e, passato quello, si va avanti con i dati di prima (il 23 dicembre 2026 CelesTrak rispondeva così piano che le categorie di
-      # missione, quasi quaranta richieste, hanno tenuto ferma una pubblicazione).
+      # missione, quasi quaranta richieste, hanno tenuto ferma una pubblicazione). Un sito che non risponde a un passo, i passi dopo lo aspettano
+      # solo 15 secondi. Quando cambia il sito, un catalogo di CelesTrak che ha meno di sei ore resta quello che è.
       - name: Aggiorna i satelliti terrestri (TLE da CelesTrak)
         timeout-minutes: 15
         continue-on-error: true
-        run: python3 strumenti/aggiorna_tle.py --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Catalogo dei satelliti non aggiornato, restano i dati di prima"
+        run: python3 strumenti/aggiorna_tle.py ${{ github.event_name == 'push' && '--ore 6' || '' }} --in-linea "${{ steps.pagine.outputs.base_url }}" || echo "::warning::Catalogo dei satelliti non aggiornato, restano i dati di prima"
 
       # Al giro di ogni giorno e a mano; quando cambia il sito restano le categorie già in linea.
       - name: Aggiorna le categorie di missione dei satelliti (gruppi GP di CelesTrak)

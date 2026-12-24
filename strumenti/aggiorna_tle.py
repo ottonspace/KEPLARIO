@@ -11,6 +11,8 @@ Uso:   python3 strumenti/aggiorna_tle.py            (dalla cartella del sito)
        python3 strumenti/aggiorna_tle.py --in-linea https://utente.github.io/atlante
 Con --in-linea si parte dai dati del sito già pubblicato, se sono più recenti di quelli nella cartella:
 così, quando le fonti non rispondono, resta in linea l'ultimo catalogo buono e non uno più vecchio.
+Con --ore 6 non si chiede niente a nessuno se quel catalogo viene da CelesTrak e ha meno di sei ore: è il caso di una pubblicazione
+dopo una modifica al sito, che così non aspetta CelesTrak e non gli chiede due volte gli stessi dati.
 Serve solo Python 3, senza librerie aggiuntive.
 Esce con 0 se i dati sono aggiornati o già uguali, con 1 se nessuna fonte ha dato dati validi.
 
@@ -33,26 +35,28 @@ FONTI = [
 ]
 MINIMO = 8000            # sotto questo numero di satelliti il file è di sicuro incompleto
 ETA_MASSIMA = 30         # giorni: con elementi più vecchi un satellite non si riporta dal catalogo precedente (nel catalogo di CelesTrak i più vecchi hanno circa 25 giorni)
-MUTI = set()             # siti che non hanno risposto in questo giro: per gli altri file si fa un solo tentativo breve
 
 
-def scarica(url, tentativi=3):
-    ultimo, sito, attesa = None, urllib.parse.urlsplit(url).netloc, 90
-    if sito in MUTI:
+def scarica(url, tentativi=2):
+    """Se il sito non risponde o ha un guasto (5xx) si riprova una volta; un rifiuto (4xx) si prende per buono, come chiede CelesTrak. Di un sito che
+    nell'ultima ora è rimasto muto, anche con un altro strumento, si fa un solo tentativo breve."""
+    ultimo, attesa = None, 90
+    if fonti.sito_muto(url):
         tentativi, attesa = 1, 20
     for n in range(tentativi):
         try:
             rich = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': 'text/plain,*/*'})
             with urllib.request.urlopen(rich, timeout=attesa) as r:
                 testo = r.read().decode('utf-8', 'replace')
-            MUTI.discard(sito)
+            fonti.segna(url, False)
             return testo
-        except Exception as e:                      # rete, 403, 5xx: si riprova con calma
+        except Exception as e:
             ultimo = e
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500:
+                break
             if n < tentativi - 1:
-                time.sleep(5 * (n + 1))
-    if not isinstance(ultimo, urllib.error.HTTPError):
-        MUTI.add(sito)
+                time.sleep(5)
+    fonti.segna(url, not isinstance(ultimo, urllib.error.HTTPError))
     raise ultimo
 
 
@@ -174,6 +178,26 @@ def riprendi(base, f_tle, f_meta):
         print(f'Sito in linea: nessun catalogo da riprendere ({e})')
 
 
+def eta_ore(meta):
+    """Ore passate da quando il catalogo è stato scaricato; infinito se non si sa."""
+    try:
+        return (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.strptime(meta['updated'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)).total_seconds() / 3600
+    except (KeyError, TypeError, ValueError):
+        return float('inf')
+
+
+def riprendi_lanci(base, f_lanci):
+    """Date e siti dei lanci del sito in linea, se sono più recenti di quelli nella cartella."""
+    try:
+        testo = fonti.in_linea(base, 'data/lanci.json')
+        linea = json.loads(testo)
+        if len(linea['l']) > 1000 and str(linea['updated']) > str(leggi_meta(f_lanci).get('updated', '')):
+            f_lanci.write_text(testo, encoding='utf-8')
+            print(f'Lanci: ripresi dal sito in linea quelli del {linea["updated"]}')
+    except Exception as e:
+        print(f'Sito in linea: nessun dato di lancio da riprendere ({e})')
+
+
 def sigle_lanci(testo_tle):
     """Sigle dei lanci (anno-numero, per esempio 1998-067) dei satelliti di un file TLE."""
     lanci = set()
@@ -221,16 +245,24 @@ def main():
     try:
         ap = argparse.ArgumentParser(add_help=False)
         ap.add_argument('--cartella', default=str(RADICE / 'data'))
-        aggiorna_lanci(pathlib.Path(ap.parse_known_args()[0].cartella))
+        ap.add_argument('--in-linea', default='')
+        arg = ap.parse_known_args()[0]
+        if arg.in_linea:
+            riprendi_lanci(arg.in_linea, pathlib.Path(arg.cartella) / 'lanci.json')
+        if esito is None:                            # catalogo abbastanza fresco: i lanci in linea sono dello stesso giro
+            return 0
+        aggiorna_lanci(pathlib.Path(arg.cartella))
     except Exception as e:                           # i dati di lancio non devono mai fermare l'aggiornamento dei TLE
         print(f'Lanci: non aggiornati ({e})')
     return esito
 
 
 def catalogo():
+    """0 se il catalogo è aggiornato, 1 se nessuna fonte ha risposto, None se quello che c'è ha meno di --ore ore e non si è chiesto niente."""
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--cartella', default=str(RADICE / 'data'), help='cartella dei dati (predefinita: data/ del sito)')
     ap.add_argument('--in-linea', default='', metavar='INDIRIZZO', help='indirizzo del sito già pubblicato, da cui riprendere i dati se più recenti')
+    ap.add_argument('--ore', type=float, default=0, help='non chiede niente se il catalogo viene da CelesTrak e ha meno di queste ore')
     arg = ap.parse_args()
     dati = pathlib.Path(arg.cartella)
     dati.mkdir(parents=True, exist_ok=True)
@@ -238,6 +270,9 @@ def catalogo():
     if arg.in_linea:
         riprendi(arg.in_linea, f_tle, f_meta)
     prima = leggi_meta(f_meta)
+    if prima.get('source') == FONTI[0][0] and f_tle.exists() and eta_ore(prima) < arg.ore:
+        print(f'Il catalogo del {prima["updated"]} ha {eta_ore(prima):.1f} ore: per questa pubblicazione va bene, non chiedo niente')
+        return None
     soglia = max(MINIMO, int(0.6 * (prima.get('count') or 0)))
 
     for nome, url in FONTI:
