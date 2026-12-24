@@ -116,7 +116,7 @@ try:
         pc.goto(URL + 'lagrange.html?test')
         pc.wait_for_function(PRONTA)
         for _ in range(100):
-            if any('selfTest' in d for d in dette):
+            if any('selfTest' in d and 'passaggi confrontati' not in d for d in dette):
                 break
             pc.wait_for_timeout(100)
         controlla(any('selfTest ALL OK' in d for d in dette), 'controllo interno della pagina', [d for d in dette if 'selfTest' in d])

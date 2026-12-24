@@ -172,10 +172,10 @@ try:
         pc.goto(URL + 'volo.html?test#m=avv', wait_until='load', timeout=TEMPO_MAX_MS)
         pc.wait_for_function('typeof AV !== "undefined" && AV.S', timeout=TEMPO_MAX_MS)
         for _ in range(60):
-            if esiti:
+            if any('passaggi confrontati' not in e for e in esiti):      # quella riga conta soltanto; il giudizio è nell'altra
                 break
             pc.wait_for_timeout(250)
-        controlla(esiti == ['selfTest ALL OK'], 'prova interna della pagina', esiti)
+        controlla([e for e in esiti if 'passaggi confrontati' not in e] == ['selfTest ALL OK'], 'prova interna della pagina', esiti)
 
         def scrivi(campi, segno):
             """Cambia i campi come una persona e aspetta che il risultato sia quello nuovo."""
