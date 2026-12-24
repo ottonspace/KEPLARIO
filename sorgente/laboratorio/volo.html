@@ -153,6 +153,7 @@
         <div class="f"><label for="z1" data-en="To the left">A sinistra</label><input id="z1" inputmode="decimal" value="0"><span class="u">m</span></div>
         <div class="f"><label for="tt" data-en="In how long">In quanto tempo</label><input id="tt" inputmode="decimal" value="30"><span class="u">min</span></div>
       </div>
+      <div class="acts"><button class="btn" type="button" data-vk="vk-avv" data-en="Check your result">Controlla il tuo risultato</button></div>
     </form>
     <div>
       <div id="msgA"></div>
@@ -163,6 +164,7 @@
       <div class="out" id="outA"></div>
       <div id="tabA"></div>
       <div id="chA"></div>
+      <div id="vk-avv"></div>
     </div>
   </section>
 
@@ -290,6 +292,7 @@
           <li data-en="The guidance here only holds the deceleration. The real one also steers towards the landing place, and corrects during the descent the errors of the burn.">Qui la guida tiene solo la decelerazione. Quella vera guida anche verso il posto dell'atterraggio, e durante la discesa corregge gli errori della frenata.</li>
         </ul>
       </div>
+      <div class="pnl" data-vkinfo></div>
       <div class="pnl">
         <h2 data-en="Sources">Fonti</h2>
         <ul>
@@ -775,8 +778,8 @@ function arrivo(hs) {
     ['#', t('Il viaggio', 'The trip')],
     [t('Dall\'arrivo in orbita all\'attracco', 'From orbit to docking'), divisa(ore(S.T)), '', S.attesa > 5400 ? t('di cui ' + ore(S.attesa) + ' ad aspettare sull\'orbita bassa', ore(S.attesa) + ' of them waiting on the low orbit') : '', 'key'],
     [t('Δv in tutto', 'Total Δv'), fmt(S.dv * 1e3, 1), 'm/s', fmt((S.dv1 + S.dv2) * 1e3, 1) + t(' per salire, ', ' to climb, ') + fmt((S.dv - S.dv1 - S.dv2) * 1e3, 1) + t(' per arrivare', ' to arrive')],
-    [t('Recupera ogni ora', 'It gains every hour'), fmt(S.rate / D2R * 3600, 1) + '°', '', t('un giro intero in ', 'a full lap in ') + ore(giroIntero)],
-    [t('La Stazione deve essere avanti di almeno', 'The Station must be ahead by at least'), fmt(psi, 1) + '°', '', t('se è più vicina hai perso l\'appuntamento, e serve un altro giro intero', 'if it is closer you missed it, and you need another full lap')],
+    ['@rate', t('Recupera ogni ora', 'It gains every hour'), fmt(S.rate / D2R * 3600, 1) + '°', '', t('un giro intero in ', 'a full lap in ') + ore(giroIntero)],
+    ['@psi', t('La Stazione deve essere avanti di almeno', 'The Station must be ahead by at least'), fmt(psi, 1) + '°', '', t('se è più vicina hai perso l\'appuntamento, e serve un altro giro intero', 'if it is closer you missed it, and you need another full lap')],
   ]);
   if (S.persi) K.msg('msgA', t('La Stazione è troppo vicina per raggiungerla subito: la nave deve recuperare un giro intero, e ci mette ' + ore(giroIntero) + ' in più.', 'The Station is too close to catch at once: the ship has to gain a full lap, which takes ' + ore(giroIntero) + ' more.'), 'info');
   $('tabA').innerHTML = '<div class="tblw"><table class="tbl"><thead><tr><th class="num">' + t('Dopo, h:min', 'After, h:min') + '</th><th>' + t('Che cosa', 'What') + '</th><th class="num">' + t('Distanza', 'Distance') + '</th><th class="num">Δv, m/s</th></tr></thead><tbody>' + S.E.map(e => '<tr><td class="num">' + Math.floor(Math.round(e.t / 60) / 60) + ':' + String(Math.round(e.t / 60) % 60).padStart(2, '0') + '</td><td class="az">' + L_(EV[e.nome][0]) + (L_(EV[e.nome][1]) ? '<span class="n2">' + L_(EV[e.nome][1]) + '</span>' : '') + '</td><td class="num">' + (e.d ? metri(e.d * 1e3) : '') + '</td><td class="num">' + (e.dv ? fmt(e.dv * 1e3, 1) : '') + '</td></tr>').join('') + '</tbody></table></div>' +
@@ -815,9 +818,9 @@ function tappa(a, n, T, r) {
   const verso = d => [[d[1], t('avanti', 'forward'), t('indietro', 'backward')], [d[0], t('in su', 'up'), t('in giù', 'down')], [d[2], t('a sinistra', 'left'), t('a destra', 'right')]].filter(q => Math.abs(q[0]) > 5e-6).map(q => fmt(Math.abs(q[0]) * 1e3, 2) + ' ' + (q[0] > 0 ? q[1] : q[2])).join(', ');
   K.rows('outA', [
     ['#', t('Due accensioni', 'Two burns')],
-    [t('Δv in tutto', 'Total Δv'), fmt(A.tot * 1e3, 2), 'm/s', '', 'key'],
-    [t('Per partire', 'To leave'), fmt(CW.nor(A.d1) * 1e3, 2), 'm/s', verso(A.d1)],
-    [t('Per fermarsi', 'To stop'), fmt(CW.nor(A.d2) * 1e3, 2), 'm/s', verso(A.d2)],
+    ['@dv', t('Δv in tutto', 'Total Δv'), fmt(A.tot * 1e3, 2), 'm/s', '', 'key'],
+    ['@dv_1', t('Per partire', 'To leave'), fmt(CW.nor(A.d1) * 1e3, 2), 'm/s', verso(A.d1)],
+    ['@dv_2', t('Per fermarsi', 'To stop'), fmt(CW.nor(A.d2) * 1e3, 2), 'm/s', verso(A.d2)],
     [t('Il tempo che costa meno', 'The cheapest time'), divisa(ore(best[1])), '', fmt(best[0] * 1e3, 2) + ' m/s' + t(', fino a ', ', up to ') + ore(Tm)],
     ['#', t('Controllo', 'Check')],
     [t('Errore all\'arrivo', 'Error on arrival'), divisa(metri(e)), '', t('se la gravità è quella vera e non quella semplificata', 'with the real gravity instead of the simplified one')],
@@ -1203,6 +1206,25 @@ $('plR').onclick = () => suonaR(!RI.on); $('tR').addEventListener('input', () =>
 if (window.ResizeObserver) { new ResizeObserver(() => disegnaA()).observe($('vA')); new ResizeObserver(() => disegnaL()).observe($('vL')); let r0 = ''; new ResizeObserver(() => { const k = $('vR').clientWidth + 'x' + $('vR').clientHeight; if (k !== r0) { r0 = k; if (S3 && RI.S) requestAnimationFrame(camera3); } }).observe($('vR')); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (fatto.lan) disegnaL(); if (fatto.avv) disegnaA(); });
 
+/* ---------- controlla il tuo risultato: avvicinamento ---------- */
+const vs = (a, b) => a + '<sub>' + b + '</sub>', YV = {
+  mu: ['μ', 'km³/s²', '', '', { fisso: 1 }], R: ['R', 'km', '', '', { fisso: 1 }], h_s: [vs('h', 's'), 'km', 'Quota della Stazione', 'Station altitude'], h_i: [vs('h', 'i'), 'km', 'Quota della prima orbita', 'Altitude of the first orbit'], a: ['a', 'km', 'Raggio dell\'orbita della Stazione', 'Radius of the Station\'s orbit'], n: ['n', '1/s', 'Velocità angolare della Stazione', 'Angular rate of the Station'],
+  r_i: [vs('r', 'i'), 'km', 'Raggio della prima orbita', 'Radius of the first orbit'], n_i: [vs('n', 'i'), '1/s', 'Velocità angolare della nave', 'Angular rate of the ship'], rate: ['Δn', '°', 'Gradi recuperati in un\'ora', 'Degrees gained in one hour'], q_c: ['q', 'km', 'Distanza sotto la Stazione all\'arrivo', 'Distance below the Station on arrival', { fisso: 1 }], r_c: [vs('r', 'c'), 'km', 'Raggio dell\'orbita d\'arrivo', 'Radius of the arrival orbit'], a_t: [vs('a', 't'), 'km', 'Semiasse del trasferimento', 'Transfer semi-major axis'], t_H: [vs('t', 'H'), 's', 'Durata del trasferimento', 'Transfer time'], d_c: ['d', 'km', 'Distanza dietro la Stazione all\'arrivo', 'Distance behind the Station on arrival', { fisso: 1 }], psi: ['ψ', '°', 'Anticipo minimo della Stazione', 'Smallest lead of the Station'],
+  t_m: [vs('t', 'm'), 'min', 'Tempo dato', 'Time given'], t: ['t', 's', 'Tempo in secondi', 'Time in seconds'], f: ['φ', '°', 'Angolo percorso, n t', 'Angle covered, n t'], x_0: [vs('x', 0), 'm', 'Sopra, alla partenza', 'Above, at the start'], y_0: [vs('y', 0), 'm', 'Davanti, alla partenza', 'In front, at the start'], z_0: [vs('z', 0), 'm', 'Di lato, alla partenza', 'Sideways, at the start'], x_1: [vs('x', 1), 'm'], y_1: [vs('y', 1), 'm'], z_1: [vs('z', 1), 'm'],
+  A: ['A', 's', 'Coefficiente sin φ/n', 'Coefficient sin φ/n'], B: ['B', 's', 'Coefficiente 2(1 − cos φ)/n', 'Coefficient 2(1 − cos φ)/n'], E: ['E', 's', 'Coefficiente (4 sin φ − 3 n t)/n', 'Coefficient (4 sin φ − 3 n t)/n'], X: ['X', 'm', 'Salita da fare con la spinta', 'Climb left to the burn'], Y: ['Y', 'm', 'Avanzamento da fare con la spinta', 'Advance left to the burn'],
+  u: [vs('v', 'x'), 'm/s', 'Velocità verso l\'alto che serve', 'Upward speed needed'], w: [vs('v', 'y'), 'm/s', 'Velocità in avanti che serve', 'Forward speed needed'], q: [vs('v', 'z'), 'm/s', 'Velocità di lato che serve', 'Sideways speed needed'], w_0: [vs('v', 'y0'), 'm/s', 'Velocità che la nave ha già', 'Speed the ship already has'], w_1: [vs('v', 'y1'), 'm/s', 'Velocità da tenere all\'arrivo', 'Speed to keep on arrival'],
+  u_f: [vs('v', 'xf'), 'm/s', 'Velocità verso l\'alto all\'arrivo', 'Upward speed on arrival'], w_f: [vs('v', 'yf'), 'm/s', 'Velocità in avanti all\'arrivo', 'Forward speed on arrival'], q_f: [vs('v', 'zf'), 'm/s', 'Velocità di lato all\'arrivo', 'Sideways speed on arrival'], dv_1: [vs('Δv', 1), 'm/s', 'Per partire', 'To leave'], dv_2: [vs('Δv', 2), 'm/s', 'Per fermarsi', 'To stop'], dv: ['Δv', 'm/s', 'In tutto', 'In total'],
+};
+function vkAvv() {
+  const S = AV.S; if (!S || S.mo === 'spi') return null; const D = { mu: K.MU, R: K.RE, h_s: num('hs') }, P = ['a = R + h_s', 'n = sqrt(mu/a^3)'];
+  if (S.mo === 'arr') { Object.assign(D, { h_i: num('hi'), q_c: SOTTO, d_c: NAVI[$('na').value].dc }); P.push('r_i = R + h_i', 'n_i = sqrt(mu/r_i^3)', 'rate = deg(n_i - n)*3600', 'r_c = a - q_c', 'a_t = (r_i + r_c)/2', 't_H = pi*sqrt(a_t^3/mu)', 'psi = 180 - deg(n*t_H) + deg(d_c/a)'); return { dati: D, passi: P }; }
+  const [x, y, z, X, Y, Z] = ['x0', 'y0', 'z0', 'x1', 'y1', 'z1'].map(num), lato = z || Z; Object.assign(D, { t_m: num('tt'), y_0: y, x_1: X, y_1: Y }); if (x) D.x_0 = x; if (lato) { D.z_0 = z; D.z_1 = Z; }
+  P.push('t = 60*t_m', 'f = deg(n*t)', 'A = sin(f)/n', 'B = 2*(1 - cos(f))/n', 'E = (4*sin(f) - 3*n*t)/n', x && 'X = x_1 - (4 - 3*cos(f))*x_0', x ? 'Y = y_1 - y_0 - 6*(sin(f) - n*t)*x_0' : 'Y = y_1 - y_0', ...['u = (E*X - B*Y)/(A*E + B^2)', 'w = (A*Y + B*X)/(A*E + B^2)'].map(s => x ? s : s.replace('X', 'x_1'))); if (lato) P.push('q = (z_1 - z_0*cos(f))*n/sin(f)'); if (x) P.push('w_0 = -1.5*n*x_0'); if (X) P.push('w_1 = -1.5*n*x_1');
+  P.push('dv_1 = sqrt(u^2 + ' + (x ? '(w - w_0)^2' : 'w^2') + (lato ? ' + q^2' : '') + ')', 'u_f = ' + (x ? '3*n*x_0*sin(f) + ' : '') + 'u*cos(f) + 2*w*sin(f)', 'w_f = ' + (x ? '6*n*x_0*(cos(f) - 1) - ' : '-') + '2*u*sin(f) + w*(4*cos(f) - 3)'); if (lato) P.push('q_f = q*cos(f) - n*z_0*sin(f)');
+  P.push('dv_2 = sqrt(u_f^2 + ' + (X ? '(w_1 - w_f)^2' : 'w_f^2') + (lato ? ' + q_f^2' : '') + ')', 'dv = dv_1 + dv_2'); return { dati: D, passi: P };
+}
+const VKV = K.verifica('vk-avv', { righe: ['outA'], simboli: YV, foglio: vkAvv });
+
 /* ---------- prova interna (?test): valori pubblicati e casi con soluzione nota ---------- */
 function selfTest() {
   const ko = [], v = (n, a, b, e) => { if (!(Math.abs(a - b) <= e)) ko.push(n + ' ' + a + ' (' + b + ')'); }, a = K.RE + 418, n = CW.n(a), T = TAU / n;
@@ -1225,6 +1247,9 @@ function selfTest() {
   const M1 = SAL.tutto(SAL.massimo(W, X.car, sa)), s2 = SAL.tutto(SAL.piano(W, 9e4, X.hp, X.ha, X.il * D2R, false, { x: sa.x, ab: [sa.a, sa.b] })), M2 = SAL.tutto(SAL.massimo(W, 9e4, s2)); v('carico più grande', M1.P / M2.P, 1, 1e-3); v('Saturn V, tonnellate', M1.P / 1e3, 118, 3);
   // la guida trovata, controllata con l'equazione del razzo: nel vuoto e senza peso la velocità guadagnata è Isp·g0·ln(m0/m1)
   const z = { st: [{ mp: 1e4, ms: 1e3, F: 1e5, Is: 300 }], d: 1, lat: 0 }; v('durata', SAL.durata(z.st[0]), 1e4 * 300 * RIE.G0 / 1e5, 1e-9);
+  let righe = 0; const cam = ['mo', 'hs', 'na', 'hi', 'fs', 'po', 'x0', 'y0', 'z0', 'x1', 'y1', 'z1', 'tt'].map(i => [i, $(i).value]);
+  for (const [k, x] of [{ mo: 'arr', hs: '418', hi: '200', fs: '276' }, { mo: 'arr', na: 'cygnus', po: 's', hs: '420', hi: '250', fs: '10' }, { mo: 'tap' }, { mo: 'tap', x0: '-2500', y0: '-7000', z0: '300', x1: '-400', y1: '0', z1: '0', tt: '40' }, { mo: 'tap', x0: '0', y0: '-1000', z0: '0', x1: '50', y1: '100', z1: '20', tt: '70' }].entries()) { for (const i in x) $(i).value = x[i]; runA(); righe += K.verifica.prova((nome, no) => { if (no) ko.push(nome); }, VKV, 'avv ' + (k + 1)); }
+  cam.forEach(([i, x]) => { $(i).value = x; }); runA(); console.info('selfTest', 'passaggi confrontati: ' + righe);
   console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK');
 }
 metti('soyuz'); mettiL('f9r'); for (const i of ['uy']) $(i).value = K.plain(num(i), 1);

@@ -80,6 +80,7 @@
       <div class="acts">
         <button class="btn" type="button" id="exr1" data-en="Falcon 9, stage 2">Falcon 9, 2° stadio</button>
         <button class="btn" type="button" id="exr2" data-en="Delta IV, stage 2">Delta IV, 2° stadio</button>
+        <button class="btn" type="button" data-vk="vr" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clrr" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="Examples with indicative values from public data. The final mass includes the payload: 15 t on Falcon 9, 5 t on Delta IV.">Esempi con valori indicativi da dati pubblici. La massa finale comprende il carico utile: 15 t sul Falcon 9, 5 t sul Delta IV.</p>
@@ -94,6 +95,7 @@
         <span class="t" id="rtt"></span>
       </div>
       <div class="out" id="rout"></div>
+      <div id="vr"></div>
       <div id="rch"></div>
     </div>
   </section>
@@ -126,6 +128,7 @@
       <div class="acts">
         <button class="btn" type="button" id="exs1">Falcon 9</button>
         <button class="btn" type="button" id="exs2" data-en="Three optimal stages">Tre stadi ottimi</button>
+        <button class="btn" type="button" data-vk="vst" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clrs" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="Indicative values. Falcon 9: public masses of the Full Thrust version, 22.8 t to a 200 km orbit from Cape Canaveral (28.5°). Three stages: kerosene, kerosene and hydrogen, from Kourou (5.2°).">Valori indicativi. Falcon 9: masse pubbliche della versione Full Thrust, 22,8 t in orbita a 200 km da Cape Canaveral (28,5°). Tre stadi: cherosene, cherosene e idrogeno, da Kourou (5,2°).</p>
@@ -134,6 +137,7 @@
       <div id="smsg"></div>
       <div class="view" id="sview"><div class="cap"><span data-en="Heights to scale: mass on the left, Δv on the right">Altezze in scala: massa a sinistra, Δv a destra</span></div></div>
       <div class="out" id="sout"><div id="stbl"></div><div id="srows"></div></div>
+      <div id="vst"></div>
       <div id="sch"></div>
       <p class="note" id="schn"></p>
     </div>
@@ -164,6 +168,7 @@
         <button class="btn" type="button" id="exu1" data-en="Merlin 1D, sea level">Merlin 1D, al mare</button>
         <button class="btn" type="button" id="exu2">Merlin Vacuum</button>
         <button class="btn" type="button" id="exu3">RL10B-2</button>
+        <button class="btn" type="button" data-vk="vu" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clru" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="Indicative values: gases and pressures from public data. The ideal calculation gives a few percent more than the real engine.">Valori indicativi: gas e pressioni da dati pubblici. Il calcolo ideale dà qualche percento in più del motore vero.</p>
@@ -172,6 +177,7 @@
       <div id="umsg"></div>
       <div class="view wide" id="uview"></div>
       <div class="out" id="uout"></div>
+      <div id="vu"></div>
       <div id="uch"></div>
     </div>
   </section>
@@ -206,6 +212,7 @@
         <p class="eq" data-en="p/p<sub>c</sub> = (1 + (γ−1)/2 · M²)<sup>−γ/(γ−1)</sup>,  T/T<sub>c</sub> = (1 + (γ−1)/2 · M²)<sup>−1</sup>,  R = 8314.46 / 𝓜<br>v<sub>e</sub> = √(2γ/(γ−1) · R · T<sub>c</sub> · [1 − (p<sub>e</sub>/p<sub>c</sub>)<sup>(γ−1)/γ</sup>])<br>c* = √(R · T<sub>c</sub>) / Γ,  Γ = √γ · (2/(γ+1))<sup>(γ+1)/(2(γ−1))</sup><br>C<sub>F</sub> = Γ · √(2γ/(γ−1) · [1 − (p<sub>e</sub>/p<sub>c</sub>)<sup>(γ−1)/γ</sup>]) + (p<sub>e</sub> − p<sub>a</sub>)/p<sub>c</sub> · ε<br>I<sub>sp</sub> = c* · C<sub>F</sub> / g<sub>0</sub>,  ṁ = p<sub>c</sub> · A<sub>t</sub> / c*,  F = C<sub>F</sub> · p<sub>c</sub> · A<sub>t</sub>">p/p<sub>c</sub> = (1 + (γ−1)/2 · M²)<sup>−γ/(γ−1)</sup>,  T/T<sub>c</sub> = (1 + (γ−1)/2 · M²)<sup>−1</sup>,  R = 8314,46 / 𝓜<br>v<sub>e</sub> = √(2γ/(γ−1) · R · T<sub>c</sub> · [1 − (p<sub>e</sub>/p<sub>c</sub>)<sup>(γ−1)/γ</sup>])<br>c* = √(R · T<sub>c</sub>) / Γ,  Γ = √γ · (2/(γ+1))<sup>(γ+1)/(2(γ−1))</sup><br>C<sub>F</sub> = Γ · √(2γ/(γ−1) · [1 − (p<sub>e</sub>/p<sub>c</sub>)<sup>(γ−1)/γ</sup>]) + (p<sub>e</sub> − p<sub>a</sub>)/p<sub>c</sub> · ε<br>I<sub>sp</sub> = c* · C<sub>F</sub> / g<sub>0</sub>,  ṁ = p<sub>c</sub> · A<sub>t</sub> / c*,  F = C<sub>F</sub> · p<sub>c</sub> · A<sub>t</sub></p>
         <p data-en="With p<sub>e</sub> = p<sub>a</sub> the nozzle is matched and gives the most thrust at that altitude. With p<sub>e</sub> &lt; p<sub>a</sub> it is over-expanded and the jet narrows; with p<sub>e</sub> &gt; p<sub>a</sub> it is under-expanded and the jet spreads. When p<sub>e</sub> drops below about 0.3 · p<sub>a</sub> (Summerfield criterion) the jet can separate from the wall inside the nozzle: from there on the ideal formulas no longer hold.">Con p<sub>e</sub> = p<sub>a</sub> l'ugello è adattato e dà la spinta massima per quella quota. Con p<sub>e</sub> &lt; p<sub>a</sub> è sovraespanso e il getto si stringe; con p<sub>e</sub> &gt; p<sub>a</sub> è sottoespanso e il getto si allarga. Quando p<sub>e</sub> scende sotto circa 0,3 · p<sub>a</sub> (criterio di Summerfield) il getto si può staccare dalla parete dentro l'ugello: da lì in poi le formule ideali non valgono più.</p>
       </div>
+      <div class="pnl" data-vkinfo></div>
       <div class="pnl">
         <h2 data-en="Assumptions">Ipotesi</h2>
         <ul>
@@ -469,22 +476,22 @@ function rocketRun() {
   const rows = [];
   if (V.dv != null) {
     rows.push(['#', t('Risultato', 'Result')]);
-    rows.push(['Δv', fmt(V.dv, 1), 'm/s', 'v<sub>e</sub> · ln(m<sub>0</sub>/m<sub>f</sub>) = ' + fmt(V.c, 1) + ' m/s × ln ' + fmt(V.R, 4), 'key']);
-    rows.push([t('Impulso specifico', 'Specific impulse'), fmt(V.c / G0, 1), 's', t('velocità di scarico ', 'exhaust velocity ') + fmt(V.c, 1) + ' m/s']);
-    rows.push([t('Rapporto di massa', 'Mass ratio'), fmt(V.R, 3), '', t('il propellente è il ', 'propellant is ') + fmt(V.z * 100, 1) + t(' % della massa iniziale', ' % of the initial mass')]);
+    rows.push(['@dv', 'Δv', fmt(V.dv, 1), 'm/s', 'v<sub>e</sub> · ln(m<sub>0</sub>/m<sub>f</sub>) = ' + fmt(V.c, 1) + ' m/s × ln ' + fmt(V.R, 4), 'key']);
+    rows.push(['@I_s', t('Impulso specifico', 'Specific impulse'), fmt(V.c / G0, 1), 's', t('velocità di scarico ', 'exhaust velocity ') + fmt(V.c, 1) + ' m/s']);
+    rows.push(['@R_m', t('Rapporto di massa', 'Mass ratio'), fmt(V.R, 3), '', t('il propellente è il ', 'propellant is ') + fmt(V.z * 100, 1) + t(' % della massa iniziale', ' % of the initial mass')]);
     if (V.m0 != null) rows.push([t('Massa', 'Mass'), fmt(V.m0, decM(V.m0)) + ' → ' + fmt(V.mf, decM(V.mf)), 'kg', t('propellente ', 'propellant ') + fmt(V.mp, decM(V.mp)) + ' kg']);
     if (B.md != null && B.F != null) {
       rows.push(['#', t('Accensione', 'Burn')]);
-      rows.push([t('Spinta', 'Thrust'), sig(B.F / 1000, 4), 'kN']);
-      rows.push([t('Portata', 'Mass flow'), sig(B.md, 4), 'kg/s', 'ṁ = F / v<sub>e</sub>']);
+      rows.push(['@F', t('Spinta', 'Thrust'), sig(B.F / 1000, 4), 'kN']);
+      rows.push(['@mdot', t('Portata', 'Mass flow'), sig(B.md, 4), 'kg/s', 'ṁ = F / v<sub>e</sub>']);
       if (B.tb != null) {
-        rows.push([t('Durata', 'Burn time'), fmt(B.tb, 1), 's', mmss(B.tb)]);
-        const I = impulse(B.F * B.tb); rows.push([t('Impulso totale', 'Total impulse'), I[0], I[1], 'F · t<sub>b</sub> = m<sub>p</sub> · v<sub>e</sub>']);
+        rows.push(['@t_b', t('Durata', 'Burn time'), fmt(B.tb, 1), 's', mmss(B.tb)]);
+        const I = impulse(B.F * B.tb); rows.push(['@I_t', t('Impulso totale', 'Total impulse'), I[0], I[1], 'F · t<sub>b</sub> = m<sub>p</sub> · v<sub>e</sub>']);
       }
       if (V.m0 != null) {
         const a0 = B.F / V.m0, af = B.F / V.mf;
-        rows.push([t('Accelerazione all\'accensione', 'Acceleration at ignition'), fmt(a0, 2), 'm/s²', fmt(a0 / G0, 2) + ' g · ' + t('solo spinta, senza gravità né aria', 'thrust only, no gravity or air')]);
-        rows.push([t('Accelerazione allo spegnimento', 'Acceleration at cut-off'), fmt(af, 2), 'm/s²', fmt(af / G0, 2) + ' g']);
+        rows.push(['@a_0', t('Accelerazione all\'accensione', 'Acceleration at ignition'), fmt(a0, 2), 'm/s²', fmt(a0 / G0, 2) + ' g · ' + t('solo spinta, senza gravità né aria', 'thrust only, no gravity or air')]);
+        rows.push(['@a_f', t('Accelerazione allo spegnimento', 'Acceleration at cut-off'), fmt(af, 2), 'm/s²', fmt(af / G0, 2) + ' g']);
       }
     }
     rows.push(['#', t('Sensibilità', 'Sensitivity')]);
@@ -705,7 +712,7 @@ function stagesRun() {
   bad.forEach(id => K.bad(id));
   const info = miss.length ? t('Per il calcolo mancano: ', 'Still missing: ') + miss.join('; ') + '.' : notes.join(' ');
   K.msg('smsg', errs.length ? errs.join('<br>') : info, errs.length ? '' : 'info');
-  SV.last = res; SV.d = res;
+  SV.last = res; SV.d = res; SV.S = S; SV.bud = bud;
   stagesOut(res, bud); svDraw(); stagesChart(S, bud.req, res, N);
   K.save({ m: tabs.get() });
 }
@@ -713,21 +720,21 @@ function stagesOut(res, bud) {
   const brow = () => {
     if (bud.req == null) return null;
     const note = !bud.typed && bud.vo != null ? fmt(bud.vo, 0) + ' + ' + fmt(bud.L, 0) + ' − ' + fmt(bud.bonus, 0) + ' m/s ' + t('(orbita + perdite − rotazione', '(orbit + losses − rotation') + (bud.lat != null ? ', 465,1 · cos ' + fmt(bud.lat, 1) + '°)' : ')') : t('scritto da te', 'typed by you');
-    return [t('Δv richiesto', 'Required Δv'), fmt(bud.req, 0), 'm/s', K.en ? note.replace('465,1', '465.1') : note];
+    return ['@D_r', t('Δv richiesto', 'Required Δv'), fmt(bud.req, 0), 'm/s', K.en ? note.replace('465,1', '465.1') : note];
   };
   if (!res) { $('stbl').innerHTML = ''; K.rows('srows', bud.req != null ? [['#', t('Missione', 'Mission')], brow()] : []); return; }
   const mt = x => res.rel ? fmt(x / res.m0 * 100, 2) : fmt(x, decT(x)), u = res.rel ? '%' : 't';
   $('stbl').innerHTML = '<table class="tbl"><thead><tr><th>' + t('Stadio', 'Stage') + '</th><th class="num">' + t('struttura, ', 'structure, ') + u + '</th><th class="num">' + t('propellente, ', 'propellant, ') + u + '</th><th class="num">m<sub>0</sub>/m<sub>f</sub></th><th class="num">Δv, m/s</th></tr></thead><tbody>' +
     res.st.map((s, i) => '<tr><td><i class="sw" style="background:' + SC[i] + '"></i>' + (i + 1) + '</td><td class="num">' + mt(s.ms) + '</td><td class="num">' + mt(s.mp) + '</td><td class="num">' + fmt(s.n, 3) + '</td><td class="num">' + fmt(s.dv, 0) + '</td></tr>').join('') + '</tbody></table>';
   const R = [['#', res.mode === 'a' ? t('Razzo', 'Rocket') : t('Stadi ottimi', 'Optimal stages')]];
-  const m0r = res.rel ? null : [t('Massa al decollo', 'Lift-off mass'), fmt(res.m0, decT(res.m0)), 't'];
-  const pir = [t('Frazione di carico utile', 'Payload fraction'), fmt(res.pi * 100, 2), '%', res.rel ? '' : fmt(res.mL, decT(res.mL)) + t(' t di carico su ', ' t of payload out of ') + fmt(res.m0, decT(res.m0)) + ' t'];
+  const m0r = res.rel ? null : ['@M_1', t('Massa al decollo', 'Lift-off mass'), fmt(res.m0, decT(res.m0)), 't'];
+  const pir = ['@pi_c', t('Frazione di carico utile', 'Payload fraction'), fmt(res.pi * 100, 2), '%', res.rel ? '' : fmt(res.mL, decT(res.mL)) + t(' t di carico su ', ' t of payload out of ') + fmt(res.m0, decT(res.m0)) + ' t'];
   if (res.mode === 'a') {
-    R.push(['Δv', fmt(res.dvTot, 0), 'm/s', t('somma dei Δv degli stadi', 'sum of the stage Δv'), 'key']);
+    R.push(['@dv', 'Δv', fmt(res.dvTot, 0), 'm/s', t('somma dei Δv degli stadi', 'sum of the stage Δv'), 'key']);
     if (res.dvReq != null) {
       R.push(brow());
       const m = res.dvTot - res.dvReq;
-      R.push([t('Margine', 'Margin'), (m >= 0 ? '+' : '') + fmt(m, 0), 'm/s', m >= 0 ? t('il razzo ci arriva', 'the rocket makes it') : t('il razzo non ci arriva', 'the rocket falls short'), m < 0 ? 'warn' : '']);
+      R.push(['@marg', t('Margine', 'Margin'), (m >= 0 ? '+' : '') + fmt(m, 0), 'm/s', m >= 0 ? t('il razzo ci arriva', 'the rocket makes it') : t('il razzo non ci arriva', 'the rocket falls short'), m < 0 ? 'warn' : '']);
     }
     R.push(m0r, pir);
   } else {
@@ -888,20 +895,20 @@ function nozzleRun() {
 function nozzleOut(d) {
   if (!d) { K.rows('uout', []); return; }
   const N = d.N, sub = PH.mach(d.eps, d.g, false), R = [['#', t('Uscita', 'Exit')]];
-  R.push([t('Mach d\'uscita', 'Exit Mach number'), fmt(d.Me, 3), '', t('ramo supersonico; quello subsonico dà M = ', 'supersonic branch; the subsonic one gives M = ') + fmt(sub, 4)]);
-  if (!N) { R.push(['p<sub>e</sub>/p<sub>c</sub>', sig(PH.pr(d.Me, d.g), 4), '']); K.rows('uout', R); return; }
+  R.push(['@M_e', t('Mach d\'uscita', 'Exit Mach number'), fmt(d.Me, 3), '', t('ramo supersonico; quello subsonico dà M = ', 'supersonic branch; the subsonic one gives M = ') + fmt(sub, 4)]);
+  if (!N) { R.push(['@r_p', 'p<sub>e</sub>/p<sub>c</sub>', sig(PH.pr(d.Me, d.g), 4), '']); K.rows('uout', R); return; }
   const kpa = x => fmt(x / 1e3, x >= 1e5 ? 0 : 2);
-  R.push([t('Pressione d\'uscita', 'Exit pressure'), kpa(N.pe), 'kPa', 'p<sub>e</sub>/p<sub>c</sub> = ' + sig(N.prr, 4)]);
-  R.push([t('Temperatura d\'uscita', 'Exit temperature'), fmt(N.Te, 0), 'K']);
-  R.push([t('Velocità del getto', 'Jet velocity'), fmt(N.ve, 1), 'm/s']);
+  R.push(['@p_e', t('Pressione d\'uscita', 'Exit pressure'), kpa(N.pe), 'kPa', 'p<sub>e</sub>/p<sub>c</sub> = ' + sig(N.prr, 4)]);
+  R.push(['@T_e', t('Temperatura d\'uscita', 'Exit temperature'), fmt(N.Te, 0), 'K']);
+  R.push(['@v_e', t('Velocità del getto', 'Jet velocity'), fmt(N.ve, 1), 'm/s']);
   R.push(['#', t('Prestazioni', 'Performance')]);
-  R.push(['c*', fmt(N.cs, 1), 'm/s', t('velocità caratteristica: dipende solo dalla camera', 'characteristic velocity: depends on the chamber only')]);
-  R.push([t('C<sub>F</sub> nel vuoto', 'C<sub>F</sub> in vacuum'), fmt(N.CFv, 4), '']);
+  R.push(['@c_s', 'c*', fmt(N.cs, 1), 'm/s', t('velocità caratteristica: dipende solo dalla camera', 'characteristic velocity: depends on the chamber only')]);
+  R.push(['@C_v', t('C<sub>F</sub> nel vuoto', 'C<sub>F</sub> in vacuum'), fmt(N.CFv, 4), '']);
   if (d.pa > 0) {
-    R.push([t('C<sub>F</sub> a p<sub>a</sub>', 'C<sub>F</sub> at p<sub>a</sub>'), fmt(N.CF, 4), '', t('termine di pressione ', 'pressure term ') + '(p<sub>e</sub> − p<sub>a</sub>) · ε / p<sub>c</sub> = ' + fmt((N.pe - d.pa) * d.eps / d.pc, 4)]);
-    R.push([t('Impulso specifico nel vuoto', 'Specific impulse in vacuum'), fmt(N.Ispv, 1), 's']);
-    R.push([t('Impulso specifico a ', 'Specific impulse at ') + kpa(d.pa) + ' kPa', fmt(N.Isp, 1), 's', 'c* · C<sub>F</sub> / g<sub>0</sub>; ' + t('velocità efficace ', 'effective velocity ') + fmt(N.cs * N.CF, 1) + ' m/s', N.CF > 0 ? 'key' : 'key warn']);
-  } else R.push([t('Impulso specifico nel vuoto', 'Specific impulse in vacuum'), fmt(N.Ispv, 1), 's', 'c* · C<sub>F</sub> / g<sub>0</sub>; ' + t('velocità efficace ', 'effective velocity ') + fmt(N.cs * N.CFv, 1) + ' m/s', 'key']);
+    R.push(['@C_F', t('C<sub>F</sub> a p<sub>a</sub>', 'C<sub>F</sub> at p<sub>a</sub>'), fmt(N.CF, 4), '', t('termine di pressione ', 'pressure term ') + '(p<sub>e</sub> − p<sub>a</sub>) · ε / p<sub>c</sub> = ' + fmt((N.pe - d.pa) * d.eps / d.pc, 4)]);
+    R.push(['@I_v', t('Impulso specifico nel vuoto', 'Specific impulse in vacuum'), fmt(N.Ispv, 1), 's']);
+    R.push(['@I_a', t('Impulso specifico a ', 'Specific impulse at ') + kpa(d.pa) + ' kPa', fmt(N.Isp, 1), 's', 'c* · C<sub>F</sub> / g<sub>0</sub>; ' + t('velocità efficace ', 'effective velocity ') + fmt(N.cs * N.CF, 1) + ' m/s', N.CF > 0 ? 'key' : 'key warn']);
+  } else R.push(['@I_v', t('Impulso specifico nel vuoto', 'Specific impulse in vacuum'), fmt(N.Ispv, 1), 's', 'c* · C<sub>F</sub> / g<sub>0</sub>; ' + t('velocità efficace ', 'effective velocity ') + fmt(N.cs * N.CFv, 1) + ' m/s', 'key']);
   const VK = { vac: [t('nel vuoto, sottoespanso', 'in vacuum, under-expanded'), t('nel vuoto il getto si allarga sempre', 'in vacuum the jet always spreads')],
     under: [t('sottoespanso', 'under-expanded'), 'p<sub>e</sub> = ' + fmt(N.q, 2) + ' · p<sub>a</sub>: ' + t('il getto si allarga fuori dall\'ugello', 'the jet spreads outside the nozzle')],
     over: [t('sovraespanso', 'over-expanded'), 'p<sub>e</sub> = ' + fmt(N.q, 2) + ' · p<sub>a</sub>: ' + t('il getto si stringe', 'the jet narrows')],
@@ -910,17 +917,17 @@ function nozzleOut(d) {
   if (N.epsOpt) R.push([t('ε adattato a questa p<sub>a</sub>', 'ε matched to this p<sub>a</sub>'), fmt(N.epsOpt, 2), '', t('darebbe Isp ', 'would give Isp ') + fmt(N.IspOpt, 1) + ' s']);
   if (N.At) {
     R.push(['#', t('Portata e misure', 'Flow and size')]);
-    R.push([t('Portata', 'Mass flow'), sig(N.md, 4), 'kg/s', 'ṁ = p<sub>c</sub> · A<sub>t</sub> / c*']);
-    if (d.pa > 0) R.push([t('Spinta a ', 'Thrust at ') + kpa(d.pa) + ' kPa', sig(N.F / 1e3, 4), 'kN', t('nel vuoto ', 'in vacuum ') + sig(N.Fv / 1e3, 4) + ' kN']);
-    else R.push([t('Spinta nel vuoto', 'Thrust in vacuum'), sig(N.Fv / 1e3, 4), 'kN']);
+    R.push(['@mdot', t('Portata', 'Mass flow'), sig(N.md, 4), 'kg/s', 'ṁ = p<sub>c</sub> · A<sub>t</sub> / c*']);
+    if (d.pa > 0) R.push(['@F', t('Spinta a ', 'Thrust at ') + kpa(d.pa) + ' kPa', sig(N.F / 1e3, 4), 'kN', t('nel vuoto ', 'in vacuum ') + sig(N.Fv / 1e3, 4) + ' kN']);
+    else R.push(['@F_v', t('Spinta nel vuoto', 'Thrust in vacuum'), sig(N.Fv / 1e3, 4), 'kN']);
     const Dt = 2 * Math.sqrt(N.At / Math.PI), De = Dt * Math.sqrt(d.eps), Ae = N.At * d.eps, len = x => x >= 1 ? [fmt(x, 3), 'm'] : [fmt(x * 100, 2), 'cm'];
     const a = len(Dt), b = len(De);
-    R.push([t('Diametro di gola', 'Throat diameter'), a[0], a[1], t('area ', 'area ') + fmt(N.At * 1e4, 1) + ' cm²']);
-    R.push([t('Diametro d\'uscita', 'Exit diameter'), b[0], b[1], t('area ', 'area ') + (Ae >= 0.1 ? fmt(Ae, 3) + ' m²' : fmt(Ae * 1e4, 1) + ' cm²')]);
+    R.push(['@D_t', t('Diametro di gola', 'Throat diameter'), a[0], a[1], t('area ', 'area ') + fmt(N.At * 1e4, 1) + ' cm²']);
+    R.push(['@D_e', t('Diametro d\'uscita', 'Exit diameter'), b[0], b[1], t('area ', 'area ') + (Ae >= 0.1 ? fmt(Ae, 3) + ' m²' : fmt(Ae * 1e4, 1) + ' cm²')]);
   }
   R.push(['#', 'Gas']);
-  R.push([t('Costante del gas R', 'Gas constant R'), fmt(N.R, 2), 'J/(kg·K)', '8314,46 / ' + fmt(RU / N.R, 2)]);
-  K.rows('uout', R.map(r => K.en && r && r[3] ? r.slice(0, 3).concat([r[3].replace('8314,46', '8314.46').replace('0,3 ·', '0.3 ·')], r.slice(4)) : r));
+  R.push(['@R_g', t('Costante del gas R', 'Gas constant R'), fmt(N.R, 2), 'J/(kg·K)', '8314,46 / ' + fmt(RU / N.R, 2)]);
+  K.rows('uout', R.map(r => K.en && r ? r.map(x => typeof x === 'string' ? x.replace('8314,46', '8314.46').replace('0,3 ·', '0.3 ·') : x) : r));
 }
 function nozzleChart(d) {
   if (!d) { noChart('uch'); return; }
@@ -1034,6 +1041,68 @@ if (st && st.get('m')) tabs.set(st.get('m'));
 rocketRun(); stagesRun(); nozzleRun();
 if (tabs.get() === 'razzo') rvAuto();
 
+/* ---------- controlla il tuo risultato: le formule (il resto è in verifica.js) ---------- */
+const sb = (a, b) => a + '<sub>' + b + '</sub>', YP = {
+  g0: ['g₀', 'm/s²', 'Gravità standard', 'Standard gravity', { fisso: 1 }], I_s: [sb('I', 'sp'), 's', 'Impulso specifico', 'Specific impulse', { fisso: 1 }], c: [sb('v', 'e'), 'm/s', 'Velocità di scarico', 'Exhaust velocity'],
+  m_0: [sb('m', '0'), 'kg', 'Massa iniziale', 'Initial mass'], m_f: [sb('m', 'f'), 'kg', 'Massa finale', 'Final mass'], m_p: [sb('m', 'p'), 'kg', 'Propellente', 'Propellant'], R_m: ['R', '', 'Rapporto di massa', 'Mass ratio'], zp: ['ζ', '%', 'Frazione di propellente', 'Propellant fraction', { fisso: 1 }],
+  dv: ['Δv', 'm/s', 'Variazione di velocità', 'Velocity change'], F_k: ['F', 'kN', '', '', { fisso: 1 }], F: ['F', 'N', 'Spinta in newton', 'Thrust in newtons'], mdot: ['ṁ', 'kg/s', 'Portata', 'Mass flow'], t_b: [sb('t', 'b'), 's', 'Durata', 'Burn time'], I_t: [sb('I', 't'), 'N·s', 'Impulso totale', 'Total impulse'],
+  a_0: [sb('a', '0'), 'm/s²', 'Accelerazione all\'accensione', 'Acceleration at ignition'], a_f: [sb('a', 'f'), 'm/s²', 'Accelerazione allo spegnimento', 'Acceleration at cut-off'],
+  mu: ['μ', 'km³/s²', '', '', { fisso: 1 }], R: ['R', 'km', '', '', { fisso: 1 }], h: ['h', 'km'], v_o: [sb('v', 'o'), 'm/s', 'Velocità dell\'orbita', 'Orbital speed'], P_g: [sb('Δv', 'g'), 'm/s', 'Perdite per gravità', 'Gravity losses'], P_d: [sb('Δv', 'a'), 'm/s'], P_s: [sb('Δv', 'p'), 'm/s'], phi: ['φ', '°', 'Latitudine', 'Latitude'], v_q: [sb('v', 'eq'), 'm/s', '', '', { fisso: 1 }],
+  v_r: [sb('v', 'rot'), 'm/s', 'Spinta data dalla rotazione della Terra', 'Help from the Earth\'s rotation'], D_r: [sb('Δv', 'req'), 'm/s', 'Δv richiesto', 'Required Δv'], marg: ['Δ', 'm/s', 'Margine', 'Margin'], m_L: [sb('m', 'L'), 't', 'Carico utile', 'Payload', { fisso: 1 }], pi_c: ['π', '%', 'Frazione di carico utile', 'Payload fraction'], eta: ['η', 's/m', 'Moltiplicatore di Lagrange', 'Lagrange multiplier'],
+  Ru: [sb('R', 'u'), 'J/(kmol·K)', 'Costante universale dei gas', 'Universal gas constant', { fisso: 1, alt: [[1e-3, 'usi 8,314 J/(mol·K) lasciando la massa molare in g/mol invece che in kg/mol', 'you use 8.314 J/(mol·K) but leave the molar mass in g/mol instead of kg/mol']] }], M_m: ['𝓜', 'g/mol', 'Massa molare', 'Molar mass'], R_g: ['R', 'J/(kg·K)', 'Costante del gas', 'Gas constant'],
+  g: ['γ', '', '', ''], p_c: [sb('p', 'c'), 'MPa', '', '', { fisso: 1 }], T_c: [sb('T', 'c'), 'K'], eps: ['ε', '', 'Rapporto d\'espansione', 'Expansion ratio'], p_e: [sb('p', 'e'), 'kPa', 'Pressione d\'uscita', 'Exit pressure'], p_a: [sb('p', 'a'), 'kPa', '', '', { fisso: 1 }],
+  M_e: [sb('M', 'e'), '', 'Mach d\'uscita', 'Exit Mach number'], r_p: [sb('r', 'p'), '', 'Rapporto delle pressioni, p<sub>e</sub>/p<sub>c</sub>', 'Pressure ratio, p<sub>e</sub>/p<sub>c</sub>'], T_e: [sb('T', 'e'), 'K', 'Temperatura d\'uscita', 'Exit temperature'], v_e: [sb('v', 'e'), 'm/s', 'Velocità del getto', 'Jet velocity'], G: ['Γ', '', 'Funzione di γ', 'Function of γ'], c_s: ['c*', 'm/s', 'Velocità caratteristica', 'Characteristic velocity'],
+  C_v: [sb('C', 'F,v'), '', 'Coefficiente di spinta nel vuoto', 'Thrust coefficient in vacuum'], C_F: [sb('C', 'F'), '', 'Coefficiente di spinta', 'Thrust coefficient'], I_v: [sb('I', 'sp,v'), 's', 'Impulso specifico nel vuoto', 'Specific impulse in vacuum'], I_a: [sb('I', 'sp'), 's', 'Impulso specifico a questa pressione', 'Specific impulse at this pressure'],
+  A_c: [sb('A', 't'), 'cm²', '', '', { fisso: 1 }], A_t: [sb('A', 't'), 'm²', 'Area di gola', 'Throat area'], F_v: [sb('F', 'v'), 'N', 'Spinta nel vuoto', 'Thrust in vacuum'], D_t: [sb('D', 't'), 'm', 'Diametro di gola', 'Throat diameter'], D_e: [sb('D', 'e'), 'm', 'Diametro d\'uscita', 'Exit diameter'],
+};
+for (let k = 1; k <= 4; k++) { const st = t(' dello stadio ', ' of stage ') + k; Object.assign(YP, { ['I_' + k]: [sb('I', k), 's', 'Impulso specifico' + st, 'Specific impulse' + st, { fisso: 1 }], ['e_' + k]: [sb('ε', k), '', 'Coefficiente strutturale' + st, 'Structural coefficient' + st], ['s_' + k]: [sb('m', 's' + k), 't', 'Struttura' + st, 'Structure' + st, { fisso: 1 }], ['p_' + k]: [sb('m', 'p' + k), 't', 'Propellente' + st, 'Propellant' + st, { fisso: 1 }],
+  ['M_' + k]: [sb('M', k), 't', 'Massa' + t(' da spingere all\'accensione', ' to push at ignition') + st, 'Mass to push at ignition' + st], ['n_' + k]: [sb('n', k), '', 'Rapporto di massa' + st, 'Mass ratio' + st], ['D_' + k]: [sb('Δv', k), 'm/s', 'Δv' + st, 'Δv' + st], ['m_' + k]: [sb('m', k), 't', 'Massa' + st, 'Mass' + st] }); }
+K.verifica.FX.machE = { f: (e, g) => PH.mach(e, g, true), scrivi: (a, num) => t('la M maggiore di 1 che dà (1/M) · [2/(γ+1) · (1 + (γ−1)/2 · M²)]<sup>(γ+1)/(2(γ−1))</sup> = ', 'the M above 1 that gives (1/M) · [2/(γ+1) · (1 + (γ−1)/2 · M²)]<sup>(γ+1)/(2(γ−1))</sup> = ') + a[0] + (num ? t(', con γ = ', ', with γ = ') + a[1] : '') };
+const okId = id => K.given(id) && !$(id).classList.contains('bad') && rd(id) != null;
+function vkRazzo() {
+  const F = { dati: { g0: G0 }, passi: [], scambi: [['m_0', 'm_p'], ['m_f', 'm_p'], ['m_0', 'm_f'], ['c', 'I_s']] }, N = { rdv: 'dv', risp: 'I_s', rve: 'c', rm0: 'm_0', rmf: 'm_f', rmp: 'm_p', rmr: 'R_m', rzf: 'zp', rF: 'F_k', rmd: 'mdot', rtb: 't_b' };
+  const regole = ['c = I_s*g0', 'R_m = 1/(1 - zp/100)', 'm_f = m_0 - m_p', 'm_p = m_0 - m_f', 'm_0 = m_f + m_p', 'R_m = m_0/m_f', 'm_f = m_p/(R_m - 1)', 'm_f = m_0/R_m', 'm_0 = m_f*R_m', 'dv = c*ln(R_m)', 'c = dv/ln(R_m)', 'R_m = exp(dv/c)', 'I_s = c/g0',
+    'F = 1000*F_k', 'F_k = F/1000', 'mdot = F/c', 'F = mdot*c', 't_b = m_p/mdot', 'mdot = m_p/t_b', 'I_t = F*t_b', 'a_0 = F/m_0', 'a_f = F/m_f'];
+  const altre = { I_s: 'c', zp: 'R_m', F_k: 'F' }; K.verifica.catena(F, regole);
+  RF.concat(RB).forEach(id => { const k = N[id]; if (!okId(id) || F.noti.has(k) || altre[k] && F.noti.has(altre[k])) return; F.dati[k] = rd(id); K.verifica.catena(F, regole); });
+  return F;
+}
+function vkStadi() {
+  const r = SV.last, b = SV.bud, F = { dati: { g0: G0 }, passi: [], scambi: [] }, P = F.passi; if (!b || !r && b.req == null) return null;
+  if (b.typed) F.dati.D_r = b.req;
+  else if (b.vo != null) {
+    if (okId('sh')) { Object.assign(F.dati, { mu: K.MU, R: K.RE, h: rd('sh') }); P.push('v_o = 1000*sqrt(mu/(R + h))'); } else F.dati.v_o = b.vo;
+    const L = [['sgl', 'P_g'], ['sdl', 'P_d'], ['ssl', 'P_s']].filter(([id]) => rd(id) > 0).map(([id, k]) => { F.dati[k] = rd(id); return k; }), rot = b.lat != null && Math.abs(b.lat) <= 90;
+    if (rot) { F.dati.phi = b.lat; F.dati.v_q = VEQ; P.push('v_r = v_q*cos(phi)'); } P.push('D_r = ' + ['v_o'].concat(L).join(' + ') + (rot ? ' - v_r' : ''));
+  }
+  if (!r) return F;
+  F.dati.m_L = r.mL;
+  for (let k = r.N; k >= 1; k--) {
+    const s = SV.S[k - 1], su = k === r.N ? 'm_L' : 'M_' + (k + 1); F.dati['I_' + k] = s.isp;
+    if (r.mode === 'a') {
+      const gs = okId('ss' + k), gp = okId('sp' + k); if (gs) F.dati['s_' + k] = s.ms; if (gp) F.dati['p_' + k] = s.mp;
+      if (!gs || !gp) { F.dati['e_' + k] = s.e; P.push(gs ? 'p_K = s_K*(1 - e_K)/e_K'.replace(/K/g, k) : 's_K = e_K*p_K/(1 - e_K)'.replace(/K/g, k)); }
+      P.push(...['M_K = s_K + p_K + ' + su, 'n_K = M_K/(M_K - p_K)', 'D_K = I_K*g0*ln(n_K)'].map(x => x.replace(/K/g, k)));
+    } else { F.dati['e_' + k] = s.e; if (!r.equal) F.dati.eta = r.eta; P.push(...[r.equal ? 'n_K = exp(D_r/(' + r.N + '*I_K*g0))' : 'n_K = (I_K*g0*eta - 1)/(I_K*g0*e_K*eta)', 'm_K = (n_K - 1)/(1 - n_K*e_K)*' + su, 'M_K = m_K + ' + su].map(x => x.replace(/K/g, k))); }
+  }
+  if (r.mode === 'a') P.push('dv = ' + Array.from({ length: r.N }, (_, i) => 'D_' + (i + 1)).join(' + ')); if (r.mode === 'a' && b.req != null) P.push('marg = dv - D_r');
+  P.push('pi_c = 100*m_L/M_1'); for (let k = 1; k < r.N; k++) F.scambi.push(['I_' + k, 'I_' + (k + 1)]); return F;
+}
+function vkUgello() {
+  const d = UV.d; if (!d) return null; const N = d.N, F = { dati: { g: d.g }, passi: [], scambi: [['T_c', 'T_e'], ['C_v', 'C_F'], ['v_e', 'c_s'], ['p_e', 'p_a']] }, P = F.passi, pe = !K.given('ueps');
+  if (d.pc) F.dati.p_c = d.pc / 1e6;
+  if (pe) { F.dati.p_e = rd('upe'); P.push('r_p = p_e/(1000*p_c)', 'M_e = sqrt(2/(g - 1)*(r_p^(-(g - 1)/g) - 1))', 'eps = 1/M_e*(2/(g + 1)*(1 + (g - 1)/2*M_e^2))^((g + 1)/(2*(g - 1)))'); }
+  else { F.dati.eps = d.eps; P.push('M_e = machE(eps, g)', 'r_p = (1 + (g - 1)/2*M_e^2)^(-g/(g - 1))'); if (d.pc) P.push('p_e = 1000*p_c*r_p'); }
+  if (!N) return F;
+  Object.assign(F.dati, { T_c: N.Tc, M_m: RU / N.R, Ru: RU, p_a: d.pa / 1e3, g0: G0 });
+  P.push('T_e = T_c/(1 + (g - 1)/2*M_e^2)', 'R_g = Ru/M_m', 'v_e = sqrt(2*g/(g - 1)*R_g*T_c*(1 - r_p^((g - 1)/g)))', 'G = sqrt(g)*(2/(g + 1))^((g + 1)/(2*(g - 1)))', 'c_s = sqrt(R_g*T_c)/G', 'C_v = G*sqrt(2*g/(g - 1)*(1 - r_p^((g - 1)/g))) + r_p*eps', 'C_F = C_v - p_a/(1000*p_c)*eps', 'I_v = c_s*C_v/g0', 'I_a = c_s*C_F/g0');
+  if (N.At) {
+    if (okId('uat')) { F.dati.A_c = rd('uat'); P.push('A_t = A_c/10^4'); } else { F.dati.F_k = rd('uf'); P.push('A_t = 1000*F_k/(C_F*p_c*10^6)'); }
+    P.push('mdot = p_c*10^6*A_t/c_s', 'F = C_F*p_c*10^6*A_t', 'F_v = C_v*p_c*10^6*A_t', 'D_t = 2*sqrt(A_t/pi)', 'D_e = D_t*sqrt(eps)');
+  } return F;
+}
+const VP = { r: K.verifica('vr', { righe: ['rout'], simboli: YP, foglio: vkRazzo }), s: K.verifica('vst', { righe: ['srows'], simboli: YP, foglio: vkStadi }), u: K.verifica('vu', { righe: ['uout'], simboli: YP, foglio: vkUgello }) };
+
 /* ---------- prova interna: ?test nell'indirizzo ---------- */
 function selfTest() {
   const res = [];
@@ -1057,6 +1126,15 @@ function selfTest() {
   const shift = dd => { const dv1 = cc[0] * Math.log(O2.n[0]) + dd; return 1 / ST.masses([Math.exp(dv1 / cc[0]), Math.exp((9275 - dv1) / cc[1])], ee, 1).m0; };
   const worse = [-200, -50, 50, 200].every(dd => shift(dd) < pi0); res.push(worse);
   console.info('selfTest', (worse ? 'ok  ' : 'FAIL') + ' stadi diversi: spostare ±50 o ±200 m/s tra gli stadi dà meno carico', { pi0, meno50: shift(-50), piu50: shift(50) });
+  // i passaggi: stesso numero dei risultati, con i dati degli esempi dati in ogni combinazione
+  const ck = (nome, no) => ok(nome, no, 0, 0, true), camp = {}; RIDS.concat(['sn', 'smo'], SIDS, UF).forEach(id => { camp[id] = $(id).value; }); let righe = 0;
+  const d4 = { rdv: 6641.6, risp: 465.5, rve: 4565, rm0: 35710, rmf: 8490, rmp: 27220, rmr: 4.206125, rzf: 76.2251 };
+  for (let i = 0; i < RF.length; i++) for (let j = i + 1; j < RF.length; j++) for (const m of ['', 'rm0', 'rmf', 'rmp']) for (const b of ['', 'rF', 'rmd', 'rtb']) {
+    K.wipe('fr'); [RF[i], RF[j]].concat(m || []).forEach(id => { $(id).value = fv(d4[id]); }); if (b) $(b).value = fv({ rF: 110.1, rmd: 24.1, rtb: 1129 }[b]); rocketRun(); if (RV.d.ok) righe += K.verifica.prova((n, g) => { if (g) ck(n, g); }, VP.r, [RF[i], RF[j], m, b].join(' '));
+  }
+  [EXS.f9, EXS.tre, Object.assign({}, EXS.f9, { se1: '0.05', ss1: '', se2: '0.04', sp2: '', sdv: '9300', sh: '' }), Object.assign({}, EXS.tre, { spl: '' }), Object.assign({}, EXS.tre, { sn: '2', si2: '300', se2: '0.06', sdl: '' }), Object.assign({}, EXS.f9, { sn: '1', sh: '', sv: '7000', slat: '' })].forEach((e, k) => { fillL(e); stagesRun(); righe += K.verifica.prova(ck, VP.s, 'stadi ' + (k + 1)); });
+  [EXU.m1d, EXU.mvac, EXU.rl10, Object.assign({}, EXU.m1d, { ueps: '', upe: '70' }), Object.assign({}, EXU.rl10, { uf: '', uat: '150' }), Object.assign({}, EXU.rl10, { uf: '' })].forEach((e, k) => { fillL(e); nozzleRun(); righe += K.verifica.prova(ck, VP.u, 'ugello ' + (k + 1)); });
+  K.fill(camp); rocketRun(); stagesRun(); nozzleRun(); console.info('selfTest', 'passaggi confrontati: ' + righe);
   console.info('selfTest', res.every(Boolean) ? 'tutto ok' : 'ERRORI', res.filter(Boolean).length + '/' + res.length);
 }
 if (/[?&]test\b/.test(location.search)) selfTest();

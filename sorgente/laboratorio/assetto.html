@@ -146,6 +146,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
       </div>
       <div class="acts">
         <button class="btn" type="button" id="ex-free" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vk-free" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clr-free" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="The example is a 6U CubeSat (12 kg, 10 × 22.6 × 36.6 cm) spinning about its intermediate axis.">L'esempio è un CubeSat 6U (12 kg, 10 × 22,6 × 36,6 cm) che gira attorno all'asse intermedio.</p>
@@ -182,6 +183,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         <span class="t" id="tlab">t = 0 s</span>
       </div>
       <div class="out" id="out-free"></div>
+      <div id="vk-free"></div>
       <div id="ch-free"></div>
     </div>
   </section>
@@ -227,6 +229,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
       </div>
       <div class="acts">
         <button class="btn" type="button" id="ex-stab" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vk-stab" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clr-stab" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="The example is a 52 kg microsatellite at 700 km: a 50 kg body of 0.8 × 0.4 × 0.5 m (roll × pitch × yaw) and a 6 m boom of negligible mass with 2 kg at the tip, towards the Earth.">L'esempio è un microsatellite di 52 kg a 700 km: un corpo di 50 kg da 0,8 × 0,4 × 0,5 m (rollio × beccheggio × imbardata) e un'asta di 6 m, di massa trascurabile, con 2 kg in punta verso la Terra.</p>
@@ -247,6 +250,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
       <div class="stleg" id="leg-stab"></div>
       <div class="stlib" id="v-lib" role="img" aria-label="Librazione in beccheggio attorno alla verticale locale" data-en-aria-label="Pitch libration about the local vertical"></div>
       <div class="out" id="out-stab"></div>
+      <div id="vk-stab"></div>
     </div>
   </section>
 
@@ -295,6 +299,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
       </div>
       <div class="acts">
         <button class="btn" type="button" id="ex-dist" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vk-dist" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clr-dist" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="The example is a small satellite in a 700 km sun-synchronous orbit.">L'esempio è un piccolo satellite in orbita eliosincrona a 700 km.</p>
@@ -306,6 +311,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         <div class="cap" id="cap-dist"></div>
       </div>
       <div class="out" id="out-dist"></div>
+      <div id="vk-dist"></div>
       <div id="ch-dist"></div>
     </div>
   </section>
@@ -459,6 +465,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
       </div>
       <div class="acts">
         <button class="btn" type="button" id="ex-ctl" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vk-ctl" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clr-ctl" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="The example takes the disturbances of the 700 km satellite and a 30° slew in 60 s.">L'esempio prende i disturbi del satellite a 700 km e una manovra di 30° in 60 s.</p>
@@ -542,6 +549,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         </div>
         <div class="acts">
           <button class="btn" type="button" id="ex-yoyo" data-en="Fill in an example">Compila un esempio</button>
+          <button class="btn" type="button" data-vk="vk-yoyo" data-en="Check your result">Controlla il tuo risultato</button>
           <button class="btn" type="button" id="clr-yoyo" data-en="Clear">Svuota</button>
         </div>
         <p class="hint" data-en="The example is the launch of Dawn (2007): two 1.433 kg weights on 12.15 m cables wound round the Star 48B third stage (1.245 m across), from 46 rpm to 3 rpm the other way. With these data the page works out the inertia of the part that slows down, and an unwinding time of about 4 s, as in the mission journal.">L'esempio è il lancio di Dawn (2007): due pesi da 1,433 kg su cavi di 12,15 m avvolti attorno al terzo stadio Star 48B (largo 1,245 m), da 46 giri/min a 3 giri/min al contrario. Con questi dati la pagina ricava l'inerzia della parte che rallenta e un tempo di srotolamento di circa 4 s, come nel diario della missione.</p>
@@ -771,6 +779,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         </div>
       </div>
       <div class="out" id="out-ctl"></div>
+      <div id="vk-ctl"></div>
       <div class="cols"><div id="ch-ang"></div><div id="ch-rate"></div></div>
       </div>
       <div data-cm="arr" id="cmo-arr" hidden>
@@ -795,6 +804,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
           </div>
         </div>
         <div class="out" id="out-yoyo"></div>
+        <div id="vk-yoyo"></div>
         <div id="ch-yoyo"></div>
       </div>
       <div data-cm="damp" id="cmo-damp" hidden>
@@ -1099,6 +1109,7 @@ p.msg.info{display:block}   /* la griglia .info di «Come funziona» non vale pe
         <p data-en="The self-test checks: Riccati residual and gain against scipy, the six assigned poles, total momentum with the wheels and no external torque, B-dot energy per orbit, open-loop pitch libration at n√(3K<sub>P</sub>) as in Stability, and the rate-limited slew against 0.8 θ/ω<sub>max</sub> from 10 to 90 %.">La prova interna controlla: residuo di Riccati e guadagno contro scipy, i sei poli assegnati, il momento totale con le ruote e senza coppie esterne, l'energia del B-dot orbita per orbita, la librazione in beccheggio in anello aperto a n√(3K<sub>P</sub>) come in Stabilità, e la manovra a velocità limitata contro 0,8 θ/ω<sub>max</sub> dal 10 al 90 %.</p>
         <p data-en="Limits: circular orbit without J2; tilted dipole field (tens of percent from IGRF); solar pressure and drag as constant body torques (no eclipses, no dependence on attitude); ideal magnetometer; wheels with no friction, no delay and no null-space management in the pyramid; magnetorquers with no rise time and no effect on the magnetometer; rigid body.">Limiti: orbita circolare senza J2; campo di dipolo inclinato (decine di percento dall'IGRF); pressione solare e resistenza come coppie costanti in assi corpo (niente eclissi, niente dipendenza dall'assetto); magnetometro ideale; ruote senza attrito, senza ritardo e senza gestione dello spazio nullo nella piramide; magnetotorquer senza tempo di salita e senza effetto sul magnetometro; corpo rigido.</p>
       </div>
+      <div class="pnl" data-vkinfo></div>
       <div class="pnl">
         <h2 data-en="Limits">Limiti</h2>
         <ul>
@@ -1406,9 +1417,9 @@ function runFree() {
   const s = solveFree(); if (booted) K.save({ m: tabs.get() });
   if (s.err) {
     K.msg('msg-free', [s.err].concat(s.warn).join('<br>')); K.msg('inf-free', ''); K.rows('out-free', []); noChart('ch-free');
-    FREE.I = null; if (F3) F3.body.visible = false; return;
+    FREE.I = FREE.vk = null; if (F3) F3.body.visible = false; return;
   }
-  K.msg('msg-free', s.warn.join('<br>'));
+  K.msg('msg-free', s.warn.join('<br>')); FREE.vk = s;
   const I = s.I, W = s.W, Hb = I.map((x, k) => x * W[k]), Hn = Math.hypot(...Hb), T = 0.5 * (I[0] * W[0] ** 2 + I[1] * W[1] ** 2 + I[2] * W[2] ** 2), wn = Math.hypot(...W);
   const o = [0, 1, 2].sort((a, b) => I[a] - I[b]), iMin = o[0], iMid = o[1], iMax = o[2];
   const eq = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(a, b);
@@ -1416,9 +1427,9 @@ function runFree() {
   const spin = wn > 0 ? [0, 1, 2].reduce((a, k) => Math.abs(Hb[k]) > Math.abs(Hb[a]) ? k : a, 0) : iMax;
   const pol = wn > 0 ? polhode(I, W) : null, Ie = T > 0 ? Hn * Hn / (2 * T) : null;
   const rows = [['#', t('Momento angolare ed energia', 'Angular momentum and energy')],
-    [t('Momento angolare |H|', 'Angular momentum |H|'), S(Hn), 'N·m·s', t('in assi corpo ', 'in body axes ') + '(' + Hb.map(x => S(x, 3)).join(SEPV) + ')', 'key'],
-    [t('Energia cinetica di rotazione', 'Rotational kinetic energy'), S(T), 'J'],
-    [t('Velocità angolare |ω|', 'Angular velocity |ω|'), S(wn * R2D), '°/s', wn > 0 ? t('un giro in ', 'one turn in ') + S(2 * Math.PI / wn, 3) + ' s' : null],
+    ['@H', t('Momento angolare |H|', 'Angular momentum |H|'), S(Hn), 'N·m·s', t('in assi corpo ', 'in body axes ') + '(' + Hb.map(x => S(x, 3)).join(SEPV) + ')', 'key'],
+    ['@E', t('Energia cinetica di rotazione', 'Rotational kinetic energy'), S(T), 'J'],
+    ['@w', t('Velocità angolare |ω|', 'Angular velocity |ω|'), S(wn * R2D), '°/s', wn > 0 ? t('un giro in ', 'one turn in ') + S(2 * Math.PI / wn, 3) + ' s' : null],
     ['#', t('Assi principali', 'Principal axes')]];
   const Il = k => 'I' + AX[k] + ' = ' + S(I[k]) + ' kg·m²';
   if (sph) rows.push([t('Inerzie', 'Inertias'), t('uguali', 'equal'), '', Il(0)]);
@@ -1431,7 +1442,7 @@ function runFree() {
     rows.push([t('Asse intermedio', 'Intermediate axis'), AX[iMid], '', Il(iMid)]);
     rows.push([t('Asse di inerzia minima', 'Smallest-inertia axis'), AX[iMin], '', Il(iMin)]);
   }
-  if (Ie != null) rows.push([t('Inerzia efficace H²/2T', 'Effective inertia H²/2T'), S(Ie), 'kg·m²', sph ? null : t('sta fra la minima e la massima: sopra l\'intermedia la polodia gira attorno all\'asse massimo, sotto attorno al minimo', 'lies between the smallest and the largest: above the intermediate one the polhode circles the largest axis, below it the smallest')]);
+  if (Ie != null) rows.push(['@I_e', t('Inerzia efficace H²/2T', 'Effective inertia H²/2T'), S(Ie), 'kg·m²', sph ? null : t('sta fra la minima e la massima: sopra l\'intermedia la polodia gira attorno all\'asse massimo, sotto attorno al minimo', 'lies between the smallest and the largest: above the intermediate one the polhode circles the largest axis, below it the smallest')]);
   let verdict = '';
   const inter = !sph && sym < 0 && spin === iMid;
   if (wn === 0) verdict = t('Il corpo è fermo: dai almeno una componente di ω.', 'The body is at rest: give at least one component of ω.');
@@ -1440,9 +1451,9 @@ function runFree() {
     const tr = (sym + 1) % 3, Is = I[sym], It = I[tr], ws = W[sym], lam = (Is - It) / It * ws, nut = Math.acos(Math.max(-1, Math.min(1, Is * ws / Hn))), Om = Hn / It;
     rows.push(['#', t('Nutazione', 'Nutation')]);
     if (Math.abs(lam) > 1e-15 && nut > 1e-9 && nut < Math.PI - 1e-9) {
-      rows.push([t('Velocità di nutazione nel corpo λ', 'Body nutation rate λ'), S(Math.abs(lam) * R2D), '°/s', t('periodo ', 'period ') + S(2 * Math.PI / Math.abs(lam), 3) + ' s; ' + (lam * ws > 0 ? t('nello stesso verso della rotazione', 'same sense as the spin') : t('in verso opposto alla rotazione', 'opposite to the spin'))]);
-      rows.push([t('Angolo di nutazione', 'Nutation angle'), fmt(nut * R2D, 3), '°', t('fra l\'asse ', 'between axis ') + AX[sym] + t(' e H', ' and H')]);
-      rows.push([t('Precessione attorno a H', 'Precession about H'), S(Om * R2D), '°/s', t('l\'asse ', 'axis ') + AX[sym] + t(' fa un giro del cono in ', ' goes round the cone in ') + S(2 * Math.PI / Om, 3) + ' s']);
+      rows.push(['@lam', t('Velocità di nutazione nel corpo λ', 'Body nutation rate λ'), S(Math.abs(lam) * R2D), '°/s', t('periodo ', 'period ') + S(2 * Math.PI / Math.abs(lam), 3) + ' s; ' + (lam * ws > 0 ? t('nello stesso verso della rotazione', 'same sense as the spin') : t('in verso opposto alla rotazione', 'opposite to the spin'))]);
+      rows.push(['@nut', t('Angolo di nutazione', 'Nutation angle'), fmt(nut * R2D, 3), '°', t('fra l\'asse ', 'between axis ') + AX[sym] + t(' e H', ' and H')]);
+      rows.push(['@Om', t('Precessione attorno a H', 'Precession about H'), S(Om * R2D), '°/s', t('l\'asse ', 'axis ') + AX[sym] + t(' fa un giro del cono in ', ' goes round the cone in ') + S(2 * Math.PI / Om, 3) + ' s']);
       verdict = t('Corpo assialsimmetrico: l\'asse ', 'Axisymmetric body: axis ') + AX[sym] + t(' descrive attorno a H un cono di ', ' draws a cone of ') + fmt(nut * R2D, 2) + t('° (nutazione) e lo percorre in ', '° about H (nutation) and goes round it in ') + S(2 * Math.PI / Om, 3) + ' s. ' +
         (Is > It ? t('Gira attorno all\'asse di inerzia massima: è stabile anche se il corpo perde energia.', 'It spins about the largest inertia axis: stable even if the body loses energy.') : t('Gira attorno all\'asse di inerzia minima: è stabile solo per un corpo perfettamente rigido.', 'It spins about the smallest inertia axis: stable only for a perfectly rigid body.'));
     } else {
@@ -1455,7 +1466,7 @@ function runFree() {
     if (pol && pol.sep) rows.push([t('Periodo della polodia', 'Polhode period'), '∞', 's', t('sulla separatrice: equilibrio instabile', 'on the separatrix: unstable equilibrium')]);
     else if (pol) rows.push([t('Periodo della polodia', 'Polhode period'), S(pol.T), 's', t('ω torna uguale nel corpo; dagli integrali ellittici di Jacobi', 'ω repeats in the body; from Jacobi elliptic integrals')]);
     if (inter) {
-      rows.push([t('Crescita della perturbazione 1/σ', 'Perturbation growth time 1/σ'), S(1 / sg, 3), 's', t('ogni 1/σ la perturbazione cresce di un fattore e', 'every 1/σ the perturbation grows by a factor e')]);
+      rows.push(['@t_s', t('Crescita della perturbazione 1/σ', 'Perturbation growth time 1/σ'), S(1 / sg, 3), 's', t('ogni 1/σ la perturbazione cresce di un fattore e', 'every 1/σ the perturbation grows by a factor e')]);
       if (pol && !pol.sep) rows.push([t('Un ribaltamento ogni', 'One flip every'), S(pol.T / 2, 3), 's', t('metà periodo della polodia', 'half the polhode period')]);
       verdict = pol && pol.sep ? t('Gira esattamente attorno all\'asse intermedio (', 'It spins exactly about the intermediate axis (') + AX[iMid] + t('): è un equilibrio instabile. Basta una perturbazione minima per farlo ribaltare: prova ω', '): an unstable equilibrium. The smallest perturbation makes it flip over: try ω') + AX[iMin] + ' = 0,1 °/s.'.replace(',', K.en ? '.' : ',') :
         t('Gira attorno all\'asse intermedio (', 'It spins about the intermediate axis (') + AX[iMid] + t('): è instabile. Una piccola perturbazione cresce di un fattore e ogni ', '): unstable. A small perturbation grows by a factor e every ') + S(1 / sg, 3) + t(' s e il corpo si ribalta ogni ', ' s and the body flips over every ') + S(pol.T / 2, 3) + ' s.';
@@ -1610,8 +1621,9 @@ function solveDist() {
   return { r, hk, V, P, dI, th, q, si, Fs, Aa, cpa, Cd, rho, rhoSrc, lam, lamSrc, B, Tg, Ts, Ta, Tm, v, warn };
 }
 
+let VKD = null, VKC = null;
 function runDist() {
-  const d = solveDist(); if (booted) K.save({ m: tabs.get() });
+  const d = solveDist(); VKD = d.err ? null : d; if (booted) K.save({ m: tabs.get() });
   K.msg('inf-dist', '');
   if (d.err) { K.msg('msg-dist', [d.err].concat(d.warn).join('<br>')); K.rows('out-dist', []); noChart('ch-dist'); DIST = null; distView(null); return; }
   K.msg('msg-dist', d.warn.join('<br>'));
@@ -1627,14 +1639,14 @@ function runDist() {
     d.Ta != null ? (d.rhoSrc === 'above' ? t('sopra 1000 km la tabella finisce: trascurabile', 'above 1000 km the table ends: negligible') : 'ρ = ' + S(d.rho, 3) + ' kg/m³' + (d.rhoSrc === 'table' ? t(', dalla tabella', ', from the table') : '') + ', C<sub>d</sub> = ' + nice(d.Cd, 2) + ', V = ' + fmt(d.V / 1e3, 2) + ' km/s') : (d.rhoSrc === 'below' ? t('sotto 200 km: dai la densità', 'below 200 km: give the density') : miss([lab('Aa'), lab('cpa')])),
     d.Tm != null ? 'D = ' + S(Math.abs(d.v.D), 3) + ' A·m², B = ' + S(d.B * 1e6, 3) + ' µT' : miss([lab('D')])];
   const rows = [['#', t('Orbita', 'Orbit')],
-    [t('Raggio dell\'orbita', 'Orbit radius'), fmt(d.r / 1e3, 1), 'km'],
-    [t('Velocità', 'Speed'), fmt(d.V / 1e3, 3), 'km/s'],
-    [t('Periodo', 'Period'), fmt(d.P / 60, 2), 'min'],
+    ['@r', t('Raggio dell\'orbita', 'Orbit radius'), fmt(d.r / 1e3, 1), 'km'],
+    ['@V', t('Velocità', 'Speed'), fmt(d.V / 1e3, 3), 'km/s'],
+    ['@P', t('Periodo', 'Period'), fmt(d.P / 60, 2), 'min'],
     [t('Densità dell\'aria', 'Air density'), d.rho != null ? S(d.rho, 3) : '—', d.rho != null ? 'kg/m³' : '', d.rhoSrc === 'table' ? t('tabella per attività solare media, vedi «Come funziona»', 'average solar activity table, see “How it works”') : d.rhoSrc === 'user' ? t('data da te', 'given by you') : d.rhoSrc === 'above' ? t('sopra 1000 km la tabella finisce', 'above 1000 km the table ends') : t('sotto 200 km la tabella non arriva', 'below 200 km the table does not reach')],
-    [t('Campo magnetico massimo', 'Largest magnetic field'), S(d.B * 1e6, 3), 'µT', 'λ = ' + nice(d.lam, 3) + (d.lamSrc === 'inc' ? t(', dall\'inclinazione', ', from the inclination') : d.lamSrc === 'pole' ? t(', ai poli (inclinazione non data)', ', at the poles (no inclination given)') : '')],
+    ['@B', t('Campo magnetico massimo', 'Largest magnetic field'), S(d.B * 1e6, 3), 'µT', 'λ = ' + nice(d.lam, 3) + (d.lamSrc === 'inc' ? t(', dall\'inclinazione', ', from the inclination') : d.lamSrc === 'pole' ? t(', ai poli (inclinazione non data)', ', at the poles (no inclination given)') : '')],
     ['#', t('Coppie di disturbo, valori massimi', 'Disturbance torques, largest values')]];
-  vals.forEach((x, k) => rows.push([NM[k], x != null ? (x === 0 ? '≈ 0' : S(x)) : '—', x != null ? 'N·m' : '', notes[k], k === dom ? 'key' : '']));
-  if (dom >= 0) rows.push([t('Totale nel caso peggiore', 'Worst-case total'), S(total), 'N·m', t('somma dei valori massimi; la più forte è ', 'sum of the largest values; the strongest is ') + NM[dom].toLowerCase() + ' (' + fmt(vals[dom] / total * 100, 0) + ' %)']);
+  vals.forEach((x, k) => rows.push([x > 0 ? '@' + ['T_g', 'T_s', 'T_a', 'T_m'][k] : '@', NM[k], x != null ? (x === 0 ? '≈ 0' : S(x)) : '—', x != null ? 'N·m' : '', notes[k], k === dom ? 'key' : '']));
+  if (dom >= 0) rows.push(['@T_t', t('Totale nel caso peggiore', 'Worst-case total'), S(total), 'N·m', t('somma dei valori massimi; la più forte è ', 'sum of the largest values; the strongest is ') + NM[dom].toLowerCase() + ' (' + fmt(vals[dom] / total * 100, 0) + ' %)']);
   K.rows('out-dist', rows);
   DIST = dom >= 0 ? { total, h: d.hk, inc: d.v.inc } : null;
   // grafico: coppie e quota
@@ -1746,39 +1758,39 @@ function solveCtl() {
 }
 
 function runCtl() {
-  const c = solveCtl(), v = c.v; if (booted) K.save({ m: tabs.get() });
+  const c = solveCtl(), v = c.v; VKC = c; if (booted) K.save({ m: tabs.get() });
   K.msg('msg-ctl', c.warn.join('<br>'));
   const M = c.mg, mgt = M !== 1 ? ' · ' + t('margine ×', 'margin ×') + nice(M, 2) : '', Td = v.Td;
   const need = list => t('mancano: ', 'missing: ') + list.map(lab).join(', ');
   const rows = [['#', t('Ruota di reazione', 'Reaction wheel') + mgt]];
   const haveTP = Td != null && c.P != null;
-  rows.push([t('Accumulo per una coppia ciclica', 'Storage for a cyclic torque'), haveTP ? S(Td * c.P / 4 * 0.707 * M) : '—', haveTP ? 'N·m·s' : '', haveTP ? 'T<sub>D</sub> · P/4 · 0,707'.replace(',', K.en ? '.' : ',') + t(': la coppia cambia verso ogni quarto d\'orbita', ': the torque changes sign every quarter orbit') : need(['Td', 'hc'].filter(id => (id === 'Td' ? Td : c.P) == null)), 'key']);
-  rows.push([t('Accumulo per una coppia costante', 'Storage for a constant torque'), haveTP ? S(Td * c.P * M) : '—', haveTP ? 'N·m·s' : '', haveTP ? t('T<sub>D</sub> · P in un\'orbita, da scaricare', 'T<sub>D</sub> · P per orbit, to be dumped') : null]);
+  rows.push(['@h_c', t('Accumulo per una coppia ciclica', 'Storage for a cyclic torque'), haveTP ? S(Td * c.P / 4 * 0.707 * M) : '—', haveTP ? 'N·m·s' : '', haveTP ? 'T<sub>D</sub> · P/4 · 0,707'.replace(',', K.en ? '.' : ',') + t(': la coppia cambia verso ogni quarto d\'orbita', ': the torque changes sign every quarter orbit') : need(['Td', 'hc'].filter(id => (id === 'Td' ? Td : c.P) == null)), 'key']);
+  rows.push(['@h_k', t('Accumulo per una coppia costante', 'Storage for a constant torque'), haveTP ? S(Td * c.P * M) : '—', haveTP ? 'N·m·s' : '', haveTP ? t('T<sub>D</sub> · P in un\'orbita, da scaricare', 'T<sub>D</sub> · P per orbit, to be dumped') : null]);
   const haveS = v.sa != null && v.st != null && v.Isl != null;
   let slew = null;
   if (haveS) {
     const th = v.sa * D2R, Tsl = 4 * th * v.Isl / v.st ** 2, wmax = 2 * th / v.st;
     slew = { Tsl, wmax };
-    rows.push([t('Coppia per la manovra', 'Slew torque'), S(Tsl * M), 'N·m', t('4θI/t²: metà tempo accelera, metà frena', '4θI/t²: half the time speeding up, half braking') + (Td != null ? t('; contro i disturbi ne basta ', '; against the disturbances ') + S(Td * M) + ' N·m' + (K.en ? ' is enough' : '') : '')]);
-    rows.push([t('Velocità angolare di picco', 'Peak angular rate'), S(wmax * R2D), '°/s', t('a metà manovra, 2θ/t', 'at mid-slew, 2θ/t')]);
-    rows.push([t('Momento della manovra', 'Slew momentum'), S(v.Isl * wmax * M), 'N·m·s', t('I ω di picco: la ruota lo prende e poi lo restituisce', 'peak I ω: the wheel takes it and gives it back')]);
+    rows.push(['@T_c', t('Coppia per la manovra', 'Slew torque'), S(Tsl * M), 'N·m', t('4θI/t²: metà tempo accelera, metà frena', '4θI/t²: half the time speeding up, half braking') + (Td != null ? t('; contro i disturbi ne basta ', '; against the disturbances ') + S(Td * M) + ' N·m' + (K.en ? ' is enough' : '') : '')]);
+    rows.push(['@w_m', t('Velocità angolare di picco', 'Peak angular rate'), S(wmax * R2D), '°/s', t('a metà manovra, 2θ/t', 'at mid-slew, 2θ/t')]);
+    rows.push(['@h_m', t('Momento della manovra', 'Slew momentum'), S(v.Isl * wmax * M), 'N·m·s', t('I ω di picco: la ruota lo prende e poi lo restituisce', 'peak I ω: the wheel takes it and gives it back')]);
   } else rows.push([t('Manovra', 'Slew'), '—', '', need(['sa', 'st', 'Isl'].filter(id => v[id] == null))]);
-  if (v.acc != null && haveTP) rows.push([t('Ruota di momento', 'Momentum wheel'), S(Td * c.P / (4 * v.acc * D2R) * M), 'N·m·s', t('T<sub>D</sub> P/(4θ<sub>a</sub>): l\'asse si sposta al più di ', 'T<sub>D</sub> P/(4θ<sub>a</sub>): the axis moves by at most ') + nice(v.acc, 3) + t('° in un quarto d\'orbita', '° in a quarter orbit')]);
+  if (v.acc != null && haveTP) rows.push(['@h_w', t('Ruota di momento', 'Momentum wheel'), S(Td * c.P / (4 * v.acc * D2R) * M), 'N·m·s', t('T<sub>D</sub> P/(4θ<sub>a</sub>): l\'asse si sposta al più di ', 'T<sub>D</sub> P/(4θ<sub>a</sub>): the axis moves by at most ') + nice(v.acc, 3) + t('° in un quarto d\'orbita', '° in a quarter orbit')]);
   rows.push(['#', t('Magnetotorquer', 'Magnetorquer') + mgt]);
-  rows.push([t('Dipolo', 'Dipole'), Td != null && c.B ? S(Td / c.B * M) : '—', Td != null && c.B ? 'A·m²' : '', Td != null && c.B ? 'T<sub>D</sub>/B, B = ' + S(c.B * 1e6, 3) + ' µT' + (c.Bsrc === 'min' ? t(', il più debole lungo l\'orbita', ', the weakest along the orbit') : '') : need(['Td', 'Bc'].filter(id => (id === 'Td' ? Td : c.B) == null))]);
+  rows.push(['@D', t('Dipolo', 'Dipole'), Td != null && c.B ? S(Td / c.B * M) : '—', Td != null && c.B ? 'A·m²' : '', Td != null && c.B ? 'T<sub>D</sub>/B, B = ' + S(c.B * 1e6, 3) + ' µT' + (c.Bsrc === 'min' ? t(', il più debole lungo l\'orbita', ', the weakest along the orbit') : '') : need(['Td', 'Bc'].filter(id => (id === 'Td' ? Td : c.B) == null))]);
   rows.push(['#', t('Scarico con i propulsori', 'Dumping with thrusters') + mgt]);
   const haveD = haveTP && v.Lt != null;
   if (haveD) {
     const h = Td * c.P * M, F = h / (v.Lt * c.tb), N = YEAR / c.P;
-    rows.push([t('Spinta', 'Thrust'), S(F), 'N', t('h/(L t) per scaricare in ', 'h/(L t) to dump in ') + nice(c.tb, 2) + t(' s il momento di un\'orbita', ' s the momentum of one orbit')]);
-    rows.push([t('Scarichi in un anno', 'Dumps per year'), fmt(N, 0), '', t('uno per orbita', 'one per orbit')]);
+    rows.push(['@F', t('Spinta', 'Thrust'), S(F), 'N', t('h/(L t) per scaricare in ', 'h/(L t) to dump in ') + nice(c.tb, 2) + t(' s il momento di un\'orbita', ' s the momentum of one orbit')]);
+    rows.push(['@N', t('Scarichi in un anno', 'Dumps per year'), fmt(N, 0), '', t('uno per orbita', 'one per orbit')]);
     if (v.isp != null) {
       const my = F * c.tb * N / (v.isp * K.G0);
-      rows.push([t('Propellente in un anno', 'Propellant per year'), S(my), 'kg', 'F t N/(I<sub>sp</sub> g<sub>0</sub>)']);
-      if (v.life != null) rows.push([t('Propellente per la missione', 'Propellant for the mission'), S(my * v.life), 'kg', nice(v.life, 1) + t(' anni', ' years')]);
+      rows.push(['@m_y', t('Propellente in un anno', 'Propellant per year'), S(my), 'kg', 'F t N/(I<sub>sp</sub> g<sub>0</sub>)']);
+      if (v.life != null) rows.push(['@m_v', t('Propellente per la missione', 'Propellant for the mission'), S(my * v.life), 'kg', nice(v.life, 1) + t(' anni', ' years')]);
     } else rows.push([t('Propellente', 'Propellant'), '—', '', need(['isp'])]);
   } else rows.push([t('Spinta', 'Thrust'), '—', '', need(['Td', 'hc', 'Lt'].filter(id => (id === 'Td' ? Td : id === 'hc' ? c.P : v.Lt) == null))]);
-  if (Td != null && v.Isl != null) { rows.push(['#', t('Senza controllo', 'Without control')]); rows.push([t('Accelerazione angolare dai disturbi', 'Angular acceleration from the disturbances'), S(Td / v.Isl * R2D), '°/s²', t('T<sub>D</sub>/I, senza margine', 'T<sub>D</sub>/I, no margin')]); }
+  if (Td != null && v.Isl != null) { rows.push(['#', t('Senza controllo', 'Without control')]); rows.push(['@al', t('Accelerazione angolare dai disturbi', 'Angular acceleration from the disturbances'), S(Td / v.Isl * R2D), '°/s²', t('T<sub>D</sub>/I, senza margine', 'T<sub>D</sub>/I, no margin')]); }
   K.rows('out-ctl', rows);
   if (slew) {
     const n = 200, ts = [], an = [], rt = [];
@@ -2064,9 +2076,9 @@ function runStab() {
   const { k, cl, n, M } = s, nm = REGN[cl.reg](), L = (x, d) => fmt(x, d == null ? 3 : d);
   const per = w => n && w > 0 ? 2 * Math.PI / (w * n) / 60 : null;            // periodo in minuti di una frequenza w·n
   const rows = [['#', t('Rapporti d\'inerzia', 'Inertia ratios')],
-    ['K<sub>R</sub>, ' + t('rollio', 'roll'), L(k.KR, 4), '', '(I<sub>P</sub> − I<sub>Y</sub>)/I<sub>R</sub>'],
-    ['K<sub>Y</sub>, ' + t('imbardata', 'yaw'), L(k.KY, 4), '', '(I<sub>P</sub> − I<sub>R</sub>)/I<sub>Y</sub>'],
-    ['K<sub>P</sub>, ' + t('beccheggio', 'pitch'), L(k.KP, 4), '', '(I<sub>R</sub> − I<sub>Y</sub>)/I<sub>P</sub>'],
+    ['@K_R', 'K<sub>R</sub>, ' + t('rollio', 'roll'), L(k.KR, 4), '', '(I<sub>P</sub> − I<sub>Y</sub>)/I<sub>R</sub>'],
+    ['@K_Y', 'K<sub>Y</sub>, ' + t('imbardata', 'yaw'), L(k.KY, 4), '', '(I<sub>P</sub> − I<sub>R</sub>)/I<sub>Y</sub>'],
+    ['@K_P', 'K<sub>P</sub>, ' + t('beccheggio', 'pitch'), L(k.KP, 4), '', '(I<sub>R</sub> − I<sub>Y</sub>)/I<sub>P</sub>'],
     [t('Assi', 'Axes'), t('rollio ', 'roll ') + AXIS3[M.r] + t(', beccheggio ', ', pitch ') + AXIS3[M.p] + t(', imbardata ', ', yaw ') + AXIS3[M.y], '', 'I<sub>R</sub> = ' + S(s.IR) + ', I<sub>P</sub> = ' + S(s.IP) + ', I<sub>Y</sub> = ' + S(s.IY) + ' kg·m²'],
     ['#', t('Gradiente di gravità, con il satellite che punta la Terra', 'Gravity gradient, with the satellite pointing at the Earth')],
     [t('Regione', 'Region'), nm, '', null, 'key']];
@@ -2077,10 +2089,10 @@ function runStab() {
     'K<sub>R</sub>K<sub>Y</sub> = ' + L(cl.c, 4) + (cl.c > 0 ? ' > 0' : cl.c < 0 ? ' < 0' : '') + '; 1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub> = ' + L(cl.b, 4) + (sq4 != null ? (cl.b > sq4 ? ' > ' : ' < ') + '4√(K<sub>R</sub>K<sub>Y</sub>) = ' + L(sq4, 4) : ''), cl.ry < 0 ? 'warn' : '']);
   // frequenze e crescita
   const nTxt = x => fmt(x, 3) + ' n' + (n ? ' = ' + S(x * n, 4) + ' rad/s' : '');
-  if (k.KP > 1e-12) { const w = Math.sqrt(3 * k.KP); rows.push([t('Librazione in beccheggio', 'Pitch libration'), n ? fmt(per(w), 1) : '—', n ? 'min' : '', t('periodo; ω = n√(3K<sub>P</sub>) = ', 'period; ω = n√(3K<sub>P</sub>) = ') + nTxt(w)]); }
-  else if (k.KP < -1e-12) { const g = Math.sqrt(-3 * k.KP); rows.push([t('Beccheggio: tempo di crescita', 'Pitch: growth time'), n ? fmt(1 / (g * n) / 60, 1) : '—', n ? 'min' : '', t('1/σ con σ = n√(−3K<sub>P</sub>) = ', '1/σ with σ = n√(−3K<sub>P</sub>) = ') + nTxt(g) + t(': ogni 1/σ lo scarto cresce di un fattore e', ': every 1/σ the offset grows by a factor e')]); }
+  if (k.KP > 1e-12) { const w = Math.sqrt(3 * k.KP); rows.push(['@T_b', t('Librazione in beccheggio', 'Pitch libration'), n ? fmt(per(w), 1) : '—', n ? 'min' : '', t('periodo; ω = n√(3K<sub>P</sub>) = ', 'period; ω = n√(3K<sub>P</sub>) = ') + nTxt(w)]); }
+  else if (k.KP < -1e-12) { const g = Math.sqrt(-3 * k.KP); rows.push(['@t_b', t('Beccheggio: tempo di crescita', 'Pitch: growth time'), n ? fmt(1 / (g * n) / 60, 1) : '—', n ? 'min' : '', t('1/σ con σ = n√(−3K<sub>P</sub>) = ', '1/σ with σ = n√(−3K<sub>P</sub>) = ') + nTxt(g) + t(': ogni 1/σ lo scarto cresce di un fattore e', ': every 1/σ the offset grows by a factor e')]); }
   const rr = ggRoots(k.KR, k.KY);
-  if (cl.ry > 0) rr.forEach((q, j) => rows.push([t('Modo di rollio-imbardata ', 'Roll-yaw mode ') + (j + 1), n ? fmt(per(q.w), 1) : '—', n ? 'min' : '', t('periodo; ω = ', 'period; ω = ') + nTxt(q.w)]));
+  if (cl.ry > 0) rr.forEach((q, j) => rows.push(['@T_' + (j + 1), t('Modo di rollio-imbardata ', 'Roll-yaw mode ') + (j + 1), n ? fmt(per(q.w), 1) : '—', n ? 'min' : '', t('periodo; ω = ', 'period; ω = ') + nTxt(q.w)]));
   else if (cl.ry < 0) { const g = Math.max(rr[0].g, rr[1].g), osc = cl.d < 0; rows.push([t('Rollio-imbardata: tempo di crescita', 'Roll-yaw: growth time'), n ? fmt(1 / (g * n) / 60, 1) : '—', n ? 'min' : '', (osc ? t('oscillazione che cresce; ', 'growing oscillation; ') : t('l\'assetto si allontana senza oscillare; ', 'the attitude drifts away without oscillating; ')) + 'σ = ' + nTxt(g)]); }
   // senza gradiente di gravità: una rotazione per orbita attorno al beccheggio
   rows.push(['#', t('Senza gradiente di gravità, girando una volta per orbita', 'Without gravity gradient, turning once per orbit')]);
@@ -2101,7 +2113,7 @@ function runStab() {
     if (p.W !== 0) rows.push([t('Momento minimo del rotore', 'Smallest rotor momentum'), p.hmin > 0 ? S(p.hmin, 4) : '0', 'N·m·s', p.hmin > 0 ? t('perché l\'asse ', 'for axis ') + ax + t(' regga anche con perdite di energia: max((I<sub>t</sub> − I<sub>s</sub>) ω)', ' to hold even with energy loss: max((I<sub>t</sub> − I<sub>s</sub>) ω)') : t('non serve: l\'asse è già quello di inerzia massima', 'none needed: the axis is already the largest-inertia one')]);
     else rows.push([t('Momento di polarizzazione', 'Momentum bias'), t('stabile', 'stable'), '', t('il corpo non gira: un rotore di qualsiasi momento tiene fermo l\'asse', 'the body does not spin: a rotor of any momentum keeps the axis steady')]);
   }
-  if (n) { rows.push(['#', t('Orbita', 'Orbit')]); rows.push([t('Velocità orbitale n', 'Orbital rate n'), S(n, 4), 'rad/s', t('periodo ', 'period ') + fmt(2 * Math.PI / n / 60, 2) + ' min, r = ' + fmt(s.r / 1e3, 1) + ' km']); }
+  if (n) { rows.push(['#', t('Orbita', 'Orbit')]); rows.push(['@n', t('Velocità orbitale n', 'Orbital rate n'), S(n, 4), 'rad/s', t('periodo ', 'period ') + fmt(2 * Math.PI / n / 60, 2) + ' min, r = ' + fmt(s.r / 1e3, 1) + ' km']); }
   K.rows('out-stab', rows);
   // verdetto in parole
   let msg = '';
@@ -2546,27 +2558,27 @@ function solveYoyo() {
 function runYoyo() {
   const s = solveYoyo(); if (booted) K.save({ m: tabs.get() });
   K.msg('msg-yoyo', (s.err ? [s.err] : []).concat(s.warn).join('<br>'));
-  if (s.err) { K.rows('out-yoyo', []); noChart('ch-yoyo'); YO.st = null; yoBuild(); return; }
-  const { I, m, R, w0, wf, l, J, rad, sw } = s, k = yoK(I, m, R), t1 = l / (R * w0), t2 = sw ? sw.t[sw.t.length - 1] : 0, wT = yoTan(I, m, R, w0, l);
+  if (s.err) { K.rows('out-yoyo', []); noChart('ch-yoyo'); YO.st = YO.vk = null; yoBuild(); return; }
+  YO.vk = s; const { I, m, R, w0, wf, l, J, rad, sw } = s, k = yoK(I, m, R), t1 = l / (R * w0), t2 = sw ? sw.t[sw.t.length - 1] : 0, wT = yoTan(I, m, R, w0, l);
   const rpm = x => nice(x / RPM, 3), E0 = 0.5 * J * w0 * w0, Ef = 0.5 * I * wf * wf;
   const vrel = rad ? Math.abs(wf * (R + l) + l * sw.bd[sw.bd.length - 1]) : Math.hypot(R * wf, l * (w0 + wf));
   const phi = Math.min(l / R, Math.sqrt(k / 3)), wdot = 4 * k * phi * w0 * w0 / (k + phi * phi) ** 2, Fc = I * wdot / (2 * R);
   const rows = [['#', t('Risultato', 'Result')]];
-  rows.push([t('Lunghezza di ogni cavo', 'Length of each cable'), S(l, 5), 'm', rad ? t('rilascio radiale: (R + l)² = (Jω₀ − Iω)²/(m(Jω₀² − Iω²))', 'radial release: (R + l)² = (Jω₀ − Iω)²/(m(Jω₀² − Iω²))') : t('rilascio tangenziale: l = R √(K (ω₀ − ω)/(ω₀ + ω)), K = 1 + I/(mR²) = ', 'tangential release: l = R √(K (ω₀ − ω)/(ω₀ + ω)), K = 1 + I/(mR²) = ') + S(k, 4), s.derL ? 'key' : '']);
-  rows.push([t('Velocità finale', 'Final rate'), rpm(wf), t('giri/min', 'rpm'), nice(wf * R2D, 3) + ' °/s' + (wf < -1e-9 * w0 ? t(': gira al contrario', ': turning the other way') : Math.abs(wf) <= 1e-9 * w0 ? t(': fermo', ': at rest') : ''), s.derW || !s.derL ? 'key' : '']);
-  if (s.derI) rows.push([t('Inerzia ricavata', 'Inertia worked out'), S(I, 4), 'kg·m²', t('della parte che rallenta, senza i pesi', 'of the part that slows down, without the weights'), 'key']);
-  rows.push([t('Tempo di srotolamento', 'Unwinding time'), S(t1, 4), 's', t('l/(Rω₀): il cavo si srotola a velocità costante Rω₀ = ', 'l/(Rω₀): the cable unwinds at the steady speed Rω₀ = ') + S(R * w0, 3) + ' m/s']);
+  rows.push(['@l', t('Lunghezza di ogni cavo', 'Length of each cable'), S(l, 5), 'm', rad ? t('rilascio radiale: (R + l)² = (Jω₀ − Iω)²/(m(Jω₀² − Iω²))', 'radial release: (R + l)² = (Jω₀ − Iω)²/(m(Jω₀² − Iω²))') : t('rilascio tangenziale: l = R √(K (ω₀ − ω)/(ω₀ + ω)), K = 1 + I/(mR²) = ', 'tangential release: l = R √(K (ω₀ − ω)/(ω₀ + ω)), K = 1 + I/(mR²) = ') + S(k, 4), s.derL ? 'key' : '']);
+  rows.push(['@w_f', t('Velocità finale', 'Final rate'), rpm(wf), t('giri/min', 'rpm'), nice(wf * R2D, 3) + ' °/s' + (wf < -1e-9 * w0 ? t(': gira al contrario', ': turning the other way') : Math.abs(wf) <= 1e-9 * w0 ? t(': fermo', ': at rest') : ''), s.derW || !s.derL ? 'key' : '']);
+  if (s.derI) rows.push(['@I', t('Inerzia ricavata', 'Inertia worked out'), S(I, 4), 'kg·m²', t('della parte che rallenta, senza i pesi', 'of the part that slows down, without the weights'), 'key']);
+  rows.push(['@t_l', t('Tempo di srotolamento', 'Unwinding time'), S(t1, 4), 's', t('l/(Rω₀): il cavo si srotola a velocità costante Rω₀ = ', 'l/(Rω₀): the cable unwinds at the steady speed Rω₀ = ') + S(R * w0, 3) + ' m/s']);
   if (rad) {
-    rows.push([t('Velocità a cavo srotolato', 'Rate with the cable unwound'), rpm(wT), t('giri/min', 'rpm'), t('prima che il cavo giri sull\'attacco', 'before the cable swings on its hinge')]);
+    rows.push(['@w_u', t('Velocità a cavo srotolato', 'Rate with the cable unwound'), rpm(wT), t('giri/min', 'rpm'), t('prima che il cavo giri sull\'attacco', 'before the cable swings on its hinge')]);
     rows.push([t('Rotazione del cavo fino al radiale', 'Cable swing to radial'), S(t2, 4), 's', t('dalle conservazioni di h e T, passo per passo', 'from conservation of h and T, step by step')]);
   }
-  rows.push([t('Cavo che ferma la rotazione', 'Cable that stops the spin'), S(rad ? Math.sqrt(I / m + R * R) - R : R * Math.sqrt(k), 5), 'm', rad ? '√(I/m + R²) − R' + t('; con il rilascio tangenziale ', '; with tangential release ') + S(R * Math.sqrt(k), 4) + ' m' : 'R √K' + t('; con il rilascio radiale ', '; with radial release ') + S(Math.sqrt(I / m + R * R) - R, 4) + ' m']);
+  rows.push(['@l_0', t('Cavo che ferma la rotazione', 'Cable that stops the spin'), S(rad ? Math.sqrt(I / m + R * R) - R : R * Math.sqrt(k), 5), 'm', rad ? '√(I/m + R²) − R' + t('; con il rilascio tangenziale ', '; with tangential release ') + S(R * Math.sqrt(k), 4) + ' m' : 'R √K' + t('; con il rilascio radiale ', '; with radial release ') + S(Math.sqrt(I / m + R * R) - R, 4) + ' m']);
   rows.push(['#', t('Energia e pesi', 'Energy and weights')]);
-  rows.push([t('Energia di rotazione iniziale', 'Initial spin energy'), S(E0, 4), 'J', '½ (I + mR²) ω₀²']);
-  rows.push([t('Rimasta nel corpo', 'Left in the body'), S(Ef, 4), 'J', '½ I ω²']);
-  rows.push([t('Portata via dai pesi', 'Carried away by the weights'), S(E0 - Ef, 4), 'J', t('il ', 'that is ') + fmt(100 * (E0 - Ef) / E0, 1) + ' %']);
-  rows.push([t('Velocità dei pesi al rilascio', 'Weight speed at release'), S(vrel, 4), 'm/s']);
-  rows.push([t('Tensione massima di ogni cavo', 'Peak tension in each cable'), S(Fc, 4), 'N', t('durante lo srotolamento: I |ω̇|/(2R), con |ω̇| massima a lR = √(K/3) o alla fine', 'while unwinding: I |ω̇|/(2R), with the largest |ω̇| at l/R = √(K/3) or at the end').replace('lR', 'l/R')]);
+  rows.push(['@E_0', t('Energia di rotazione iniziale', 'Initial spin energy'), S(E0, 4), 'J', '½ (I + mR²) ω₀²']);
+  rows.push(['@E_f', t('Rimasta nel corpo', 'Left in the body'), S(Ef, 4), 'J', '½ I ω²']);
+  rows.push(['@E_w', t('Portata via dai pesi', 'Carried away by the weights'), S(E0 - Ef, 4), 'J', t('il ', 'that is ') + fmt(100 * (E0 - Ef) / E0, 1) + ' %']);
+  rows.push([rad ? '@' : '@v_p', t('Velocità dei pesi al rilascio', 'Weight speed at release'), S(vrel, 4), 'm/s']);
+  rows.push(['@F_c', t('Tensione massima di ogni cavo', 'Peak tension in each cable'), S(Fc, 4), 'N', t('durante lo srotolamento: I |ω̇|/(2R), con |ω̇| massima a lR = √(K/3) o alla fine', 'while unwinding: I |ω̇|/(2R), with the largest |ω̇| at l/R = √(K/3) or at the end').replace('lR', 'l/R')]);
   K.rows('out-yoyo', rows);
   // grafico della velocità del corpo
   const ts = [], ws = [], tend = (t1 + t2) * 1.25, N = 300;
@@ -4992,6 +5004,82 @@ function bootA(st) {
   if (cmode() !== 'act') { cmShow(); runCm(); } else $('cm-why').textContent = CM.act.why();
 }
 
+/* ===================== controlla il tuo risultato: le formule (il resto è in verifica.js) ===================== */
+const vs = (a, b) => a + '<sub>' + b + '</sub>', RPMU = t('giri/min', 'rpm'), YA = {
+  g0: ['g₀', 'm/s²', 'Gravità standard', 'Standard gravity', { fisso: 1 }], mu: ['μ', 'km³/s²', '', '', { fisso: 1 }], R: ['R', 'km', '', '', { fisso: 1 }], h: ['h', 'km'], r: ['r', 'km', 'Raggio dell\'orbita', 'Orbit radius'],
+  m: ['m', 'kg'], l_x: [vs('l', 'x'), 'm'], l_y: [vs('l', 'y'), 'm'], l_z: [vs('l', 'z'), 'm'], I_x: [vs('I', 'x'), 'kg·m²', 'Inerzia attorno a x', 'Inertia about x'], I_y: [vs('I', 'y'), 'kg·m²', 'Inerzia attorno a y', 'Inertia about y'], I_z: [vs('I', 'z'), 'kg·m²', 'Inerzia attorno a z', 'Inertia about z'], w_x: [vs('ω', 'x'), '°/s'], w_y: [vs('ω', 'y'), '°/s'], w_z: [vs('ω', 'z'), '°/s'],
+  H_x: [vs('H', 'x'), 'N·m·s', 'Momento angolare lungo x', 'Angular momentum along x'], H_y: [vs('H', 'y'), 'N·m·s', 'Momento angolare lungo y', 'Angular momentum along y'], H_z: [vs('H', 'z'), 'N·m·s', 'Momento angolare lungo z', 'Angular momentum along z'], H: ['H', 'N·m·s', 'Momento angolare', 'Angular momentum'], E: ['T', 'J', 'Energia cinetica di rotazione', 'Rotational kinetic energy'], w: ['ω', '°/s', 'Velocità angolare', 'Angular velocity'], I_e: [vs('I', 'e'), 'kg·m²', 'Inerzia efficace', 'Effective inertia'],
+  lam: ['λ', '°/s', 'Velocità di nutazione nel corpo', 'Body nutation rate'], nut: ['θ', '°', 'Angolo di nutazione', 'Nutation angle'], Om: ['Ω', '°/s', 'Precessione attorno a H', 'Precession about H'], t_s: ['1/σ', 's', 'Tempo di crescita della perturbazione', 'Perturbation growth time'],
+  I_R: [vs('I', 'R'), 'kg·m²', 'Inerzia di rollio', 'Roll inertia'], I_P: [vs('I', 'P'), 'kg·m²', 'Inerzia di beccheggio', 'Pitch inertia'], I_Y: [vs('I', 'Y'), 'kg·m²', 'Inerzia di imbardata', 'Yaw inertia'], K_R: [vs('K', 'R'), '', 'Rapporto di rollio', 'Roll ratio'], K_Y: [vs('K', 'Y'), '', 'Rapporto di imbardata', 'Yaw ratio'], K_P: [vs('K', 'P'), '', 'Rapporto di beccheggio', 'Pitch ratio'],
+  n: ['n', 'rad/s', 'Velocità orbitale', 'Orbital rate'], T_b: [vs('T', 'b'), 'min', 'Periodo della librazione', 'Libration period'], t_b: ['1/σ', 'min', 'Tempo di crescita', 'Growth time'], b: ['b', '', 'Coefficiente b = 1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub>', 'Coefficient b = 1 + 3K<sub>R</sub> + K<sub>R</sub>K<sub>Y</sub>'], D_d: ['d', '', 'Discriminante', 'Discriminant'], T_1: [vs('T', '1'), 'min', 'Primo modo di rollio-imbardata', 'First roll-yaw mode'], T_2: [vs('T', '2'), 'min', 'Secondo modo di rollio-imbardata', 'Second roll-yaw mode'],
+  V: ['V', 'km/s', 'Velocità', 'Speed'], P: ['P', 'min', 'Periodo', 'Period'], M_t: [vs('M', 'T'), 'T·m³', 'Dipolo della Terra', 'The Earth\'s dipole', { fisso: 1 }], l_m: ['λ', '', 'Fattore della latitudine magnetica', 'Magnetic latitude factor'], B: ['B', 'µT', 'Campo magnetico', 'Magnetic field'], dI: ['ΔI', 'kg·m²'], th: ['θ', '°'], T_g: [vs('T', 'g'), 'N·m', 'Gradiente di gravità', 'Gravity gradient'],
+  S_0: [vs('S', '0'), 'W/m²', 'Flusso solare', 'Solar flux', { fisso: 1 }], c_0: ['c', 'm/s', 'Velocità della luce', 'Speed of light', { fisso: 1 }], A_s: [vs('A', 's'), 'm²', '', '', { fisso: 1 }], q: ['q', ''], i_s: ['i', '°'], F_s: [vs('F', 's'), 'N', 'Forza della luce', 'Force of sunlight'], c_s: [vs('b', 's'), 'm', 'Braccio della pressione solare', 'Solar pressure arm'], T_s: [vs('T', 's'), 'N·m', 'Pressione solare', 'Solar pressure'],
+  rho: ['ρ', 'kg/m³', '', '', { fisso: 1 }], C_d: [vs('C', 'd'), ''], A_a: [vs('A', 'a'), 'm²', '', '', { fisso: 1 }], c_a: [vs('b', 'a'), 'm', 'Braccio della resistenza', 'Drag arm'], T_a: [vs('T', 'a'), 'N·m', 'Resistenza atmosferica', 'Atmospheric drag'], D_m: ['D', 'A·m²', 'Dipolo residuo', 'Residual dipole'], T_m: [vs('T', 'm'), 'N·m', 'Coppia magnetica', 'Magnetic torque'], T_t: ['T', 'N·m', 'Totale', 'Total'],
+  T_d: [vs('T', 'D'), 'N·m', '', '', { fisso: 1 }], k_s: ['k', '', 'Margine', 'Margin'], h_c: ['h', 'N·m·s', 'Accumulo per una coppia ciclica', 'Storage for a cyclic torque'], h_k: ['h', 'N·m·s', 'Momento accumulato in un\'orbita', 'Momentum stored in one orbit'], a_m: ['θ', '°', 'Angolo della manovra', 'Slew angle'], t_m: ['t', 's', 'Durata della manovra', 'Slew time', { fisso: 1 }], I_m: ['I', 'kg·m²'], T_c: ['T', 'N·m', 'Coppia per la manovra', 'Slew torque'], w_m: ['ω', '°/s', 'Velocità angolare di picco', 'Peak angular rate'], h_m: ['h', 'N·m·s', 'Momento della manovra', 'Slew momentum'], a_a: [vs('θ', 'a'), '°'], h_w: ['h', 'N·m·s', 'Ruota di momento', 'Momentum wheel'], D: ['D', 'A·m²', 'Dipolo del magnetotorquer', 'Magnetorquer dipole'],
+  L: ['L', 'm', 'Braccio dei propulsori', 'Thruster arm'], t_f: ['t', 's', '', '', { fisso: 1 }], F: ['F', 'N', 'Spinta', 'Thrust'], N: ['N', '', 'Scarichi in un anno', 'Dumps per year'], I_sp: [vs('I', 'sp'), 's', '', '', { fisso: 1 }], m_y: ['m', 'kg', 'Propellente in un anno', 'Propellant per year'], y: ['Y', t('anni', 'years'), '', '', { fisso: 1 }], m_v: ['m', 'kg', 'Propellente per la missione', 'Propellant for the mission'], al: ['α', '°/s²', 'Accelerazione angolare', 'Angular acceleration'],
+  I: ['I', 'kg·m²', 'Inerzia', 'Inertia'], R_c: ['R', 'm', 'Raggio del corpo', 'Body radius', { diam: 1 }], K: ['K', '', 'Costante K', 'Constant K'], w_0: [vs('ω', '0'), RPMU, 'Velocità iniziale', 'Initial rate'], w_f: ['ω', RPMU, 'Velocità finale', 'Final rate'], l: ['l', 'm', 'Lunghezza di ogni cavo', 'Length of each cable'], t_l: ['t', 's', 'Tempo di srotolamento', 'Unwinding time'], w_u: ['ω', RPMU, 'Velocità a cavo srotolato', 'Rate with the cable unwound'], l_0: [vs('l', '0'), 'm', 'Cavo che ferma la rotazione', 'Cable that stops the spin'], J: ['J', 'kg·m²', 'Inerzia con i pesi', 'Inertia with the weights'],
+  E_0: [vs('T', '0'), 'J', 'Energia iniziale', 'Initial energy'], E_f: ['T', 'J', 'Energia rimasta nel corpo', 'Energy left in the body'], E_w: ['ΔT', 'J', 'Energia portata via', 'Energy carried away'], v_p: ['v', 'm/s', 'Velocità dei pesi', 'Weight speed'], p_h: ['φ', '', 'Cavo srotolato quando la frenata è massima, l/R', 'Unwound cable at the strongest braking, l/R'], a_w: ['ω̇', 'rad/s²', 'Decelerazione massima', 'Largest deceleration'], F_c: ['F', 'N', 'Tensione di ogni cavo', 'Tension in each cable'],
+};
+function vkFree() {
+  const s = FREE.vk; if (!s) return null; const v = ['x', 'y', 'z'], I = s.I, W = s.W.map(x => x * R2D), D = {}, P = [], wn = Math.hypot(...W);
+  v.forEach((a, k) => { if (K.given('I' + a)) D['I_' + a] = I[k]; else { D.m = num('mass'); const o = v.filter(x => x !== a); o.forEach(x => { D['l_' + x] = num('l' + x); }); P.push(`I_${a} = m/12*(l_${o[0]}^2 + l_${o[1]}^2)`); } }); v.forEach((a, k) => { D['w_' + a] = W[k]; });
+  v.forEach(a => P.push(`H_${a} = I_${a}*rad(w_${a})`)); P.push('H = sqrt(H_x^2 + H_y^2 + H_z^2)', 'E = 0.5*(' + v.map(a => `I_${a}*rad(w_${a})^2`).join(' + ') + ')', 'w = sqrt(w_x^2 + w_y^2 + w_z^2)'); if (!(wn > 0)) return { dati: D, passi: P }; P.push('I_e = H^2/(2*E)');
+  const eq = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(a, b), o = [0, 1, 2].sort((a, b) => I[a] - I[b]), sph = eq(I[o[0]], I[o[2]]), sym = sph ? -1 : eq(I[o[0]], I[o[1]]) ? o[2] : eq(I[o[1]], I[o[2]]) ? o[0] : -1, [a, b, c] = o.map(k => v[k]);
+  if (sym >= 0) { const x = v[sym], y = v[(sym + 1) % 3]; P.push(`lam = abs((I_${x} - I_${y})/I_${y}*w_${x})`, `nut = acos(I_${x}*rad(w_${x})/H)`, `Om = deg(H/I_${y})`); }
+  else if (!sph && W[o[1]]) P.push(`t_s = 1/(rad(abs(w_${b}))*sqrt((I_${b} - I_${a})*(I_${c} - I_${b})/(I_${a}*I_${c})))`);
+  return { dati: D, passi: P };
+}
+function vkStab() {
+  const s = SB.s; if (!s) return null; const D = { I_R: s.IR, I_P: s.IP, I_Y: s.IY }, P = ['K_R = (I_P - I_Y)/I_R', 'K_Y = (I_P - I_R)/I_Y', 'K_P = (I_R - I_Y)/I_P'], kp = s.k.KP;
+  if (s.n) {
+    if (K.given('sh')) { Object.assign(D, { mu: K.MU, R: K.RE, h: num('sh') }); P.push('r = R + h', 'n = sqrt(mu/r^3)'); } else { D.P = num('sP'); P.push('n = 2*pi/(60*P)'); }
+    if (kp > 1e-12) P.push('T_b = 2*pi/(n*sqrt(3*K_P))/60'); else if (kp < -1e-12) P.push('t_b = 1/(n*sqrt(-3*K_P))/60');
+    if (s.cl.ry > 0) P.push('b = 1 + 3*K_R + K_R*K_Y', 'D_d = b^2 - 16*K_R*K_Y', 'T_1 = 2*pi/(n*sqrt((b - sqrt(D_d))/2))/60', 'T_2 = 2*pi/(n*sqrt((b + sqrt(D_d))/2))/60');
+  } return { dati: D, passi: P, scambi: [['I_R', 'I_Y'], ['I_R', 'I_P'], ['I_P', 'I_Y'], ['K_R', 'K_Y']] };
+}
+function vkDist() {
+  const d = VKD; if (!d) return null; const D = { mu: K.MU, R: K.RE, M_t: MAG, l_m: d.lam }, P = [], T = [];
+  if (d.v.h != null) { D.h = d.v.h; P.push('r = R + h'); } else D.r = d.r / 1e3;
+  P.push('V = sqrt(mu/r)', 'P = 2*pi*sqrt(r^3/mu)/60', 'B = l_m*M_t/(1000*r)^3*10^6');
+  if (d.Tg > 0) { if (d.v.dI != null) D.dI = d.dI; else { D.I_x = Math.max(d.v.Imax, d.v.Imin); D.I_y = Math.min(d.v.Imax, d.v.Imin); P.push('dI = I_x - I_y'); } D.th = d.th; P.push('T_g = 3*mu/(2*r^3)*dI*abs(sin(2*th))'); T.push('T_g'); }
+  if (d.Ts > 0) { Object.assign(D, { S_0: FS, c_0: CL, A_s: d.v.As, q: d.q, i_s: d.si, c_s: Math.abs(d.v.cps) }); P.push('F_s = S_0/c_0*A_s*(1 + q)*cos(i_s)', 'T_s = F_s*c_s'); T.push('T_s'); }
+  if (d.Ta > 0) { Object.assign(D, { rho: d.rho, C_d: d.Cd, A_a: d.Aa, c_a: Math.abs(d.cpa) }); P.push('T_a = 0.5*rho*(1000*V)^2*C_d*A_a*c_a'); T.push('T_a'); }
+  if (d.Tm > 0) { D.D_m = Math.abs(d.v.D); P.push('T_m = D_m*B/10^6'); T.push('T_m'); }
+  if (T.length) P.push('T_t = ' + T.join(' + ')); return { dati: D, passi: P, nomi: { I_x: ['Inerzia massima', 'Largest inertia', vs('I', 'max')], I_y: ['Inerzia minima', 'Smallest inertia', vs('I', 'min')] }, scambi: [['A_s', 'A_a'], ['c_s', 'c_a']] };
+}
+function vkCtl() {
+  const c = VKC; if (!c) return null; const v = c.v, D = { mu: K.MU, R: K.RE, g0: K.G0, k_s: c.mg, t_f: c.tb }, P = [], ha = (...a) => a.every(x => v[x] != null);
+  if (v.hc != null) { D.h = v.hc; P.push('r = R + h', 'P = 2*pi*sqrt(r^3/mu)/60'); } else if (v.Pc != null) { D.P = v.Pc; P.push('r = cbrt(mu*(60*P/(2*pi))^2)'); }
+  if (v.Bc != null) D.B = v.Bc; else if (c.r != null) { D.M_t = MAG; P.push('B = M_t/(1000*r)^3*10^6'); }
+  if (v.Td != null) { D.T_d = v.Td; if (c.P != null) P.push('h_c = T_d*60*P/4*0.707*k_s', 'h_k = T_d*60*P*k_s'); if (c.B) P.push('D = T_d/(B/10^6)*k_s'); }
+  if (ha('sa', 'st', 'Isl')) { Object.assign(D, { a_m: v.sa, t_m: v.st }); P.push('T_c = 4*rad(a_m)*I_m/t_m^2*k_s', 'w_m = 2*a_m/t_m', 'h_m = I_m*rad(w_m)*k_s'); } if (v.Isl != null) { D.I_m = v.Isl; if (v.Td != null) P.push('al = deg(T_d/I_m)'); }
+  if (v.Td != null && c.P != null) {
+    if (v.acc != null) { D.a_a = v.acc; P.push('h_w = T_d*60*P/(4*rad(a_a))*k_s'); }
+    if (v.Lt != null) { D.L = v.Lt; P.push('F = h_k/(L*t_f)', 'N = 365.25*86400/(60*P)'); if (v.isp != null) { D.I_sp = v.isp; P.push('m_y = F*t_f*N/(I_sp*g0)'); if (v.life != null) { D.y = v.life; P.push('m_v = m_y*y'); } } }
+  } return { dati: D, passi: P };
+}
+function vkYoyo() {
+  const s = YO.vk; if (!s) return null; const D = { m: s.m, R_c: s.R, w_0: s.w0 / RPM }, P = [], wd = K.given('ywf') ? num('ywf') : 0, rifai = !s.derL && !s.derI && Math.abs(s.wf / RPM - wd) > 1e-9 * D.w_0;
+  if (s.derI) { D.w_f = wd; D.l = s.l; if (s.rad) D.I = s.I; else P.push('I = m*R_c^2*((l/R_c)^2*(w_0 + w_f)/(w_0 - w_f) - 1)'); } else D.I = s.I;
+  P.push('J = I + m*R_c^2', 'K = 1 + I/(m*R_c^2)');
+  if (s.derL) { D.w_f = s.wf / RPM; P.push(s.rad ? 'l = (J*w_0 - I*w_f)/sqrt(m*(J*w_0^2 - I*w_f^2)) - R_c' : 'l = R_c*sqrt(K*(w_0 - w_f)/(w_0 + w_f))'); }
+  else if (!s.derI) { D.l = s.l; if (s.rad || !rifai) D.w_f = s.wf / RPM; else P.push('w_f = w_0*(K - (l/R_c)^2)/(K + (l/R_c)^2)'); }
+  P.push('t_l = l/(R_c*w_0*2*pi/60)'); if (s.rad) P.push('w_u = w_0*(K - (l/R_c)^2)/(K + (l/R_c)^2)'); P.push(s.rad ? 'l_0 = sqrt(I/m + R_c^2) - R_c' : 'l_0 = R_c*sqrt(K)', 'E_0 = 0.5*J*(w_0*2*pi/60)^2', 'E_f = 0.5*I*(w_f*2*pi/60)^2', 'E_w = E_0 - E_f');
+  if (!s.rad) P.push('v_p = 2*pi/60*sqrt((R_c*w_f)^2 + (l*(w_0 + w_f))^2)');
+  P.push('p_h = min(l/R_c, sqrt(K/3))', 'a_w = 4*K*p_h*(w_0*2*pi/60)^2/(K + p_h^2)^2', 'F_c = I*a_w/(2*R_c)'); return { dati: D, passi: P, scambi: [['w_0', 'w_f']], nomi: { m: ['Massa dei due pesi', 'Mass of both weights'] } };
+}
+const VKA = {}; [['free', vkFree], ['stab', vkStab], ['dist', vkDist], ['ctl', vkCtl], ['yoyo', vkYoyo]].forEach(([m, f]) => { VKA[m] = K.verifica('vk-' + m, { righe: ['out-' + m], simboli: YA, foglio: f }); });
+function selfTestPassaggi() {      // i passaggi danno lo stesso numero dei risultati, con dati presi in modi diversi
+  let righe = 0; const campi = [...document.querySelectorAll('#f-free input, #f-stab input, #f-stab select, #f-dist input, #cmf-act input, #cmf-yoyo input, #yrel')].filter(e => e.id && e.type !== 'checkbox' && e.type !== 'range').map(e => [e, e.value]), era = booted; booted = false;
+  const giro = (m, fn, es) => es.forEach((x, k) => { K.wipe({ ctl: 'cmf-act', yoyo: 'cmf-yoyo' }[m] || 'f-' + m); if (m === 'yoyo') $('yrel').value = x.rad ? 'rad' : ''; Object.keys(x).forEach(id => { if (id !== 'rad') $(id).value = typeof x[id] === 'number' ? dc(String(x[id])) : x[id]; }); fn(); righe += K.verifica.prova((n, no) => { if (no) console.info('selfTest', n + ' → NON VA'); }, VKA[m], m + ' ' + (k + 1)); });
+  giro('free', runFree, [EX.free, { Ix: 100, Iy: 100, Iz: 160, wx: 2, wy: 1, wz: 20 }, { Ix: 10, Iy: 15, Iz: 20, wx: 0.1, wy: -25, wz: 0.2 }, { Ix: 40, Iy: 90, Iz: 90, wx: -12, wy: 3 }, { Ix: 5, Iy: 5, Iz: 5, wy: 4 }]);
+  giro('stab', runStab, [EX_STAB, { sIx: 80, sIy: 100, sIz: 30, sP: 95 }, { sIx: 60, sIy: 100, sIz: 80, sh: 500 }, { sIx: 90, sIy: 40, sIz: 80, sh: 1200 }]);
+  giro('dist', runDist, [EX.dist, { r: 7000, dI: 25, As: 3, cps: -0.4 }, { h: 35786, Imax: 40, Imin: 90, th: 20, As: 10, cps: 0.1, D: -3, lam: 1.2 }]);
+  giro('ctl', runCtl, [EX.ctl, { Td: 1e-4, Pc: 100, mg: 1.5, Bc: 22, Lt: 0.7 }, { sa: 45, st: 90, Isl: 300, mg: 2 }]);
+  const yb = { yR: 0.6225, ym: 2.866, yw0: 46 }; giro('yoyo', runYoyo, [EX_YOYO, Object.assign({ yI: 420, ywf: 5 }, yb), Object.assign({ yI: 420, yl: 7 }, yb), Object.assign({ yI: 420, rad: 1 }, yb), Object.assign({ yI: 420, yl: 7, rad: 1 }, yb)]);
+  campi.forEach(([e, v]) => { e.value = v; }); runFree(); runStab(); runDist(); runCtl(); runYoyo(); booted = era; console.info('selfTest', 'passaggi confrontati: ' + righe); console.info('selfTest', 'fine delle prove');
+}
+
 /* ===================== schede, esempi, avvio ===================== */
 function onTab(m) {
   if (booted) K.save({ m });
@@ -5156,6 +5244,7 @@ function selfTest() {
   selfTestPropulsori();
   selfTestSchiere();
   selfTestAnelloChiuso();
+  selfTestPassaggi();
 }
 if (TEST) selfTest();
 </script>

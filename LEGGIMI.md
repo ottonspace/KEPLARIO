@@ -384,6 +384,7 @@ python3 strumenti/prove/prova_osservazioni.py . /tmp/schermate # orbite ricavate
 python3 strumenti/prove/prova_costellazioni.py . /tmp/schermate # costellazioni vere contro python-sgp4, tabella degli schemi rifatta punto per punto, PDOP, telefono (servono Playwright, numpy e sgp4)
 python3 strumenti/prove/prova_radiazioni.py . /tmp/schermate  # fasce e dose contro IRBEM e SHIELDOSE-2 originali, tempeste solari contro la norma europea, telefono (servono Playwright e numpy, Linux x86-64)
 python3 strumenti/prove/prova_verifica.py . /tmp/schermate    # «Controlla il tuo risultato»: passaggi uguali ai risultati, errori tipici riconosciuti, telefono (serve Playwright)
+python3 strumenti/prove/prova_domande.py . /tmp/schermate     # «Domande vere»: ogni numero delle risposte rifatto da capo, ogni collegamento apre lo strumento che dà quella causa (serve Playwright)
 python3 strumenti/prove/prova_spinta.py . /tmp/schermate     # spirale con il motore elettrico e spinta vera delle sonde contro un calcolo indipendente e contro i percorsi di JPL (serve Playwright)
 python3 strumenti/prove/prova_tasti.py                      # tasti della scheda e del Laboratorio premuti con il dito e con il mouse (serve Playwright)
 node strumenti/prove/prova_motore.js                        # motore di calcolo: gravità, orbite, vita orbitale, Lambert, ADCS (serve solo Node)
@@ -443,6 +444,7 @@ una per materia, che partono dai numeri che hai oppure da un satellite reale del
 | `volo.html` | Dal lancio al rientro (la salita di otto razzi veri o di uno tuo: tappe, propellente, carico più grande, dove ricadono gli stadi; dalla prima orbita all'attracco con la Stazione, il moto relativo, le spinte fra due punti; il rientro di una capsula con decelerazione, calore, corridoio e punto di atterraggio) |
 | `osservazioni.html` | Dalle osservazioni all'orbita (da poche direzioni misurate con radar, telescopio o a occhio, anche scritte a mano, a tutta l'orbita con le sue incertezze e il suo TLE; quale satellite era quello che hai visto passare; Cerere ritrovata con il metodo di Gauss e le misure di Piazzi) |
 | `stasera.html` | Stasera sopra di te (scelta la città, i satelliti visibili a occhio nudo in ognuna delle prossime sette notti: orario, da dove a dove, altezza, luminosità, mappa del cielo con il percorso, che si legge come una bussola: in alto la direzione da guardare, est a destra; treni di Starlink, promemoria nel calendario, mappa che gira con il telefono) |
+| `domande.html` | Domande vere, con i numeri (34 dubbi di chi fa un conto che non torna: risposta breve, che cosa vuol dire il numero sbagliato, strumento già pronto con quei dati) |
 
 Nell'app ci si arriva dal bottone **Laboratorio** in alto, dalla scheda di un satellite (bottone «Laboratorio»: la pagina
 parte dalla sua orbita, con `?sat=NUMERO` nell'indirizzo) e dall'ingresso. `calcolatore.html` rimanda a `orbite.html`.
@@ -476,6 +478,7 @@ Gli oggetti importati restano finché la pagina è aperta.
 index.html              la pagina del sito (generata)
 laboratorio.html, orbite.html, …  l'elenco degli strumenti e le pagine del laboratorio (generate da sorgente/laboratorio/)
 stasera.html            i satelliti che si vedono a occhio nudo dalla tua città (generata da sorgente/laboratorio/)
+domande.html            le domande con risposta e strumento già pronto (generata da sorgente/laboratorio/)
 en/index.html           la stessa pagina in inglese, per i motori di ricerca (generata)
 manifest.webmanifest    nome, icone e colori dell'app installata
 sw.js                   tiene una copia del sito sul dispositivo per l'uso senza rete

@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Real questions, with the numbers · Keplario">Domande vere, con i numeri · Keplario</title>
+<meta name="description" content="Perché il mio Δv non è quello del libro? Devo usare la quota o il raggio? Risposte brevi, con lo strumento già pronto per controllare i tuoi numeri." data-en-content="Why is my Δv not the one in the book? Do I use altitude or radius? Short answers, with the tool already set up to check your numbers.">
+<link rel="canonical" href="https://ottonspace.github.io/KEPLARIO/domande.html">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Domande vere, con i numeri · Keplario","url":"https://ottonspace.github.io/KEPLARIO/domande.html","inLanguage":["it","en"],"isPartOf":{"@type":"WebSite","name":"Keplario","url":"https://ottonspace.github.io/KEPLARIO/"}}</script>
+<style>
+/* Keplario · laboratorio: stile comune delle pagine di calcolo.
+   Stesso stile dell'app (cruscotto scuro, B612, angoli vivi), senza maiuscole forzate, sfumature o bagliori.
+   Cinque grandezze di testo, come nel Cielo: 12 note e unità, 13 dati e comandi, 15 titoli e testi da leggere, 19 numeri principali e
+   sottotitoli, 26 titolo della pagina. Scelto o acceso = testo bianco con una riga ciano sotto; pieno di ciano solo il pulsante principale;
+   --giu è il fondo di un tasto mentre lo premi, lo stesso del Cielo.
+   Regola dei colori: ciano = cose che si toccano e la prima serie dei grafici; verde = valori calcolati;
+   ambra = avvisi. Niente rosso o magenta. */
+@font-face{font-family:'B612';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/b612-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'B612';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/b612-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/b612-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/b612-mono-latin-700-normal.woff2) format('woff2')}
+:root{
+  --bk:#000;--pn:#080a0d;--pn2:#10141a;--pn3:#171c24;--ln:#252b33;--ln2:#414b57;
+  --tx:#e6eaee;--tx2:#9aa5b1;--tx3:#85919d;
+  --cy:#35d4f2;--cy2:#1aa9c7;--giu:#205e6e;--gr:#58e07f;--vi:#a995ff;--ic:#cfe3f5;--am:#ffb224;
+  --ui:"B612","DejaVu Sans",Verdana,sans-serif;--mono:"B612 Mono","DejaVu Sans Mono",Consolas,monospace;
+  --num:"B612","DejaVu Sans",Verdana,sans-serif;  /* numeri: B612 ha cifre di larghezza uguale e una virgola stretta (in B612 Mono la virgola sembra uno spazio) */
+  --r:0;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:57px}   /* la barra ferma in alto (45 px) non copre il riquadro a cui si salta */
+html,body{margin:0;background:var(--bk)}
+body{color:var(--tx);font:15px/1.5 var(--ui);min-height:100vh}
+a{color:var(--cy)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* barra in alto, uguale a quella del Cielo: a sinistra Keplario, a destra i comandi come testo e per ultima la lingua; in mezzo le pagine del Laboratorio (SUBJ in kit.js) */
+/* app installata su iPhone: senza un elemento fermo in cima iOS sfoca la zona dell'ora e la prima parte della pagina. Questa striscia dichiara il colore
+   della barra e non disegna niente; il perché è scritto accanto a .cima in pagina-sorgente.html */
+.kb-cima{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:var(--pn);-webkit-background-clip:text;background-clip:text}
+.kb{position:sticky;top:0;z-index:20;background:var(--pn);border-bottom:1px solid var(--ln2)}
+.kb-in{display:flex;align-items:center;min-height:44px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.kb-home{display:flex;align-items:center;align-self:stretch;font-weight:700;color:var(--tx);text-decoration:none;font-size:15px;white-space:nowrap;margin-right:8px;padding-right:18px;border-right:1px solid var(--ln)}
+.kb-nav{display:flex;align-self:stretch;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.kb-nav::-webkit-scrollbar{display:none}
+.kb-nav a{display:flex;align-items:center;color:var(--tx2);text-decoration:none;font-size:13px;padding:2px 10px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.kb-nav a[aria-current=page]{color:var(--tx);border-bottom-color:var(--cy)}
+.kb-cmd{display:flex;align-items:center;flex:none;margin:0 -10px 0 auto;padding-left:8px}
+.kb-cmd a,.kb-cmd button{display:flex;align-items:center;min-height:30px;padding:0 10px;background:none;border:0;color:var(--cy);font:inherit;font-size:13px;text-decoration:none;white-space:nowrap;cursor:pointer}
+.kb-cmd{position:relative}
+.kb-link svg{display:block;margin:auto}
+.kb-msg{position:absolute;right:0;top:100%;z-index:1;margin:1px 10px 0 0;padding:7px 12px;background:var(--pn2);border:1px solid var(--ln2);color:var(--tx);font-size:13px;line-height:1.2;white-space:nowrap}
+@media (hover:hover){
+  .kb-home:hover{color:var(--cy)}
+  .kb-nav a:not([aria-current]):hover{color:var(--tx)}
+  .kb-cmd a:hover,.kb-cmd button:hover{background:var(--pn2);color:var(--tx)}
+}
+/* su due righe: sul telefono, e quando le materie non stanno in una riga sola (kit.js aggiunge .kb-two) */
+.kb-two .kb-in{flex-wrap:wrap}
+.kb-two .kb-home{min-height:42px;border-right:0}
+.kb-two .kb-nav{order:5;flex-basis:100%;margin:0 -16px;padding:0 6px;border-top:1px solid var(--ln)}
+.kb-two .kb-nav a{min-height:38px}
+@media (max-width:760px){
+  .kb-in{padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px))}
+  .kb-two .kb-nav{margin:0 -10px;padding:0 3px}
+  .kb-cmd{margin-right:-7px}
+  .kb-cmd a,.kb-cmd button{padding:0 7px}
+}
+
+main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-bottom:20px}
+.ph h1{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:-.005em}
+.ph .lead{color:var(--tx2);margin:0;max-width:70ch}
+
+/* bottoni */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:var(--r);border:1px solid var(--ln2);background:var(--bk);color:var(--cy);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;text-decoration:none}
+.btn[aria-pressed=true]{color:var(--tx);box-shadow:inset 0 -2px 0 var(--cy)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--cy);border-color:var(--cy);color:#00141a;font-weight:700}
+@media (hover:hover){
+  .btn:hover:not(:disabled){border-color:var(--cy)}
+  .btn.pri:hover:not(:disabled){background:#62e0f7;border-color:#62e0f7}
+}
+.btn.sm{min-height:30px;padding:5px 10px}
+.btn.icon{width:32px;padding:0}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+
+/* schede di modo (orbita, manovre, ...) */
+.seg{display:flex;gap:0;border:0 solid transparent;border-width:0 2px 1px;border-bottom-color:var(--ln);margin:0 -2px 18px;overflow-x:auto;scrollbar-width:none}   /* il posto per il filo laterale (.sc-l, .sc-r) c'è già: quando compare le schede non si spostano */
+.seg::-webkit-scrollbar{display:none}
+.seg button{position:relative;background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;padding:9px 12px 10px;cursor:pointer;white-space:nowrap}
+.seg button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--cy);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}   /* il segno della scelta scorre dalla vecchia scheda alla nuova (kit.js, tabs) */
+.seg button[aria-selected=true]{color:var(--tx)}
+.seg button[aria-selected=true]::after{transform:none}
+@media (hover:hover){.seg button:hover{color:var(--tx)}}
+
+/* si vede quando premi, come nel Cielo: con il dito giù il tasto si accende subito e si stringe un poco; quando lo lasci la luce si spegne piano.
+   La classe «giu» la mette kit.js, così funziona allo stesso modo con il dito, con il mouse e su iPhone */
+.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .35s ease-out,border-color .16s ease,color .16s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+.btn.giu,.seg button.giu,.kb-nav a.giu,.kb-cmd a.giu,.kb-cmd button.giu,.kb-home.giu,.kb-dock button.giu,.sat li.giu{background-color:var(--giu)!important;color:#fff!important;transition-duration:0s,0s,0s,.07s}
+.btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:scale(.95)}
+/* mentre è stretto il tasto risponde ancora fin dove arrivava, così premuto sul bordo non sfugge da sotto il dito: «tocco» resta finché è tornato largo */
+.btn.tocco,.seg button.tocco,.kb-cmd a.tocco,.kb-cmd button.tocco{will-change:transform}
+.btn.tocco::before,.seg button.tocco::before,.kb-cmd a.tocco::before,.kb-cmd button.tocco::before{content:"";position:absolute;inset:calc(-2.7% - 1px)}
+.kb-dock button.giu *,.sat li.giu *{color:inherit!important}
+.btn.pri.giu{background-color:#1f9db6!important;border-color:#1f9db6;color:#00141a!important}
+@media (prefers-reduced-motion:reduce){.btn.giu,.seg button.giu,.kb-cmd a.giu,.kb-cmd button.giu{transform:none}.tocco::before{content:none!important}}
+
+/* griglia: dati a sinistra, vista e risultati a destra */
+.lab{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px;align-items:start}
+.lab > *{min-width:0}
+@media (max-width:900px){.lab{grid-template-columns:1fr}}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.pnl{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px 16px}
+.pnl > h2,.pnl > h3{font-size:13px;font-weight:700;color:var(--tx);margin:0 0 4px}
+.pnl > .why{font-size:13px;color:var(--tx3);margin:0 0 10px}
+.pnl + .acts{margin-top:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* campi: etichetta a sinistra, numero a destra. Un campo vuoto mostra in verde il valore ricavato. */
+.f{display:grid;grid-template-columns:minmax(0,1fr) 116px 54px;gap:8px;align-items:center;margin:6px 0}
+.f > .u{font-size:13px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f > label,.f > .lb{font-size:13px;color:var(--tx2);line-height:1.3}
+.f input,.f select{width:100%;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 9px;font:inherit;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.f select{font-family:var(--ui);text-align:left;padding-right:4px}
+.f input:hover,.f select:hover{border-color:var(--tx3)}
+.f input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
+.f input::placeholder{color:var(--tx3);opacity:1}
+.f input.der::placeholder{color:var(--gr)}
+.f input.bad{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
+.f.wide{grid-template-columns:1fr}
+.f.nou{grid-template-columns:minmax(0,1fr) 178px}
+@media (max-width:420px){.f{grid-template-columns:minmax(0,1fr) clamp(100px,30vw,114px) 44px}.f.nou{grid-template-columns:minmax(0,1fr) clamp(150px,43vw,166px)}main input:not([type=range]):not([type=checkbox]):not([type=radio]){padding-left:6px;padding-right:6px}}
+.f.wide input{text-align:left}
+.ck{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--tx2);margin:8px 0;cursor:pointer}
+.ck input{width:17px;height:17px;accent-color:var(--cy);margin:0}
+.hint{font-size:13px;color:var(--tx3);margin:8px 0 0}
+.hint b{color:var(--tx2);font-weight:400}
+
+/* partire da un satellite reale */
+.sat{position:relative}
+.sat input{width:100%;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 10px;font:inherit;font-size:13px}
+.sat input:focus{border-color:var(--cy);outline:none}
+.sat ul{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--pn2);border:1px solid var(--ln2);border-radius:var(--r);max-height:280px;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.sat li{padding:7px 9px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.sat li small{color:var(--tx3);font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px}
+.sat li[aria-selected=true]{background:var(--pn3);color:var(--cy)}
+@media (hover:hover){.sat li:hover{background:var(--pn3);color:var(--cy)}}
+.satnote{font-size:13px;color:var(--tx3);margin:6px 0 0}
+.satnote a{color:var(--cy)}
+
+/* messaggi */
+.msg{border-left:2px solid var(--am);background:rgba(255,178,36,.06);color:#ffd27a;padding:8px 12px;font-size:13px;margin:0 0 12px}
+.msg.info{border-left-color:var(--cy);background:rgba(53,212,242,.06);color:var(--tx)}
+.msg:empty{display:none}
+
+/* vista 2D/3D */
+.view{position:relative;width:100%;background:#000;border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;aspect-ratio:16/11}
+@media (max-width:600px){.view{aspect-ratio:1/1}}
+.view.sq{aspect-ratio:1/1}
+.view > canvas,.view > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view .cap{position:absolute;left:12px;bottom:10px;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--tx2);pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:5px 10px}
+.view .cap:empty{display:none}
+.view .cap i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.view .cap i.dot{width:8px;height:8px;border-radius:50%}
+.view .tl{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.view .tl .btn{background:var(--pn)}
+.view .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--tx3);font-size:13px}
+.bar{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.bar input[type=range]{flex:1;min-width:150px;accent-color:var(--cy)}
+.bar .t{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;color:var(--gr);min-width:140px;text-align:right}
+
+/* risultati */
+.out{margin-top:16px}
+.out h3{font-size:13px;font-weight:700;color:var(--tx2);margin:18px 0 4px}
+.out h3:first-child{margin-top:0}
+@media(max-width:579px){.out.cols>*+*>h3:first-child{margin-top:18px}}   /* una colonna sola: il titolo della seconda parte non resta attaccato alla prima */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.row > span:first-child{color:var(--tx2)}
+.row .v{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--gr);text-align:right;white-space:nowrap}
+.row .v small{color:var(--tx3);font-size:12px;margin-left:6px}
+.row .n{grid-column:1/-1;font-size:12px;color:var(--tx3);margin-top:-2px}
+.row.key .v{font-size:19px}
+.row.warn .v{color:var(--am)}
+.note{font-size:13px;color:var(--tx3);margin:12px 0 0;max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 26px}
+
+/* «Controlla il tuo risultato» e i passaggi con i numeri (verifica.js) */
+.vk{margin-top:22px;scroll-margin-top:12px}   /* lo spazio per la barra o per la vista ferma lo mette scroll-padding-top */
+.vkf{display:grid;grid-template-columns:minmax(0,1fr) 150px 92px;gap:8px}
+.vkf select,.vkf input{width:100%;min-width:0;min-height:32px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:6px 9px;font:inherit;font-size:13px}
+.vkf input{font-family:var(--num);font-variant-numeric:tabular-nums;text-align:right}
+.vkf input:hover,.vkf select:hover{border-color:var(--tx3)}
+.vkf input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
+.vkf input::placeholder{color:var(--tx3);opacity:1;font-family:var(--ui)}
+.vkf input.bad{border-color:var(--am);box-shadow:0 0 0 1px var(--am)}
+.vkf select:disabled{color:var(--tx2);opacity:1}
+@media (max-width:600px){.vkf{grid-template-columns:minmax(0,1fr) 104px}.vkf select:first-child{grid-column:1/-1}}
+.vkm{font-size:15px;line-height:1.5;color:var(--tx2);border-left:2px solid var(--tx2);padding:2px 0 2px 12px;margin:14px 0 0;max-width:80ch}
+.vkm.no{border-left-color:var(--am)}
+.vkm b{color:var(--tx)}
+.vkm em{font-style:normal;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--gr);white-space:nowrap}
+.vk .vks h3{font-size:13px;font-weight:700;color:var(--tx2);margin:20px 0 4px}
+.vks .note{margin-top:8px}
+.vkd{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 4px;font-size:13px;color:var(--tx3);font-family:var(--num);font-variant-numeric:tabular-nums}
+.vks ol{list-style:none;counter-reset:vk;margin:0;padding:0}
+.vks li{counter-increment:vk;position:relative;padding:9px 0 9px 30px;border-bottom:1px solid var(--ln);font-size:13px}
+.vks li::before{content:counter(vk);position:absolute;left:0;top:9px;width:20px;text-align:right;color:var(--tx3);font-family:var(--num)}
+.vks li.qui{box-shadow:inset 2px 0 0 var(--am)}
+.vks li.qui::before{color:var(--am)}
+.vks .t{color:var(--tx2)}
+.vf{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.75;color:var(--tx);overflow-wrap:anywhere}
+.vf + .vf{color:var(--tx2)}
+.vf b{font-weight:400;color:var(--gr);white-space:nowrap}
+.vf sub,.vf sup,.vkd sub,.vkm sub,.vkm sup{line-height:0}
+
+/* grafici */
+.chart{position:relative;margin-top:14px;background:#000;border:1px solid var(--ln);border-radius:var(--r);padding:8px 8px 4px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ttl{font-size:13px;color:var(--tx2);margin:2px 4px 6px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.chart .ttl b{color:var(--tx);font-weight:700;margin-right:6px}
+.chart .ttl i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:currentColor}
+.chart .ttl i.da{height:0;background:none;border-top:2px dashed currentColor}
+.chart .tip{position:absolute;pointer-events:none;background:var(--pn2);border:1px solid var(--ln2);padding:5px 8px;font-size:12px;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--tx);white-space:nowrap;z-index:5}
+.chart .tip span{display:block}
+.chart text{font-family:var(--num);font-size:12px;fill:var(--tx3)}
+.chart .ax{stroke:var(--ln2);stroke-width:1}
+.chart .gd{stroke:var(--ln);stroke-width:1}
+
+/* tabelle di dati */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.tbl th{text-align:left;font-weight:400;color:var(--tx3);border-bottom:1px solid var(--ln2);padding:6px 8px 6px 0}
+.tbl td{border-bottom:1px solid var(--ln);padding:6px 8px 6px 0}
+.tbl td.num,.tbl th.num{text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums}
+.tbl td.num{color:var(--gr)}
+
+/* piede */
+.foot{max-width:1240px;margin:0 auto;padding:22px 18px 40px;border-top:1px solid var(--ln);color:var(--tx3);font-size:13px;display:flex;gap:8px 20px;flex-wrap:wrap}
+.foot a{color:var(--tx2)}
+
+/* indicatori di scorrimento orizzontale su barre strette: un filo pieno dal lato dove c'è altro da scorrere */
+.sc-r{border-right:2px solid var(--ln2)}
+.sc-l{border-left:2px solid var(--ln2)}
+.sc-lr{border-left:2px solid var(--ln2);border-right:2px solid var(--ln2)}
+
+/* telefono e tablet in verticale: la vista resta in cima mentre cambi i dati, e in fondo una riga mostra il risultato principale.
+   kit.js (liveView) marca la vista della scheda aperta (.kb-live), i comandi del tempo che la seguono (.kb-tm) e i contenitori da togliere di mezzo (.kb-ct) */
+.kb-dock{display:none}
+@media (max-width:900px){
+  html{scroll-padding-top:12px}
+  .kb{position:static}
+  .lab{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .lab > :first-child{margin-bottom:22px}
+  .lab .kb-ct{display:contents}
+  .lab .kb-live{order:-1;position:sticky;top:0;z-index:10;margin:0 -18px 14px!important;border-width:1px 0!important}
+  .lab .view.kb-live{width:auto;aspect-ratio:auto!important;height:clamp(200px,36vh,320px)!important;height:clamp(200px,36svh,320px)!important}
+  .kb-live .cap{left:0;right:0;bottom:0;max-width:none;flex-wrap:nowrap;gap:14px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;border-width:1px 0 0;padding:4px 18px;pointer-events:auto;background:rgba(8,10,13,.94)}   /* legenda in una riga sola, che scorre di lato: la vista ferma è bassa */
+  .kb-live .cap::-webkit-scrollbar{display:none}
+  .kb-live .cap > *{flex:none}
+  .lab:has(.vkf input:focus) .kb-live{position:relative}   /* mentre scrivi il tuo risultato la vista ferma lascia posto alla risposta, sopra la tastiera */
+  .lab .kb-tm{order:-1;margin:-4px 0 18px!important}
+  .kb-dock:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--pn);border-top:1px solid var(--ln2);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .kb-dock button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:46px;padding:0 18px;background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+  .kb-dock .k{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
+  .kb-dock .k span{min-width:0;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}   /* i nomi lunghi vanno su due righe */
+  .kb-dock .k b{flex:none;font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:400;color:var(--gr)}
+  .kb-dock .k b.nome{flex:0 1 auto;min-width:0;white-space:normal;line-height:1.25}                /* un nome lungo può andare a capo, un numero mai */
+  .kb-dock .k:has(b.nome) span{flex:none;max-width:42%}
+  .kb-dock .k b small{color:var(--tx3);font-size:12px;margin-left:4px}
+  .kb-dock .k.am span,.kb-dock .k.am b{color:var(--am)}
+  .kb-dock .go{flex:none;color:var(--cy)}
+  .kb-dock button:focus-visible{outline-offset:-2px}
+  .foot{padding-bottom:96px}
+}
+@media (max-width:900px) and (max-height:480px){   /* telefono di traverso: troppo basso per tenere ferma la vista */
+  .lab .kb-live{position:relative}
+  .lab .view.kb-live{height:max(220px,78vh)!important}
+}
+
+/* telefoni stretti: numeri lunghi, unità e nomi dei menu si leggono interi */
+@media (max-width:420px){.f > .u{font-size:12px}}
+@media (max-width:360px){
+  .f input,.f select,.mx input{font-size:12px}
+  .mx{gap:4px}
+  main .f input:not([type=range]):not([type=checkbox]):not([type=radio]){padding-left:4px;padding-right:4px}
+  main .mx input:not([type=range]):not([type=checkbox]):not([type=radio]){padding-left:2px;padding-right:2px}
+  .kb-dock .k span{font-size:12px;line-height:1.25;-webkit-line-clamp:3}
+  .f.nou:has(select){grid-template-columns:minmax(0,1fr);gap:4px}
+  .tbl th,.tbl td{padding-right:5px}
+}
+
+/* sul telefono tutto quello che si tocca è alto almeno 44 px, come nel Cielo */
+@media (max-width:760px){
+  .btn,.btn.sm,main details:not([hidden])>summary:not([hidden]),main select:not([multiple]),main input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]){min-height:44px!important}
+  .btn.sm{min-width:44px}
+  .btn.icon{width:44px}
+  .kb .kb-in,.kb .kb-home,.kb .kb-nav a,.kb-cmd a,.kb-cmd button,.sat li{min-height:44px}
+  .sat li{align-items:center}
+  .ck{min-height:44px;margin:0}
+  .seg button{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+/* solo per questa pagina: le domande che si aprono */
+.cerca{max-width:620px;margin:0 0 22px}
+.cerca input{width:100%;min-height:44px;background:#000;border:1px solid var(--ln2);border-radius:var(--r);color:var(--tx);padding:8px 14px;font:inherit;font-size:15px}
+.cerca input:focus{border-color:var(--cy);outline:none;box-shadow:0 0 0 1px var(--cy)}
+.cerca input::placeholder{color:var(--tx3);opacity:1}
+.cerca p{font-size:13px;color:var(--tx3);margin:8px 0 0;min-height:1.5em}
+.gru{max-width:820px;margin:0 0 30px}
+.gru h2{font-size:15px;font-weight:700;margin:0;padding:0 0 7px;border-bottom:1px solid var(--ln2)}
+.dom{border-bottom:1px solid var(--ln);scroll-margin-top:90px}
+.dom summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;min-height:44px;padding:8px 0;color:var(--cy);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dom summary::-webkit-details-marker{display:none}
+.dom summary h3{font-size:15px;font-weight:400;line-height:1.4;margin:0;flex:1}
+.dom summary::after{content:'';flex:none;width:8px;height:8px;margin:0 6px 4px 0;border:solid var(--tx3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.dom[open] summary{color:var(--tx)}
+.dom[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.dom summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.ris{padding:0 0 20px}
+.ris p{font-size:15px;line-height:1.6;color:var(--tx2);margin:2px 0 10px;max-width:74ch}
+.spie{max-width:620px;margin:14px 0 0}
+.spie th:first-child{width:9.5em}
+.spie td{vertical-align:middle;color:var(--tx2)}
+.spie td a{display:flex;align-items:center;min-height:30px;font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:none}
+.ris .acts{margin-top:16px}
+@media (hover:hover){.dom summary:hover h3{color:var(--tx)}.spie td a:hover{color:var(--tx)}}
+@media (max-width:760px){.cerca{position:sticky;top:0;z-index:5;background:#000;margin:0 -18px 14px;padding:8px 18px 6px;max-width:none;border-bottom:1px solid var(--ln)}.spie td a{min-height:44px}.spie th:first-child{width:8.6em}.ris .acts .btn{min-height:44px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="ph">
+    <div>
+      <h1 data-en="Real questions, with the numbers">Domande vere, con i numeri</h1>
+      <p class="lead" data-en="The doubts that come up when a calculation does not match. Each answer opens the tool with the numbers already in: put yours in their place.">I dubbi che vengono quando un conto non torna. Ogni risposta apre lo strumento con i numeri già dentro: al loro posto metti i tuoi.</p>
+    </div>
+  </div>
+  <form class="cerca" id="fq" role="search" novalidate autocomplete="off">
+    <label class="vh" for="q" data-en="Search the questions">Cerca fra le domande</label>
+    <input id="q" type="search" enterkeyhint="search" spellcheck="false" placeholder="Per esempio: radianti, batteria, L1" data-en-placeholder="For example: radians, battery, L1">
+    <p id="esito" role="status"></p>
+  </form>
+  <section class="gru">
+    <h2 data-en="Numbers that do not match">Numeri che non tornano</h2>
+    <details class="dom" id="dv-diverso-dal-libro" data-k="delta v dv libro soluzione diverso book solution different hohmann trasferimento transfer">
+      <summary><h3 data-en="Why is my Δv different from the one in the book?">Perché il mio Δv è diverso da quello del libro?</h3></summary>
+      <div class="ris">
+        <p data-en="Check three things, from the largest to the smallest. First: the formulas want radii, measured from the centre of the Earth, not altitudes. Second: the book may include the plane change. From 300 km to geostationary you need 3.893 km/s if the two orbits share a plane, 4.256 km/s if you start inclined by 28.5°. Third: the constants. With other values of R and μ the result only changes from the third or fourth digit, and that is not a mistake.">Guarda tre cose, dalla più grossa alla più piccola. La prima: nelle formule vanno i raggi, misurati dal centro della Terra, e non le quote. La seconda: il libro può contare anche il cambio di piano. Da 300 km alla geostazionaria servono 3,893 km/s se le due orbite sono sullo stesso piano, 4,256 km/s se parti inclinato di 28,5°. La terza: le costanti. Con altri valori di R e di μ il risultato cambia solo dalla terza o quarta cifra, e non è un errore.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=man&amp;mv=hoh&amp;h1=300&amp;h2=35786&amp;vq=vm.dv&amp;vx=3.893" data-en="3.893 km/s">3,893 km/s</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="orbite.html#m=man&amp;mv=hoh&amp;h1=300&amp;h2=35786&amp;vq=vm.dv&amp;vx=17.791" data-en="17.79 km/s">17,79 km/s</a></td><td data-en="you used altitudes instead of radii">hai usato le quote al posto dei raggi</td></tr>
+          <tr><td><a href="orbite.html#m=man&amp;mv=hoh&amp;h1=300&amp;h2=35786&amp;vq=vm.dv&amp;vx=0.95891" data-en="0.9589 km/s">0,9589 km/s</a></td><td data-en="you subtracted the second burn instead of adding it">hai sottratto la seconda accensione invece di sommarla</td></tr>
+          <tr><td><a href="orbite.html#m=man&amp;mv=hoh&amp;h1=300&amp;h2=35786&amp;vq=vm.dv&amp;vx=3.8954" data-en="3.8954 km/s">3,8954 km/s</a></td><td data-en="the book uses R = 6 371 km: that is fine too">il libro usa R = 6 371 km: va bene lo stesso</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=man&amp;mv=hoh&amp;h1=300&amp;h2=35786&amp;vq=vm.dv" data-en="Open it with these numbers">Aprilo con questi numeri</a><a class="btn" href="orbite.html#m=man&amp;mv=pla&amp;h1=300&amp;h2=35786&amp;di=28.5" data-en="With the plane change">Con il cambio di piano</a></div>
+      </div>
+    </details>
+    <details class="dom" id="mille-volte" data-k="unità units metri chilometri metres kilometres mille thousand minuti secondi">
+      <summary><h3 data-en="My number has the right digits but is a thousand times too large. Where did I go wrong?">Il mio numero ha le cifre giuste ma è mille volte più grande. Dove ho sbagliato?</h3></summary>
+      <div class="ris">
+        <p data-en="Most often nowhere: it is only in another unit. With μ = 398,600.4418 km³/s² and radii in kilometres the speed comes out in km/s; with μ = 3.986004418·10¹⁴ m³/s² and radii in metres it comes out in m/s. The real mistake is mixing the two in one formula: then the digits change as well, because there is a square root in between.">Quasi sempre in nessun posto: è solo in un'altra unità. Con μ = 398 600,4418 km³/s² e i raggi in chilometri la velocità esce in km/s; con μ = 3,986004418·10¹⁴ m³/s² e i raggi in metri esce in m/s. L'errore vero è mescolare le due cose nella stessa formula: allora anche le cifre cambiano, perché di mezzo c'è una radice.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p&amp;vx=7669">7 669</a></td><td data-en="it is in m/s: that is 7.669 km/s, it matches">è in m/s: sono 7,669 km/s, torna</td></tr>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p&amp;vx=0.2425" data-en="0.2425">0,2425</a></td><td data-en="you entered the radius in metres and μ in km³/s²">hai messo il raggio in metri e μ in km³/s²</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="calcolatrice-in-radianti" data-k="radianti gradi calcolatrice seno coseno radians degrees calculator sine cosine excel python">
+      <summary><h3 data-en="How can I tell if my calculator is in radians?">Come capisco se la calcolatrice è in radianti?</h3></summary>
+      <div class="ris">
+        <p data-en="Try sin 30: it must give 0.5. If it gives −0.988 it is in radians. Spreadsheets and almost all programming languages work in radians, so there the angle has to be multiplied by π/180 first. You recognise the mistake because the result is close to nothing sensible: for a plane change of 28.5° at 300 km here is what comes out.">Prova sin 30: deve dare 0,5. Se dà −0,988 è in radianti. I fogli di calcolo e quasi tutti i linguaggi di programmazione lavorano in radianti, quindi lì l'angolo va moltiplicato per π/180 prima. L'errore si riconosce perché il risultato non è vicino a niente: per un cambio di piano di 28,5° a 300 km di quota ecco che cosa esce.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=man&amp;mv=pla&amp;h1=300&amp;di=28.5&amp;vq=vm.dv&amp;vx=3.803" data-en="3.803 km/s">3,803 km/s</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="orbite.html#m=man&amp;mv=pla&amp;h1=300&amp;di=28.5&amp;vq=vm.dv&amp;vx=15.353" data-en="15.35 km/s">15,35 km/s</a></td><td data-en="the calculator is in radians">la calcolatrice è in radianti</td></tr>
+          <tr><td><a href="orbite.html#m=man&amp;mv=pla&amp;h1=300&amp;di=28.5&amp;vq=vm.dv&amp;vx=1.9017" data-en="1.902 km/s">1,902 km/s</a></td><td data-en="the leading 2 is missing: Δv = 2 v sin(Δi/2)">manca il 2 davanti: Δv = 2 v sin(Δi/2)</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=man&amp;mv=pla&amp;h1=300&amp;di=28.5&amp;vq=vm.dv" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="quante-cifre" data-k="cifre significative arrotondare approssimare digits rounding precision decimali">
+      <summary><h3 data-en="How many digits should I keep?">Quante cifre devo tenere?</h3></summary>
+      <div class="ris">
+        <p data-en="In the result, as many as your data have: if the altitude is 400 km, a speed with ten digits means nothing. In the steps in between keep them all, and round only at the end. Trouble comes when you subtract two almost equal numbers: in a transfer between close orbits, three digits on the speeds may leave none on the Δv.">Nel risultato, tante quante ne hanno i dati: se la quota è 400 km, scrivere la velocità con dieci cifre non vuol dire niente. Nei passaggi in mezzo invece tienile tutte, e arrotonda solo alla fine. Il guaio arriva quando sottrai due numeri quasi uguali: in un trasferimento fra orbite vicine, tre cifre sulle velocità possono non lasciarne nessuna sul Δv.</p>
+        <p data-en="When you check a number, the page takes into account how many digits you typed: 7.7 matches, 7.70 does not if the value is 7.669.">Quando controlli un numero, la pagina tiene conto di quante cifre hai scritto: 7,7 torna, 7,70 no se il valore è 7,669.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p&amp;vx=7.7" data-en="7.7 km/s">7,7 km/s</a></td><td data-en="it matches, with few digits">torna, con poche cifre</td></tr>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p&amp;vx=7.70" data-en="7.70 km/s">7,70 km/s</a></td><td data-en="it does not match in the third digit">non torna alla terza cifra</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="quali-costanti" data-k="costanti mu raggio terra g0 constants earth radius gravitational parameter solare">
+      <summary><h3 data-en="Which constants does Keplario use?">Quali costanti usa Keplario?</h3></summary>
+      <div class="ris">
+        <p data-en="For the Earth: μ = 398,600.4418 km³/s², R = 6,378.137 km (equatorial radius), J₂ = 1.08262668·10⁻³. Then g₀ = 9.80665 m/s², c = 299,792,458 m/s, σ = 5.670374419·10⁻⁸ W/(m²·K⁴), k = 1.380649·10⁻²³ J/K, solar flux 1,361 W/m². If your book uses others, type your number anyway: the page recognises the most common rounded values and tells you which one explains the difference.">Per la Terra: μ = 398 600,4418 km³/s², R = 6 378,137 km (raggio all'equatore), J₂ = 1,08262668·10⁻³. Poi g₀ = 9,80665 m/s², c = 299 792 458 m/s, σ = 5,670374419·10⁻⁸ W/(m²·K⁴), k = 1,380649·10⁻²³ J/K, flusso solare 1 361 W/m². Se il tuo libro ne usa altre, scrivi lo stesso il tuo numero: la pagina riconosce i valori arrotondati più usati e ti dice quale spiega la differenza.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.T&amp;vx=92.415" data-en="92.42 min">92,42 min</a></td><td data-en="the period at 400 km with R = 6 371 km">il periodo a 400 km con R = 6 371 km</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.T" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="gru">
+    <h2 data-en="Orbits and manoeuvres">Orbite e manovre</h2>
+    <details class="dom" id="quota-o-raggio" data-k="quota altitudine raggio altitude radius centro terra velocità circolare">
+      <summary><h3 data-en="Do I use the altitude or the radius?">Devo usare la quota o il raggio?</h3></summary>
+      <div class="ris">
+        <p data-en="The radius, always: gravity depends on the distance from the centre of the Earth. If you have the altitude, add 6,378.137 km. There is a way to notice: at 400 km altitude no orbit can go faster than 10.84 km/s, which is the escape speed. If you get 31.57 you forgot to add the radius.">Il raggio, sempre: la gravità dipende dalla distanza dal centro della Terra. Se hai la quota, aggiungi 6 378,137 km. C'è un modo per accorgersene: a 400 km di quota nessuna orbita può andare a più di 10,84 km/s, che è la velocità di fuga. Se ti viene 31,57 hai dimenticato di sommare il raggio.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p&amp;vx=7.669" data-en="7.669 km/s">7,669 km/s</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p&amp;vx=31.567" data-en="31.57 km/s">31,57 km/s</a></td><td data-en="you used the altitude instead of the radius">hai usato la quota al posto del raggio</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=orb&amp;hp=400&amp;ha=400&amp;inc=51.64&amp;vq=vo.v_p" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="piu-in-alto-piu-piano" data-k="più alto più lento velocità accelerare salire higher slower speed energy energia">
+      <summary><h3 data-en="Why is a higher satellite slower, if it must speed up to climb?">Perché un satellite più alto va più piano, se per salire deve accelerare?</h3></summary>
+      <div class="ris">
+        <p data-en="Because gravity slows it down on the way up. From 300 km to geostationary: you start at 7.73 km/s, the first burn takes you to 10.15, but you get up there at 1.61. The second burn takes you to 3.07 and you stay in orbit. You sped up twice and you are slower than before, but you have more energy: what the speed lost has become altitude.">Perché mentre sale la gravità lo frena. Da 300 km alla geostazionaria: parti a 7,73 km/s, la prima accensione ti porta a 10,15, ma lassù arrivi a 1,61. Con la seconda accensione passi a 3,07 e resti in orbita. Hai accelerato due volte e vai più piano di prima, ma hai più energia: quella che manca alla velocità è diventata quota.</p>
+        <div class="acts"><a class="btn" href="orbite.html#m=man&amp;mv=hoh&amp;h1=300&amp;h2=35786&amp;vq=vm.dv" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="cambio-di-piano" data-k="cambio di piano inclinazione plane change inclination costoso expensive">
+      <summary><h3 data-en="Why does changing plane cost so much?">Perché cambiare piano costa così tanto?</h3></summary>
+      <div class="ris">
+        <p data-en="Because adding speed is not enough: you have to turn the speed you already have, and it is large. A 60° turn takes a Δv as large as the whole orbital speed. At 300 km, 28.5° cost 3.80 km/s, almost as much as going to geostationary. Higher up you are slower and turning costs less: the same 28.5° at geostationary altitude cost 1.51 km/s. That is why the plane is changed up there, together with the second burn.">Perché non basta aggiungere velocità: devi girare quella che hai già, che è grande. Per ruotare di 60° serve un Δv grande come tutta la velocità dell'orbita. A 300 km, 28,5° costano 3,80 km/s, quasi quanto andare fino alla geostazionaria. In alto si va più piano e girare costa meno: gli stessi 28,5° alla quota geostazionaria costano 1,51 km/s. Per questo il piano si cambia lassù, insieme alla seconda accensione.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=man&amp;mv=pla&amp;h1=300&amp;di=28.5&amp;vq=vm.dv&amp;vx=3.803" data-en="3.803 km/s">3,803 km/s</a></td><td data-en="at 300 km altitude">a 300 km di quota</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=man&amp;mv=pla&amp;h1=300&amp;di=28.5&amp;vq=vm.dv" data-en="Open it with these numbers">Aprilo con questi numeri</a><a class="btn" href="orbite.html#m=man&amp;mv=pla&amp;h1=35786&amp;di=28.5" data-en="The same at geostationary altitude">Lo stesso alla quota geostazionaria</a></div>
+      </div>
+    </details>
+    <details class="dom" id="eliosincrona-oltre-90" data-k="eliosincrona sso retrograda inclinazione j2 nodo sun-synchronous retrograde inclination node">
+      <summary><h3 data-en="Why is a Sun-synchronous orbit inclined by more than 90°?">Perché un'orbita eliosincrona è inclinata più di 90°?</h3></summary>
+      <div class="ris">
+        <p data-en="The orbit plane has to turn eastwards by 0.9856° a day, as the Earth does around the Sun. What turns it is the flattening of the Earth, at a rate proportional to −cos i: below 90° the plane turns westwards, above 90° eastwards. At 700 km you need 98.19°. If you get 81.81° you lost the minus sign.">Il piano dell'orbita deve girare verso est di 0,9856° al giorno, quanto la Terra attorno al Sole. A farlo girare è lo schiacciamento della Terra, con una velocità proporzionale a −cos i: sotto i 90° il piano gira verso ovest, sopra verso est. A 700 km serve 98,19°. Se ti viene 81,81° hai perso il segno meno.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=700&amp;ha=700&amp;inc=98.19&amp;vq=vo.i_s&amp;vx=98.19" data-en="98.19°">98,19°</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="orbite.html#m=orb&amp;hp=700&amp;ha=700&amp;inc=98.19&amp;vq=vo.i_s&amp;vx=81.812" data-en="81.81°">81,81°</a></td><td data-en="the minus sign is missing">manca il segno meno</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=orb&amp;hp=700&amp;ha=700&amp;inc=98.19&amp;vq=vo.i_s" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="arcocoseno-sbagliato" data-k="arcocoseno quadrante anomalia vera 30 330 acos quadrant true anomaly">
+      <summary><h3 data-en="The arccosine gives me 30° but the answer is 330°. Why?">L'arcocoseno mi dà 30° ma la risposta è 330°. Perché?</h3></summary>
+      <div class="ris">
+        <p data-en="Because 30° and 330° have the same cosine, and a calculator always gives the angle between 0° and 180°. To know which one it is, see if the satellite is climbing or descending: take the dot product r · v. If it is positive it is moving away from perigee and the true anomaly is between 0° and 180°. If it is negative it is coming back, and the right angle is 360° minus the one on the calculator. For the node and the perigee the rule is the same, with two other signs: the y of the node line and the z of the eccentricity vector.">Perché 30° e 330° hanno lo stesso coseno, e la calcolatrice dà sempre l'angolo fra 0° e 180°. Per sapere quale dei due è, guarda se il satellite sta salendo o scendendo: fai il prodotto scalare r · v. Se è positivo si allontana dal perigeo e l'anomalia vera sta fra 0° e 180°. Se è negativo sta tornando, e l'angolo giusto è 360° meno quello della calcolatrice. Per il nodo e il perigeo la regola è la stessa, con altri due segni: la y della linea dei nodi e la z del vettore eccentricità.</p>
+        <p data-en="Here is the flight-path angle of an orbit with e = 0.2 at 330° from perigee: it is negative, so it is descending.">Qui l'angolo di volo di un'orbita con e = 0,2 a 330° dal perigeo: è negativo, quindi scende.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="orbite.html#m=orb&amp;rp=8000&amp;e=0.2&amp;nu=330&amp;vq=vo.gam&amp;vx=-4.872" data-en="−4.872°">−4,872°</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="orbite.html#m=orb&amp;rp=8000&amp;e=0.2&amp;nu=330&amp;vq=vo.gam&amp;vx=4.872" data-en="4.872°">4,872°</a></td><td data-en="you took 30° instead of 330°: the sign changes">hai preso 30° al posto di 330°: cambia il segno</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="orbite.html#m=orb&amp;rp=8000&amp;e=0.2&amp;nu=330&amp;vq=vo.gam" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="semiasse-del-tle" data-k="tle sgp4 medio osculante moto medio semiasse mean osculating elements semi-major axis">
+      <summary><h3 data-en="Why is the semi-major axis from the TLE not the one I get from r and v?">Perché il semiasse del TLE non è quello che ricavo da r e v?</h3></summary>
+      <div class="ris">
+        <p data-en="Because they are two different things. The TLE gives the mean orbit, without the oscillations due to the flattening of the Earth. From position and velocity you get the osculating orbit instead, the true one of that instant, which oscillates twice every lap: for the Space Station the semi-major axis goes up and down by about 6 km. Neither is wrong. But do not mix them: TLE elements go into SGP4, not into Kepler&#x27;s formulas.">Perché sono due cose diverse. Il TLE dà l'orbita media, senza le oscillazioni dovute allo schiacciamento della Terra. Da posizione e velocità ricavi invece l'orbita osculante, quella vera di quell'istante, che oscilla due volte a ogni giro: per la Stazione Spaziale il semiasse va su e giù di circa 6 km. Nessuno dei due è sbagliato. Non mescolarli, però: gli elementi del TLE vanno dati a SGP4, non alle formule di Keplero.</p>
+        <div class="acts"><a class="btn" href="./#sat-25544-orbita" data-en="See both for the Space Station">Guardale tutte e due per la Stazione Spaziale</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="gru">
+    <h2 data-en="Attitude">Assetto</h2>
+    <details class="dom" id="energia-3000-volte" data-k="gradi radianti momento angolare energia rotazione degrees radians angular momentum kinetic energy 57 3283">
+      <summary><h3 data-en="Why is my rotational energy three thousand times too large?">Perché l'energia di rotazione mi viene tremila volte troppo grande?</h3></summary>
+      <div class="ris">
+        <p data-en="You entered the angular rate in degrees per second. H = I ω and E = ½ I ω² want radians. The factor 180/π is 57.3: the angular momentum comes out 57.3 times too large, the energy 57.3² = 3,283 times. Here is a body with I = 10, 15 and 20 kg·m² turning at 30°/s about the second axis and at 0.5°/s about the other two.">Hai messo la velocità angolare in gradi al secondo. In H = I ω e in E = ½ I ω² vanno i radianti. Il fattore 180/π vale 57,3: il momento angolare viene 57,3 volte più grande, l'energia 57,3² = 3 283 volte. Qui un corpo con I = 10, 15 e 20 kg·m² che gira a 30°/s attorno al secondo asse e a 0,5°/s attorno agli altri due.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="assetto.html#m=free&amp;Ix=10&amp;Iy=15&amp;Iz=20&amp;wx=0.5&amp;wy=30&amp;wz=0.5&amp;vq=vk-free.E&amp;vx=2.057" data-en="2.057 J">2,057 J</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="assetto.html#m=free&amp;Ix=10&amp;Iy=15&amp;Iz=20&amp;wx=0.5&amp;wy=30&amp;wz=0.5&amp;vq=vk-free.E&amp;vx=6753.8">6 754 J</a></td><td data-en="the rate was left in degrees per second">la velocità è rimasta in gradi al secondo</td></tr>
+          <tr><td><a href="assetto.html#m=free&amp;Ix=10&amp;Iy=15&amp;Iz=20&amp;wx=0.5&amp;wy=30&amp;wz=0.5&amp;vq=vk-free.E&amp;vx=4.1146" data-en="4.115 J">4,115 J</a></td><td data-en="½ is missing">manca ½</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="assetto.html#m=free&amp;Ix=10&amp;Iy=15&amp;Iz=20&amp;wx=0.5&amp;wy=30&amp;wz=0.5&amp;vq=vk-free.E" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="asse-intermedio" data-k="ribaltamento asse intermedio dzhanibekov racchetta tennis intermediate axis flip instability">
+      <summary><h3 data-en="Why does a body flip by itself when it spins about the intermediate axis?">Perché un corpo si ribalta da solo se gira attorno all'asse intermedio?</h3></summary>
+      <div class="ris">
+        <p data-en="Spinning about the axis with the largest or the smallest inertia is stable: a small disturbance stays small. About the middle one it is not: the disturbance grows faster and faster until the body turns over, then it all starts again. Angular momentum and energy stay the same. With the numbers above a disturbance becomes 2.7 times larger every 5.4 seconds.">Ruotare attorno all'asse con l'inerzia più grande o più piccola è stabile: un piccolo disturbo resta piccolo. Attorno a quello di mezzo no: il disturbo cresce sempre più in fretta, finché il corpo si capovolge, poi tutto ricomincia. Momento angolare ed energia restano gli stessi. Con i numeri di prima un disturbo diventa 2,7 volte più grande ogni 5,4 secondi.</p>
+        <div class="acts"><a class="btn" href="assetto.html#m=free&amp;Ix=10&amp;Iy=15&amp;Iz=20&amp;wx=0.5&amp;wy=30&amp;wz=0.5&amp;vq=vk-free.t_s" data-en="Watch it flip">Guardalo ribaltarsi</a></div>
+      </div>
+    </details>
+    <details class="dom" id="quanto-grande-la-ruota" data-k="ruota di reazione dimensionare accumulo momento reaction wheel size momentum storage desaturazione">
+      <summary><h3 data-en="How much momentum must a reaction wheel store?">Quanto momento deve accumulare una ruota di reazione?</h3></summary>
+      <div class="ris">
+        <p data-en="It depends on the disturbance torque. If it changes direction along the orbit, the wheel takes it and then gives it back: T · P/4 · 0.707 is enough, with T the largest torque and P the period. If it always points the same way it builds up every lap, T · P, and the wheel has to be unloaded with magnetorquers or thrusters. With 5.2·10⁻⁵ N·m at 700 km that is 0.0545 N·m·s in the first case and 0.308 every lap in the second.">Dipende da come è fatta la coppia di disturbo. Se cambia verso lungo l'orbita, la ruota la assorbe e poi la restituisce: basta T · P/4 · 0,707, con T la coppia massima e P il periodo. Se è sempre dalla stessa parte si accumula a ogni giro, T · P, e la ruota va scaricata con i magnetotorquer o i propulsori. Con 5,2·10⁻⁵ N·m a 700 km sono 0,0545 N·m·s nel primo caso e 0,308 a ogni giro nel secondo.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="assetto.html#m=ctl&amp;cm=act&amp;Td=5.2e-5&amp;hc=700&amp;vq=vk-ctl.h_c&amp;vx=0.05447" data-en="0.05447 N·m·s">0,05447 N·m·s</a></td><td data-en="the torque changes direction">la coppia cambia verso</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="assetto.html#m=ctl&amp;cm=act&amp;Td=5.2e-5&amp;hc=700&amp;vq=vk-ctl.h_c" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="gru">
+    <h2 data-en="Rockets and engines">Razzi e propulsori</h2>
+    <details class="dom" id="razzo-numero-piccolo" data-k="log10 tsiolkovsky equazione del razzo rocket equation logaritmo naturale g0 log ln impulso specifico">
+      <summary><h3 data-en="The rocket equation gives me too small a number. What is missing?">L'equazione del razzo mi dà un numero troppo piccolo. Che cosa manca?</h3></summary>
+      <div class="ris">
+        <p data-en="See how much smaller it is. If it is 9.8 times less you forgot g₀: the specific impulse in seconds has to be multiplied by 9.80665 m/s² to get the exhaust speed. If it is 2.3 times less you used the base-10 logarithm instead of the natural one. Here is a 100 t rocket that burns 80 t, with a specific impulse of 300 s.">Guarda di quanto è più piccolo. Se è 9,8 volte meno hai dimenticato g₀: l'impulso specifico in secondi va moltiplicato per 9,80665 m/s² per avere la velocità di scarico. Se è 2,3 volte meno hai usato il logaritmo in base 10 al posto di quello naturale. Qui un razzo da 100 t che ne brucia 80, con 300 s di impulso specifico.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="propulsione.html#m=razzo&amp;risp=300&amp;rm0=100&amp;rmf=20&amp;vq=vr.dv&amp;vx=4735">4 735 m/s</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="propulsione.html#m=razzo&amp;risp=300&amp;rm0=100&amp;rmf=20&amp;vq=vr.dv&amp;vx=482.83" data-en="482.8 m/s">482,8 m/s</a></td><td data-en="g₀ is missing">manca g₀</td></tr>
+          <tr><td><a href="propulsione.html#m=razzo&amp;risp=300&amp;rm0=100&amp;rmf=20&amp;vq=vr.dv&amp;vx=2056.4">2 056 m/s</a></td><td data-en="you used log₁₀ instead of ln">hai usato log₁₀ al posto di ln</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="propulsione.html#m=razzo&amp;risp=300&amp;rm0=100&amp;rmf=20&amp;vq=vr.dv" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="impulso-specifico-unita" data-k="impulso specifico secondi velocità di scarico specific impulse seconds exhaust velocity">
+      <summary><h3 data-en="Is specific impulse in seconds or in metres per second?">L'impulso specifico è in secondi o in metri al secondo?</h3></summary>
+      <div class="ris">
+        <p data-en="You find it both ways and it says the same thing. In metres per second it is the effective exhaust speed, that is, thrust divided by mass flow. Divided by g₀ it becomes a time in seconds, the same in every system of units. 300 s are 2,942 m/s. That g₀ is only a conversion number: it is 9.80665 in orbit or on the Moon as well.">Si trova in tutti e due i modi e dice la stessa cosa. In metri al secondo è la velocità di scarico efficace, cioè la spinta divisa per la portata. Diviso per g₀ diventa un tempo in secondi, uguale in ogni sistema di misura. 300 s sono 2 942 m/s. Il g₀ è solo un numero per convertire: vale 9,80665 anche in orbita o sulla Luna.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="propulsione.html#m=razzo&amp;rve=2942&amp;rm0=100&amp;rmf=20&amp;vq=vr.I_s&amp;vx=300" data-en="300.0 s">300,0 s</a></td><td data-en="2 942 m/s divided by g₀">2 942 m/s diviso g₀</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="propulsione.html#m=razzo&amp;rve=2942&amp;rm0=100&amp;rmf=20&amp;vq=vr.I_s" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="perche-due-stadi" data-k="stadi multistadio due stadi staging multistage serbatoi vuoti tanks">
+      <summary><h3 data-en="Why does a two-stage rocket get farther than a single one?">Perché un razzo a due stadi arriva più lontano di uno solo?</h3></summary>
+      <div class="ris">
+        <p data-en="Because it stops carrying empty tanks. Take 300 t in all, 10 of payload, one tenth of each stage as structure and 350 s of specific impulse. With one stage you get to 7,003 m/s, not enough for orbit. With the same numbers split into two stages you get to 9,134 m/s.">Perché smette di portarsi dietro i serbatoi vuoti. Prendi 300 t in tutto, 10 di carico, un decimo di ogni stadio di struttura e 350 s di impulso specifico. Con uno stadio arrivi a 7 003 m/s, che non bastano per l'orbita. Con gli stessi numeri divisi in due stadi arrivi a 9 134 m/s.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="propulsione.html#m=stadi&amp;sn=2&amp;smo=a&amp;si1=350&amp;ss1=24.5&amp;sp1=220.5&amp;si2=350&amp;ss2=4.5&amp;sp2=40.5&amp;spl=10&amp;vq=vst.dv&amp;vx=9134">9 134 m/s</a></td><td data-en="with two stages">con due stadi</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="propulsione.html#m=stadi&amp;sn=2&amp;smo=a&amp;si1=350&amp;ss1=24.5&amp;sp1=220.5&amp;si2=350&amp;ss2=4.5&amp;sp2=40.5&amp;spl=10&amp;vq=vst.dv" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="ugello-che-si-allarga" data-k="ugello laval gola divergente supersonico nozzle throat diverging supersonic">
+      <summary><h3 data-en="Why does the nozzle widen after the throat, if I want a faster jet?">Perché dopo la gola l'ugello si allarga, se voglio un getto più veloce?</h3></summary>
+      <div class="ris">
+        <p data-en="Because above the speed of sound gas behaves the opposite way to water in a pipe. As it speeds up it thins out faster than it gains speed, so passing the same mass every second takes more room. Before the throat the opposite holds, and in the throat the gas moves exactly at the speed of sound. With an exit area 16 times the throat and γ = 1.22 the gas leaves at Mach 3.68.">Perché oltre la velocità del suono il gas si comporta al contrario di un tubo d'acqua. Accelerando si dirada più in fretta di quanto guadagni velocità, quindi per far passare la stessa massa ogni secondo serve più spazio. Prima della gola vale il contrario, e nella gola il gas va esattamente alla velocità del suono. Con un'area d'uscita 16 volte quella della gola e γ = 1,22 il gas esce a Mach 3,68.</p>
+        <div class="acts"><a class="btn" href="propulsione.html#m=ugello&amp;ug=1.22&amp;upc=9.7&amp;utc=3670&amp;umm=22.6&amp;uf=845&amp;ueps=16&amp;upa=101.325&amp;vq=vu.M_e" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="gru">
+    <h2 data-en="Radio and navigation">Radio e navigazione</h2>
+    <details class="dom" id="bilancio-radio-db" data-k="decibel db bilancio di collegamento link budget errore 3 6 30 60 dbw dbm">
+      <summary><h3 data-en="My link budget is off by 3, 6, 30 or 60 dB. What does that mean?">Il mio bilancio radio è sbagliato di 3, 6, 30 o 60 dB. Che cosa vuol dire?</h3></summary>
+      <div class="ris">
+        <p data-en="The number of dB already tells the mistake. 3 dB are a factor of 2 in power. 6 dB are a factor of 2 in distance, which counts squared. 30 dB are a factor of a thousand in power: dBm instead of dBW, or kbit/s instead of bit/s. 60 dB are a factor of a thousand in distance: kilometres instead of metres. If a loss is exactly half, you wrote 10 log instead of 20 log.">Quanti dB mancano dice già l'errore. 3 dB sono un fattore 2 nella potenza. 6 dB sono un fattore 2 nella distanza, che conta al quadrato. 30 dB sono un fattore mille nella potenza: dBm al posto di dBW, o kbit/s al posto di bit/s. 60 dB sono un fattore mille nella distanza: chilometri al posto di metri. Se invece una perdita è esattamente la metà, hai scritto 10 log al posto di 20 log.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="comunicazioni.html#m=link&amp;fD=2200&amp;h=550&amp;el=10&amp;sP=2&amp;sLl=1&amp;sG=6&amp;gD=3.7&amp;gE=55&amp;gT=200&amp;Lp=0.5&amp;Lpol=0.3&amp;La=0.3&amp;RbD=10000&amp;modD=rs&amp;Li=2&amp;Mt=3&amp;vq=vl.L_s&amp;vx=164.48" data-en="164.5 dB">164,5 dB</a></td><td data-en="the loss at 2.2 GHz and 1 816 km: it matches">la perdita a 2,2 GHz e 1 816 km: torna</td></tr>
+          <tr><td><a href="comunicazioni.html#m=link&amp;fD=2200&amp;h=550&amp;el=10&amp;sP=2&amp;sLl=1&amp;sG=6&amp;gD=3.7&amp;gE=55&amp;gT=200&amp;Lp=0.5&amp;Lpol=0.3&amp;La=0.3&amp;RbD=10000&amp;modD=rs&amp;Li=2&amp;Mt=3&amp;vq=vl.L_s&amp;vx=82.238" data-en="82.24 dB">82,24 dB</a></td><td data-en="you used 10 log instead of 20 log">hai usato 10 log al posto di 20 log</td></tr>
+          <tr><td><a href="comunicazioni.html#m=link&amp;fD=2200&amp;h=550&amp;el=10&amp;sP=2&amp;sLl=1&amp;sG=6&amp;gD=3.7&amp;gE=55&amp;gT=200&amp;Lp=0.5&amp;Lpol=0.3&amp;La=0.3&amp;RbD=10000&amp;modD=rs&amp;Li=2&amp;Mt=3&amp;vq=vl.L_s&amp;vx=104.48" data-en="104.5 dB">104,5 dB</a></td><td data-en="the distance was left in kilometres">la distanza è rimasta in chilometri</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="comunicazioni.html#m=link&amp;fD=2200&amp;h=550&amp;el=10&amp;sP=2&amp;sLl=1&amp;sG=6&amp;gD=3.7&amp;gE=55&amp;gT=200&amp;Lp=0.5&amp;Lpol=0.3&amp;La=0.3&amp;RbD=10000&amp;modD=rs&amp;Li=2&amp;Mt=3&amp;vq=vl.L_s" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="quel-92-45" data-k="perdita spazio libero fspl 92.45 32.45 formula free space path loss ghz mhz">
+      <summary><h3 data-en="Where does the 92.45 in the free-space loss come from?">Da dove viene il 92,45 nella perdita nello spazio libero?</h3></summary>
+      <div class="ris">
+        <p data-en="It is only a way of gathering the constants. The loss is (4π d f / c)². In decibels it becomes 20 log d + 20 log f + 20 log(4π/c), and the last piece depends on the units: 92.45 with kilometres and gigahertz, 32.45 with kilometres and megahertz. If your result is off by 60 dB you took the constant of the other pair.">È solo un modo di raccogliere le costanti. La perdita è (4π d f / c)². In decibel diventa 20 log d + 20 log f + 20 log(4π/c), e l'ultimo pezzo dipende dalle unità: 92,45 con i chilometri e i gigahertz, 32,45 con i chilometri e i megahertz. Se ti viene un risultato sbagliato di 60 dB hai preso la costante dell'altra coppia.</p>
+        <div class="acts"><a class="btn" href="comunicazioni.html#m=link&amp;fD=2200&amp;h=550&amp;el=10&amp;sP=2&amp;sLl=1&amp;sG=6&amp;gD=3.7&amp;gE=55&amp;gT=200&amp;Lp=0.5&amp;Lpol=0.3&amp;La=0.3&amp;RbD=10000&amp;modD=rs&amp;Li=2&amp;Mt=3&amp;vq=vl.L_s" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="durata-del-passaggio" data-k="passaggio visibilità durata satellite antenna stazione pass duration ground station contact">
+      <summary><h3 data-en="How long does a satellite stay in view from the ground?">Per quanto tempo un satellite resta in vista da terra?</h3></summary>
+      <div class="ris">
+        <p data-en="A few minutes, if it is low. At 550 km, counting from when it rises above 10° over the horizon, the best pass lasts 8.3 minutes, out of a 95.6 minute lap. Those that do not go right overhead are shorter. To get longer ones you need a higher orbit, or more than one ground station.">Pochi minuti, se è basso. A 550 km, contando da quando supera i 10° sopra l'orizzonte, il passaggio migliore dura 8,3 minuti, su un giro di 95,6. Quelli che non ti passano proprio sopra durano meno. Per averne di più lunghi serve un'orbita più alta, oppure più di una stazione a terra.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="comunicazioni.html#m=cov&amp;ch=550&amp;ce=10&amp;ci=53&amp;vq=vc.t_m&amp;vx=8.28" data-en="8.28 min">8,28 min</a></td><td data-en="the longest pass">il passaggio più lungo</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="comunicazioni.html#m=cov&amp;ch=550&amp;ce=10&amp;ci=53&amp;vq=vc.t_m" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="gps-e-relativita" data-k="gps relatività orologi relativity clocks 38 microsecondi microseconds">
+      <summary><h3 data-en="Does GPS really have to account for relativity?">Il GPS deve davvero tenere conto della relatività?</h3></summary>
+      <div class="ris">
+        <p data-en="Yes. Up there gravity is weaker and the clock gains 45.7 microseconds a day; but the satellite moves, and that makes it lose 7.2. That leaves 38.6 microseconds a day, counting the rotation of the Earth as well. It sounds little, but light covers 11.6 km in that time: that is the error that would build up in one day without correcting the clocks.">Sì. Lassù la gravità è più debole e l'orologio va avanti di 45,7 microsecondi al giorno; il satellite però si muove, e questo lo fa restare indietro di 7,2. Restano 38,6 microsecondi al giorno, contando anche la rotazione della Terra. Sembrano pochi, ma la luce in quel tempo fa 11,6 km: è l'errore che si accumulerebbe in un giorno senza correggere gli orologi.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="comunicazioni.html#m=nav&amp;rr=26561.75&amp;nf=1575.42&amp;nte=10&amp;vq=vn.x&amp;vx=38.58" data-en="38.58 µs/day">38,58 µs/giorno</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="comunicazioni.html#m=nav&amp;rr=26561.75&amp;nf=1575.42&amp;nte=10&amp;vq=vn.x&amp;vx=38.439" data-en="38.44 µs/day">38,44 µs/giorno</a></td><td data-en="you left out the clock on the ground, which turns with the Earth">non hai contato l'orologio a terra, che gira con la Terra</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="comunicazioni.html#m=nav&amp;rr=26561.75&amp;nf=1575.42&amp;nte=10&amp;vq=vn.x" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="gru">
+    <h2 data-en="Structures">Strutture</h2>
+    <details class="dom" id="cilindro-che-cede-prima" data-k="instabilità guscio cilindro carico critico imperfezioni buckling shell knockdown sp-8007">
+      <summary><h3 data-en="Why does a thin cylinder buckle well before the theoretical critical load?">Perché un cilindro sottile cede molto prima del carico critico teorico?</h3></summary>
+      <div class="ris">
+        <p data-en="Because the classical formula holds for a perfect cylinder. In thin shells a defect as tall as the thickness is enough to make them buckle earlier, and in tests it usually happens. NASA SP-8007 reduces the load with a factor that depends on R/t. For R = 0.47 m and t = 1.6 mm the factor is 0.408: less than half.">Perché la formula classica vale per un cilindro perfetto. Nei gusci sottili basta un difetto alto quanto lo spessore per farli cedere prima, e nelle prove di solito succede. La norma NASA SP-8007 riduce il carico con un fattore che dipende da R/t. Per R = 0,47 m e t = 1,6 mm il fattore è 0,408: meno della metà.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="strutture.html#m=ins&amp;mat=al7075&amp;lv=vegac&amp;bc=free&amp;R=0.47&amp;t=1.6&amp;L=1.2&amp;mass=1500&amp;hcg=1.6&amp;dT=60&amp;vq=v-ins.P_al&amp;vx=287.56" data-en="287.6 kN">287,6 kN</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="strutture.html#m=ins&amp;mat=al7075&amp;lv=vegac&amp;bc=free&amp;R=0.47&amp;t=1.6&amp;L=1.2&amp;mass=1500&amp;hcg=1.6&amp;dT=60&amp;vq=v-ins.P_al&amp;vx=705.37" data-en="705.4 kN">705,4 kN</a></td><td data-en="it is the classical load, without the reduction for defects">è il carico classico, senza la riduzione per i difetti</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="strutture.html#m=ins&amp;mat=al7075&amp;lv=vegac&amp;bc=free&amp;R=0.47&amp;t=1.6&amp;L=1.2&amp;mass=1500&amp;hcg=1.6&amp;dT=60&amp;vq=v-ins.P_al" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="frequenza-sei-volte" data-k="frequenza naturale pulsazione omega hertz natural frequency angular 2 pi 6.28">
+      <summary><h3 data-en="Why is my natural frequency six times too high?">Perché la frequenza naturale mi viene sei volte troppo alta?</h3></summary>
+      <div class="ris">
+        <p data-en="The root √(k/m) gives the angular frequency ω, in radians per second. The frequency in hertz is f = ω/(2π), that is 6.28 times less. Launcher requirements are in hertz.">La radice √(k/m) dà la pulsazione ω, in radianti al secondo. La frequenza in hertz è f = ω/(2π), cioè 6,28 volte meno. I requisiti dei lanciatori sono in hertz.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="strutture.html#m=fre&amp;mat=al7075&amp;lv=vegac&amp;bc=free&amp;R=0.47&amp;t=1.6&amp;L=1.2&amp;mass=1500&amp;hcg=1.6&amp;dT=60&amp;vq=v-fre.f_a&amp;vx=68.925" data-en="68.92 Hz">68,92 Hz</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="strutture.html#m=fre&amp;mat=al7075&amp;lv=vegac&amp;bc=free&amp;R=0.47&amp;t=1.6&amp;L=1.2&amp;mass=1500&amp;hcg=1.6&amp;dT=60&amp;vq=v-fre.f_a&amp;vx=433.07" data-en="433.1 Hz">433,1 Hz</a></td><td data-en="it is ω in rad/s: divide by 2π">è ω in rad/s: dividi per 2π</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="strutture.html#m=fre&amp;mat=al7075&amp;lv=vegac&amp;bc=free&amp;R=0.47&amp;t=1.6&amp;L=1.2&amp;mass=1500&amp;hcg=1.6&amp;dT=60&amp;vq=v-fre.f_a" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="gru">
+    <h2 data-en="Power, temperature and mass">Energia, temperatura e massa</h2>
+    <details class="dom" id="batteria-troppo-piccola" data-k="batteria capacità profondità di scarica battery capacity depth of discharge dod eclissi eclipse">
+      <summary><h3 data-en="Why is the battery I work out too small?">Perché la batteria che calcolo è troppo piccola?</h3></summary>
+      <div class="ris">
+        <p data-en="Maybe you only counted the energy needed in eclipse. A battery in low orbit goes through about 5,500 cycles a year, and to make it last only a part of it is used: that is the depth of discharge. With 70 W for 34.8 minutes of eclipse you need 45.1 Wh; if you may use 30% of it, the battery must hold 150.3.">Forse hai contato solo l'energia che serve in eclissi. Una batteria in orbita bassa fa circa 5 500 cicli all'anno, e per farla durare se ne usa solo una parte: è la profondità di scarica. Con 70 W per 34,8 minuti di eclissi servono 45,1 Wh; se ne puoi usare il 30%, la batteria deve averne 150,3.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="sistemi.html#m=pow&amp;h=550&amp;beta=20&amp;Pd=84&amp;Pe=70&amp;reg=mppt&amp;eta=28&amp;Id=0.77&amp;th=23.5&amp;dg=2.75&amp;life=5&amp;spw=60&amp;nb=1&amp;nt=0.9&amp;dod=30&amp;vq=vk-pow.C_r&amp;vx=150.27" data-en="150.3 Wh">150,3 Wh</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="sistemi.html#m=pow&amp;h=550&amp;beta=20&amp;Pd=84&amp;Pe=70&amp;reg=mppt&amp;eta=28&amp;Id=0.77&amp;th=23.5&amp;dg=2.75&amp;life=5&amp;spw=60&amp;nb=1&amp;nt=0.9&amp;dod=30&amp;vq=vk-pow.C_r&amp;vx=45.082" data-en="45.08 Wh">45,08 Wh</a></td><td data-en="the depth of discharge is missing">manca la profondità di scarica</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="sistemi.html#m=pow&amp;h=550&amp;beta=20&amp;Pd=84&amp;Pe=70&amp;reg=mppt&amp;eta=28&amp;Id=0.77&amp;th=23.5&amp;dg=2.75&amp;life=5&amp;spw=60&amp;nb=1&amp;nt=0.9&amp;dod=30&amp;vq=vk-pow.C_r" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="pannelli-piu-grandi" data-k="pannelli solari area potenza degrado solar array area power degradation 1361">
+      <summary><h3 data-en="Why do the arrays come out much larger than power divided by 1,361 W/m²?">Perché i pannelli vengono molto più grandi di potenza diviso 1 361 W/m²?</h3></summary>
+      <div class="ris">
+        <p data-en="Because that is the light coming in, not the electricity going out. A good cell converts 28% of it, assembly and temperature take away some more, the Sun is never perfectly in front and radiation wears the cells out over the years. Also, while in sunlight, the array has to recharge the battery for the eclipse. For 84 W you need 0.733 m², not 0.062.">Perché quella è la luce che arriva, non l'elettricità che ne esce. Una cella buona ne converte il 28%, montaggio e temperatura ne tolgono un altro po', il Sole non è mai perfettamente di fronte e le radiazioni consumano le celle negli anni. In più, mentre è alla luce, il pannello deve ricaricare la batteria per l'eclissi. Per 84 W servono 0,733 m², e non 0,062.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="sistemi.html#m=pow&amp;h=550&amp;beta=20&amp;Pd=84&amp;Pe=70&amp;reg=mppt&amp;eta=28&amp;Id=0.77&amp;th=23.5&amp;dg=2.75&amp;life=5&amp;spw=60&amp;nb=1&amp;nt=0.9&amp;dod=30&amp;vq=vk-pow.A&amp;vx=0.7333" data-en="0.7333 m²">0,7333 m²</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="sistemi.html#m=pow&amp;h=550&amp;beta=20&amp;Pd=84&amp;Pe=70&amp;reg=mppt&amp;eta=28&amp;Id=0.77&amp;th=23.5&amp;dg=2.75&amp;life=5&amp;spw=60&amp;nb=1&amp;nt=0.9&amp;dod=30&amp;vq=vk-pow.A&amp;vx=0.6379" data-en="0.6379 m²">0,6379 m²</a></td><td data-en="you used the power at beginning of life">hai usato la potenza a inizio vita</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="sistemi.html#m=pow&amp;h=550&amp;beta=20&amp;Pd=84&amp;Pe=70&amp;reg=mppt&amp;eta=28&amp;Id=0.77&amp;th=23.5&amp;dg=2.75&amp;life=5&amp;spw=60&amp;nb=1&amp;nt=0.9&amp;dod=30&amp;vq=vk-pow.A" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="temperatura-in-orbita" data-k="temperatura equilibrio sole kelvin celsius equilibrium temperature satellite caldo freddo hot cold">
+      <summary><h3 data-en="How hot does a satellite get in the Sun?">Quanto si scalda un satellite al Sole?</h3></summary>
+      <div class="ris">
+        <p data-en="Less than people think: a black sphere at the distance of the Earth from the Sun settles at 5 °C, because it takes light from one side only and radiates from all of them. What matters most is the coating, that is how much it absorbs (α) and how much it radiates (ε). With α = 0.2 and ε = 0.9 the same sphere drops to −82 °C. Near the Earth, reflected light and the heat of the planet add to it. The calculation gives kelvins: subtract 273.15 to get degrees Celsius.">Meno di quanto si pensa: una sfera nera alla distanza della Terra dal Sole si ferma a 5 °C, perché prende luce da una parte sola e irradia da tutte. Conta soprattutto il rivestimento, cioè quanto assorbe (α) e quanto irradia (ε). Con α = 0,2 e ε = 0,9 la stessa sfera scende a −82 °C. Vicino alla Terra si aggiungono la luce riflessa e il calore del pianeta. Il conto esce in kelvin: per i gradi Celsius togli 273,15.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="sistemi.html#m=th&amp;h=550&amp;beta=20&amp;shape=sph&amp;dim=0.8&amp;al=0.25&amp;em=0.85&amp;qh=84&amp;qc=58&amp;sh=1400&amp;sc=1322&amp;ah=0&amp;ac=0&amp;irh=250&amp;irc=216&amp;vq=vk-th.C_h&amp;vx=-21.257" data-en="−21.26 °C">−21,26 °C</a></td><td data-en="it matches, for the sphere opened here">torna, per la sfera aperta qui</td></tr>
+          <tr><td><a href="sistemi.html#m=th&amp;h=550&amp;beta=20&amp;shape=sph&amp;dim=0.8&amp;al=0.25&amp;em=0.85&amp;qh=84&amp;qc=58&amp;sh=1400&amp;sc=1322&amp;ah=0&amp;ac=0&amp;irh=250&amp;irc=216&amp;vq=vk-th.C_h&amp;vx=251.89" data-en="251.9">251,9</a></td><td data-en="it is in kelvins">è in kelvin</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="sistemi.html#m=th&amp;h=550&amp;beta=20&amp;shape=sph&amp;dim=0.8&amp;al=0.25&amp;em=0.85&amp;qh=84&amp;qc=58&amp;sh=1400&amp;sc=1322&amp;ah=0&amp;ac=0&amp;irh=250&amp;irc=216&amp;vq=vk-th.C_h" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="margini-di-massa" data-k="margine massa maturità ecss mass margin maturity system margin 20%">
+      <summary><h3 data-en="How much margin should I put on the mass?">Quanto margine devo mettere sulla massa?</h3></summary>
+      <div class="ris">
+        <p data-en="Two of them. The first depends on how well you know each unit: 5% if it exists and you do not touch it, 10% if you modify it a little, 20% if it is new. The second is for the whole spacecraft, 20% in the early phases, and it applies to the sum that already contains the first ones. With 100 kg of new units, 50 modified and 20 off the shelf you go from 170 to 235.2 kg.">Se ne mettono due. Il primo dipende da quanto conosci ogni pezzo: 5% se esiste già e non lo tocchi, 10% se lo modifichi un po', 20% se è nuovo. Il secondo è per tutto il satellite, 20% nelle prime fasi, e si applica alla somma che contiene già i primi. Con 100 kg di pezzi nuovi, 50 modificati e 20 già pronti si passa da 170 a 235,2 kg.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="sistemi.html#m=bud&amp;msys=20&amp;isp=220&amp;res=2&amp;lv=250&amp;pmar=10&amp;mb=A*100*20~B*50*10~C*20*5&amp;dv=A*30*1*5&amp;pw=A*60**&amp;vq=vk-bud.m_d&amp;vx=235.2" data-en="235.2 kg">235,2 kg</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="sistemi.html#m=bud&amp;msys=20&amp;isp=220&amp;res=2&amp;lv=250&amp;pmar=10&amp;mb=A*100*20~B*50*10~C*20*5&amp;dv=A*30*1*5&amp;pw=A*60**&amp;vq=vk-bud.m_d&amp;vx=196.0">196 kg</a></td><td data-en="the system margin is missing">manca il margine di sistema</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="sistemi.html#m=bud&amp;msys=20&amp;isp=220&amp;res=2&amp;lv=250&amp;pmar=10&amp;mb=A*100*20~B*50*10~C*20*5&amp;dv=A*30*1*5&amp;pw=A*60**&amp;vq=vk-bud.m_d" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="gru">
+    <h2 data-en="Lagrange points">Punti di Lagrange</h2>
+    <details class="dom" id="distanza-di-l1" data-k="l1 l2 distanza luna hill formula approssimata radice cubica approximate cube root distance moon">
+      <summary><h3 data-en="Why do I get L1 at 61,300 km from the Moon and not at 58,000?">Perché L1 mi viene a 61 300 km dalla Luna e non a 58 000?</h3></summary>
+      <div class="ris">
+        <p data-en="Because you used the short formula, D ∛(μ/3), which gives the same distance for L1 and L2. The true one is a little shorter for L1 and a little longer for L2, and you find it by solving an equation by trial. The short formula is fine when the smaller body is much lighter: for the Sun and the Earth it is off by 0.3%, for the Earth and the Moon by 5 or 6%.">Perché hai usato la formula breve, D ∛(μ/3), che dà la stessa distanza per L1 e per L2. Quella vera è un po' più corta per L1 e un po' più lunga per L2, e si trova risolvendo un'equazione per tentativi. La formula breve va bene quando il corpo minore è molto più leggero: per Sole e Terra sbaglia dello 0,3%, per Terra e Luna del 5 o 6%.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.d_1&amp;vx=58019">58 019 km</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.d_1&amp;vx=61274">61 274 km</a></td><td data-en="you used the approximate formula">hai usato la formula approssimata</td></tr>
+          <tr><td><a href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.d_1&amp;vx=326381">326 381 km</a></td><td data-en="it is the distance from the Earth">è la distanza dalla Terra</td></tr>
+          <tr><td><a href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.d_1&amp;vx=321710">321 710 km</a></td><td data-en="it is the distance from the barycentre">è la distanza dal baricentro</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.d_1" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+    <details class="dom" id="costante-di-jacobi" data-k="costante jacobi definizione mu energia jacobi constant definition energy differenza 0.012">
+      <summary><h3 data-en="Why is my Jacobi constant off by 0.012?">Perché la mia costante di Jacobi differisce di 0,012?</h3></summary>
+      <div class="ris">
+        <p data-en="Because there are two definitions around. Some texts add μ(1 − μ), so that at L4 and L5 the constant is exactly 3. For the Earth and the Moon that is 0.0120. Others use the energy, which is C with its sign changed and divided by two. They are all fine, as long as you compare numbers made with the same one.">Perché ci sono due definizioni in giro. Alcuni testi aggiungono μ(1 − μ), così in L4 e L5 la costante vale esattamente 3. Per Terra e Luna sono 0,0120. Altri usano l'energia, che è C cambiato di segno e diviso per due. Vanno bene tutte, purché confronti numeri fatti con la stessa.</p>
+        <table class="tbl spie"><thead><tr><th data-en="If you get">Se ti viene</th><th data-en="it means">vuol dire</th></tr></thead><tbody>
+          <tr><td><a href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.C&amp;vx=2.3595" data-en="2.3595">2,3595</a></td><td data-en="it matches">torna</td></tr>
+          <tr><td><a href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.C&amp;vx=2.3715" data-en="2.3715">2,3715</a></td><td data-en="your text adds μ(1 − μ)">il tuo testo aggiunge μ(1 − μ)</td></tr>
+          <tr><td><a href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.C&amp;vx=1.1797" data-en="1.1797">1,1797</a></td><td data-en="it is the energy with its sign changed">è l'energia cambiata di segno</td></tr>
+        </tbody></table>
+        <div class="acts"><a class="btn" href="lagrange.html#m=pun&amp;sy=em&amp;pb=1&amp;h0=200&amp;dv=3.13&amp;vq=vk-pun.C" data-en="Open it with these numbers">Aprilo con questi numeri</a></div>
+      </div>
+    </details>
+  </section>
+  <section class="gru">
+    <h2 data-en="Launch, docking and re-entry">Lancio, attracco e rientro</h2>
+    <details class="dom" id="quanto-serve-per-l-orbita" data-k="delta v orbita bassa perdite gravità aerodinamiche launch losses gravity drag low earth orbit 9400">
+      <summary><h3 data-en="Orbital speed is 7.8 km/s. Why must a rocket give more than 9?">La velocità in orbita è 7,8 km/s. Perché un razzo ne deve dare più di 9?</h3></summary>
+      <div class="ris">
+        <p data-en="Because some of it is lost on the way. While climbing the rocket also has to hold up its own weight, and that alone costs about one and a half kilometres per second. The air takes little. The rotation of the Earth helps instead. In the Falcon 9 climb computed here the engines give 9,192 m/s: 1,565 go into holding the weight, 41 into pushing through the air, 95 into pushing sideways, and 7,490 become speed relative to the ground.">Perché una parte se ne va lungo la strada. Mentre sale il razzo deve anche reggere il suo peso, e questo da solo costa circa un chilometro e mezzo al secondo. L'aria si prende poco. La rotazione della Terra invece aiuta. Nella salita del Falcon 9 calcolata qui i motori danno 9 192 m/s: 1 565 vanno a reggere il peso, 41 a farsi largo nell'aria, 95 a spingere di traverso, e 7 490 diventano velocità rispetto al suolo.</p>
+        <div class="acts"><a class="btn" href="volo.html#m=lan&amp;ra=f9r" data-en="Watch the climb">Guarda la salita</a></div>
+      </div>
+    </details>
+    <details class="dom" id="frenare-per-raggiungere" data-k="rendezvous inseguire frenare accelerare attracco catch up brake docking clohessy wiltshire">
+      <summary><h3 data-en="Why must I brake to catch up with someone ahead of me in orbit?">Perché per raggiungere chi mi sta davanti in orbita devo frenare?</h3></summary>
+      <div class="ris">
+        <p data-en="Because if you brake you go lower, and lower down you go round faster. If you push forward instead you climb to a longer orbit, take more time and fall behind. At the altitude of the Space Station a forward push of 1 m/s makes you lose almost 17 km every lap. The simple formula is 3 · T · Δv, with T the period.">Perché se freni scendi, e più in basso si gira più in fretta. Se invece spingi in avanti sali su un'orbita più lunga, ci metti di più e resti indietro. Alla quota della Stazione Spaziale una spinta in avanti di 1 m/s ti fa perdere quasi 17 km a ogni giro. La formula semplice è 3 · T · Δv, con T il periodo.</p>
+        <div class="acts"><a class="btn" href="volo.html#m=avv&amp;mo=spi&amp;hs=418&amp;x0=0&amp;y0=0&amp;z0=0&amp;ux=0&amp;uy=1&amp;uz=0&amp;gi=2" data-en="Try a push">Prova a spingere</a></div>
+      </div>
+    </details>
+    <details class="dom" id="angolo-di-rientro" data-k="rientro angolo corridoio decelerazione calore re-entry angle corridor deceleration heating skip rimbalzo">
+      <summary><h3 data-en="Why must the re-entry angle be so precise?">Perché l'angolo di rientro deve essere così preciso?</h3></summary>
+      <div class="ris">
+        <p data-en="If you enter too steep you meet dense air at once and the deceleration becomes dangerous. If you enter too shallow you stay where the air is thin, brake too little and go back out. In between there is a narrow band, narrower the faster you arrive. A little lift widens it, and that is why capsules enter slightly tilted.">Se entri troppo ripido trovi subito aria densa e la decelerazione diventa pericolosa. Se entri troppo di striscio resti dove l'aria è rarefatta, freni poco e torni fuori. In mezzo c'è una fascia stretta, tanto più stretta quanto più arrivi veloce. Un po' di portanza la allarga, ed è per questo che le capsule entrano leggermente inclinate.</p>
+        <div class="acts"><a class="btn" href="volo.html#m=rie&amp;ve=apollo&amp;vai=chR4" data-en="See the band for Apollo">Guarda la fascia per Apollo</a></div>
+      </div>
+    </details>
+    <details class="dom" id="tre-osservazioni" data-k="gauss tre osservazioni determinazione orbita angoli three observations orbit determination angles">
+      <summary><h3 data-en="Are three observations enough to find an orbit?">Bastano tre osservazioni per trovare un'orbita?</h3></summary>
+      <div class="ris">
+        <p data-en="Yes, in theory. An orbit has six unknown numbers and each direction in the sky gives two. The method is by Gauss, who used it in 1801 to find Ceres again. In practice what counts is how far apart they are: if the three measurements cover a small piece of the orbit, a tiny error changes everything. That is why one takes many measurements and looks for the orbit that explains them best, with least squares.">Sì, in teoria. Un'orbita ha sei numeri incogniti e ogni direzione nel cielo ne dà due. Il metodo è di Gauss, che nel 1801 lo usò per ritrovare Cerere. In pratica conta quanto sono lontane fra loro: se le tre misure coprono un pezzo piccolo dell'orbita, un errore minimo cambia tutto. Per questo si prendono molte misure e si cerca l'orbita che le spiega meglio, con i minimi quadrati.</p>
+        <div class="acts"><a class="btn" href="osservazioni.html#m=cer" data-en="Find Ceres as Gauss did">Ritrova Cerere come Gauss</a></div>
+      </div>
+    </details>
+  </section>
+</main>
+<script>
+/* Keplario · laboratorio: funzioni comuni a tutte le pagine di calcolo.
+   K.bar(...)       barra in alto con l'indice degli strumenti, le materie, Cielo e la lingua (K.passo(): i parametri che passano da una pagina all'altra)
+   K.en, K.t(it,en) lingua (stessa scelta dell'app: #en/#it, ?lang=, localStorage «atlante-lingua», lingua del browser)
+   K.num(id)        legge un campo: null se vuoto, NaN se non è un numero (accetta virgola, spazi, 1e-3, −)
+   K.fmt, K.sig     numeri all'italiana o all'inglese (spazio per le migliaia)
+   K.der(id, x)     mostra in verde, dentro un campo lasciato vuoto, il valore che la pagina ha ricavato
+   K.rows(el, ...)  righe di risultati; K.msg(el, testo) avvisi
+   K.room(vista)    spazio di bottoni e legenda quando la vista è ferma in cima al telefono (null se non lo è)
+   K.live(el, fn)   ricalcola a ogni modifica; K.keep(ids) ricorda i dati nell'indirizzo (#a=…&e=…)
+   K.sat(el, fn)    «parti da un satellite reale»: cerca nel catalogo data/active.txt e dà gli elementi medi del TLE
+   K.earth(THREE)   Terra realistica (giorno, notte, riflesso del mare, nuvole, atmosfera)
+   K.chart(el, ...) grafico a linee con assi, legenda e lettura al passaggio del puntatore */
+'use strict';
+const K = (() => {
+  const $ = id => typeof id === 'string' ? document.getElementById(id) : id;
+
+  /* ---------- lingua ---------- */
+  const lang = (() => {
+    const h = (location.hash || '').slice(1);
+    if (h === 'en' || h === 'it') return h;
+    const q = (location.search.match(/[?&]lang=(en|it)\b/) || [])[1]; if (q) return q;
+    try { const s = localStorage.getItem('atlante-lingua'); if (s === 'en' || s === 'it') return s; } catch (e) {}
+    return /^it\b/i.test(navigator.language || 'it') ? 'it' : 'en';
+  })();
+  const en = lang === 'en';
+  const t = (it, e) => en ? e : it;
+  function applyLang(root) {
+    document.documentElement.lang = lang;
+    if (!en) return;
+    (root || document).querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.getAttribute('data-en'); });
+    for (const a of ['title', 'aria-label', 'placeholder', 'content', 'alt', 'label'])
+      (root || document).querySelectorAll('[data-en-' + a + ']').forEach(el => el.setAttribute(a, el.getAttribute('data-en-' + a)));
+  }
+
+  // «28 000 km/h» resta intero a fine riga: nei testi di spiegazione lo spazio fra le cifre e quello prima dell'unità diventano fissi
+  const LEGA = /(\d) (?=\d{3}(?!\d)|(?:(?:[kcmµn]?m|k?m\/s|km\/h)[²³]?|m\/s²|k?g|t|[kMm]?N|[kMGh]?Pa|[kMGm]?W|[kMG]?Hz|[kMG]?J|[km]?V|dB|K|°C|UA|AU|mas|%|s|min|h)(?![\wà-ù²³/]))/g;
+  function lega(root) {
+    (root || document).querySelectorAll('.lead,.pnl p,.pnl li,.ris p,.spie td,.hint,.why,.sub,.note').forEach(el => {
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) { const s = n.nodeValue; if (/\d /.test(s)) { const r = s.replace(LEGA, '$1\u00a0'); if (r !== s) n.nodeValue = r; } }
+    });
+  }
+
+  /* ---------- barra in alto ---------- */
+  // pagina, nome nella barra e nome per esteso (it, en): nella barra stanno i nomi brevi, così se ne vedono di più anche sul telefono
+  const SUBJ = [
+    ['laboratorio', 'Strumenti', 'Tools', 'Che cosa vuoi calcolare?', 'What do you want to work out?'],
+    ['orbite', 'Orbite', 'Orbits', 'Orbite e manovre', 'Orbits and manoeuvres'],
+    ['assetto', 'Assetto', 'Attitude', 'Assetto e controllo', 'Attitude and control'],
+    ['propulsione', 'Propulsione', 'Propulsion', 'Propulsione e lanciatori', 'Propulsion and launchers'],
+    ['strutture', 'Strutture', 'Structures', 'Strutture e materiali', 'Structures and materials'],
+    ['comunicazioni', 'Comunicazioni', 'Communications', 'Comunicazioni e navigazione', 'Communications and navigation'],
+    ['sistemi', 'Sistemi', 'Systems', 'Sistemi e missione', 'Systems and mission'],
+    ['lagrange', 'Tre corpi', 'Three bodies', 'Tre corpi e punti di Lagrange', 'Three bodies and Lagrange points'],
+    ['volo', 'Volo', 'Flight', 'Dal lancio al rientro', 'From launch to re-entry'],
+    ['osservazioni', 'Osservazioni', 'Observations', 'Dalle osservazioni all\'orbita', 'From observations to the orbit'],
+  ];
+  // quello che arriva dal Cielo (satellite, orbita, massa, nome) e la lingua passano da una pagina all'altra
+  function passo() {
+    const curQ = new URLSearchParams(location.search), qp = new URLSearchParams();
+    for (const k of ['sat', 'orb', 'ep', 'ang', 'c', 'm', 'nm']) if (curQ.has(k)) qp.set(k, curQ.get(k));
+    if (en) qp.set('lang', 'en');
+    return qp.toString() ? '?' + qp.toString() : '';
+  }
+  const sky = () => en ? 'en/' : './';
+  // opt.nav === false: una pagina che non è una materia (Stasera sopra di te) ha solo i comandi, con «Laboratorio» accanto a «Cielo»
+  function bar(cur, opt) {
+    const q = passo(), materie = !(opt && opt.nav === false);
+    const h = document.createElement('header'); h.className = 'kb';
+    h.innerHTML = '<div class="kb-in"><a class="kb-home" href="' + sky() + '">Keplario</a>' +
+      (materie ? '<nav class="kb-nav" aria-label="' + t('Laboratorio', 'Lab') + '">' +
+        SUBJ.map(s => '<a href="' + s[0] + '.html' + q + '" title="' + (en ? s[4] : s[3]) + '"' + (s[0] === cur ? ' aria-current="page"' : '') + '>' + (en ? s[2] : s[1]) + '</a>').join('') + '</nav>' : '') +
+      '<div class="kb-cmd"><a class="kb-sky" href="' + sky() + '#cielo">' + t('Cielo', 'Sky') + '</a>' +
+      (materie ? '' : '<a href="laboratorio.html' + q + '">' + t('Laboratorio', 'Lab') + '</a>') +
+      '<button class="kb-link" type="button" title="' + t('Copia il link con i parametri attuali', 'Copy link with current parameters') + '">Link</button>' +
+      '<button class="kb-lang" type="button" title="' + (en ? 'Italiano' : 'English') + '">' + (en ? 'IT' : 'EN') + '</button></div></div>';
+    const c = document.createElement('div'); c.className = 'kb-cima'; c.setAttribute('aria-hidden', 'true');
+    document.body.prepend(c, h);
+    const bl = h.querySelector('.kb-link');
+    // la conferma non allarga il tasto: un segno di spunta al posto della parola e il messaggio sotto la barra, così «Cielo» non si sposta
+    let tl = 0;
+    bl.onclick = () => {
+      save();
+      const done = s => {
+        clearTimeout(tl); const old = h.querySelector('.kb-msg'); if (old) old.remove();
+        bl.style.width = getComputedStyle(bl).width;   // non getBoundingClientRect: mentre si preme il tasto è un poco più stretto
+        bl.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5"/></svg>'; bl.setAttribute('aria-label', 'Link');
+        const m = document.createElement('span'); m.className = 'kb-msg'; m.setAttribute('role', 'status'); m.textContent = s; bl.parentElement.append(m);
+        tl = setTimeout(() => { m.remove(); bl.textContent = 'Link'; bl.style.width = ''; bl.removeAttribute('aria-label'); }, 2200);
+      };
+      const no = () => done(t('Link nell\'indirizzo', 'Link in the address bar'));
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => done(t('Link copiato', 'Link copied')), no);
+      else no();
+    };
+    h.querySelector('.kb-lang').onclick = () => {
+      const next = en ? 'it' : 'en';
+      let saved = false;
+      try { localStorage.setItem('atlante-lingua', next); saved = localStorage.getItem('atlante-lingua') === next; } catch (e) {}
+      const u = new URL(location.href);
+      if (saved) u.searchParams.delete('lang'); else u.searchParams.set('lang', next);
+      if (u.hash === '#en' || u.hash === '#it') u.hash = '';
+      // stessa pagina e stessa query: location.replace con il solo #hash cambiato non ricarica, quindi si ricarica a mano
+      if (u.pathname + u.search === location.pathname + location.search) { history.replaceState(null, '', u.href); location.reload(); }
+      else location.replace(u.href);
+    };
+    // le materie non stanno in una riga (inglese, finestre medie): la barra va su due righe come sul telefono
+    const nav = h.querySelector('.kb-nav');
+    const fit = () => { h.classList.remove('kb-two'); if (innerWidth <= 760 || nav.scrollWidth > nav.clientWidth + 1) h.classList.add('kb-two'); };
+    if (nav) { fit(); addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); }
+    watchScroll(nav);
+    const cn = h.querySelector('[aria-current=page]'); if (cn && cn.scrollIntoView) setTimeout(() => cn.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
+    const f = document.createElement('footer'); f.className = 'foot';
+    f.innerHTML = '<span>' + t('Strumento didattico: non usarlo per operazioni di volo.', 'A learning tool: not for flight operations.') + '</span>' +
+      '<a href="' + sky() + '">' + t('Torna al cielo', 'Back to the sky') + '</a><a href="LICENZE.txt">' + t('Licenze', 'Licences') + '</a>';
+    document.body.append(f);
+  }
+  function watchScroll(el) {
+    if (!el) return;
+    const upd = () => {
+      const ov = el.scrollWidth > el.clientWidth + 2;
+      const l = ov && el.scrollLeft > 4, r = ov && el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      el.classList.toggle('sc-l', l && !r); el.classList.toggle('sc-r', r && !l); el.classList.toggle('sc-lr', l && r);
+    };
+    el.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    upd();
+  }
+  // una colonna sola (telefono, tablet in verticale): la vista resta in cima mentre cambi i dati e in fondo una riga dà il risultato principale.
+  // La vista è la prima visibile con data-live, altrimenti la prima .view, .wf o .chart a destra dei dati; data-live="no" la lascia dov'è.
+  function liveView() {
+    const small = () => innerWidth <= 900, shown = e => !!e && e.getClientRects().length > 0;
+    const dock = document.createElement('div'); dock.className = 'kb-dock'; dock.hidden = true;
+    dock.innerHTML = '<button type="button"><span class="k"></span><span class="go"></span></button>';
+    document.body.append(dock);
+    const btn = dock.firstChild, key = btn.firstChild, go = btn.lastChild;
+    const labs = () => [...document.querySelectorAll('.lab')].filter(l => shown(l) || shown(l.firstElementChild));
+    const redraw = e => { if (e._draw) e._draw(); };
+    const pick = lab => {
+      const form = lab.firstElementChild, ok = e => !form.contains(e) && e.dataset.live !== 'no' && shown(e);
+      const l = [...lab.querySelectorAll('[data-live]')].find(ok) || [...lab.querySelectorAll('.view,.wf,.chart')].find(ok);
+      // una figura con altezza propria resta ferma solo se lascia spazio ai dati
+      return l && (l.matches('.view,[data-live]') || l._draw || l.offsetHeight <= innerHeight * 0.4) ? l : null;
+    };
+    const place = () => {
+      const want = new Map();                                  // elemento → classe
+      if (small()) labs().forEach(lab => {
+        const l = pick(lab); if (!l) return;
+        want.set(l, 'kb-live');
+        const b = l.nextElementSibling; if (b && b.matches('.bar')) want.set(b, 'kb-tm');
+        for (let p = l.parentElement; p && p !== lab; p = p.parentElement) want.set(p, 'kb-ct');
+      });
+      document.querySelectorAll('.kb-live,.kb-tm,.kb-ct').forEach(e => { const c = want.get(e); ['kb-live', 'kb-tm', 'kb-ct'].forEach(k => { if (k !== c && e.classList.contains(k)) { e.classList.remove(k); if (k === 'kb-live') redraw(e); } }); });
+      want.forEach((c, e) => { if (!e.classList.contains(c)) { e.classList.add(c); if (c === 'kb-live') redraw(e); } });
+    };
+    // mentre scrivi la riga in fondo sparisce: con la tastiera aperta lo spazio serve ai campi
+    const typing = () => { const e = document.activeElement; return !!(e && /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|button|range)$/.test(e.type || '')); };
+    let cur = null, res = null, back = false;
+    const results = lab => [...lab.querySelectorAll('.out,.row')].find(e => !lab.firstElementChild.contains(e) && shown(e) && e.textContent.trim());
+    const sync = () => {
+      const L = small() ? labs() : [], live = L.map(l => l.querySelector('.kb-live')).find(Boolean);
+      document.documentElement.style.scrollPaddingTop = live && getComputedStyle(live).position === 'sticky' ? live.offsetHeight + 12 + 'px' : '';
+      document.documentElement.style.scrollPaddingBottom = L.length ? '60px' : '';
+      cur = L.find(l => l.getBoundingClientRect().bottom > innerHeight * 0.6) || L[L.length - 1] || null;
+      const warn = cur && [...cur.querySelectorAll('.msg:not(.info)')].find(e => shown(e) && e.textContent.trim());
+      res = cur && (results(cur) || warn);
+      if (!cur || !res || typing()) { dock.hidden = true; return; }
+      const mine = e => shown(e) && !cur.firstElementChild.contains(e), row = [...cur.querySelectorAll('.row.key')].find(mine) || [...cur.querySelectorAll('.row')].find(mine);
+      const v = row && row.querySelector('.v');
+      key.classList.toggle('am', !!(v ? row.classList.contains('warn') : warn));
+      const h = v ? '<span>' + row.firstElementChild.innerHTML + '</span><b' + (v.textContent.replace(/[^a-zà-ù]/gi, '').length > 12 ? ' class="nome"' : '') + '>' + v.innerHTML + '</b>' : warn ? '<span>' + esc(warn.textContent) + '</span>' : '';
+      if (key._h !== h) { key._h = h; key.innerHTML = h; }
+      back = res.getBoundingClientRect().top < innerHeight * 0.7;
+      const g = back ? t('↑ Dati', '↑ Inputs') : res === warn ? t('Leggi ↓', 'Read ↓') : t('Risultati ↓', 'Results ↓'); if (go.textContent !== g) go.textContent = g;
+      dock.hidden = false;
+    };
+    // la legenda della vista ferma scorre di lato: il dito sulla legenda non deve girare anche la vista 3D
+    document.querySelectorAll('.view .cap').forEach(c => c.addEventListener('pointerdown', e => e.stopPropagation()));
+    let raf = 0; const all = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(); sync(); }); };
+    btn.onclick = () => { if (cur) (back ? cur.firstElementChild : res).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+    addEventListener('scroll', () => { if (small()) sync(); }, { passive: true });
+    addEventListener('resize', all);
+    document.addEventListener('focusin', () => { if (small()) sync(); });
+    document.addEventListener('focusout', () => setTimeout(all, 150));
+    // schede, menu e risultati cambiano la vista da tenere ferma e il numero in fondo
+    const main = document.querySelector('main');
+    if (main) {
+      new MutationObserver(all).observe(main, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      const mo = new MutationObserver(all); main.querySelectorAll('.out').forEach(o => mo.observe(o, { subtree: true, childList: true, characterData: true }));
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    place(); sync(); addEventListener('load', all);
+  }
+  // vista ferma in cima (telefono): quanto spazio prendono i bottoni in alto e la legenda in basso, così il disegno sta tutto nel mezzo; null se la vista non è ferma
+  function room(host) {
+    host = $(host); if (!host.classList.contains('kb-live')) return null;
+    const h = host.getBoundingClientRect(), vis = q => [...host.querySelectorAll(q)].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect());
+    return { top: Math.max(0, ...vis('.tl').map(r => r.bottom - h.top)), bottom: Math.max(0, ...vis('.cap').map(r => h.bottom - r.top)) };
+  }
+  // su iPhone e iPad Safari ingrandisce la pagina da solo quando tocchi un campo con testo sotto i 16 px; con maximum-scale=1 non lo fa, e le due dita ingrandiscono ancora
+  function noAutoZoom() {
+    if (!(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) return;
+    const m = document.querySelector('meta[name=viewport]'); if (m && !/maximum-scale/.test(m.content)) m.content += ',maximum-scale=1';
+  }
+  // si vede quando premi (stile: .giu in kit.css). Se il dito esce dal tasto o comincia a far scorrere la pagina la luce si spegne e il tasto non scatta
+  function press() {
+    const KEYS = '.btn,.seg button,.kb-nav a,.kb-cmd a,.kb-cmd button,.kb-home,.kb-dock button,.sat li';
+    let giu = null, r = null;
+    const su = () => { if (giu) { const b = giu; giu = null; b.classList.remove('giu'); b._tocco = setTimeout(() => b.classList.remove('tocco'), 260); } };
+    const key = e => { const b = e.target && e.target.closest ? e.target.closest(KEYS) : null; return b && !b.disabled ? b : null; };
+    document.addEventListener('pointerdown', e => { su(); const b = e.button ? null : key(e); if (b) { giu = b; r = b.getBoundingClientRect(); clearTimeout(b._tocco); b.classList.add('giu', 'tocco'); } }, true);
+    document.addEventListener('pointermove', e => { if (giu && (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12)) su(); }, { capture: true, passive: true });
+    document.addEventListener('pointerup', su, true); document.addEventListener('pointercancel', su, true); addEventListener('blur', su); addEventListener('pagehide', su);
+    document.addEventListener('click', e => {
+      const b = key(e); if (!b || !b.isConnected || !b.animate || b.classList.contains('pri')) return;
+      b.animate([{ backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--giu').trim() }, {}], { duration: 450, easing: 'ease-out' });
+    });
+  }
+  function init(cur, opt) {
+    applyLang(); lega(); bar(cur, opt); press();
+    document.querySelectorAll('.seg').forEach(watchScroll);
+    noAutoZoom(); liveView();
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => { setTimeout(() => { navigator.serviceWorker.register('sw.js').catch(() => {}); }, 3500); });
+  }
+
+  /* ---------- numeri ---------- */
+  function num(id) {
+    const el = $(id); if (!el) return null;
+    let v = String(el.value).trim(); if (v === '') return null;
+    v = v.replace(/[\s  ']/g, '').replace(/−/g, '-').replace(/[×x]10\^?/i, 'e');
+    // separatore decimale: con punto e virgola insieme vale l'ultimo dei due (1.234,5 e 1,234.5);
+    // da soli, un punto o una virgola sono decimali (0.366 e 0,366); ripetuti sono migliaia (1.234.567)
+    const dot = v.lastIndexOf('.'), com = v.lastIndexOf(',');
+    if (dot >= 0 && com >= 0) v = dot > com ? v.replace(/,/g, '') : v.replace(/\./g, '').replace(',', '.');
+    else if ((v.match(/\./g) || []).length > 1) v = v.replace(/\./g, '');
+    else if ((v.match(/,/g) || []).length > 1) v = v.replace(/,/g, '');
+    else v = v.replace(',', '.');
+    const x = Number(v); return Number.isFinite(x) ? x : NaN;
+  }
+  const DEC = en ? '.' : ',';
+  function group(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function fmt(x, d) {
+    if (x == null || !Number.isFinite(x)) return '—';
+    d = d == null ? 2 : d;
+    let s = Math.abs(x).toFixed(d); const p = s.split('.');
+    const neg = x < 0 && Number(s) !== 0;
+    return (neg ? '−' : '') + group(p[0]) + (p[1] ? DEC + p[1] : '');
+  }
+  const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  function sig(x, n) {     // n cifre significative; potenze di dieci fuori da 10⁻³…10⁷
+    if (x == null || !Number.isFinite(x)) return '—';
+    n = n || 4; if (x === 0) return '0';
+    const ax = Math.abs(x), e = Math.floor(Math.log10(ax));
+    if (e < -3 || e > 7) {
+      const m = x / Math.pow(10, e);
+      return fmt(m, n - 1).replace(new RegExp('\\' + DEC + '?0+$'), '') + '·10' + String(e).split('').map(c => SUP[c]).join('');
+    }
+    return fmt(x, Math.max(0, n - 1 - e));
+  }
+  const plain = (x, d) => (x == null || !Number.isFinite(x)) ? '' : fmt(x, d).replace(/ /g, ' ');
+
+  /* ---------- campi ricavati e campi in conflitto ---------- */
+  function der(id, x, d) {
+    const el = $(id); if (!el) return;
+    if (el.dataset.ph === undefined) el.dataset.ph = el.placeholder || '';
+    if (el.value.trim() !== '') return;
+    const ok = x != null && Number.isFinite(x);
+    el.placeholder = ok ? (typeof d === 'string' ? d : (d == null ? sig(x, 5) : plain(x, d))) : el.dataset.ph;
+    el.classList.toggle('der', ok);
+  }
+  function clear(scope) {
+    (scope ? $(scope) : document).querySelectorAll('input').forEach(el => {
+      if (el.dataset.ph !== undefined) el.placeholder = el.dataset.ph;
+      el.classList.remove('der', 'bad');
+    });
+  }
+  function bad(id, on) { const el = $(id); if (el) el.classList.toggle('bad', on !== false); }
+  const given = id => { const el = $(id); return !!el && el.value.trim() !== ''; };
+
+  /* ---------- risultati e avvisi ---------- */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // voce: ['#', 'Titolo'] oppure [etichetta, valore, unità, nota, classe]  (valore già formattato). Con '@v_p' come prima voce la riga ha anche i passaggi della grandezza v_p (verifica.js)
+  function rows(el, list) {
+    $(el).innerHTML = list.filter(Boolean).map(r => String(r[0])[0] === '@' ? Object.assign(r.slice(1), { q: r[0].slice(1) }) : r).map(r => r[0] === '#' ? '<h3>' + r[1] + '</h3>' :
+      '<div class="row' + (r[4] ? ' ' + r[4] : '') + '"' + (r.q ? ' data-q="' + r.q + '"' : '') + '><span>' + r[0] + '</span><span class="v">' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span>' +
+      (r[3] ? '<span class="n">' + r[3] + '</span>' : '') + '</div>').join('');
+  }
+  function msg(el, text, kind) { $(el).innerHTML = text ? '<p class="msg' + (kind ? ' ' + kind : '') + '">' + text + '</p>' : ''; }
+
+  /* ---------- ricalcolo e memoria nell'indirizzo ---------- */
+  function live(scope, fn, ms) {
+    let tm = 0; const go = () => { clearTimeout(tm); tm = setTimeout(fn, ms == null ? 160 : ms); };
+    $(scope).addEventListener('input', go); $(scope).addEventListener('change', go); return go;
+  }
+  let keepIds = [], keepExtra = {}, keepDef = {}, lastSave = [], hook = null;
+  function keep(ids, extra) {          // salva solo i campi diversi dai valori predefiniti nell'indirizzo
+    keepIds = ids; keepExtra = extra || {}; keepDef = {};
+    ids.forEach(id => { const el = $(id); if (!el) return; keepDef[id] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim(); });
+    const h = (location.hash || '').slice(1);
+    if (h && h.includes('=')) {
+      const p = new URLSearchParams(h);
+      ids.forEach(id => { const el = $(id); if (!el || !p.has(id)) return; if (el.type === 'checkbox') el.checked = p.get(id) === '1'; else el.value = p.get(id); });
+      const v = /^[\w-]+$/.test(p.get('vai') || '') && $(p.get('vai'));   // «vai=id»: la pagina si apre già su quel riquadro (lo usa l'indice degli strumenti)
+      if (v) {     // finché la pagina si compone (risultati e grafici arrivano dopo) il riquadro resta in cima; appena tocchi o scorri comandi tu
+        // sul telefono la vista ferma in cima copre solo i riquadri della sua scheda: davanti agli altri lo spazio non serve
+        const fermo = e => !!e && getComputedStyle(e).position === 'sticky', barra = document.querySelector('.kb');
+        const va = () => {
+          const c = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, lab = v.closest('.lab'), viva = lab && lab.querySelector('.kb-live');
+          v.style.scrollMarginTop = (fermo(viva) && !v.contains(viva) ? viva.offsetHeight + 12 : fermo(barra) ? c : 12) - c + 'px'; v.scrollIntoView({ block: 'start' });
+        }, segni = ['wheel', 'touchstart', 'pointerdown', 'keydown']; let ro = null, finito = false;
+        const basta = () => { finito = true; if (ro) ro.disconnect(); segni.forEach(k => removeEventListener(k, basta, true)); }; segni.forEach(k => addEventListener(k, basta, true));
+        const parti = () => { if (finito) return; va(); if (window.ResizeObserver) { ro = new ResizeObserver(va); ro.observe(document.body); } setTimeout(basta, 6000); };
+        if (document.readyState === 'complete') setTimeout(parti, 0); else addEventListener('load', () => setTimeout(parti, 0));
+      }
+      p.vuoto = [...p.keys()].every(k => ['m', 'cm', 'vai', 'vq', 'vx', 'vu'].includes(k));   // l'indirizzo dice solo quale scheda aprire: la pagina mette i suoi esempi, come senza indirizzo
+      return p;
+    }
+    return null;
+  }
+  function save(extra, salta) {        // salta: campi da lasciare fuori dall'indirizzo
+    if (extra) lastSave = [extra, salta]; else [extra, salta] = lastSave;      // senza argomenti (tasto Link, numero da controllare): gli stessi dell'ultima volta
+    const p = new URLSearchParams();
+    Object.entries(Object.assign({}, keepExtra, extra || {}, hook && hook() || {})).forEach(([k, v]) => { if (v != null && v !== '') p.set(k, v); });
+    keepIds.forEach(id => {
+      const el = $(id); if (!el || salta && salta.includes(id)) return;
+      const cur = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim();
+      if (cur !== (keepDef[id] ?? '')) p.set(id, cur);
+    });
+    const s = p.toString(); try { history.replaceState(null, '', location.pathname + location.search + (s ? '#' + s : '')); } catch (e) {}
+  }
+  function openInSky(o) {
+    if (!o || !(o.a > 0)) return;
+    const c = o.c || 'earth', e = Math.max(1e-5, Math.min(0.99, Number(o.e) || 0));
+    const vals = [c, Number(o.a).toFixed(2), e.toFixed(6), (Number(o.i) || 0).toFixed(3), (Number(o.raan) || 0).toFixed(3), (Number(o.argp) || 0).toFixed(3), (Number(o.nu) || 0).toFixed(3)];
+    const qp = new URLSearchParams(); qp.set('nuova', vals.join(','));
+    if (o.nm) qp.set('nm', String(o.nm).slice(0, 40));
+    if (en) qp.set('lang', 'en');
+    location.href = sky() + '?' + qp.toString() + '#cielo';
+  }
+  function fill(map) { Object.entries(map).forEach(([id, v]) => { const el = $(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; }); }
+  function wipe(scope) { $(scope).querySelectorAll('input:not([type=checkbox]):not([type=range]):not([data-keep])').forEach(el => { el.value = ''; }); clear(scope); }
+
+  /* ---------- costanti e utilità di meccanica orbitale ---------- */
+  const MU = 398600.4418, RE = 6378.137, J2 = 1.08262668e-3, D2R = Math.PI / 180, G0 = 9.80665, OMEGA_E = 7.2921159e-5;
+  function kepler(M, e) { let E = e < 0.8 ? M : Math.PI; for (let k = 0; k < 50; k++) { const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); E -= d; if (Math.abs(d) < 1e-13) break; } return E; }
+  function nuFromM(M, e) { const E = kepler(((M % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), e); return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)); }
+  function gmst(date) {   // tempo siderale medio di Greenwich, rad (IAU 1982)
+    const jd = date.getTime() / 86400000 + 2440587.5, T = (jd - 2451545) / 36525;
+    let s = 67310.54841 + (876600 * 3600 + 8640184.812866) * T + 0.093104 * T * T - 6.2e-6 * T * T * T;
+    return ((s % 86400 + 86400) % 86400) / 86400 * 2 * Math.PI;
+  }
+  // perifocale → inerziale (ECI). Angoli in radianti.
+  function pqw2eci(x, y, i, raan, argp) {
+    const cw = Math.cos(argp), sw = Math.sin(argp), ci = Math.cos(i), si = Math.sin(i), co = Math.cos(raan), so = Math.sin(raan);
+    const x1 = x * cw - y * sw, y1 = x * sw + y * cw, y2 = y1 * ci, z2 = y1 * si;
+    return [x1 * co - y2 * so, x1 * so + y2 * co, z2];
+  }
+
+  /* ---------- satelliti reali dal catalogo dell'app ---------- */
+  let CAT = null;
+  // numero NORAD dal TLE: oltre 99 999 le prime cifre diventano una lettera (Alpha-5: A0000 = 100000, I e O saltate)
+  function decodeNorad(s) {
+    s = String(s || '').trim();
+    const c = s.charCodeAt(0);
+    if (c >= 65 && c <= 90) { let v = c - 55; if (c > 73) v--; if (c > 79) v--; return v * 10000 + parseInt(s.slice(1), 10); }
+    return parseInt(s, 10);
+  }
+  function catalog() {
+    if (CAT) return CAT;
+    CAT = fetch('data/active.txt').then(r => { if (!r.ok) throw new Error('catalogo'); return r.text(); }).then(txt => {
+      const L = txt.split(/\r?\n/), out = [];
+      for (let k = 0; k < L.length - 2; k++) {
+        if (L[k + 1].startsWith('1 ') && L[k + 2].startsWith('2 ') && !L[k].startsWith('1 ') && !L[k].startsWith('2 ')) {
+          out.push({ name: L[k].trim().replace(/^0 /, ''), l1: L[k + 1], l2: L[k + 2], norad: decodeNorad(L[k + 1].slice(2, 7)) }); k += 2;
+        }
+      }
+      return out;
+    });
+    CAT.catch(() => { CAT = null; });
+    return CAT;
+  }
+  // dal numero NORAD: fra i satelliti attivi, poi fra quelli spenti con elementi pubblici (un file a parte, senza nomi: il nome lo porta il Cielo); null se non ce ne sono
+  async function satellite(n) {
+    const s = (await catalog()).find(x => x.norad === n); if (s) return s;
+    const r = await fetch('data/spenti.json'), T = r.ok ? (await r.json()).tle || [] : [], k = T.findIndex(l => l[0] === '1' && decodeNorad(l.slice(2, 7)) === n); if (k < 0) return null;
+    const sp = new URLSearchParams(location.search); return { name: decodeNorad(sp.get('sat')) === n && sp.get('nm') || 'NORAD ' + n, l1: T[k], l2: T[k + 1], norad: n };
+  }
+  function elements(s) {   // elementi medi del TLE (non osculanti): bastano per i calcoli del laboratorio
+    const l1 = s.l1, l2 = s.l2;
+    const i = +l2.slice(8, 16), raan = +l2.slice(17, 25), e = +('0.' + l2.slice(26, 33).trim()), argp = +l2.slice(34, 42), M = +l2.slice(43, 51), nrev = +l2.slice(52, 63);
+    const yy = +l1.slice(18, 20), day = +l1.slice(20, 32), year = yy < 57 ? 2000 + yy : 1900 + yy;
+    const epoch = new Date(Date.UTC(year, 0, 1) + (day - 1) * 86400000);
+    const n = nrev * 2 * Math.PI / 86400, a = Math.cbrt(MU / (n * n));
+    const nu = nuFromM(M * D2R, e) / D2R;
+    return { name: s.name, norad: s.norad, i, raan, e, argp, M, nu: (nu + 360) % 360, a, n, revDay: nrev, epoch, hp: a * (1 - e) - RE, ha: a * (1 + e) - RE, T: 2 * Math.PI / n };
+  }
+  const POP = [25544, 20580, 48274, 40697, 41866, 49260, 43013, 39084];
+  let satN = 0;
+  function sat(host, onPick, corpi) {      // corpi: attorno a che cosa può girare l'orbita che arriva dal Cielo (di solito solo la Terra)
+    host = $(host); host.classList.add('sat'); const id = 'sat' + (++satN);
+    host.innerHTML = '<label class="vh" for="' + id + 'Q">' + t('Cerca un satellite', 'Search for a satellite') + '</label>' +
+      '<input id="' + id + 'Q" type="search" autocomplete="off" spellcheck="false" placeholder="' + t('Nome o numero NORAD, es. ISS', 'Name or NORAD number, e.g. ISS') + '" role="combobox" aria-expanded="false" aria-controls="' + id + 'L">' +
+      '<ul id="' + id + 'L" role="listbox" hidden></ul><p class="satnote">' + t('Oppure inserisci i tuoi numeri qui sotto.', 'Or type your own numbers below.') + '</p>';
+    const q = host.querySelector('input'), ul = host.querySelector('ul'), note = host.querySelector('.satnote');
+    let list = [], sel = -1;
+    const close = () => { ul.hidden = true; q.setAttribute('aria-expanded', 'false'); sel = -1; };
+    const draw = () => {
+      ul.innerHTML = list.map((s, k) => '<li role="option" id="' + id + 'O' + k + '" aria-selected="' + (k === sel) + '" data-k="' + k + '"><span>' + esc(s.name) + '</span><small>' + s.norad + '</small></li>').join('');
+      ul.hidden = !list.length; q.setAttribute('aria-expanded', String(!!list.length));
+      if (sel >= 0) q.setAttribute('aria-activedescendant', id + 'O' + sel); else q.removeAttribute('aria-activedescendant');
+    };
+    const search = () => catalog().then(cat => {
+      const v = q.value.trim().toLowerCase();
+      if (!v) list = POP.map(n => cat.find(s => s.norad === n)).filter(Boolean);
+      else if (/^\d+$/.test(v)) list = cat.filter(s => String(s.norad).startsWith(v)).slice(0, 12);
+      else { const a = cat.filter(s => s.name.toLowerCase().startsWith(v)), b = cat.filter(s => !s.name.toLowerCase().startsWith(v) && s.name.toLowerCase().includes(v)); list = a.concat(b).slice(0, 12); }
+      sel = -1; draw();
+    }).catch(() => { note.textContent = t('Catalogo non disponibile: inserisci i dati a mano.', 'Catalogue not available: type the data by hand.'); });
+    const pick = s => {
+      close(); q.value = s.name; const el = elements(s);
+      note.innerHTML = t('Elementi medi del TLE del ', 'Mean TLE elements, epoch ') + el.epoch.toISOString().slice(0, 16).replace('T', ' ') + ' UTC · <a href="' + sky() + '#sat-' + s.norad + '">' + t('vedilo nel cielo', 'see it in the sky') + '</a>';
+      onPick(el);
+    };
+    q.addEventListener('focus', search); q.addEventListener('input', search);
+    q.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { if (!list.length) return; sel = Math.min(list.length - 1, sel + 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { if (!list.length) return; sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter') { if (!ul.hidden && list[sel >= 0 ? sel : 0]) { pick(list[sel >= 0 ? sel : 0]); e.preventDefault(); } }
+      else if (e.key === 'Escape') close();
+    });
+    ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(list[+li.dataset.k]); } });
+    q.addEventListener('blur', () => setTimeout(close, 120));
+    // ?sat=25544 o ?orb=a,e,i,raan,argp,nu&c=corpo&ep=secondi dal 1970&nm=... (arriva dal Cielo 3D); ang=no: dell'orbita si conoscono solo a, e, i
+    const sp = new URLSearchParams(location.search);
+    const wantM = sp.get('sat'), want = wantM ? decodeNorad(wantM) : 0;
+    const orbM = sp.get('orb');
+    if (want) satellite(want).then(s => { if (s) pick(s); else note.textContent = t('Di questo satellite non ci sono elementi pubblici: inserisci i tuoi numeri qui sotto.', 'There are no public elements for this satellite: type your own numbers below.'); }).catch(() => {});
+    else if (orbM) {
+      const a6 = orbM.split(',').map(Number), c = sp.get('c') || 'earth', nm = sp.get('nm') || t('Oggetto dal Cielo 3D', 'Object from 3D Sky');
+      if (a6.length >= 6 && a6.every(Number.isFinite) && a6[0] > 0 && a6[1] >= 0 && a6[1] < 1) {
+        const torna = '<a href="' + location.pathname + (en ? '?lang=en' : '') + '">' + t('Ripristina valori d\'esempio', 'Reset example') + '</a>';
+        if (!(corpi || ['earth']).includes(c)) {
+          note.textContent = t('L\'orbita di ' + nm + ' non è attorno alla Terra, e questi conti valgono solo per la Terra. Inserisci i tuoi numeri qui sotto.', 'The orbit of ' + nm + ' is not around the Earth, and these calculations hold only for the Earth. Type your own numbers below.');
+          return { pick };
+        }
+        const [a, e, i, raan, argp, nu] = a6, E = 2 * Math.atan2(Math.sqrt(1 - e) * Math.sin(nu * D2R / 2), Math.sqrt(1 + e) * Math.cos(nu * D2R / 2)), ep = +sp.get('ep');
+        q.value = nm;
+        note.innerHTML = t('Dati caricati da «', 'Loaded from “') + esc(nm) + t('» · ', '” · ') +
+          (sp.get('ang') === 'no' ? t('quota e inclinazione sono del catalogo; nodo, perigeo e posizione non sono pubblici, quindi qui valgono zero · ', 'altitude and inclination come from the catalogue; node, perigee and position are not public, so here they are zero · ') : '') + torna;
+        const el = { name: nm, norad: 0, c, a, e, i, raan, argp, nu, M: ((E - e * Math.sin(E)) / D2R + 360) % 360, epoch: ep ? new Date(ep * 1000) : new Date(), fromOrb: true };
+        if (c === 'earth') { const n = Math.sqrt(MU / (a * a * a)); Object.assign(el, { n, revDay: n * 86400 / (2 * Math.PI), hp: a * (1 - e) - RE, ha: a * (1 + e) - RE, T: 2 * Math.PI / n }); }
+        setTimeout(() => onPick(el), 0);     // come dal catalogo: quando la pagina ha finito di prepararsi
+      }
+    }
+    return { pick };
+  }
+
+  /* ---------- Terra realistica (three.js r128) ---------- */
+  function earth(THREE, R, opt) {
+    R = R || 1; opt = opt || {};
+    const TL = new THREE.TextureLoader(), tx = n => { const x = TL.load('tex/' + n + '.jpg'); x.anisotropy = 8; return x; };
+    const sun = (opt.sun || new THREE.Vector3(5, 2.5, 4)).clone().normalize();
+    const g = new THREE.Group();
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { day: { value: tx('day') }, night: { value: tx('night') }, spec: { value: tx('spec') }, sun: { value: sun } },
+      vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
+      fragmentShader: 'uniform sampler2D day,night,spec; uniform vec3 sun; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vec3 n=normalize(vN); vec3 L=normalize((viewMatrix*vec4(sun,0.)).xyz); float d=dot(n,L); float k=smoothstep(-0.12,0.18,d); vec3 dc=texture2D(day,vUv).rgb; vec3 nc=texture2D(night,vUv).rgb*1.4; vec3 c=mix(nc,dc*(0.25+0.95*max(d,0.)),k); float sp=texture2D(spec,vUv).r; vec3 h=normalize(L+vV); c+=sp*pow(max(dot(n,h),0.),48.)*0.45*k; float f=pow(1.-max(dot(n,vV),0.),3.); c+=vec3(.25,.5,1.)*f*0.3*(0.2+k); gl_FragColor=vec4(c,1.); }'
+    });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), mat); g.add(ball);
+    const cm = new THREE.MeshPhongMaterial({ transparent: true, opacity: 0.5, depthWrite: false });
+    TL.load('tex/clouds.jpg', x => { cm.alphaMap = x; cm.needsUpdate = true; });
+    const clouds = new THREE.Mesh(new THREE.SphereGeometry(R * 1.008, 96, 72), cm); g.add(clouds);
+    const atm = new THREE.Mesh(new THREE.SphereGeometry(R * 1.08, 64, 48), new THREE.ShaderMaterial({
+      transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying vec3 vN; void main(){ float i=pow(0.72-dot(vN,vec3(0.,0.,1.)),3.); gl_FragColor=vec4(.3,.55,1.,1.)*i*0.42; }'
+    }));
+    g.add(atm);
+    return { group: g, ball, clouds, setSun(v) { mat.uniforms.sun.value.copy(v).normalize(); } };
+  }
+  function stars(THREE, n, r) {
+    n = n || 1400; r = r || 80;
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) {
+      const u = Math.random() * 2 - 1, a = Math.random() * 6.283, s = Math.sqrt(1 - u * u), rr = r * (1 + Math.random() * 0.4);
+      pos.set([rr * s * Math.cos(a), rr * u, rr * s * Math.sin(a)], k * 3);
+      const b = 0.45 + Math.random() * 0.55; col.set([b, b, b * (0.92 + Math.random() * 0.12)], k * 3);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return new THREE.Points(g, new THREE.PointsMaterial({ size: r * 0.0018, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
+  }
+  // ECI (km) → coordinate three.js con l'asse y in alto e il raggio terrestre come unità
+  const v3 = (THREE, p, unit) => new THREE.Vector3(p[0] / (unit || RE), p[2] / (unit || RE), -p[1] / (unit || RE));
+  // scena pronta: renderer, camera, controlli, ridimensionamento, ciclo di disegno che si ferma fuori dallo schermo
+  // un solo contesto WebGL per pagina: il canvas passa alla vista visibile (i browser ne tengono pochi, e una pagina può avere cinque viste 3D)
+  let GL = null;
+  function scene3(THREE, host, opt) {
+    host = $(host); opt = opt || {};
+    if (!GL) { const c0 = document.createElement('canvas'), r0 = new THREE.WebGLRenderer({ canvas: c0, antialias: true, alpha: true }); r0.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); GL = { cv: c0, renderer: r0, owner: null, w: 0, h: 0 }; }
+    const cv = GL.cv, renderer = GL.renderer;
+    host.prepend(cv); GL.owner = host; GL.w = 0; GL.h = 0;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(opt.fov || 38, 1, 0.01, 2000);
+    scene.add(new THREE.AmbientLight(0x8a8a9a, opt.ambient == null ? 0.9 : opt.ambient));
+    const light = new THREE.DirectionalLight(0xfff1e0, 1.5); light.position.set(5, 2.5, 4); scene.add(light);
+    let controls = null;
+    if (THREE.OrbitControls && opt.controls !== false) { host.style.touchAction = 'none'; controls = new THREE.OrbitControls(camera, host); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
+      // OrbitControls ferma ogni tocco sulla vista per girare la scena: senza questa riga con il dito i tasti sopra la vista non scattano e la legenda non scorre
+      host.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.tl,.cap,button,a,input,select')) e.stopImmediatePropagation(); }, { capture: true, passive: true }); }
+    const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; camera.aspect = w / h; camera.updateProjectionMatrix(); if (GL.owner === host && (GL.w !== w || GL.h !== h)) { renderer.setSize(w, h, false); GL.w = w; GL.h = h; } };
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(size)).observe(host); else addEventListener('resize', size);
+    size();
+    let vis = true, hooks = [];
+    if (window.IntersectionObserver) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(host);
+    let last = performance.now();
+    (function loop(now) {
+      requestAnimationFrame(loop);
+      if (controls) controls.enabled = GL.owner === host;
+      if (!vis || document.hidden) { last = now; return; }
+      const cw = host.clientWidth, ch = host.clientHeight;
+      if (!cw || !ch) { last = now; return; }
+      if (GL.owner !== host) { host.prepend(cv); GL.owner = host; GL.w = 0; GL.h = 0; if (controls) controls.enabled = true; }
+      if (GL.w !== cw || GL.h !== ch) size();
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      hooks.forEach(f => f(dt, now));
+      if (controls) controls.update();
+      renderer.render(scene, camera);
+    })(last);
+    return { THREE, renderer, scene, camera, controls, light, cv, size, onFrame(f) { hooks.push(f); } };
+  }
+  const has3D = () => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } };
+
+  /* ---------- grafici a linee ---------- */
+  const C = { cy: '#35d4f2', gr: '#58e07f', vi: '#a995ff', ic: '#cfe3f5', am: '#ffb224', tx3: '#85919d' };
+  function ticks(lo, hi, n) {
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 1; }
+    if (!(hi > lo)) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / (n || 5), mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+    if (!(step > 0) || !Number.isFinite(step)) return { out: [lo, hi], step: span };
+    // v = (k0 + k)·step e non v += step: con passi molto più piccoli di |v| la somma non avanzerebbe mai (ciclo infinito)
+    for (let k0 = Math.ceil(lo / step), k = 0; k < 200; k++) { const v = (k0 + k) * step; if (v > hi + step * 1e-9) break; out.push(Math.abs(v) < step * 1e-9 ? 0 : v); }
+    return { out, step };
+  }
+  function tickFmt(v, step) { const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-3 && v !== 0) ? sig(v, 2) : fmt(v, Math.min(d, 6)); }
+  // o = { title, x: [...], series: [{ name, y: [...], color, dash, dots (punti al posto della linea) }], xLabel, yLabel, yFmt(v), xFmt(v), marks: [{ x, label, color, dy }], yMin, yMax, h, xTicks: [...] (tacche scelte, per gli assi logaritmici) }
+  function chart(host, o) {
+    host = $(host); host.classList.add('chart');
+    const ser = o.series || [];
+    const draw = () => {
+      const W = Math.max(280, host.clientWidth - 16), H = host.classList.contains('kb-live') ? Math.max(130, Math.min(o.h || 230, Math.round(innerHeight * 0.36) - 66)) : o.h || 230, L = 56, Rm = 14, T = 10, B = 34;
+      const xs = o.x && o.x.length ? o.x : [0, 1];
+      let yMinD = Infinity, yMaxD = -Infinity;
+      ser.forEach(s => (s.y || []).forEach(v => { if (Number.isFinite(v)) { if (v < yMinD) yMinD = v; if (v > yMaxD) yMaxD = v; } }));
+      if (!Number.isFinite(yMinD)) { yMinD = 0; yMaxD = 1; }
+      let y0 = o.yMin != null && Number.isFinite(o.yMin) ? o.yMin : yMinD, y1 = o.yMax != null && Number.isFinite(o.yMax) ? o.yMax : yMaxD;
+      if (y0 === y1) { y0 -= 1; y1 += 1; }
+      const pad = (y1 - y0) * 0.06; if (o.yMin == null) y0 -= pad; if (o.yMax == null) y1 += pad;
+      const x0 = xs[0], x1 = xs[xs.length - 1];
+      const X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - Rm), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+      const ty = ticks(y0, y1, 5), tx = o.xTicks ? { out: o.xTicks, step: 1 } : ticks(x0, x1, Math.max(3, Math.floor(W / 110)));
+      let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(o.title || '') + '">';
+      ty.out.forEach(v => { if (v < y0 || v > y1) return; s += '<line class="gd" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (o.yFmt ? o.yFmt(v) : tickFmt(v, ty.step)) + '</text>'; });
+      tx.out.forEach(v => { if (v < x0 || v > x1) return; s += '<line class="gd" y1="' + T + '" y2="' + (H - B) + '" x1="' + X(v) + '" x2="' + X(v) + '" opacity=".6"/><text x="' + X(v) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + (o.xFmt ? o.xFmt(v) : tickFmt(v, tx.step)) + '</text>'; });
+      s += '<line class="ax" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/>';
+      if (o.xLabel) s += '<text x="' + (W - Rm) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(o.xLabel) + '</text>';
+      (o.marks || []).forEach(m => { if (m.x < x0 || m.x > x1) return; const sx = X(m.x) + 10 + 7 * (m.label || '').length > W;      // vicino al bordo destro la scritta va a sinistra della riga
+        s += '<line x1="' + X(m.x) + '" x2="' + X(m.x) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + (m.color || C.tx3) + '" stroke-dasharray="3 3"/><text x="' + (X(m.x) + (sx ? -4 : 4)) + '"' + (sx ? ' text-anchor="end"' : '') + ' y="' + (T + 11 + (m.dy || 0)) + '" style="fill:' + (m.color || C.tx3) + '">' + esc(m.label || '') + '</text>'; });
+      (o.bands || []).forEach(b => {
+        const bx0 = Math.max(L, Math.min(W - Rm, X(b.x0))), bx1 = Math.max(L, Math.min(W - Rm, X(b.x1)));
+        if (bx1 > bx0) s += '<rect x="' + bx0.toFixed(1) + '" width="' + (bx1 - bx0).toFixed(1) + '" y="' + T + '" height="' + (H - T - B) + '" fill="' + (b.color || C.ic) + '" opacity="' + (b.op || 0.06) + '"/>';
+      });
+      ser.forEach(se => {
+        if (se.dots) { (se.y || []).forEach((v, k) => { if (Number.isFinite(v)) s += '<circle cx="' + X(xs[k]).toFixed(1) + '" cy="' + Y(Math.max(y0, Math.min(y1, v))).toFixed(1) + '" r="3" fill="' + (se.color || C.cy) + '"/>'; }); return; }
+        let d = '', pen = false;
+        (se.y || []).forEach((v, k) => { if (!Number.isFinite(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + X(xs[k]).toFixed(1) + ' ' + Y(Math.max(y0, Math.min(y1, v))).toFixed(1); pen = true; });
+        s += '<path d="' + d + '" fill="none" stroke="' + (se.color || C.cy) + '" stroke-width="2" stroke-linejoin="round"' + (se.dash ? ' stroke-dasharray="5 4"' : '') + '/>';
+      });
+      s += '<line class="hx" y1="' + T + '" y2="' + (H - B) + '" stroke="' + C.ic + '" stroke-opacity=".5" visibility="hidden"/>';
+      ser.forEach((se, k) => { s += '<circle data-k="' + k + '" r="4" fill="' + (se.color || C.cy) + '" stroke="#000" stroke-width="2" visibility="hidden"/>'; });
+      s += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - Rm) + '" height="' + (H - T - B) + '" fill="transparent" style="cursor:crosshair"/></svg>';
+      const head = '<div class="ttl"><b>' + esc(o.title || '') + '</b>' + (o.yLabel ? '<span>' + esc(o.yLabel) + '</span>' : '') +
+        (ser.length > 1 ? ser.map(se => '<span style="color:' + (se.color || C.cy) + '"><i' + (se.dash ? ' class="da"' : '') + '></i><span style="color:var(--tx2)">' + esc(se.name) + '</span></span>').join('') : '') + '</div>';
+      host.innerHTML = head + s + '<div class="tip" hidden></div>';
+      const svg = host.querySelector('svg'), tip = host.querySelector('.tip'), hx = svg.querySelector('.hx'), dots = svg.querySelectorAll('circle[data-k]'), hit = svg.querySelector('rect:last-of-type');
+      const show = ev => {
+        const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+        const xv = x0 + (px - L) / (W - L - Rm) * (x1 - x0);
+        let k = 0, best = Infinity; xs.forEach((v, j) => { const d = Math.abs(v - xv); if (d < best) { best = d; k = j; } });
+        hx.setAttribute('x1', X(xs[k])); hx.setAttribute('x2', X(xs[k])); hx.setAttribute('visibility', 'visible');
+        let html = '<span style="color:var(--tx2)">' + (o.xName ? esc(o.xName) + ' ' : '') + (o.xFmt ? o.xFmt(xs[k]) : sig(xs[k], 4)) + '</span>';
+        ser.forEach((se, j) => { const v = (se.y || [])[k]; const c = dots[j]; if (Number.isFinite(v)) { c.setAttribute('cx', X(xs[k])); c.setAttribute('cy', Y(Math.max(y0, Math.min(y1, v)))); c.setAttribute('visibility', 'visible'); } else c.setAttribute('visibility', 'hidden');
+          html += '<span style="color:' + (se.color || C.cy) + '">' + (ser.length > 1 ? esc(se.name) + ' ' : '') + (o.yFmt ? o.yFmt(v) : sig(v, 4)) + (o.unit ? ' ' + esc(o.unit) : '') + '</span>'; });
+        tip.innerHTML = html; tip.hidden = false;
+        const hr = host.getBoundingClientRect(), tw = tip.offsetWidth, cx = ev.clientX - hr.left;
+        tip.style.left = Math.min(hr.width - tw - 6, Math.max(6, cx + 12)) + 'px'; tip.style.top = (ev.clientY - hr.top - 46) + 'px';
+      };
+      const hide = () => { tip.hidden = true; hx.setAttribute('visibility', 'hidden'); dots.forEach(c => c.setAttribute('visibility', 'hidden')); };
+      hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', hide);
+    };
+    draw();
+    if (!host._ro && window.ResizeObserver) { let w = host.clientWidth, raf = 0; host._ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (host._draw && Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; host._draw(); } }); }); host._ro.observe(host); }
+    host._draw = draw;
+  }
+
+  function unchart(host) { host = $(host); if (!host) return; host._draw = null; host.innerHTML = ''; }   // toglie un grafico (non si ridisegna più)
+
+  /* ---------- salvare i risultati ---------- */
+  function csv(name, head, data) {
+    const sep = en ? ',' : ';', dec = v => typeof v === 'number' ? (en ? String(v) : String(v).replace('.', ',')) : '"' + String(v).replace(/"/g, '""') + '"';
+    const txt = [head.map(dec).join(sep)].concat(data.map(r => r.map(dec).join(sep))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  /* ---------- schede di modo ---------- */
+  function tabs(host, onChange) {     // <div class="seg" role="tablist"><button role="tab" data-m="..." aria-controls="...">
+    host = $(host); const bs = [...host.querySelectorAll('[role=tab]')];
+    const set = m => {
+      if (!bs.some(b => b.dataset.m === m)) return;   // una scheda che non c'è (un collegamento vecchio): resta quella di adesso, non una pagina vuota
+      const old = bs.find(b => b.getAttribute('aria-selected') === 'true'), now = bs.find(b => b.dataset.m === m);
+      bs.forEach(b => { const on = b === now; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); const p = $(b.getAttribute('aria-controls')); if (p) p.hidden = !on; });
+      // la riga ciano scorre dalla scheda di prima a questa
+      if (old && now && old !== now && now.animate && now.offsetWidth && !matchMedia('(prefers-reduced-motion:reduce)').matches) now.animate([{ transform: 'translateX(' + (old.offsetLeft - now.offsetLeft) + 'px) scaleX(' + old.offsetWidth / now.offsetWidth + ')' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::after' });
+      onChange && onChange(m);
+    };
+    host.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) set(b.dataset.m); });
+    host.addEventListener('keydown', e => { const k = bs.indexOf(document.activeElement); if (k < 0) return; let j = k; if (e.key === 'ArrowRight') j = (k + 1) % bs.length; else if (e.key === 'ArrowLeft') j = (k - 1 + bs.length) % bs.length; else return; bs[j].focus(); set(bs[j].dataset.m); e.preventDefault(); });
+    return { set, get: () => (bs.find(b => b.getAttribute('aria-selected') === 'true') || bs[0]).dataset.m };
+  }
+
+  return { $, lang, en, t, init, applyLang, SUBJ, passo, sky, openInSky, num, fmt, sig, plain, der, clear, bad, given, esc, rows, msg, live, keep, save, resave: () => save(), saveHook: f => { hook = f; }, fill, wipe, decodeNorad,
+    MU, RE, J2, D2R, G0, OMEGA_E, kepler, nuFromM, gmst, pqw2eci, catalog, satellite, elements, sat, earth, stars, v3, scene3, has3D, C, chart, unchart, ticks, csv, tabs, room };
+})();
+</script>
+<script>
+'use strict';
+const DOM = [...document.querySelectorAll('.dom')];
+const testi = e => [...e.querySelectorAll('[data-en]')].map(x => x.textContent + ' ' + x.dataset.en).join(' ');      // la ricerca vale nelle due lingue
+const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const voci = DOM.map(d => ({ d, parole: flat(d.dataset.k + ' ' + testi(d)).split(/[^a-z0-9δ]+/).filter(Boolean) }));
+K.init('domande', { nav: false });
+const { $, t } = K;
+document.querySelectorAll('.ris a').forEach(a => {
+  const [p, h] = a.getAttribute('href').split('#'), v = /vq=(v[\w-]+)\./.exec(h || '');
+  a.href = p === './' ? K.sky() + '#' + h : p + K.passo() + '#' + h + (v ? '&vai=' + v[1] : '');      // si apre già sul riquadro del controllo
+});
+const radice = w => w.length >= 5 ? w.replace(/[aeiou]+$/, '') : w, VUOTE = new Set(['di', 'il', 'lo', 'la', 'le', 'gli', 'del', 'della', 'dei', 'un', 'una', 'per', 'con', 'e', 'a', 'in', 'da', 'mi', 'viene', 'perche', 'come', 'che', 'mio', 'mia', 'the', 'of', 'to', 'an', 'and', 'for', 'how', 'why', 'is', 'my', 'does']);
+function cerca() {
+  const w = flat($('q').value).split(/[^a-z0-9δ]+/).filter(x => x && !VUOTE.has(x)).map(radice); let n = 0;
+  voci.forEach(v => { v.d.hidden = !w.every(x => v.parole.some(p => p.startsWith(x))); n += !v.d.hidden; });
+  document.querySelectorAll('.gru').forEach(g => { g.hidden = !g.querySelector('.dom:not([hidden])'); });
+  $('esito').innerHTML = n ? n + (n === 1 ? t(' domanda', ' question') : t(' domande', ' questions')) : t('Nessuna domanda con queste parole. Forse c\'è ', 'No question with these words. Maybe there is ') + '<a href="laboratorio.html' + K.passo() + '#q=' + encodeURIComponent($('q').value) + '">' + t('lo strumento', 'a tool') + '</a>.';
+  K.save();
+}
+// «domande.html#d=distanza-di-l1» apre la pagina su quella domanda; aprirne una la mette nell'indirizzo, così si può mandare
+const st = K.keep(['q']), una = st && st.get('d') && $(st.get('d'));
+let aperta = una ? una.id : '';
+K.saveHook(() => ({ d: aperta }));
+DOM.forEach(d => d.addEventListener('toggle', () => { if (d.open) aperta = d.id; else if (aperta === d.id) aperta = ''; K.save(); }));
+$('fq').addEventListener('submit', e => { e.preventDefault(); const p = voci.find(v => !v.d.hidden); if (p) { p.d.open = true; p.d.querySelector('summary').focus(); } });
+$('q').addEventListener('input', cerca); cerca();
+if (una) { una.open = true; requestAnimationFrame(() => una.scrollIntoView({ block: 'start' })); }
+/* prova interna (?test): ogni ricerca trova la sua domanda. I numeri e i collegamenti li controlla prova_domande.py */
+if (/[?&]test\b/.test(location.search)) {
+  const casi = [['delta v libro', 'dv-diverso-dal-libro'], ['radianti', 'calcolatrice-in-radianti'], ['raggio o quota', 'quota-o-raggio'], ['log10', 'razzo-numero-piccolo'], ['dbm', 'bilancio-radio-db'], ['battery', 'batteria-troppo-piccola'], ['hill', 'distanza-di-l1'], ['hz', 'frequenza-sei-volte'], ['tle', 'semiasse-del-tle'], ['kelvin', 'temperatura-in-orbita'], ['ecss', 'margini-di-massa']], era = $('q').value;
+  const ko = casi.filter(([s, id]) => { $('q').value = s; cerca(); return $(id).hidden; }).map(x => x[0]); $('q').value = era; cerca();
+  console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK (' + DOM.length + ' domande)');
+}
+</script>
+</body>
+</html>

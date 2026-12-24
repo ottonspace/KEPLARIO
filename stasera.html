@@ -204,7 +204,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .vkm.no{border-left-color:var(--am)}
 .vkm b{color:var(--tx)}
 .vkm em{font-style:normal;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--gr);white-space:nowrap}
-.vks h3{font-size:13px;font-weight:700;color:var(--tx2);margin:20px 0 4px}
+.vk .vks h3{font-size:13px;font-weight:700;color:var(--tx2);margin:20px 0 4px}
 .vks .note{margin-top:8px}
 .vkd{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 4px;font-size:13px;color:var(--tx3);font-family:var(--num);font-variant-numeric:tabular-nums}
 .vks ol{list-style:none;counter-reset:vk;margin:0;padding:0}
@@ -470,7 +470,7 @@ const K = (() => {
   // «28 000 km/h» resta intero a fine riga: nei testi di spiegazione lo spazio fra le cifre e quello prima dell'unità diventano fissi
   const LEGA = /(\d) (?=\d{3}(?!\d)|(?:(?:[kcmµn]?m|k?m\/s|km\/h)[²³]?|m\/s²|k?g|t|[kMm]?N|[kMGh]?Pa|[kMGm]?W|[kMG]?Hz|[kMG]?J|[km]?V|dB|K|°C|UA|AU|mas|%|s|min|h)(?![\wà-ù²³/]))/g;
   function lega(root) {
-    (root || document).querySelectorAll('.lead,.pnl p,.pnl li,.hint,.why,.sub,.note').forEach(el => {
+    (root || document).querySelectorAll('.lead,.pnl p,.pnl li,.ris p,.spie td,.hint,.why,.sub,.note').forEach(el => {
       const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { const s = n.nodeValue; if (/\d /.test(s)) { const r = s.replace(LEGA, '$1\u00a0'); if (r !== s) n.nodeValue = r; } }
     });

@@ -130,6 +130,10 @@ details.mp>summary:hover{color:var(--tx)}
 
       <div class="acts">
         <button class="btn" type="button" id="ex" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-for="car" data-vk="v-car" data-en="Check your result">Controlla il tuo risultato</button>
+        <button class="btn" type="button" data-for="fre" data-vk="v-fre" data-en="Check your result">Controlla il tuo risultato</button>
+        <button class="btn" type="button" data-for="ins" data-vk="v-ins" data-en="Check your result">Controlla il tuo risultato</button>
+        <button class="btn" type="button" data-for="mat" data-vk="v-mat" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clr" data-en="Clear">Svuota</button>
       </div>
       <p class="hint" data-en="The example: a 1 500 kg satellite on Vega-C, carried by an Al 7075-T6 tube 0.94 m across.">L'esempio: un satellite da 1 500 kg su Vega-C, portato da un tubo in Al 7075-T6 di 0,94 m di diametro.</p>
@@ -139,12 +143,13 @@ details.mp>summary:hover{color:var(--tx)}
       <div id="msg"></div>
       <div class="view" id="v2" data-for="car"></div>
       <div class="view" id="v3" data-for="fre ins" hidden><div class="tl" id="tl"></div><div class="cap" id="cap"></div></div>
-      <div id="m-car" role="tabpanel" aria-labelledby="tb-car"><div class="out" id="o-car"></div><div class="tw" id="ev-car"></div><div id="ch-car"></div></div>
-      <div id="m-fre" role="tabpanel" aria-labelledby="tb-fre" hidden><div class="out" id="o-fre"></div><div id="ch-fre"></div></div>
-      <div id="m-ins" role="tabpanel" aria-labelledby="tb-ins" hidden><div class="out" id="o-ins"></div><div id="ch-ins"></div></div>
+      <div id="m-car" role="tabpanel" aria-labelledby="tb-car"><div class="out" id="o-car"></div><div id="v-car"></div><div class="tw" id="ev-car"></div><div id="ch-car"></div></div>
+      <div id="m-fre" role="tabpanel" aria-labelledby="tb-fre" hidden><div class="out" id="o-fre"></div><div id="v-fre"></div><div id="ch-fre"></div></div>
+      <div id="m-ins" role="tabpanel" aria-labelledby="tb-ins" hidden><div class="out" id="o-ins"></div><div id="v-ins"></div><div id="ch-ins"></div></div>
       <div id="m-mat" role="tabpanel" aria-labelledby="tb-mat" hidden>
         <div class="chart" id="bars" data-live></div>
         <div class="out" id="o-mat"></div>
+        <div id="v-mat"></div>
         <div class="tw"><table class="tbl" id="tbl"></table></div>
         <p class="note" data-en="Typical room-temperature values (MMPDS, ASM Handbook, Materion and Special Metals data sheets), not design allowables. CFRP: an indicative quasi-isotropic laminate with standard carbon fibre; it does not yield, so σy = σu. Be S-200F: guaranteed minimums. Tap a row to use that material.">Valori tipici a temperatura ambiente (MMPDS, ASM Handbook, schede Materion e Special Metals), non ammissibili di progetto. CFRP: laminato quasi isotropo in fibra di carbonio standard, indicativo; non si snerva, quindi σy = σu. Be S-200F: minimi garantiti. Tocca una riga per usare quel materiale.</p>
       </div>
@@ -191,6 +196,7 @@ details.mp>summary:hover{color:var(--tx)}
         <p class="fx">ΔL = α·L·ΔT · σ = E·α·ΔT · σ₂ = E·α·ΔT / (1 − ν)</p>
         <p data-en="σ is the stress in a tube that cannot lengthen; σ₂ in a plate restrained in two directions. The thermal margin uses FOSY and FOSU with KM and KP, without KQ, which belongs to flight loads. The table gives typical values: for design use the MMPDS A or B allowables or the supplier's data.">σ è lo sforzo in un tubo che non può allungarsi, σ₂ in una lastra bloccata in due direzioni. Il margine termico usa FOSY e FOSU con KM e KP, senza KQ, che riguarda i carichi di volo. La tabella dà valori tipici: per progettare usa gli ammissibili A o B del MMPDS o i dati del fornitore.</p>
       </div>
+      <div class="pnl" data-vkinfo></div>
       <div class="pnl">
         <h2 data-en="Assumptions and limits">Ipotesi e limiti</h2>
         <ul>
@@ -524,14 +530,14 @@ function renderCar(o, r) {
   if (!g) { K.rows('o-car', sizeRows(r)); $('ev-car').innerHTML = ''; $('ch-car').innerHTML = ''; return; }
   K.rows('o-car', sizeRows(r).concat([
     ['#', t('Carichi alla base', 'Loads at the base')],
-    [t('Forza assiale P', 'Axial force P'), kN(Math.abs(g.P)), 'kN', (g.P >= 0 ? t('compressione', 'compression') : t('trazione', 'tension')) + ', nx ' + pm(g.nx) + ' g · (m + mb)·|nx|·g'],
-    [t('Momento flettente M', 'Bending moment M'), fmt(g.M / 1e3, 2), 'kN·m', 'ny ' + fz(g.lat) + ' g · (m·hcg + mb·L/2)·ny·g'],
-    [t('Carico assiale equivalente Peq', 'Equivalent axial load Peq'), kN(g.Peq), 'kN', '|P| + 2M/R · ' + t('evento: ', 'event: ') + esc(evn(g.ev))],
-    [t('Massa del tubo mb', 'Tube mass mb'), fmt(r.mb, 1), 'kg', 'ρ · 2πRt · L'],
+    ['@P', t('Forza assiale P', 'Axial force P'), kN(Math.abs(g.P)), 'kN', (g.P >= 0 ? t('compressione', 'compression') : t('trazione', 'tension')) + ', nx ' + pm(g.nx) + ' g · (m + mb)·|nx|·g'],
+    ['@M', t('Momento flettente M', 'Bending moment M'), fmt(g.M / 1e3, 2), 'kN·m', 'ny ' + fz(g.lat) + ' g · (m·hcg + mb·L/2)·ny·g'],
+    ['@P_q', t('Carico assiale equivalente Peq', 'Equivalent axial load Peq'), kN(g.Peq), 'kN', '|P| + 2M/R · ' + t('evento: ', 'event: ') + esc(evn(g.ev))],
+    ['@m_b', t('Massa del tubo mb', 'Tube mass mb'), fmt(r.mb, 1), 'kg', 'ρ · 2πRt · L'],
     ['#', t('Sforzo e margini', 'Stress and margins')],
-    [t('Sforzo di membrana σ', 'Membrane stress σ'), MPa(g.s), 'MPa', 'Peq / (2πRt), ' + t('a carico limite', 'at limit load')],
-    [t('Margine a snervamento', 'Yield margin of safety'), msF(r.MSy), '', o.brittle ? t('un composito non si snerva: conta la rottura', 'a composite does not yield: the ultimate check governs') : 'σy / (' + fz(o.fsY, 3) + ' · σ) − 1, ' + fz(o.fsY, 3) + ' = KQ·KP·KM·FOSY', msC(r.MSy).trim()],
-    [t('Margine a rottura', 'Ultimate margin of safety'), msF(r.MSu), '', 'σu / (' + fz(o.fsU, 3) + ' · σ) − 1, ' + fz(o.fsU, 3) + ' = KQ·KP·KM·FOSU', 'key' + msC(r.MSu)],
+    ['@sig', t('Sforzo di membrana σ', 'Membrane stress σ'), MPa(g.s), 'MPa', 'Peq / (2πRt), ' + t('a carico limite', 'at limit load')],
+    ['@M_y', t('Margine a snervamento', 'Yield margin of safety'), msF(r.MSy), '', o.brittle ? t('un composito non si snerva: conta la rottura', 'a composite does not yield: the ultimate check governs') : 'σy / (' + fz(o.fsY, 3) + ' · σ) − 1, ' + fz(o.fsY, 3) + ' = KQ·KP·KM·FOSY', msC(r.MSy).trim()],
+    ['@M_u', t('Margine a rottura', 'Ultimate margin of safety'), msF(r.MSu), '', 'σu / (' + fz(o.fsU, 3) + ' · σ) − 1, ' + fz(o.fsU, 3) + ' = KQ·KP·KM·FOSU', 'key' + msC(r.MSu)],
     ['#', t('Spessore minimo, con R fisso', 'Minimum thickness, R fixed')],
     tmRow(r, 'y', 'per MS = 0 a snervamento', 'for MS = 0 at yield'),
     tmRow(r, 'u', 'per MS = 0 a rottura', 'for MS = 0 at ultimate'),
@@ -550,24 +556,24 @@ function renderCar(o, r) {
 
 function renderFre(o, r) {
   const dl = o.frlV ? r.lat.f / o.frlV - 1 : null, da = o.fraV ? r.ax.f / o.fraV - 1 : null;
-  const req = (lbl, d, f, req) => [lbl + ' ≥ ' + fz(req) + ' Hz', pct(d), '', d >= 0 ? t('rispettato', 'met') : t('non rispettato: mancano ', 'not met: short by ') + fmt(req - f, 1) + ' Hz', d < 0 ? 'warn' : ''];
+  const req = (id, lbl, d, f, req) => [id, lbl + ' ≥ ' + fz(req) + ' Hz', pct(d), '', d >= 0 ? t('rispettato', 'met') : t('non rispettato: mancano ', 'not met: short by ') + fmt(req - f, 1) + ' Hz', d < 0 ? 'warn' : ''];
   const rm = x => x == null ? '—' : x === 0 ? '—' : fmt(x, 3);
   K.rows('o-fre', sizeRows(r).concat([
     ['#', t('Frequenze proprie', 'Natural frequencies')],
-    [t('Prima laterale', 'First lateral'), fmt(r.lat.f, 1), 'Hz', t('flessione e taglio; senza taglio ', 'bending and shear; bending only ') + fmt(r.latB.f, 1) + ' Hz', 'key' + (dl != null && dl < 0 ? ' warn' : '')],
-    [t('Prima assiale', 'First axial'), fmt(r.ax.f, 1), 'Hz', 'k = EA/' + (o.h < o.L ? 'hcg' : 'L') + t(', un terzo della massa del tubo', ', one third of the tube mass'), 'key' + (da != null && da < 0 ? ' warn' : '')],
+    ['@f_l', t('Prima laterale', 'First lateral'), fmt(r.lat.f, 1), 'Hz', t('flessione e taglio; senza taglio ', 'bending and shear; bending only ') + fmt(r.latB.f, 1) + ' Hz', 'key' + (dl != null && dl < 0 ? ' warn' : '')],
+    ['@f_a', t('Prima assiale', 'First axial'), fmt(r.ax.f, 1), 'Hz', 'k = EA/' + (o.h < o.L ? 'hcg' : 'L') + t(', un terzo della massa del tubo', ', one third of the tube mass'), 'key' + (da != null && da < 0 ? ' warn' : '')],
     o.frlV || o.fraV ? ['#', t('Requisiti', 'Requirements') + (o.lv !== 'my' && !(K.given('frl') && K.given('fra')) ? ' · ' + o.LVo.n : '')] : null,
-    o.frlV ? req(t('Laterale', 'Lateral'), dl, r.lat.f, o.frlV) : null,
-    o.fraV ? req(t('Assiale', 'Axial'), da, r.ax.f, o.fraV) : null,
+    o.frlV ? req('@d_l', t('Laterale', 'Lateral'), dl, r.lat.f, o.frlV) : null,
+    o.fraV ? req('@d_a', t('Assiale', 'Axial'), da, r.ax.f, o.fraV) : null,
     o.frlV || o.fraV ? ['#', t('Per rispettarli', 'To meet them')] : null,
     o.frlV ? tmRow(r, 'fl', 'Spessore minimo, laterale', 'Minimum thickness, lateral', t('con R = ', 'with R = ') + fz(o.R) + ' m') : null,
     o.fraV ? tmRow(r, 'fa', 'Spessore minimo, assiale', 'Minimum thickness, axial', t('con R = ', 'with R = ') + fz(o.R) + ' m') : null,
     o.frlV ? [t('Raggio minimo, laterale', 'Minimum radius, lateral'), rm(r.Rm.fl), r.Rm.fl ? 'm' : '', r.Rm.fl == null ? t('nessun raggio fino a 100 m basta', 'no radius up to 100 m is enough') : t('con t = ', 'with t = ') + mm(r.t) + ' mm'] : null,
     o.fraV ? [t('Raggio minimo, assiale', 'Minimum radius, axial'), rm(r.Rm.fa), r.Rm.fa ? 'm' : '', r.Rm.fa == null ? t('nessun raggio fino a 100 m basta', 'no radius up to 100 m is enough') : t('con t = ', 'with t = ') + mm(r.t) + ' mm'] : null,
     ['#', t('Dati del modello', 'Model data')],
-    [t('Momento d\'inerzia I = πR³t', 'Second moment of area I = πR³t'), K.sig(r.I, 4), 'm⁴'],
-    [t('Massa del tubo mb', 'Tube mass mb'), fmt(r.mb, 1), 'kg', t('in moto con la massa: ', 'moving with the mass: ') + fz(r.lat.c, 3) + '·mb ' + t('(laterale)', '(lateral)')],
-    [t('Rigidezza laterale nel baricentro', 'Lateral stiffness at the CG'), fmt(r.lat.k / 1e6, 2), 'MN/m', t('il taglio toglie il ', 'shear takes off ') + fmt((1 - r.lat.k / r.latB.k) * 100, 0) + ' %'],
+    ['@I', t('Momento d\'inerzia I = πR³t', 'Second moment of area I = πR³t'), K.sig(r.I, 4), 'm⁴'],
+    ['@m_b', t('Massa del tubo mb', 'Tube mass mb'), fmt(r.mb, 1), 'kg', t('in moto con la massa: ', 'moving with the mass: ') + fz(r.lat.c, 3) + '·mb ' + t('(laterale)', '(lateral)')],
+    ['@k_l', t('Rigidezza laterale nel baricentro', 'Lateral stiffness at the CG'), fmt(r.lat.k / 1e6, 2), 'MN/m', t('il taglio toglie il ', 'shear takes off ') + fmt((1 - r.lat.k / r.latB.k) * 100, 0) + ' %'],
   ]));
   const tl = r.tm.fl, ref = tl ? [r.t, tl] : [r.t], lo = 0.3 * Math.min(...ref), hi = 2.2 * Math.max(...ref), xs = [], ys = [];
   for (let j = 0; j <= 60; j++) { const x = lo + (hi - lo) * j / 60; xs.push(x * 1e3); ys.push(calc(o, x).lat.f); }
@@ -583,17 +589,17 @@ function renderIns(o, r) {
   const kNote = o.kk != null ? t('scritto da te', 'typed by you') : o.bc !== 'free' ? '' : o.h > o.L ? t('cima libera, carico nel baricentro ', 'free top, load at the CG, ') + fz(o.h - o.L) + t(' m sopra il tubo', ' m above the tube') : o.h < o.L ? t('cima libera, carico a quota hcg', 'free top, load at height hcg') : t('cima libera', 'free top');
   K.rows('o-ins', sizeRows(r).concat([
     ['#', t('Guscio cilindrico, NASA SP-8007', 'Cylindrical shell, NASA SP-8007')],
-    ['R/t', fmt(r.rt, 0), '', r.rt > 1500 ? t('fuori dal campo della formula (R/t < 1500)', 'outside the formula range (R/t < 1500)') : '', r.rt > 1500 ? 'warn' : ''],
-    [t('Riduzione per le imperfezioni γ', 'Knockdown factor γ'), fmt(r.gam, 3), '', t('γ = 1 − 0,901·(1 − e^(−φ)), φ = √(R/t)/16 = ', 'γ = 1 − 0.901·(1 − e^(−φ)), φ = √(R/t)/16 = ') + fmt(r.phi, 3)],
-    [t('Carico critico classico Pcl', 'Classical buckling load Pcl'), kN(r.Pcl), 'kN', '2πEt² / √(3(1 − ν²))'],
-    [t('Carico ammissibile', 'Allowable load'), kN(r.Pall), 'kN', r.plast ? t('γ·σcl supera lo snervamento: il limite è σy·A', 'γ·σcl is above yield: the limit is σy·A') : 'γ·Pcl'],
-    comp ? [t('Carico di progetto', 'Design load'), kN(o.fsU * g.Peq), 'kN', fz(o.fsU, 3) + ' · Peq, Peq = ' + kN(g.Peq) + ' kN · ' + esc(evn(g.ev))] : null,
-    [t('Margine del guscio', 'Shell margin of safety'), msF(r.MSsh), '', comp ? 'γ·Pcl / (' + fz(o.fsU, 3) + ' · Peq) − 1' : t('nessuna compressione alla base', 'no compression at the base'), 'key' + msC(r.MSsh)],
+    ['@r_t', 'R/t', fmt(r.rt, 0), '', r.rt > 1500 ? t('fuori dal campo della formula (R/t < 1500)', 'outside the formula range (R/t < 1500)') : '', r.rt > 1500 ? 'warn' : ''],
+    ['@gam', t('Riduzione per le imperfezioni γ', 'Knockdown factor γ'), fmt(r.gam, 3), '', t('γ = 1 − 0,901·(1 − e^(−φ)), φ = √(R/t)/16 = ', 'γ = 1 − 0.901·(1 − e^(−φ)), φ = √(R/t)/16 = ') + fmt(r.phi, 3)],
+    ['@P_cl', t('Carico critico classico Pcl', 'Classical buckling load Pcl'), kN(r.Pcl), 'kN', '2πEt² / √(3(1 − ν²))'],
+    ['@P_al', t('Carico ammissibile', 'Allowable load'), kN(r.Pall), 'kN', r.plast ? t('γ·σcl supera lo snervamento: il limite è σy·A', 'γ·σcl is above yield: the limit is σy·A') : 'γ·Pcl'],
+    comp ? ['@P_d', t('Carico di progetto', 'Design load'), kN(o.fsU * g.Peq), 'kN', fz(o.fsU, 3) + ' · Peq, Peq = ' + kN(g.Peq) + ' kN · ' + esc(evn(g.ev))] : null,
+    [comp ? '@M_s' : '@', t('Margine del guscio', 'Shell margin of safety'), msF(r.MSsh), '', comp ? 'γ·Pcl / (' + fz(o.fsU, 3) + ' · Peq) − 1' : t('nessuna compressione alla base', 'no compression at the base'), 'key' + msC(r.MSsh)],
     ['#', t('Colonna di Eulero', 'Euler column')],
-    [t('Fattore di lunghezza K', 'Effective length factor K'), fz(r.K, 3), '', kNote],
-    [t('Carico critico PE', 'Critical load PE'), kN(r.PE), 'kN', 'π²EI / (K·L)²'],
-    compE ? [t('Carico di progetto', 'Design load'), kN(o.fsU * e.P), 'kN', fz(o.fsU, 3) + ' · P · ' + esc(evn(e.ev))] : null,
-    [t('Margine della colonna', 'Column margin of safety'), msF(r.MSE), '', compE ? '' : t('nessuna compressione', 'no compression'), msC(r.MSE).trim()],
+    ['@K_e', t('Fattore di lunghezza K', 'Effective length factor K'), fz(r.K, 3), '', kNote],
+    ['@P_E', t('Carico critico PE', 'Critical load PE'), kN(r.PE), 'kN', 'π²EI / (K·L)²'],
+    compE ? ['@P_f', t('Carico di progetto', 'Design load'), kN(o.fsU * e.P), 'kN', fz(o.fsU, 3) + ' · P · ' + esc(evn(e.ev))] : null,
+    [compE ? '@M_e' : '@', t('Margine della colonna', 'Column margin of safety'), msF(r.MSE), '', compE ? '' : t('nessuna compressione', 'no compression'), msC(r.MSE).trim()],
     ['#', t('Spessore minimo, con R fisso', 'Minimum thickness, R fixed')],
     tmRow(r, 'sh', 'per il guscio', 'for the shell'),
     tmRow(r, 'eu', 'per la colonna', 'for the column'),
@@ -612,11 +618,11 @@ function renderMat(o) {
   const my = MS(o.sy, o.fsTY, a1), mu = MS(o.su, o.fsTU, a1);
   K.rows('o-mat', [
     ['#', t('Dilatazione termica', 'Thermal expansion') + ' · ' + (o.mt && !K.given('al') && !K.given('E') ? esc(mname(o.mt)) : t('i tuoi valori', 'your values'))],
-    [t('Allungamento libero ΔL', 'Free elongation ΔL'), fmt(dL * 1e3, 3), 'mm', 'α · L · ΔT, L = ' + fz(o.L) + ' m'],
-    [t('Sforzo con il tubo bloccato', 'Stress, tube fully restrained'), MPa(a1), 'MPa', (s1 > 0 ? t('compressione', 'compression') + ' · ' : s1 < 0 ? t('trazione', 'tension') + ' · ' : '') + 'E · α · ΔT', 'key'],
-    [t('Lastra bloccata in due direzioni', 'Plate restrained in two directions'), MPa(Math.abs(s2)), 'MPa', 'E · α · ΔT / (1 − ν)'],
-    [t('Margine a snervamento', 'Yield margin of safety'), msF(my), '', 'σy / (' + fz(o.fsTY, 3) + ' · σ) − 1, ' + t('senza KQ', 'without KQ'), msC(my).trim()],
-    [t('Margine a rottura', 'Ultimate margin of safety'), msF(mu), '', 'σu / (' + fz(o.fsTU, 3) + ' · σ) − 1', msC(mu).trim()],
+    ['@dL', t('Allungamento libero ΔL', 'Free elongation ΔL'), fmt(dL * 1e3, 3), 'mm', 'α · L · ΔT, L = ' + fz(o.L) + ' m'],
+    ['@s_1', t('Sforzo con il tubo bloccato', 'Stress, tube fully restrained'), MPa(a1), 'MPa', (s1 > 0 ? t('compressione', 'compression') + ' · ' : s1 < 0 ? t('trazione', 'tension') + ' · ' : '') + 'E · α · ΔT', 'key'],
+    ['@s_2', t('Lastra bloccata in due direzioni', 'Plate restrained in two directions'), MPa(Math.abs(s2)), 'MPa', 'E · α · ΔT / (1 − ν)'],
+    [a1 > 0 ? '@M_y' : '@', t('Margine a snervamento', 'Yield margin of safety'), msF(my), '', 'σy / (' + fz(o.fsTY, 3) + ' · σ) − 1, ' + t('senza KQ', 'without KQ'), msC(my).trim()],
+    [a1 > 0 ? '@M_u' : '@', t('Margine a rottura', 'Ultimate margin of safety'), msF(mu), '', 'σu / (' + fz(o.fsTU, 3) + ' · σ) − 1', msC(mu).trim()],
   ]);
 }
 
@@ -881,6 +887,38 @@ function side2D() {                        // senza WebGL: la stessa deformata v
 }
 
 /* ---------- prova interna (solo con ?test) ---------- */
+/* ---------- controlla il tuo risultato: le formule (il resto è in verifica.js) ---------- */
+const sb = (a, b) => a + '<sub>' + b + '</sub>', YS = {
+  g0: ['g₀', 'm/s²', 'Gravità standard', 'Standard gravity', { fisso: 1 }], R_t: ['R', 'm', 'Raggio medio', 'Mean radius', { diam: 1 }], t: ['t', 'mm', 'Spessore', 'Thickness'], L: ['L', 'm', 'Lunghezza', 'Length'], m: ['m', 'kg'], h_c: [sb('h', 'cg'), 'm'], rho: ['ρ', 'kg/m³', '', '', { fisso: 1 }], E: ['E', 'GPa', '', '', { fisso: 1 }], nu: ['ν', ''],
+  s_y: [sb('σ', 'y'), 'MPa', '', '', { fisso: 1 }], s_u: [sb('σ', 'u'), 'MPa', '', '', { fisso: 1 }], K_Q: [sb('K', 'Q'), ''], K_P: [sb('K', 'P'), ''], K_M: [sb('K', 'M'), ''], F_Y: [sb('FOS', 'Y'), ''], F_U: [sb('FOS', 'U'), ''], n_x: [sb('n', 'x'), ''], n_c: [sb('n', 'x'), ''], n_y: [sb('n', 'y'), ''],
+  A: ['A', 'm²', 'Area della sezione', 'Cross-section area'], I: ['I', 'm⁴', 'Momento d\'inerzia', 'Second moment of area'], m_b: [sb('m', 'b'), 'kg', 'Massa del tubo', 'Tube mass'], P: ['P', 'kN', 'Forza assiale', 'Axial force'], P_c: ['P', 'kN', 'Compressione', 'Compression'], M: ['M', 'kN·m', 'Momento flettente', 'Bending moment'], P_q: [sb('P', 'eq'), 'kN', 'Carico assiale equivalente', 'Equivalent axial load'],
+  sig: ['σ', 'MPa', 'Sforzo di membrana', 'Membrane stress'], M_y: [sb('MS', 'y'), '', 'Margine a snervamento', 'Yield margin of safety'], M_u: [sb('MS', 'u'), '', 'Margine a rottura', 'Ultimate margin of safety'],
+  G: ['G', 'GPa', 'Modulo di taglio', 'Shear modulus'], k_l: [sb('k', 'l'), 'MN/m', 'Rigidezza laterale', 'Lateral stiffness'], c_l: [sb('c', 'l'), '', 'Quota della massa del tubo in moto', 'Share of the tube mass that moves'], f_l: [sb('f', 'l'), 'Hz', 'Prima frequenza laterale', 'First lateral frequency'], k_a: [sb('k', 'a'), 'MN/m', 'Rigidezza assiale', 'Axial stiffness'], c_a: [sb('c', 'a'), '', 'Quota della massa del tubo in moto', 'Share of the tube mass that moves'], f_a: [sb('f', 'a'), 'Hz', 'Prima frequenza assiale', 'First axial frequency'],
+  q_l: [sb('f', 'l,min'), 'Hz'], q_a: [sb('f', 'a,min'), 'Hz'], d_l: [sb('Δ', 'l'), '%', 'Margine sul minimo laterale', 'Margin over the lateral minimum'], d_a: [sb('Δ', 'a'), '%', 'Margine sul minimo assiale', 'Margin over the axial minimum'],
+  r_t: ['R/t', '', 'Raggio su spessore', 'Radius over thickness'], phi: ['φ', '', 'Parametro della riduzione', 'Knockdown parameter'], gam: ['γ', '', 'Riduzione per le imperfezioni', 'Knockdown factor'], P_cl: [sb('P', 'cl'), 'kN', 'Carico critico classico', 'Classical buckling load'], P_al: [sb('P', 'amm'), 'kN', 'Carico ammissibile', 'Allowable load'], P_d: [sb('P', 'd'), 'kN', 'Carico di progetto', 'Design load'], M_s: ['MS', '', 'Margine del guscio', 'Shell margin of safety'],
+  K_e: ['K', '', 'Fattore di lunghezza', 'Effective length factor'], P_E: [sb('P', 'E'), 'kN', 'Carico critico di Eulero', 'Euler critical load'], P_f: [sb('P', 'd'), 'kN', 'Carico di progetto', 'Design load'], M_e: ['MS', '', 'Margine della colonna', 'Column margin of safety'],
+  al: ['α', '10⁻⁶/K'], dT: ['ΔT', 'K'], dL: ['ΔL', 'mm', 'Allungamento libero', 'Free elongation'], s_1: ['σ', 'MPa', 'Sforzo con il tubo bloccato', 'Stress, tube fully restrained'], s_2: [sb('σ', '2'), 'MPa', 'Sforzo nella lastra', 'Stress in the plate'],
+};
+function vkStr(m) {
+  if (!LAST || LAST.m !== m) return null; const { o, r } = LAST, D = { R_t: o.R, t: r.t * 1e3, L: o.L, m: o.M, h_c: o.h, rho: o.rho, E: o.E / 1e9, nu: o.nu, s_y: o.sy / 1e6, s_u: o.su / 1e6, g0, K_Q: o.kq, K_P: o.kp, K_M: o.km, F_Y: o.fosy, F_U: o.fosu }, F = { dati: D, passi: [], scambi: [['F_Y', 'F_U'], ['s_y', 's_u']] }, P = F.passi, KD = 'K_Q*K_P*K_M*';
+  if (m === 'mat') {
+    if (o.dT == null) return null; Object.assign(D, { al: o.al * 1e6, dT: o.dT }); P.push('dL = al/10^6*L*dT*1000', 's_1 = E*1000*al/10^6*abs(dT)', 's_2 = s_1/(1 - nu)'); if (o.dT) P.push('M_y = s_y/(K_P*K_M*F_Y*s_1) - 1', 'M_u = s_u/(K_P*K_M*F_U*s_1) - 1'); return F;
+  }
+  P.push('A = 2*pi*R_t*t/1000', 'I = pi*R_t^3*t/1000', 'm_b = rho*A*L');
+  if (m === 'fre') {
+    D.c_l = r.lat.c; const su = o.h > o.L; P.push('G = E/(2*(1 + nu))', su ? 'k_l = 1/((h_c^3 - (h_c - L)^3)/(3*E*10^9*I) + L/(0.5*G*10^9*A))/10^6' : 'k_l = 1/(h_c^3/(3*E*10^9*I) + h_c/(0.5*G*10^9*A))/10^6', 'f_l = sqrt(k_l*10^6/(m + c_l*m_b))/(2*pi)');
+    P.push(o.h >= o.L ? 'k_a = E*1000*A/L' : 'k_a = E*1000*A/h_c'); if (o.h < o.L) P.push('c_a = h_c/(3*L) + (L - h_c)/L'); P.push(o.h < o.L ? 'f_a = sqrt(k_a*10^6/(m + c_a*m_b))/(2*pi)' : 'f_a = sqrt(k_a*10^6/(m + m_b/3))/(2*pi)');
+    if (o.frlV) { D.q_l = o.frlV; P.push('d_l = 100*(f_l/q_l - 1)'); } if (o.fraV) { D.q_a = o.fraV; P.push('d_a = 100*(f_a/q_a - 1)'); } F.scambi = [['k_l', 'k_a']]; return F;
+  }
+  const g = m === 'car' ? r.gS : r.gB, carichi = () => P.push('P = (m + m_b)*n_x*g0/1000', 'M = (m*h_c + m_b*L/2)*n_y*g0/1000', 'P_q = P + 2*M/R_t');
+  if (m === 'car') { if (!g) return F; D.n_x = Math.abs(g.nx); D.n_y = Math.abs(g.lat); carichi(); P.push('sig = P_q/(1000*A)', 'M_y = s_y/(' + KD + 'F_Y*sig) - 1', 'M_u = s_u/(' + KD + 'F_U*sig) - 1'); return F; }
+  P.push('r_t = 1000*R_t/t', 'phi = sqrt(r_t)/16', 'gam = 1 - 0.901*(1 - exp(-phi))', 'P_cl = 2*pi*E*t^2/sqrt(3*(1 - nu^2))', r.plast ? 'P_al = 1000*s_y*A' : 'P_al = gam*P_cl');
+  if (g && g.Peq > 0) { D.n_x = -g.nx; D.n_y = Math.abs(g.lat); carichi(); P.push('P_d = ' + KD + 'F_U*P_q', 'M_s = P_al/P_d - 1'); }
+  if (o.kk == null && o.bc === 'free' && o.h <= o.L) P.push('K_e = 2*h_c/L'); else D.K_e = r.K;
+  P.push('P_E = pi^2*E*10^6*I/(K_e*L)^2'); if (r.gE && r.gE.P > 0) { D.n_c = -r.gE.nx; P.push('P_c = (m + m_b)*n_c*g0/1000', 'P_f = ' + KD + 'F_U*P_c', 'M_e = P_E/P_f - 1'); } return F;
+}
+const VS = {}; ['car', 'fre', 'ins', 'mat'].forEach(m => { VS[m] = K.verifica('v-' + m, { righe: ['o-' + m], simboli: YS, foglio: () => vkStr(m) }); });
+
 function selfTest() {
   const res = [], chk = (name, got, want, tol) => { const err = Math.abs(got - want) / Math.abs(want); res.push({ name, got: +got.toPrecision(7), want, err: +err.toExponential(2), ok: err <= tol }); };
   chk('Eulero: E 70 GPa, I 1e-6 m⁴, L 2 m, K 1 → P kN', PI * PI * 70e9 * 1e-6 / Math.pow(1 * 2, 2) / 1e3, 172.718, 5e-4);
@@ -897,6 +935,14 @@ function selfTest() {
   chk('Eulero, cima libera con baricentro a 2L: K = π/0,860334', kFree(1, 2), PI / 0.860334, 1e-5);
   chk('MS: σamm 150 MPa, FS 1,25, σ 100 MPa → +0,2', MS(150e6, 1.25, 100e6), 0.2, 1e-9);
   chk('MS: σamm 100 MPa, FS 1,25, σ 100 MPa → −0,2', MS(100e6, 1.25, 100e6), -0.2, 1e-9);
+  // i passaggi: stesso numero dei risultati, con spessore scritto e ricavato, baricentro sopra, in cima e sotto, ogni lanciatore e materiale
+  const campi = NUM.concat(['mat', 'lv', 'bc']), camp = {}, era = tabs.get(); campi.forEach(id => { camp[id] = $(id).value; }); let righe = 0;
+  const fp = x => fz(x, 4).replace(/[\s\u00a0]/g, '');
+  [['al7075', 'vegac', 'free', {}], ['cfrp', 'a6', 'fp', { t: 3, hcg: 0.8 }], ['ti64', 'f9', 'pp', { t: 1.5, hcg: 1.9, mass: 1200 }], ['az31', 'my', 'ff', { t: 4, nlo: -6, nhi: 2, ny: 1.5, frl: 15, fra: 30, dT: -80 }], ['al2024', 'vegac', 'free', { t: 40, hcg: 0.5, kk: 1.7, nlo: 1, nhi: 3, ny: 0.4 }], ['be', 'f9', 'free', { t: 0.8, hcg: 2.4, kq: 1, km: 1, fosy: 1, dT: 0 }]].forEach(([mt, lv, bc, x], k) => {
+    K.wipe('f'); $('mat').value = mt; $('lv').value = lv; $('bc').value = bc; const v = Object.assign({ R: 0.47, L: 1.2, mass: 1500, dT: 60 }, x); Object.keys(v).forEach(id => { $(id).value = fp(v[id]); });
+    ['car', 'fre', 'ins', 'mat'].forEach(m => { tabs.set(m); righe += K.verifica.prova((n, no) => { res.push({ name: n, ok: !no }); if (no) console.info('selfTest', 'NO ', n); }, VS[m], m + ' ' + (k + 1)); });
+  });
+  campi.forEach(id => { $(id).value = camp[id]; }); tabs.set(era); console.info('selfTest', 'passaggi confrontati: ' + righe);
   console.info('selfTest', res.every(x => x.ok) ? 'ok' : 'FALLITO', JSON.stringify(res));
 }
 

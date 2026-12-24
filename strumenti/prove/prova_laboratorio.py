@@ -16,7 +16,7 @@ PARTE = sys.argv[3] if len(sys.argv) > 3 else ''
 PORT, srv = avvia_server(SITO, 8785)
 URL = f'http://localhost:{PORT}/'
 PAGINE = sorted(p.stem for p in (SITO / 'sorgente' / 'laboratorio').glob('[a-z]*.html'))   # tutte quelle che hanno una sorgente
-SENZA_VISTA = {('sistemi', 'bud'), ('laboratorio', ''), ('stasera', '')}      # i bilanci sono tabelle e l'elenco degli strumenti non ha schede: niente vista da tenere ferma
+SENZA_VISTA = {('sistemi', 'bud'), ('laboratorio', ''), ('stasera', ''), ('domande', '')}      # i bilanci sono tabelle e l'elenco degli strumenti non ha schede: niente vista da tenere ferma
 GRANDEZZE = [12, 13, 15, 19, 26]        # px, uguali nel Cielo e nel Laboratorio (kit.css e pagina-sorgente.html)
 
 # elementi visibili con testo proprio e grandezza fuori dalla scala, o con gli angoli tondi (sono tondi apposta i pallini delle legende e

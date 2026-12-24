@@ -165,6 +165,7 @@
       <div class="acts">
         <button class="btn" type="button" id="ex-pow" data-en="Fill in an example">Compila un esempio</button>
         <button class="btn" type="button" id="ssky" data-en="Open in 3D Sky">Apri nel Cielo 3D</button>
+        <button class="btn" type="button" data-vk="vk-pow" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clr-pow" data-en="Clear">Svuota</button>
       </div>
     </form>
@@ -175,6 +176,7 @@
         <div class="tl"><button class="btn sm" type="button" id="play" data-en="Pause">Pausa</button></div>
       </div>
       <div class="out" id="out-pow"></div>
+      <div id="vk-pow"></div>
       <div id="ch-pw"></div>
       <div id="ch-soc"></div>
       <div id="ch-beta"></div>
@@ -219,6 +221,7 @@
       </div>
       <div class="acts">
         <button class="btn" type="button" id="ex-th" data-en="Fill in an example">Compila un esempio</button>
+        <button class="btn" type="button" data-vk="vk-th" data-en="Check your result">Controlla il tuo risultato</button>
         <button class="btn" type="button" id="clr-th" data-en="Clear">Svuota</button>
       </div>
     </form>
@@ -228,6 +231,7 @@
         <div class="tl"><button class="btn sm" type="button" id="thHot" aria-pressed="true" data-en="hot">caldo</button><button class="btn sm" type="button" id="thCold" aria-pressed="false" data-en="cold">freddo</button></div>
       </div>
       <div class="out" id="out-th"></div>
+      <div id="vk-th"></div>
       <div id="ch-th"></div>
     </div>
   </section>
@@ -240,9 +244,11 @@
       <div id="mbar" class="mbar"></div>
       <ol class="leg" id="mleg"></ol>
       <div class="out cols"><div id="out-b1"></div><div id="out-b2"></div></div>
+      <div id="vk-bud"></div>
     </div>
     <div class="acts" style="margin-top:14px">
       <button class="btn" type="button" id="ex-bud" data-en="Fill in an example">Compila un esempio</button>
+      <button class="btn" type="button" data-vk="vk-bud" data-en="Check your result">Controlla il tuo risultato</button>
       <button class="btn" type="button" id="clr-bud" data-en="Clear">Svuota</button>
     </div>
     <div class="bgrid">
@@ -411,6 +417,7 @@
         </ul>
         <p data-en="Sources: <a href=&quot;https://spenvis.oma.be/ecss/e_st_10_04c/ecss_09_02_01.htm&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>ECSS-E-ST-10-04C</a>, <a href=&quot;https://spenvis.oma.be/help/background/traprad/traprad.html&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>SPENVIS on AE-8 and AP-8</a>, <a href=&quot;https://ntrs.nasa.gov/api/citations/20000021506/downloads/20000021506.pdf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>the ESP model</a>, <a href=&quot;https://arxiv.org/pdf/2101.03090&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>AE-8 and AP-8 on low orbits</a>, <a href=&quot;https://extapps.ksc.nasa.gov/Reliability/Documents/Preferred_Practices/1258.pdf&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>NASA on what parts can take</a>. Fields, IGE-2006, MEO-V2 and SHIELDOSE-2 tables from IRBEM-LIB.">Fonti: <a href="https://spenvis.oma.be/ecss/e_st_10_04c/ecss_09_02_01.htm" target="_blank" rel="noopener">ECSS-E-ST-10-04C</a>, <a href="https://spenvis.oma.be/help/background/traprad/traprad.html" target="_blank" rel="noopener">SPENVIS su AE-8 e AP-8</a>, <a href="https://ntrs.nasa.gov/api/citations/20000021506/downloads/20000021506.pdf" target="_blank" rel="noopener">il modello ESP</a>, <a href="https://arxiv.org/pdf/2101.03090" target="_blank" rel="noopener">AE-8 e AP-8 sulle orbite basse</a>, <a href="https://extapps.ksc.nasa.gov/Reliability/Documents/Preferred_Practices/1258.pdf" target="_blank" rel="noopener">la NASA su quanto reggono i componenti</a>. Tabelle dei campi, di IGE-2006, di MEO-V2 e di SHIELDOSE-2 da IRBEM-LIB.</p>
       </div>
+      <div class="pnl" data-vkinfo></div>
       <div class="pnl">
         <h2 data-en="Assumptions and limits">Ipotesi e limiti</h2>
         <ul>
@@ -619,7 +626,9 @@ function orbitIn(W, I) {
 
 /* =================== Energia =================== */
 const PV = { st: null, ph: 0, play: !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), vis: true, last: 0 };
+let VKP = null, VKT = null, VKB = null;
 function runPow() {
+  VKP = null;
   K.clear('f-pow'); const W = [], I = [], R = [];
   const o = orbitIn(W, I);
   const P = (id, nm) => fld(id, null, 1, v => v >= 0, W, t(`${nm} deve essere una potenza di 0 W o più.`, `${nm} must be a power of 0 W or more.`));
@@ -639,12 +648,12 @@ function runPow() {
   let E = null, A = null, Cr = null, dod = null, sim = null, yr = null;
   if (o) {
     E = eclipseOf(o.h, o.beta);
-    R.push(['#', t('Eclissi', 'Eclipse')], [t(`Periodo dell'orbita`, 'Orbital period'), fmt(E.T / 60, 2), 'min'],
-      [t('β critico β*', 'Critical β*'), fmt(E.bstar, 1), '°', t(`con |β| oltre β* l'orbita resta sempre al Sole`, 'with |β| beyond β* the orbit stays in sunlight')]);
-    if (E.half > 0) R.push([t(`Semiangolo d'eclissi φ/2`, 'Eclipse half-angle φ/2'), fmt(E.half, 1), '°'],
-      [t(`Durata dell'eclissi Te`, 'Eclipse duration Te'), fmt(E.Te / 60, 1), 'min', t('frazione in ombra ', 'fraction in shadow ') + fmt(E.frac, 3), 'key'],
-      [t('Luce Td', 'Daylight Td'), fmt(E.Td / 60, 1), 'min'],
-      [t('Eclissi al giorno', 'Eclipses per day'), fmt(DAY / E.T, 2), '', fmt(YR * DAY / E.T, 0) + t(` all'anno con questo β`, ' per year at this β')]);
+    R.push(['#', t('Eclissi', 'Eclipse')], ['@T', t(`Periodo dell'orbita`, 'Orbital period'), fmt(E.T / 60, 2), 'min'],
+      ['@b_c', t('β critico β*', 'Critical β*'), fmt(E.bstar, 1), '°', t(`con |β| oltre β* l'orbita resta sempre al Sole`, 'with |β| beyond β* the orbit stays in sunlight')]);
+    if (E.half > 0) R.push(['@f_e', t(`Semiangolo d'eclissi φ/2`, 'Eclipse half-angle φ/2'), fmt(E.half, 1), '°'],
+      ['@T_e', t(`Durata dell'eclissi Te`, 'Eclipse duration Te'), fmt(E.Te / 60, 1), 'min', t('frazione in ombra ', 'fraction in shadow ') + fmt(E.frac, 3), 'key'],
+      ['@T_d', t('Luce Td', 'Daylight Td'), fmt(E.Td / 60, 1), 'min'],
+      ['@N_d', t('Eclissi al giorno', 'Eclipses per day'), fmt(DAY / E.T, 2), '', fmt(YR * DAY / E.T, 0) + t(` all'anno con questo β`, ' per year at this β')]);
     else R.push([t(`Durata dell'eclissi Te`, 'Eclipse duration Te'), '0', 'min', t('con |β| ≥ β* il satellite non entra mai in ombra', 'with |β| ≥ β* the spacecraft never enters the shadow'), 'key']);
     if (o.bDate != null && o.i != null) {     // β nei giorni che seguono, con il nodo che ruota
       const days = Math.ceil(Math.max(1, life || 1) * YR), Od = raanDot(E.r, 0, o.i) / D2R, b = [];
@@ -653,19 +662,19 @@ function runPow() {
       const wst = eclipseOf(o.h, bmin);
       yr = { b: b.slice(0, 366), nd, cyc: nd * DAY / E.T, Od: Od * DAY };
       R.push([t(`Eclissi più lunga nell'anno`, 'Longest eclipse in the year'), fmt(wst.Te / 60, 1), 'min', t(`a |β| = ${fmt(bmin, 1)}° (|β| arriva fino a ${fmt(bmax, 1)}°); per dimensionare sul caso peggiore scrivi β = ${fmt(bmin, 1)}°`, `at |β| = ${fmt(bmin, 1)}° (|β| reaches ${fmt(bmax, 1)}°); to size for the worst case type β = ${fmt(bmin, 1)}°`)],
-        [t('Rotazione del nodo', 'Node drift'), fmt(yr.Od, 3), t('°/giorno', '°/day'), 'J₂']);
+        ['@dO', t('Rotazione del nodo', 'Node drift'), fmt(yr.Od, 3), t('°/giorno', '°/day'), 'J₂']);
     }
   }
   if (E && Pd != null && Pe != null && life != null && eta != null && Id != null && th != null && dg != null && spw != null) {
     A = arrayOf({ Pd, Pe, Te: E.Te, Td: E.Td, Xe: reg.Xe, Xd: reg.Xd, eta: eta / 100, Id, th, dg: dg / 100, life, spw });
     K.der('Aa', A.A, 2);
     R.push(['#', t('Pannelli solari', 'Solar arrays')],
-      [t('Potenza richiesta Psa', 'Required power Psa'), fmt(A.Psa, 1), 'W', `(Pe·Te/Xe + Pd·Td/Xd)/Td, Xe ${fmt(reg.Xe, 2)}, Xd ${fmt(reg.Xd, 2)}`, 'key'],
-      [t('A inizio vita, per m²', 'Beginning of life, per m²'), fmt(A.Pbol, 1), 'W/m²', `η · ${fmt(S0, 0)} W/m² · Id · cos θ, θ = ${fmt(th, 1)}°`],
-      [t('Perdita in vita Ld', 'Lifetime loss Ld'), fmt(A.Ld, 3), '', `(1 − ${fmt(dg, 2)} %)^${fmt(life, 1)}`],
-      [t('A fine vita, per m²', 'End of life, per m²'), fmt(A.Peol, 1), 'W/m²'],
-      [t('Area dei pannelli', 'Array area'), fmt(A.A, 2), 'm²', null, 'key'],
-      [t('Massa dei pannelli', 'Array mass'), fmt(A.M, 1), 'kg', t(`${fmt(A.Pn, 0)} W a inizio vita con il Sole perpendicolare ÷ ${fmt(spw, 0)} W/kg`, `${fmt(A.Pn, 0)} W at beginning of life with the Sun square on ÷ ${fmt(spw, 0)} W/kg`)]);
+      ['@P_sa', t('Potenza richiesta Psa', 'Required power Psa'), fmt(A.Psa, 1), 'W', `(Pe·Te/Xe + Pd·Td/Xd)/Td, Xe ${fmt(reg.Xe, 2)}, Xd ${fmt(reg.Xd, 2)}`, 'key'],
+      ['@P_b', t('A inizio vita, per m²', 'Beginning of life, per m²'), fmt(A.Pbol, 1), 'W/m²', `η · ${fmt(S0, 0)} W/m² · Id · cos θ, θ = ${fmt(th, 1)}°`],
+      ['@L_d', t('Perdita in vita Ld', 'Lifetime loss Ld'), fmt(A.Ld, 3), '', `(1 − ${fmt(dg, 2)} %)^${fmt(life, 1)}`],
+      ['@P_f', t('A fine vita, per m²', 'End of life, per m²'), fmt(A.Peol, 1), 'W/m²'],
+      ['@A', t('Area dei pannelli', 'Array area'), fmt(A.A, 2), 'm²', null, 'key'],
+      ['@M', t('Massa dei pannelli', 'Array mass'), fmt(A.M, 1), 'kg', t(`${fmt(A.Pn, 0)} W a inizio vita con il Sole perpendicolare ÷ ${fmt(spw, 0)} W/kg`, `${fmt(A.Pn, 0)} W at beginning of life with the Sun square on ÷ ${fmt(spw, 0)} W/kg`)]);
     if (Ag != null && Ag < A.A * 0.995) { K.bad('Aa'); W.push(t(`Con ${fmt(Ag, 2)} m² i pannelli danno ${fmt(Ag * A.Peol, 0)} W a fine vita: ne servono ${fmt(A.Psa, 0)} W, cioè ${fmt(A.A, 2)} m². Il grafico mostra la batteria che non si ricarica.`, `With ${fmt(Ag, 2)} m² the arrays give ${fmt(Ag * A.Peol, 0)} W at end of life: ${fmt(A.Psa, 0)} W are needed, that is ${fmt(A.A, 2)} m². The chart shows the battery not recharging.`)); }
   } else if (E) I.push(t(`Dai Pd, Pe e la durata della missione per dimensionare pannelli e batteria.`, `Give Pd, Pe and the mission life to size arrays and battery.`));
   if (E && Pe != null && life != null && nb != null && nt != null && vb != null) {
@@ -681,8 +690,8 @@ function runPow() {
         R.push(['#', t('Batteria', 'Battery')],
           [t('Cicli nella missione', 'Cycles in the mission'), fmt(cyc, 0), '', yr ? t(`orbite con eclissi in ${fmt(life, 1)} anni, con β che cambia`, `orbits with an eclipse in ${fmt(life, 1)} years, with β changing`) : t(`eclissi in ${fmt(life, 1)} anni con β fisso`, `eclipses in ${fmt(life, 1)} years at fixed β`)],
           [t('Profondità di scarica', 'Depth of discharge'), fmt(dod, 1), '%', t(`tabella per ${chemN}: ${fmt(dt.dod, 1)} %`, `table for ${chemN}: ${fmt(dt.dod, 1)} %`) + (dt.out ? t(' (oltre i cicli della tabella)', ' (beyond the table\'s cycles)') : ''), dod > dt.dod + 0.5 ? 'warn' : ''],
-          [t(`Energia data in un'eclissi`, 'Energy given per eclipse'), fmt(Pe * E.Te / 3600 / nt, 1), 'Wh', 'Pe·Te/n'],
-          [t('Capacità di ogni batteria Cr', 'Capacity of each battery Cr'), fmt(Cr, 0), 'Wh', fmt(Cr / vb, 1) + ' Ah ' + t('a ', 'at ') + fmt(vb, 0) + ' V' + (nb > 1 ? t(`, ${fmt(nb, 0)} batterie`, `, ${fmt(nb, 0)} batteries`) : ''), 'key']);
+          [Cr > 0 ? '@E_e' : '@', t(`Energia data in un'eclissi`, 'Energy given per eclipse'), fmt(Pe * E.Te / 3600 / nt, 1), 'Wh', 'Pe·Te/n'],
+          [Cr > 0 ? '@C_r' : '@', t('Capacità di ogni batteria Cr', 'Capacity of each battery Cr'), fmt(Cr, 0), 'Wh', fmt(Cr / vb, 1) + ' Ah ' + t('a ', 'at ') + fmt(vb, 0) + ' V' + (nb > 1 ? t(`, ${fmt(nb, 0)} batterie`, `, ${fmt(nb, 0)} batteries`) : ''), 'key']);
         if (dod > dt.dod + 0.5) W.push(t(`Una scarica del ${fmt(dod, 1)} % per ${fmt(cyc, 0)} cicli è più profonda di quanto regge la tabella (${fmt(dt.dod, 1)} %): la batteria invecchia prima.`, `A ${fmt(dod, 1)} % discharge over ${fmt(cyc, 0)} cycles is deeper than the table allows (${fmt(dt.dod, 1)} %): the battery ages faster.`));
         if (E.Te === 0) I.push(t(`Senza eclissi la batteria serve solo per il lancio e i picchi di carico.`, `With no eclipse the battery is needed only for launch and load peaks.`));
         if (capG != null && Cr > 0 && capG < Cr * 0.995) { K.bad('cap'); W.push(t(`Con ${fmt(capG, 0)} Wh la scarica arriva al ${fmt(dod * Cr / capG, 1)} %: per restare al ${fmt(dod, 1)} % servono ${fmt(Cr, 0)} Wh.`, `With ${fmt(capG, 0)} Wh the discharge reaches ${fmt(dod * Cr / capG, 1)} %: to stay at ${fmt(dod, 1)} % you need ${fmt(Cr, 0)} Wh.`)); }
@@ -696,6 +705,7 @@ function runPow() {
       if (Ecap > 0) { const s1 = sim.soc[Math.round(1080 / 3) - 1], s3 = sim.soc[1080]; if (sim.empty) W.push(t(`La batteria si svuota: i carichi restano senza energia.`, `The battery runs flat: the loads lose power.`)); else if (s3 < s1 - 1) W.push(t(`La batteria non torna carica a ogni orbita: i pannelli non bastano.`, `The battery does not recharge every orbit: the arrays are too small.`)); }
     }
   }
+  if (o) VKP = { o, E, A, Pd, Pe, reg, eta, Id, th, dg, life, spw, nb, nt, dod, Cr };
   K.rows('out-pow', R); say('msg-pow', W, I);
   const bands = []; if (E && E.half > 0) for (let k = 0; k < 3; k++) { const c = (k + 0.5) * E.T / 60, w = E.Te / 120; bands.push({ x0: c - w, x1: c + w, color: K.C.vi, op: 0.12 }); }
   if (sim) {
@@ -775,6 +785,7 @@ function animPow(now) {
 /* =================== Termica =================== */
 const TV = { st: null, mode: 'hot' };
 function runTh() {
+  VKT = null;
   K.clear('f-th'); const W = [], I = [], R = [];
   const o = orbitIn(W, I), shape = ['cube', 'sph', 'plate'].includes($('shape').value) ? $('shape').value : 'cube';
   $('dimL').textContent = shape === 'sph' ? t('Diametro', 'Diameter') : shape === 'plate' ? t('Lato della piastra', 'Plate side') : t('Lato', 'Side');
@@ -802,11 +813,11 @@ function runTh() {
   const Th = Teq(xh.q, em, g.Arad), Tc = Teq(xc.q, em, g.Arad);
   let amax = 0; for (let j = 0; j < 360; j++) amax = Math.max(amax, sunArea(g, sunL(j * D2R, o.beta * D2R)));
   const rho = Math.asin(1 / H), Fs = tabAt(tab.ir, xh.u) / g.Arad;
-  R.push(['#', t('Geometria', 'Geometry')], [t('Area che irraggia', 'Radiating area'), fmt(g.Arad, 3), 'm²'], [t('Area vista dal Sole, al massimo', 'Area seen by the Sun, at most'), fmt(amax, 3), 'm²'],
+  R.push(['#', t('Geometria', 'Geometry')], ['@A_r', t('Area che irraggia', 'Radiating area'), fmt(g.Arad, 3), 'm²'], [t('Area vista dal Sole, al massimo', 'Area seen by the Sun, at most'), fmt(amax, 3), 'm²'],
     [t('Fattore di vista verso la Terra', 'View factor to Earth'), fmt(Fs, 3), '', shape === 'sph' ? '(1 − cos ρ)/2, ρ = ' + fmt(rho / D2R, 1) + '°' : t('media sulle facce, pesata sulle aree', 'average over the faces, weighted by area')]);
-  const qrows = (x, Q) => [[t('Sole assorbito', 'Absorbed sunlight'), fmt(x.qs, 1), 'W'], [t('Albedo assorbito', 'Absorbed albedo'), fmt(x.qa, 1), 'W'], [t('Infrarosso della Terra', 'Earth infrared'), fmt(x.qi, 1), 'W'], [t('Calore interno', 'Internal heat'), fmt(Q, 1), 'W']];
-  R.push(['#', t('Caso caldo', 'Hot case')], ...qrows(xh, qh), [t('Temperatura', 'Temperature'), fmt(Th - 273.15, 1), '°C', fmt(Th, 1) + ' K · ' + t(`equilibrio nel punto più caldo dell'orbita`, 'equilibrium at the hottest point of the orbit'), 'key']);
-  R.push(['#', t('Caso freddo', 'Cold case')], ...qrows(xc, qc), [t('Temperatura', 'Temperature'), fmt(Tc - 273.15, 1), '°C', fmt(Tc, 1) + ' K · ' + (xc.lit ? t(`equilibrio nel punto più freddo dell'orbita, al Sole: niente eclissi`, 'equilibrium at the coldest point of the orbit, in sunlight: no eclipse') : t('equilibrio in eclissi', 'equilibrium in eclipse')), 'key']);
+  const qrows = (x, Q, k) => [['@s_' + k, t('Sole assorbito', 'Absorbed sunlight'), fmt(x.qs, 1), 'W'], ['@a_' + k, t('Albedo assorbito', 'Absorbed albedo'), fmt(x.qa, 1), 'W'], ['@i_' + k, t('Infrarosso della Terra', 'Earth infrared'), fmt(x.qi, 1), 'W'], [t('Calore interno', 'Internal heat'), fmt(Q, 1), 'W']];
+  R.push(['#', t('Caso caldo', 'Hot case')], ...qrows(xh, qh, 'h'), ['@C_h', t('Temperatura', 'Temperature'), fmt(Th - 273.15, 1), '°C', fmt(Th, 1) + ' K · ' + t(`equilibrio nel punto più caldo dell'orbita`, 'equilibrium at the hottest point of the orbit'), 'key']);
+  R.push(['#', t('Caso freddo', 'Cold case')], ...qrows(xc, qc, 'c'), ['@C_c', t('Temperatura', 'Temperature'), fmt(Tc - 273.15, 1), '°C', fmt(Tc, 1) + ' K · ' + (xc.lit ? t(`equilibrio nel punto più freddo dell'orbita, al Sole: niente eclissi`, 'equilibrium at the coldest point of the orbit, in sunlight: no eclipse') : t('equilibrio in eclissi', 'equilibrium in eclipse')), 'key']);
   let hi = Th - 273.15, lo = Tc - 273.15, trH = null, trC = null;
   if (m != null && c != null) {
     trH = transient(tab, g, hot, al, em, m * c, E.T); trC = transient(tab, g, cold, al, em, m * c, E.T); hi = trH.max; lo = trC.min;
@@ -819,10 +830,11 @@ function runTh() {
   } else { unchart('ch-th'); I.push(t(`Dai la massa per vedere come cambia la temperatura lungo l'orbita.`, 'Give the mass to see how the temperature changes along the orbit.')); }
   if (tmin != null && tmax != null && tmin < tmax) {
     const src = trH ? t('lungo l\'orbita', 'along the orbit') : t('in equilibrio', 'in equilibrium');
-    R.push(['#', t('Rispetto ai limiti', 'Against the limits')], [t('Margine sul massimo', 'Margin to the maximum'), sgn(tmax - hi), '°C', src, tmax - hi < 0 ? 'warn' : ''], [t('Margine sul minimo', 'Margin to the minimum'), sgn(lo - tmin), '°C', src, lo - tmin < 0 ? 'warn' : '']);
+    R.push(['#', t('Rispetto ai limiti', 'Against the limits')], [trH ? '@' : '@M_h', t('Margine sul massimo', 'Margin to the maximum'), sgn(tmax - hi), '°C', src, tmax - hi < 0 ? 'warn' : ''], [trH ? '@' : '@M_c', t('Margine sul minimo', 'Margin to the minimum'), sgn(lo - tmin), '°C', src, lo - tmin < 0 ? 'warn' : '']);
     if (hi > tmax) W.push(t(`Troppo caldo: ${fmt(hi, 1)} °C contro un massimo di ${fmt(tmax, 0)} °C. Prova un rivestimento con α/ε più basso o più area che irraggia.`, `Too hot: ${fmt(hi, 1)} °C against a maximum of ${fmt(tmax, 0)} °C. Try a coating with lower α/ε or more radiating area.`));
     if (lo < tmin) W.push(t(`Troppo freddo: ${fmt(lo, 1)} °C contro un minimo di ${fmt(tmin, 0)} °C. Prova più calore interno (riscaldatori), un α/ε più alto` + (trH ? '' : ' o dai la massa: la massa termica smorza gli estremi') + '.', `Too cold: ${fmt(lo, 1)} °C against a minimum of ${fmt(tmin, 0)} °C. Try more internal heat (heaters), a higher α/ε` + (trH ? '' : ' or give the mass: thermal mass damps the extremes') + '.'));
   }
+  VKT = { o, shape, L, al, em, hot, cold, xh, xc, g, tab, tmin, tmax };
   K.rows('out-th', R); say('msg-th', W, I);
   TV.st = { shape, hot: Object.assign({ T: Th, out: em * SIGMA * g.Arad * Th ** 4 }, xh), cold: Object.assign({ T: Tc, out: em * SIGMA * g.Arad * Tc ** 4 }, xc) };
   drawTh();
@@ -929,15 +941,16 @@ function runBud() {
   if (mt.sm > 0) segs.push({ n: t('margine di sistema', 'system margin'), kg: mt.sm, pat: 'hs' });
   if (mp > 0) segs.push({ n: t('propellente', 'propellant'), kg: mp, solid: '#2c3a48' });
   BV = { segs, lv }; drawBar();
-  K.rows('out-b1', [['#', t('Massa a secco', 'Dry mass')], [t('Somma degli apparati', 'Sum of the units'), fmt(mt.nom, 1), 'kg'], [t('Margini di maturità', 'Maturity margins'), fmt(mt.mar, 1), 'kg', mt.nom > 0 ? fmt(100 * mt.mar / mt.nom, 1) + ' %' : null],
-    [t('Margine di sistema', 'System margin'), fmt(mt.sm, 1), 'kg', fmt(sys == null ? 20 : sys, 0) + t(' % della massa con i margini di maturità', ' % of the mass with maturity margins')], [t('Massa a secco con i margini', 'Dry mass with margins'), fmt(mt.dry, 1), 'kg', null, 'key']]);
-  K.rows('out-b2', [['#', t('Propellente e lancio', 'Propellant and launch')], [t('Δv con i margini', 'Δv with margins'), fmt(dv.dv, 1), 'm/s', t('senza margini ', 'without margins ') + fmt(dv.dv0, 1) + ' m/s'],
-    [t('Propellente', 'Propellant'), mp != null ? fmt(mp, 1) : '—', 'kg', mp != null ? 'Isp ' + fmt(isp, 0) + ' s, ' + t('residui ', 'residuals ') + fmt(res == null ? 2 : res, 1) + ' %' : t(`serve l'impulso specifico`, 'needs the specific impulse')],
-    [t('Massa al lancio', 'Launch mass'), fmt(wet, 1), 'kg', null, 'key'],
-    lv != null ? [t('Margine sul lanciatore', 'Launcher margin'), sgn(lv - wet), 'kg', fmt(100 * (lv - wet) / lv, 1) + t(' % della capacità', ' % of the capacity'), lv - wet < 0 ? 'warn key' : 'key'] : null]);
+  VKB = { sys: sys == null ? 20 : sys, isp, res: res == null ? 2 : res, lv, pmar: pmar == null ? 20 : pmar, mp, dry: mt.dry };
+  K.rows('out-b1', [['#', t('Massa a secco', 'Dry mass')], ['@m_n', t('Somma degli apparati', 'Sum of the units'), fmt(mt.nom, 1), 'kg'], [mt.mar > 0 ? '@m_m' : '@', t('Margini di maturità', 'Maturity margins'), fmt(mt.mar, 1), 'kg', mt.nom > 0 ? fmt(100 * mt.mar / mt.nom, 1) + ' %' : null],
+    ['@m_s', t('Margine di sistema', 'System margin'), fmt(mt.sm, 1), 'kg', fmt(sys == null ? 20 : sys, 0) + t(' % della massa con i margini di maturità', ' % of the mass with maturity margins')], ['@m_d', t('Massa a secco con i margini', 'Dry mass with margins'), fmt(mt.dry, 1), 'kg', null, 'key']]);
+  K.rows('out-b2', [['#', t('Propellente e lancio', 'Propellant and launch')], ['@dv', t('Δv con i margini', 'Δv with margins'), fmt(dv.dv, 1), 'm/s', t('senza margini ', 'without margins ') + fmt(dv.dv0, 1) + ' m/s'],
+    ['@m_p', t('Propellente', 'Propellant'), mp != null ? fmt(mp, 1) : '—', 'kg', mp != null ? 'Isp ' + fmt(isp, 0) + ' s, ' + t('residui ', 'residuals ') + fmt(res == null ? 2 : res, 1) + ' %' : t(`serve l'impulso specifico`, 'needs the specific impulse')],
+    ['@m_l', t('Massa al lancio', 'Launch mass'), fmt(wet, 1), 'kg', null, 'key'],
+    lv != null ? ['@m_g', t('Margine sul lanciatore', 'Launcher margin'), sgn(lv - wet), 'kg', fmt(100 * (lv - wet) / lv, 1) + t(' % della capacità', ' % of the capacity'), lv - wet < 0 ? 'warn key' : 'key'] : null]);
   if (lv != null && wet > lv) W.push(t(`Il satellite pesa ${fmt(wet, 1)} kg, ${fmt(wet - lv, 1)} kg più di quanto porta il lanciatore.`, `The spacecraft weighs ${fmt(wet, 1)} kg, ${fmt(wet - lv, 1)} kg more than the launcher carries.`));
   const pw = pwTot(PW, pmar == null ? 20 : pmar);
-  K.rows('out-pw', [[t('Alla luce Pd', 'In sunlight Pd'), fmt(pw.d, 1), 'W', t('senza margine ', 'without margin ') + fmt(pw.d0, 1) + ' W', 'key'], [t('In eclissi Pe', 'In eclipse Pe'), fmt(pw.e, 1), 'W', t('senza margine ', 'without margin ') + fmt(pw.e0, 1) + ' W', 'key']]);
+  K.rows('out-pw', [[pw.d > 0 ? '@P_l' : '@', t('Alla luce Pd', 'In sunlight Pd'), fmt(pw.d, 1), 'W', t('senza margine ', 'without margin ') + fmt(pw.d0, 1) + ' W', 'key'], [pw.e > 0 ? '@P_o' : '@', t('In eclissi Pe', 'In eclipse Pe'), fmt(pw.e, 1), 'W', t('senza margine ', 'without margin ') + fmt(pw.e0, 1) + ' W', 'key']]);
   $('usePw').disabled = !(pw.d > 0);
   say('msg-bud', W, I);
 }
@@ -1456,6 +1469,53 @@ function provaRad(chk) {
 }
 
 /* =================== esempi, avvio =================== */
+/* =================== controlla il tuo risultato: le formule (il resto è in verifica.js) =================== */
+const vs = (a, b) => a + '<sub>' + b + '</sub>', caldo = [' nel caso caldo', ' in the hot case'], freddo = [' nel caso freddo', ' in the cold case'], YS = {
+  mu: ['μ', 'km³/s²', '', '', { fisso: 1 }], R: ['R', 'km', '', '', { fisso: 1 }], h: ['h', 'km'], r: ['r', 'km', 'Raggio dell\'orbita', 'Orbit radius'], T: ['T', 's', 'Periodo dell\'orbita', 'Orbital period'], b: ['β', '°', 'Angolo del Sole', 'Sun angle'], b_c: ['β*', '°', 'β critico', 'Critical β'], f_e: ['φ/2', '°', 'Semiangolo d\'eclissi', 'Eclipse half-angle'], T_e: [vs('T', 'e'), 's', 'Durata dell\'eclissi', 'Eclipse duration'], T_d: [vs('T', 'd'), 's', 'Tempo alla luce', 'Daylight time'], N_d: ['N', '', 'Eclissi al giorno', 'Eclipses per day'],
+  J2: ['J₂', '', '', '', { fisso: 1 }], inc: ['i', '°', 'Inclinazione', 'Inclination'], dO: ['Ω̇', t('°/giorno', '°/day'), 'Rotazione del nodo', 'Node drift'],
+  P_d: [vs('P', 'd'), 'W'], P_e: [vs('P', 'e'), 'W'], X_e: [vs('X', 'e'), ''], X_d: [vs('X', 'd'), ''], P_sa: [vs('P', 'sa'), 'W', 'Potenza richiesta ai pannelli', 'Power required from the arrays'], S_0: [vs('S', '0'), 'W/m²', 'Flusso solare', 'Solar flux', { fisso: 1 }], e_c: ['η', '%', 'Rendimento delle celle', 'Cell efficiency', { fisso: 1 }], I_d: [vs('I', 'd'), '', 'Degrado intrinseco', 'Inherent degradation'], th: ['θ', '°', 'Incidenza', 'Incidence'], P_b: [vs('P', 'BOL'), 'W/m²', 'Potenza a inizio vita', 'Power at beginning of life'],
+  d_a: ['d', '%', 'Perdita per anno', 'Loss per year', { fisso: 1 }], L: ['L', t('anni', 'years'), 'Durata della missione', 'Mission life', { fisso: 1 }], L_d: [vs('L', 'd'), '', 'Perdita in vita', 'Lifetime loss'], P_f: [vs('P', 'EOL'), 'W/m²', 'Potenza a fine vita', 'Power at end of life'], A: ['A', 'm²', 'Area dei pannelli', 'Array area'], p_s: ['p', 'W/kg', '', '', { fisso: 1 }], M: ['M', 'kg', 'Massa dei pannelli', 'Array mass'],
+  n: ['n', '', 'Rendimento verso i carichi', 'Battery-to-load efficiency'], N_b: ['N', '', 'Numero di batterie', 'Number of batteries'], D: ['DoD', '%', 'Profondità di scarica', 'Depth of discharge', { fisso: 1 }], E_e: ['E', 'Wh', 'Energia data in un\'eclissi', 'Energy given per eclipse'], C_r: [vs('C', 'r'), 'Wh', 'Capacità di ogni batteria', 'Capacity of each battery'],
+  l: ['L', 'm', 'Misura del satellite', 'Spacecraft size'], al: ['α', ''], em: ['ε', ''], s_b: ['σ', 'W/(m²·K⁴)', 'Costante di Stefan-Boltzmann', 'Stefan-Boltzmann constant', { fisso: 1 }], A_r: ['A', 'm²', 'Area che irraggia', 'Radiating area'], F_h: [vs('F', 'h'), '', 'Fattore di vista', 'View factor'], F_c: [vs('F', 'c'), '', 'Fattore di vista', 'View factor'],
+  M_h: ['ΔT', '°C', 'Margine sul massimo', 'Margin to the maximum'], M_c: ['ΔT', '°C', 'Margine sul minimo', 'Margin to the minimum'], T_x: [vs('T', 'max'), '°C'], T_n: [vs('T', 'min'), '°C'],
+  m_n: ['Σm', 'kg', 'Somma degli apparati', 'Sum of the units'], m_m: [vs('m', 'mat'), 'kg', 'Margini di maturità', 'Maturity margins'], k_s: ['k', '%', 'Margine di sistema', 'System margin', { fisso: 1 }], m_s: [vs('m', 'sis'), 'kg', 'Margine di sistema', 'System margin'], m_d: [vs('m', 'd'), 'kg', 'Massa a secco con i margini', 'Dry mass with margins'], dv: ['Δv', 'm/s', 'Δv con i margini', 'Δv with margins'], I_sp: [vs('I', 'sp'), 's', 'Impulso specifico', 'Specific impulse', { fisso: 1 }], g0: ['g₀', 'm/s²', '', '', { fisso: 1 }], k_r: ['ρ', '%', 'Propellente residuo', 'Residual propellant', { fisso: 1 }], m_p: [vs('m', 'p'), 'kg', 'Propellente', 'Propellant'], m_l: [vs('m', 'l'), 'kg', 'Massa al lancio', 'Launch mass'], m_v: [vs('m', 'v'), 'kg', 'Capacità del lanciatore', 'Launcher capacity'], m_g: ['Δm', 'kg', 'Margine sul lanciatore', 'Launcher margin'],
+  k_p: ['k', '%', 'Margine di potenza', 'Power margin', { fisso: 1 }], P_l: [vs('P', 'd'), 'W', 'Potenza alla luce', 'Power in sunlight'], P_o: [vs('P', 'e'), 'W', 'Potenza in eclissi', 'Power in eclipse'],
+};
+[['h', caldo], ['c', freddo]].forEach(([k, c]) => { const v = (id, s, u, it, en, o) => { YS[id + '_' + k] = [vs(s, k), u, it + c[0], en + c[1], o]; }; v('S', 'S', 'W/m²', 'Luce del Sole', 'Sunlight', { fisso: 1 }); v('f', 'a', '', 'Albedo', 'Albedo'); v('q', 'q', 'W/m²', 'Infrarosso della Terra', 'Earth infrared', { fisso: 1 }); v('Q', 'Q', 'W', 'Calore interno', 'Internal heat'); v('A', 'A', 'm²', 'Area vista dal Sole', 'Area seen by the Sun'); v('B', 'B', 'm²', 'Area che vede la Terra illuminata, pesata', 'Weighted area facing the sunlit Earth');
+  v('s', 'Q', 'W', 'Sole assorbito', 'Absorbed sunlight'); v('a', 'Q', 'W', 'Albedo assorbito', 'Absorbed albedo'); v('i', 'Q', 'W', 'Infrarosso assorbito', 'Absorbed infrared'); v('t', 'Q', 'W', 'Calore da irraggiare', 'Heat to radiate'); v('K', 'T', 'K', 'Temperatura in kelvin', 'Temperature in kelvin'); v('C', 't', '°C', 'Temperatura in gradi', 'Temperature in degrees');
+  [['s', 'S'], ['a', 'a'], ['i', 'IR'], ['t', 'tot'], ['Q', 'int']].forEach(([i, x]) => { YS[i + '_' + k][0] = vs('Q', x); }); });
+for (let k = 1; k <= 16; k++) { YS['m_' + k] = [vs('m', k), 'kg']; YS['v_' + k] = [vs('Δv', k), 'm/s']; YS['p_' + k] = [vs('P', k), 'W']; }
+function vkPow() {
+  const v = VKP; if (!v) return null; const o = v.o, E = v.E, D = { mu: K.MU, R: K.RE, h: o.h, b: Math.abs(o.beta) }, P = ['r = R + h', 'T = 2*pi*sqrt(r^3/mu)', 'b_c = asin(R/r)'];
+  if (E.half > 0) P.push('f_e = acos(sqrt(h^2 + 2*R*h)/(r*cos(b)))', 'T_e = f_e/180*T', 'T_d = T - T_e', 'N_d = 86400/T');
+  if (o.i != null) { D.inc = o.i; D.J2 = K.J2; P.push('dO = deg(-1.5*J2*sqrt(mu/r^3)*(R/r)^2*cos(inc))*86400'); }
+  if (v.A) { Object.assign(D, { P_d: v.Pd, X_d: v.reg.Xd, S_0: S0, e_c: v.eta, I_d: v.Id, th: v.th, d_a: v.dg, L: v.life, p_s: v.spw }); if (E.half > 0) Object.assign(D, { P_e: v.Pe, X_e: v.reg.Xe }); P.push(E.half > 0 ? 'P_sa = (P_e*T_e/X_e + P_d*T_d/X_d)/T_d' : 'P_sa = P_d/X_d', 'P_b = e_c/100*S_0*I_d*cos(th)', 'L_d = (1 - d_a/100)^L', 'P_f = P_b*L_d', 'A = P_sa/P_f', 'M = A*e_c/100*S_0*I_d/p_s'); }
+  if (v.Cr > 0) { Object.assign(D, { P_e: v.Pe, n: v.nt, N_b: v.nb, D: v.dod }); P.push('E_e = P_e*T_e/3600/n', 'C_r = E_e/(D/100*N_b)'); }
+  return { dati: D, passi: P, scambi: [['T_e', 'T_d'], ['P_e', 'P_d'], ['X_e', 'X_d'], ['P_b', 'P_f']] };
+}
+function vkTh() {
+  const v = VKT; if (!v) return null; const D = { l: v.L, al: v.al, em: v.em, s_b: SIGMA }, P = [v.shape === 'sph' ? 'A_r = pi*l^2' : v.shape === 'plate' ? 'A_r = 2*l^2' : 'A_r = 6*l^2'];
+  [['h', v.hot, v.xh], ['c', v.cold, v.xc]].forEach(([k, e, x]) => {
+    D['S_' + k] = e.S; D['f_' + k] = e.a; D['q_' + k] = e.q; D['Q_' + k] = e.Q; D['A_' + k] = x.lit ? sunArea(v.g, sunL(x.u, v.tab.b)) : 0; D['B_' + k] = tabAt(v.tab.alb, x.u); D['F_' + k] = tabAt(v.tab.ir, x.u) / v.g.Arad;
+    P.push(...['s_K = al*S_K*A_K', 'a_K = al*f_K*S_K*B_K', 'i_K = em*q_K*F_K*A_r', 't_K = s_K + a_K + i_K + Q_K', 'K_K = (t_K/(em*s_b*A_r))^(1/4)', 'C_K = K_K - 273.15'].map(s => s.replace(/_K/g, '_' + k)));
+  });
+  if (v.tmin != null && v.tmax != null) { D.T_x = v.tmax; D.T_n = v.tmin; P.push('M_h = T_x - C_h', 'M_c = C_c - T_n'); }
+  return { dati: D, passi: P, scambi: [['al', 'em'], ['S_h', 'S_c'], ['q_h', 'q_c']] };
+}
+function vkBud() {
+  const v = VKB; if (!v) return null; const D = {}, P = [], somma = L => L.join(' + '), M = [], N = [], V = [], L = [], O = [];
+  MASS.forEach(r => { const m = pnum(r.m); if (m > 0) { const id = 'm_' + (M.length + 1); D[id] = m; M.push(id); if (+r.k) N.push(id + '*' + (+r.k) + '/100'); } });
+  DV.forEach(r => { const q = pnum(r.dv), x = pnum(r.x), n = x == null ? 1 : x; if (dvRow(r)[0] > 0) { const id = 'v_' + (V.length + 1); D[id] = q; V.push(id + (n !== 1 ? '*' + n : '') + (+r.k ? '*(1 + ' + (+r.k) + '/100)' : '')); } });
+  let np = 0; PW.forEach(r => { const p = pnum(r.p); if (!(p > 0)) return; const id = 'p_' + (++np), a = duty(pnum(r.d)), b = duty(pnum(r.e)); D[id] = p; const q = d => id + (d === 1 ? '' : '*' + (+(d * 100).toFixed(6)) + '/100'); if (a > 0) L.push(q(a)); if (b > 0) O.push(q(b)); });
+  if (Math.max(M.length, V.length, np) > 16) return null;
+  if (M.length) { D.k_s = v.sys; P.push('m_n = ' + somma(M)); if (N.length) P.push('m_m = ' + somma(N)); P.push(N.length ? 'm_s = (m_n + m_m)*k_s/100' : 'm_s = m_n*k_s/100', N.length ? 'm_d = m_n + m_m + m_s' : 'm_d = m_n + m_s'); }
+  if (V.length) P.push('dv = ' + somma(V)); if (v.mp > 0) { Object.assign(D, { I_sp: v.isp, g0: K.G0, k_r: v.res }); P.push('m_p = m_d*(exp(dv/(I_sp*g0)) - 1)*(1 + k_r/100)'); }
+  if (M.length) { P.push(v.mp > 0 ? 'm_l = m_d + m_p' : 'm_l = 1*m_d'); if (v.lv != null) { D.m_v = v.lv; P.push('m_g = m_v - m_l'); } }
+  D.k_p = v.pmar; if (L.length) P.push('P_l = (' + somma(L) + ')*(1 + k_p/100)'); if (O.length) P.push('P_o = (' + somma(O) + ')*(1 + k_p/100)');
+  return { dati: D, passi: P };
+}
+const VK = {}; [['pow', vkPow, ['out-pow']], ['th', vkTh, ['out-th']], ['bud', vkBud, ['out-b1', 'out-b2', 'out-pw']]].forEach(([m, f, r]) => { VK[m] = K.verifica('vk-' + m, { righe: r, simboli: YS, foglio: f }); });
+
 const nm = (it, en) => t(it, en);
 function exOrbit() { K.fill({ h: '550', beta: '', inc: wr(97.59, 2), raan: wr(247.5, 1), date: '2026-06-21' }); satEl = null; const q = document.querySelector('#sat input'); if (q) q.value = ''; }
 function exPow() { exOrbit(); K.fill({ Pd: '84', Pe: '70', eta: '', Id: '', th: '', dg: '', life: '5', spw: '', Aa: '', cyc: '', dod: '', nb: '', nt: '', vb: '', cap: '', reg: 'mppt', cell: 'tj', chem: 'li' }); }
@@ -1564,6 +1624,13 @@ function selfTest() {
   chk('margini di maturità: 10,5 + 22 + 36, kg', mt.d0, 68.5, 1e-9);
   chk('più il 20 % di sistema, kg', mt.dry, 82.2, 1e-9);
   chk('propellente: 100 kg, 300 m/s, Isp 220 s, kg', propOf(100, 300, 220, 0), 14.92, 0.01);
+  // i passaggi: stesso numero dei risultati, con dati presi in modi diversi
+  const camp = {}, tab = [MASS, DV, PW]; IDS.forEach(k => { if ($(k)) camp[k] = $(k).value; }); let righe = 0;
+  const conta = (m, k) => { righe += K.verifica.prova((n, no) => { out.push(!no); if (no) console.info('selfTest', 'NO', n); }, VK[m], m + ' ' + k); }, punto = o => { const v = {}; Object.keys(o).forEach(k => { v[k] = typeof o[k] === 'number' ? wr(o[k], 6) : o[k]; }); K.fill(v); };
+  [{}, { h: 35786, beta: 0, date: '', raan: '', inc: '', nb: 2, dod: 60, cell: 'ga' }, { h: 800, beta: -75 }, { h: 400, beta: 30, reg: 'det', th: 10, life: 7, Aa: 4 }].forEach((x, k) => { exPow(); punto(x); runPow(); conta('pow', k + 1); });
+  [{}, { shape: 'sph', dim: 1.2, ms: '', coat: 'wp' }, { shape: 'plate', beta: 70, date: '', ms: '', coat: 'bp' }, { h: 35786, qh: 300, qc: 120, ah: 0 }].forEach((x, k) => { exTh(); punto(x); runTh(); conta('th', k + 1); });
+  exBud(); runBud(); conta('bud', 1); punto({ isp: '', msys: 5, lv: '' }); runBud(); conta('bud', 2); MASS = [{ n: '', m: '30', k: '0' }]; DV = [{ n: '', dv: '80', x: '', k: '0' }]; PW = [{ n: '', p: '50', d: '', e: '0' }]; punto({ isp: '300', lv: '40', pmar: 10 }); renderTables(); runBud(); conta('bud', 3);
+  [MASS, DV, PW] = tab; Object.keys(camp).forEach(k => { $(k).value = camp[k]; }); renderTables(); runPow(); runTh(); runBud(); run(); console.info('selfTest', 'passaggi confrontati: ' + righe);
   const fine = () => console.info('selfTest', out.every(Boolean) ? 'tutto ok' : 'ci sono errori', out.filter(Boolean).length + '/' + out.length);
   provaRad(chk).then(fine, e => { console.info('selfTest', 'NO', String(e)); out.push(false); fine(); });
 }
