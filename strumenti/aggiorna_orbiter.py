@@ -37,6 +37,9 @@ PEZZO_MAX = 120.0                      # giorni
 # ARTEMIS P1 e P2 girano attorno alla Luna fino a 19 000 km, e la Terra ne cambia l'orbita a ogni giro: campioni più fitti (giri) e tolleranza più larga,
 # se no i pezzi sarebbero migliaia.
 PARTICOLARI = {'ARTP1': (0.2618, 0.05), 'ARTP2': (0.2618, 0.05)}
+# Per i giorni attorno a oggi (di_oggi) i pezzi sono pochi, quindi la tolleranza è più stretta: frazione della distanza e mai più di KM_OGGI chilometri.
+# Si allarga solo se di pezzi ne servono più di PEZZI_OGGI.
+TOLL_OGGI, KM_OGGI, PEZZI_OGGI = 0.005, 20.0, 80
 VUOTO = 0.4                            # giorni: un buco più corto non si segnala
 CODA = 20.0                            # giorni in fondo che si rifanno quando il file si allunga
 ETA_MAX = 7.0                          # giorni: più giovane non si rifà
@@ -161,9 +164,9 @@ def aggiusta(corpo, x, tau, P, toll, giri=12):
     return x, float(np.sqrt((m * m).sum(1)).max())
 
 
-def dividi(corpo, t, P, V, toll_rel=TOLL):
+def dividi(corpo, t, P, V, toll_rel=TOLL, toll_km=math.inf):
     """Lista di pezzi (primo campione, numero di campioni, epoca, elementi, scarto in tolleranze); i campioni che non stanno su nessuna orbita restano fuori."""
-    toll = toll_rel * np.linalg.norm(P, axis=1)
+    toll = np.minimum(toll_rel * np.linalg.norm(P, axis=1), toll_km)
     N, k, lungo, fuori = len(t), 0, 12, []
     x = ep = None
     while k <= N - CAMPIONI_MIN:
@@ -344,6 +347,33 @@ def fai(hz, sigla, corpo, fine, adesso, vecchio=None, log=print):
     return d
 
 
+def scarti(km):
+    """[scarto mediano, scarto che 99 istanti su 100 non superano] in km interi, come li scrive la pagina."""
+    km = np.sort(km)
+    p = lambda f: float(km[min(len(km) - 1, int(f * len(km)))])
+    return [round(p(0.5)) or 1, max(5 * math.ceil(p(0.99) / 5), round(p(0.5)) or 1)]
+
+
+def di_oggi(corpo, righe):
+    """Per il campo «medi» di data/probes.json: gli stessi pezzi per i giorni attorno a oggi, da campioni fitti (jd, r, v) ICRF rispetto al corpo.
+    Si adattano su un campione ogni due e si misurano sugli altri, che non hanno mai visto: è lo scarto che la pagina dichiara."""
+    R, B = np.array([r[:7] for r in righe], float), np.array(S.base_corpo(corpo))
+    t, P, V = R[:, 0], R[:, 1:4] @ B.T, R[:, 4:7] @ B.T
+    for larga in (1, 2, 4, 8, 16):
+        tratti = dividi(corpo, t[::2], P[::2], V[::2], larga * TOLL_OGGI, larga * KM_OGGI)
+        if tratti and len(tratti) <= PEZZI_OGGI:
+            break
+    else:
+        raise RuntimeError('nessun gruppo di elementi segue le effemeridi')
+    pezzi, vuoti = in_fila(tratti, t[::2])
+    fine = float(t[::2][tratti[-1][0] + tratti[-1][1] - 1])
+    s = (t >= pezzi[0][0]) & (t <= fine) & (np.arange(len(t)) % 2 == 1)
+    for a, b in vuoti:
+        s &= (t < a) | (t > b)
+    km = np.linalg.norm(da_pezzi(corpo, pezzi, t[s]) - P[s], axis=1)
+    return {'c': corpo, 'da': pezzi[0][0], 'a': round(fine, 4), 'scarto_km': scarti(km), 'vuoti': vuoti, 'pezzi': pezzi}
+
+
 def controlla(sigla, d):
     """Solleva ValueError se la voce non ha la forma che la pagina si aspetta."""
     if d.get('c') not in S.POLO or not d.get('pezzi') or len(d.get('scarto_km', [])) != 2:
@@ -417,12 +447,41 @@ def prova():
         km = [math.dist(S.posizione_medi(d, float(j)), da_pezzi(corpo, pezzi, np.array([j]))[0] @ B) for j in q[::300]]
         assert max(km) < 1e-3, km
         print('1. orbiter finto, %s: %d pezzi con una manovra in mezzo, scarto mediano %.3f%% della distanza: ok' % (nome, len(pezzi), 100 * float(np.median(rel))))
+    # un'orbita come quella di ARTEMIS P2, con la Terra che la cambia a ogni giro (Runge-Kutta del quarto ordine, passo di un minuto): un modello solo
+    # non la segue, i pezzi sì, entro la tolleranza e con uno scarto dichiarato che torna in istanti mai visti
+    mu, muT, d, nT = S.GM['moon'], S.GM['earth'], 384400.0, TAU / 27.321661 / 86400
+    B, inc = np.array(S.base_corpo('moon')), math.radians(6.7)
+
+    def acc(r, tempo):
+        T = d * np.array([math.cos(nT * tempo), math.sin(nT * tempo) * math.cos(inc), math.sin(nT * tempo) * math.sin(inc)])
+        v = T - r
+        return -mu * r / np.linalg.norm(r) ** 3 + muT * (v / np.linalg.norm(v) ** 3 - T / d ** 3)
+
+    a, e, giorni, h = 10500.0, 0.80, 24, 60.0
+    r, v, righe = np.array([a * (1 - e), 0.0, 0.0]), np.array([0.0, math.sqrt(mu * (1 + e) / (a * (1 - e))), 0.0]), []
+    for k in range(giorni * 1440 + 1):
+        if k % 20 == 0:
+            righe.append((t0 + k / 1440,) + tuple(r @ B) + tuple(v @ B))
+        q = k * h
+        k1 = acc(r, q); v2 = v + h / 2 * k1
+        k2 = acc(r + h / 2 * v, q + h / 2); v3 = v + h / 2 * k2
+        k3 = acc(r + h / 2 * v2, q + h / 2); v4 = v + h * k3
+        k4 = acc(r + h * v3, q + h)
+        r, v = r + h / 6 * (v + 2 * v2 + 2 * v3 + v4), v + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    solo = S.adatta('moon', righe[:361], t0)[1] * a                             # i primi cinque giorni, la finestra più corta del modello unico
+    d = di_oggi('moon', righe[::2])
+    controlla('orbita con la Terra', d)
+    mai = [r for r in righe[1::2] if d['da'] < r[0] < d['a']]                 # istanti che di_oggi non ha avuto
+    km = scarti(np.array([math.dist(S.posizione_medi(d, r[0]), r[1:4]) for r in mai]))
+    assert solo > 500 and len(d['pezzi']) < 60 and not d['vuoti'] and d['scarto_km'][0] <= 12 and d['scarto_km'][1] <= 35, (solo, d['scarto_km'], len(d['pezzi']))
+    assert km[0] <= 1.3 * d['scarto_km'][0] + 2 and km[1] <= 1.3 * d['scarto_km'][1] + 5, (km, d['scarto_km'])
+    print('2. orbita lunare che la Terra cambia a ogni giro: un modello solo sbaglia fino a %.0f km in 5 giorni, %d pezzi in %d giorni di %d km (mediana) e %d km (99%%): ok' % (solo, len(d['pezzi']), giorni, *km))
     note = {q['id'] for q in S.SONDE}
     assert all(k in note and c in J2 for k, c, _ in ORBITER)
     if FILE.exists():
         sonde = leggi(FILE.read_text(encoding='utf-8'))
         assert len(sonde) >= 10 and {'MRO', 'LRO', 'VEX'} <= set(sonde), sorted(sonde)
-        print('2. file del sito: %d sonde, tutte con la forma giusta: ok' % len(sonde))
+        print('3. file del sito: %d sonde, tutte con la forma giusta: ok' % len(sonde))
 
 
 def main():

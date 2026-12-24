@@ -5,7 +5,10 @@ Per ogni sonda chiede a Horizons posizione e velocità (terna ICRF, tempi TDB) e
 alla forma che la pagina sa propagare da sola:
 
   tipo "fit"  orbiter attorno a Luna, Marte, Giove: elementi medi nel piano equatoriale del corpo,
-              con deriva lineare di nodo e pericentro e moto medio con termine quadratico;
+              con deriva lineare di nodo e pericentro e moto medio con termine quadratico. Attorno a Luna e Marte
+              c'è anche il campo "medi": gli stessi elementi a pezzi, uno nuovo ogni volta che l'orbita cambia, da dieci
+              giorni fa fin dove arrivano le previsioni di Horizons (al più 90 giorni). La pagina usa questi, con lo scarto
+              misurato; il modello unico resta di riserva;
   tipo "kep"  sonde in orbita attorno al Sole: elementi kepleriani a tratti; un tratto nuovo
               comincia quando quello prima si scosta troppo dalle effemeridi (sorvoli, spinta continua).
               Dopo la cattura i tratti sono attorno al corpo che tiene la sonda; per MAVEN (campo "medi"),
@@ -20,7 +23,7 @@ Uso:   python3 strumenti/aggiorna_sonde.py              (dalla cartella del sito
        python3 strumenti/aggiorna_sonde.py --solo LRO,MRO --prova
        python3 strumenti/aggiorna_sonde.py --in-linea https://utente.github.io/atlante
 Con --in-linea i "dati di prima" sono quelli del sito già pubblicato, se più recenti di quelli nella cartella.
-Serve solo Python 3, senza librerie aggiuntive.
+Basta Python 3; numpy serve solo agli elementi a pezzi degli orbiter: se manca restano quelli di prima.
 Esce con 0 se almeno una sonda è stata aggiornata, con 1 se Horizons non ha dato nulla.
 """
 import argparse, bisect, datetime, json, math, pathlib, re, sys, time, urllib.parse, urllib.request
@@ -176,6 +179,8 @@ SCARTO_MAX = 0.2                              # oltre questo scarto il risultato
 TOLL_SOLE, TOLL_PIANETA = 2e-4, 0.02          # scarto ammesso per un tratto kepleriano, in frazioni della distanza
 TRATTI_MAX = 60                               # per ciascuna fase (attorno al Sole, attorno al pianeta)
 TRATTI_RISERVA = 12                           # attorno al pianeta, se c'è il percorso vero (FINO_ALLA_FINE): valgono solo finché la pagina non l'ha caricato
+GIORNI_DIETRO = 10                            # orbiter: gli elementi a pezzi cominciano prima di oggi, perché data/storici/sonde.json si allunga una volta alla settimana
+CAMPIONI_OGGI = 12000                         # orbiter, elementi a pezzi: campioni al massimo
 GIORNI_MEDI_MAX = 120                         # elementi medi a pezzi (medi_a_pezzi): durata massima di un pezzo...
 CAMPIONI_MEDI, CAMPIONI_GIRO = 12, 5          # ...campioni che gli servono almeno, e campioni a ogni giro
 RIGHE_MEDI = 20000                            # righe per richiesta
@@ -513,6 +518,18 @@ def adatta(corpo, righe, t0):
     return voce, peggio
 
 
+def pezzi_di_oggi(sonda, t0, periodo_min):
+    """Elementi medi a pezzi per i giorni attorno a oggi, come quelli di data/storici/sonde.json (li calcola aggiorna_orbiter.py, che vuole numpy).
+    Un modello solo non segue le orbite che cambiano di continuo: il 24 dicembre 2026 ARTEMIS P2, che la Terra tira a ogni giro, stava a 1 900 km dal
+    posto vero e il modello non si aggiornava più."""
+    import aggiorna_orbiter
+    aggiorna_orbiter.carica_librerie()
+    passo = max(math.ceil((GIORNI_DIETRO + GIORNI_ORBITER) * 1440 / CAMPIONI_OGGI), int(periodo_min / 80))
+    medi = aggiorna_orbiter.di_oggi(sonda['c'], campioni(sonda, sonda['c'], t0 - GIORNI_DIETRO, t0 + GIORNI_ORBITER, passo))
+    aggiorna_orbiter.controlla(sonda['id'], medi)
+    return medi
+
+
 def orbiter(sonda, t0):
     corpo = sonda['c']
     primo = campioni(sonda, corpo, t0, t0 + 1 / 24, 30)
@@ -533,10 +550,16 @@ def orbiter(sonda, t0):
         if scarto <= soglia or durata <= 5:
             break
         durata = max(5.0, durata / 2)
-    if scarto > SCARTO_MAX:
-        raise RuntimeError('il modello non segue le effemeridi (scarto %.0f%% del semiasse)' % (100 * scarto))
-    voce = dict(id=sonda['id'], **voce)
-    return voce, 'finestra %.0f giorni, scarto massimo %.1f%% del semiasse' % (durata, 100 * scarto)
+    voce, nota = dict(id=sonda['id'], **voce), 'finestra %.0f giorni, scarto massimo %.1f%% del semiasse' % (durata, 100 * scarto)
+    if sonda['id'] not in FINO_ALLA_FINE:                # chi è lì ha il percorso vero (Juno)
+        try:
+            m = voce['medi'] = pezzi_di_oggi(sonda, t0, periodo_min)
+            nota += '; elementi a pezzi (%d) per %.0f giorni, scarto mediano %d km, 99%% sotto %d km' % (len(m['pezzi']), m['a'] - m['da'], *m['scarto_km'])
+        except Exception as e:
+            nota += '; elementi a pezzi non rifatti (%s: %s)' % (type(e).__name__, e)
+    if scarto > SCARTO_MAX and 'medi' not in voce:
+        raise RuntimeError('il modello non segue le effemeridi (scarto %.0f%% del semiasse)' % (100 * scarto) + nota[nota.find(';'):])
+    return voce, nota
 
 
 # ---------------------------------------------------------------- crociera: tipo "kep"
@@ -750,7 +773,7 @@ def main():
     solo = {s.strip().upper() for s in arg.solo.split(',') if s.strip()}
     oggi = datetime.datetime.now(datetime.timezone.utc)
     t0 = jd_di(oggi.year, oggi.month, oggi.day)          # mezzanotte di oggi
-    nuove, riuscite, fallite = [], 0, 0
+    nuove, riuscite, fallite, ferme = [], 0, 0, []
     for s in SONDE:
         if s['tipo'] == 'L':
             nuove.append(con_scheda(dict(id=s['id'], type='L', point=s['punto']), s))
@@ -770,17 +793,25 @@ def main():
                 voce, nota = crociera(s, primo_istante(s), fine_missione(s))
             else:
                 voce, nota = (orbiter if s['tipo'] == 'fit' else crociera)(s, t0)
+                prima = vecchie.get(s['id'], {}).get('medi')
+                if s['tipo'] == 'fit' and 'medi' not in voce and prima:
+                    ferme.append(s['id'])
+                    if prima.get('a', 0) > t0 + 1:       # quelli di prima valgono ancora
+                        voce['medi'] = prima
             nuove.append(con_scheda(voce, s))
             riuscite += 1
             print('%-8s aggiornata: %s' % (s['id'], nota))
         except Exception as e:
             fallite += 1
+            ferme.append(s['id'])
             if s['id'] in vecchie:
                 nuove.append(con_scheda(vecchie[s['id']], s))
             print('%-8s NON aggiornata (%s): %s' % (s['id'], 'restano i dati di prima' if s['id'] in vecchie else 'nessun dato', e))
     note = {s['id'] for s in SONDE}
     nuove += [p for i, p in vecchie.items() if i not in note]      # voci aggiunte a mano nel file: restano
     print('%d sonde aggiornate, %d non aggiornate.' % (riuscite, fallite))
+    if ferme:                                            # GitHub mostra questa riga nel riepilogo del flusso: una sonda ferma si nota subito
+        print('::warning::Sonde ferme ai dati di prima: ' + ', '.join(ferme))
     if not riuscite:
         print('Horizons non ha dato nulla di utilizzabile: il file resta come è.')
         return 1

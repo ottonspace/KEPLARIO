@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prove di strumenti/aggiorna_sonde.py senza rete.   Uso: python3 strumenti/prove/prova_sonde.py [SIGLA ...]
 
-1. Le formule Python danno le stesse posizioni del codice JavaScript della pagina, anche per gli elementi medi a pezzi (MAVEN).
+1. Le formule Python danno le stesse posizioni del codice JavaScript della pagina, anche per gli elementi medi a pezzi (MAVEN e gli orbiter di Luna e Marte).
 2. Con effemeridi generate dal modello pubblicato (data/probes.json) lo strumento ritrova le stesse orbite.
 3. Con un'orbita integrata numericamente attorno a Marte (con J2) il modello adattato la segue
    e la precessione del nodo coincide con il valore teorico.
@@ -48,7 +48,7 @@ for(const p of data.probes){ if(p.type==='L') continue; for(const d of [0.3,3.7,
     const k=s.k, a=Math.abs(k[0]/(1-k[1])), n=Math.sqrt(GM[s.c]/(a*a*a)); perifocal(k[0],k[1],n*(jt-k[5])*86400,xy); rotOrb(xy[0],xy[1],k[2]*D2R,k[3]*D2R,k[4]*D2R,o); c=s.c; }
   out.push([p.id,d,c,o]); } }
 const BODY={}; for(const c of Object.keys(POLE)) BODY[c]={gm:GM[c],basis:basis(c)};
-const medi=[]; for(const p of data.probes) if(p.medi){ const P=p.medi.pezzi; for(let k=0;k<200;k++){ const jt=P[0][0]-1+(p.until-P[0][0]+2)*k/199, K=medOsc(p.medi,jt,{}), o=[0,0,0]; perifocal(K.q,K.e,K.M,xy); rotOrb(xy[0],xy[1],K.i,K.O,K.w,tB);
+const medi=[]; for(const p of data.probes) if(p.medi){ const P=p.medi.pezzi; for(let k=0;k<200;k++){ const jt=P[0][0]-1+((p.medi.a||p.until)-P[0][0]+2)*k/199, K=medOsc(p.medi,jt,{}), o=[0,0,0]; perifocal(K.q,K.e,K.M,xy); rotOrb(xy[0],xy[1],K.i,K.O,K.w,tB);
   for(let j=0;j<3;j++) o[j]=K.fr[0][j]*tB[0]+K.fr[1][j]*tB[1]+K.fr[2][j]*tB[2]; medi.push([p.id,jt,K.c,o]); } }
 console.log(JSON.stringify([out,medi]));
 '''
@@ -62,7 +62,8 @@ for pid, d, c, o in res:
     peggio = max(peggio, math.dist(o, p2) / max(1.0, math.sqrt(sum(x * x for x in o))))
 print('1. Python = JavaScript della pagina: %d confronti, scarto relativo massimo %.1e' % (len(res), peggio))
 assert peggio < 1e-9
-assert {m[0] for m in medi} == {p['id'] for p in dati['probes'] if 'medi' in p} == {s['id'] for s in S.SONDE if s.get('medi')} == {'MAVEN'}
+con_medi, attese = {p['id'] for p in dati['probes'] if 'medi' in p}, {s['id'] for s in S.SONDE if s['tipo'] == 'fit' and not s.get('storica') and s['id'] not in S.FINO_ALLA_FINE}
+assert {m[0] for m in medi} == con_medi and {'MAVEN', 'ARTP1', 'ARTP2'} <= con_medi <= {'MAVEN'} | attese, con_medi        # ARTEMIS senza pezzi sta a migliaia di km dal posto vero
 peggio = max(math.dist(o, S.posizione_medi(per_id[pid]['medi'], jt)) / math.hypot(*o) for pid, jt, c, o in medi if c == per_id[pid]['medi']['c'])
 print('1b. Elementi medi a pezzi, Python = JavaScript: %d confronti, scarto relativo massimo %.1e' % (len(medi), peggio))
 assert peggio < 1e-9
@@ -102,10 +103,13 @@ for s in S.SONDE:
         t += 0.37
     # soglia: per gli orbiter e per i tratti attorno alla Terra (TESS) quella con cui lo strumento adatta i campioni,
     # in frazioni del semiasse (TOLL_FIT) o della distanza (TOLL_PIANETA); con i sorvoli il modello pubblicato ha salti e lì lo scarto è atteso
-    soglia = S.TOLL_FIT if s['tipo'] == 'fit' else 0.5 if s.get('cattura') else S.TOLL_PIANETA if s.get('c') == 'earth' else 5e-3
+    # (un orbiter che il modello unico non segue, come i due ARTEMIS, ha la finestra corta e nella pagina usa i pezzi: qui basta che l'orbita sia quella)
+    corta = 'medi' in vecchia and vecchia['until'] - T0 < 8
+    soglia = S.SCARTO_MAX if corta else S.TOLL_FIT if s['tipo'] == 'fit' else 0.5 if s.get('cattura') else S.TOLL_PIANETA if s.get('c') == 'earth' else 5e-3
     stato = 'ok' if peggio < soglia else 'DIVERSA'
     print('2. %-8s %s · scarto relativo dal modello pubblicato %.1e su %d istanti · %s' % (s['id'], stato, peggio, n, nota))
     assert stato == 'ok', s['id']
+    assert 'medi' not in voce or voce['medi']['scarto_km'][1] < 0.02 * voce['a'], (s['id'], voce['medi']['scarto_km'])      # i pezzi si rifanno solo se c'è numpy
 
 # ---- 3. orbita integrata attorno a Marte con J2
 mu, Rm, J2 = S.GM['mars'], 3396.19, 1.96045e-3
