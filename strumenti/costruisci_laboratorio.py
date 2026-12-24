@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Costruisce le pagine del laboratorio di Keplario.
 
-Prende ogni sorgente/laboratorio/<nome>.html, mette kit.css e kit.js al posto dei segnaposto
+Prende ogni sorgente/laboratorio/<nome>.html, mette kit.css e kit.js (con verifica.js) al posto dei segnaposto
 <!--KIT:CSS--> e <!--KIT:JS--> e scrive <nome>.html nella radice del sito. Così ogni pagina pubblicata
 è un file solo, che il flusso di GitHub copia insieme agli altri .html senza bisogno di cartelle nuove.
 
@@ -26,6 +26,8 @@ def costruisci(nome: str) -> pathlib.Path:
             raise SystemExit(f'{src.name}: serve esattamente un {segnaposto}')
     css = (SORGENTE / 'kit.css').read_text(encoding='utf-8')
     js = (SORGENTE / 'kit.js').read_text(encoding='utf-8')
+    if 'K.verifica(' in testo:                 # il controllo dei risultati: solo nelle pagine che lo usano
+        js += (SORGENTE / 'verifica.js').read_text(encoding='utf-8')
     testo = testo.replace('<!--KIT:CSS-->', '<style>\n' + css + '</style>')
     testo = testo.replace('<!--KIT:JS-->', '<script>\n' + js + '</script>')
     out = RADICE / f'{nome}.html'          # _modello.html resta un esempio: non va caricato su GitHub
