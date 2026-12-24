@@ -3,11 +3,12 @@
 Uso: python3 strumenti/prove/prova_verifica.py [cartella del sito] [cartella delle immagini]
 
 1. la prova interna delle pagine (?test): ogni riga dei risultati che ha i passaggi deve dare, rifatta con i passaggi, lo stesso numero scritto dalla pagina;
-   e una formula guastata apposta deve farla fallire;
+   e ogni formula guastata apposta, una alla volta, deve farla fallire;
 2. il giudizio: i numeri giusti e quelli sbagliati si calcolano qui da capo, con le formule dei libri; la pagina deve dire se tornano e, se no, nominare
    proprio l'errore che è stato fatto. Un numero a caso non deve ricevere una spiegazione inventata;
 3. uso: tasto che porta al riquadro, unità scritte insieme al numero, dati cambiati, indirizzo da condividere, campi vuoti;
 4. telefono, inglese, mai NaN con dati a caso.
+Con un terzo argomento si fanno solo quelle parti, per esempio 45 per il solo telefono (4 a 390 px in italiano, 5 a 320 px in inglese).
 Serve Playwright con Chromium."""
 import math, pathlib, random, re, sys
 
@@ -18,6 +19,7 @@ from comune import ARGOMENTI_CHROMIUM, TEMPO_MAX_MS, avvia_server, contesto, fer
 SITO = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
 FOTO = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/schermate')
 FOTO.mkdir(parents=True, exist_ok=True)
+PARTI = sys.argv[3] if len(sys.argv) > 3 else '12345'
 problemi = []
 R = {'controlli': 0, 'non passati': [], 'problemi nella pagina': problemi}
 PAGINE = sorted(p.stem for p in (SITO / 'sorgente' / 'laboratorio').glob('*.html') if not p.stem.startswith('_') and 'K.verifica(' in p.read_text(encoding='utf-8'))
@@ -266,6 +268,16 @@ def scritto(x, cifre=6):
     return ('%.*g' % (cifre, x) if 1e-3 < abs(x) < 1e6 else '%.*e' % (cifre - 1, x)).replace('.', ',')
 
 
+# apre le schede una dopo l'altra, come farebbe una persona: qualche pagina fa il conto solo quando la scheda si apre. Rende i riquadri rimasti vuoti
+TUTTE = '''async () => { const vuoti=[]; for (const b of document.querySelectorAll('[role=tab][aria-controls^="m-"]')) { if (b.dataset.m==='info') continue; b.click();
+  const s=document.getElementById(b.getAttribute('aria-controls')), qui=()=>K.verifica.PAN.filter(P=>s.contains(document.getElementById(P.id)) && !P.L.length).map(P=>P.id);
+  for (let k=0; k<300 && (k<2 || qui().length); k++) await new Promise(r=>setTimeout(r,100)); vuoti.push(...qui()); } return vuoti; }'''
+# guasta una formula alla volta, dello 0,1% o del poco di più che serve perché si veda con le cifre mostrate, e conta quelle che la prova interna si lascia sfuggire
+GUASTA = '''async () => { let viste=0; const no=[]; for (const b of document.querySelectorAll('[role=tab][aria-controls^="m-"]')) { if (b.dataset.m==='info') continue; b.click(); await new Promise(r=>setTimeout(r,300)); for (const P of K.verifica.PAN) { if (!document.getElementById(b.getAttribute('aria-controls')).contains(document.getElementById(P.id))) continue; P.aggiorna(); const f=P.o.foglio; for (const q of new Set(P.L.filter(z=>z.q && z.w && z.w.v && P.F && Number.isFinite(P.V[z.q])).map(z=>z.q))) {
+    const w=P.L.find(z=>z.q===q && z.w && z.w.v).w, d=1+Math.max(1e-3, 3*w.tol/Math.abs(w.v)); let male=0, toccata=false;
+    P.o.foglio=()=>{ const F0=f(); if (!F0) return F0; const F=Object.assign({},F0,{P:null, passi:F0.passi.slice()}); const k=F.passi.map(s=>s.split('=')[0].trim()).lastIndexOf(q); if (k>=0) { toccata=true; F.passi[k]=F.passi[k].replace('=','= '+d+'*(')+')'; } return F; };
+    K.verifica.prova((n,g)=>{ male=g; },P,'guasta'); if (toccata) { if (male) viste++; else no.push(P.id+'.'+q); } } P.o.foglio=f; P.aggiorna(); } } return [viste, no]; }'''
+
 porta, proc = avvia_server(SITO, 8802)
 URL = f'http://localhost:{porta}/'
 try:
@@ -274,7 +286,7 @@ try:
 
         # ---------- 1. prova interna, e formula guastata apposta ----------
         print('Prova interna (?test)', flush=True)
-        for nome in PAGINE:
+        for nome in PAGINE if '1' in PARTI else []:
             ctx = contesto(br, URL, viewport={'width': 1280, 'height': 900}, locale='it-IT', service_workers='block')
             pg = ctx.new_page()
             righe = []
@@ -288,14 +300,14 @@ try:
             conto = next((r.split(':')[1].strip() for r in righe if 'passaggi confrontati' in r), '0')
             male = [r for r in righe if re.search(r' FAIL | NO |SOME CHECKS|FALLITO|ATTENZIONE|ERRORI|NON VA|ci sono errori|selfTest KO', r)]
             controlla(any(re.search(FINE, r) for r in righe) and not male and int(conto) > 0, nome + ': passaggi uguali ai risultati', male[:3] or conto + ' righe')
-            guasto = pg.evaluate('''() => { const P=K.verifica.PAN.find(P=>P.F && P.L.some(z=>z.q && Number.isFinite(P.V[z.q]))); if(!P) return null; const f=P.o.foglio; let ok=null;
-                P.o.foglio=()=>{ const F=f(); F.passi=F.passi.slice(); const k=F.passi.map((s,j)=>P.L.some(z=>z.q===s.split('=')[0].trim())?j:-1).filter(j=>j>=0).pop(); F.passi[k]=F.passi[k].replace('=','= 1.001*(')+')'; return F; };
-                K.verifica.prova((n,g)=>{ ok=g; },P,'guasta'); P.o.foglio=f; P.aggiorna(); return ok; }''')
-            controlla(guasto and guasto > 0, nome + ': una formula sbagliata dello 0,1% si vede', guasto)
+            vuoti = pg.evaluate(TUTTE)
+            controlla(not vuoti, nome + ': ogni scheda ha il suo riquadro', vuoti or 'nessuno vuoto')
+            viste, sfuggite = pg.evaluate(GUASTA)
+            controlla(viste > 0 and not sfuggite, nome + ': ogni formula guastata apposta si vede', sfuggite[:6] or '%d formule' % viste)
             ctx.close()
 
         # ---------- 2. il giudizio ----------
-        for nome, casi in CASI.items():
+        for nome, casi in CASI.items() if '2' in PARTI else []:
             print('Numeri giusti e sbagliati: ' + nome, flush=True)
             ctx = contesto(br, URL, viewport={'width': 1280, 'height': 900}, locale='it-IT', service_workers='block')
             pg = ctx.new_page()
@@ -343,23 +355,25 @@ try:
 
         # ---------- 4. telefono, inglese, dati a caso ----------
         print('Telefono e inglese', flush=True)
-        for largo, lingua in ((390, 'it-IT'), (320, 'en-GB')):
+        for largo, lingua in [(w, l) for p, w, l in (('4', 390, 'it-IT'), ('5', 320, 'en-GB')) if p in PARTI]:
             ctx = contesto(br, URL, viewport={'width': largo, 'height': 780}, is_mobile=True, has_touch=True, locale=lingua, service_workers='block')
             for nome in PAGINE:
                 pg = ctx.new_page()
                 osserva(pg, URL, problemi)
-                pg.goto(URL + nome + '.html?lang=' + lingua[:2], wait_until='load', timeout=TEMPO_MAX_MS)
-                pg.wait_for_function('K.verifica.PAN.some(P=>P.L.length)', timeout=TEMPO_MAX_MS)
-                pg.wait_for_timeout(300)
+                pg.goto(URL + APRI[nome].replace('#', '?lang=' + lingua[:2] + '#') % list(SCHEDA[nome].values())[0], wait_until='load', timeout=TEMPO_MAX_MS)
+                pg.wait_for_function('typeof K !== "undefined" && K.verifica && K.verifica.PAN.length', timeout=TEMPO_MAX_MS)
+                vuoti = pg.evaluate(TUTTE)
+                controlla(not vuoti, '%s a %d px: riquadri pieni' % (nome, largo), vuoti or 'tutti')
                 esito = pg.evaluate('''async () => { const fuori=[], bassi=[], testo=[]; for (const P of K.verifica.PAN) { const h=document.getElementById(P.id), s=h.closest('section[id^=m-]'); const era=s&&s.hidden; if(s) s.hidden=false;
                     const q=document.getElementById(P.id+'Q'), i=document.getElementById(P.id+'X'); for (const o of [...q.options]) { q.value=o.value; q.dispatchEvent(new Event('change')); i.value='123,4'; document.getElementById(P.id+'U').dispatchEvent(new Event('change'));
                       if (!h.hidden) { testo.push(h.innerText); h.querySelectorAll('*').forEach(e=>{ if(e.offsetParent && e.clientWidth && e.scrollWidth>e.clientWidth+1 && !/SELECT|INPUT/.test(e.tagName)) fuori.push(o.value+' '+e.className+' '+e.textContent.slice(0,50)); }); } }
-                    if (!h.hidden) [q,i].forEach(e=>{ if(e.getBoundingClientRect().height<43.5) bassi.push(e.id); }); if(s) s.hidden=era; }
+                    if (!h.hidden) [q,i].forEach(e=>{ if(e.offsetParent && e.getBoundingClientRect().height<43.5) bassi.push(e.id); }); if(s) s.hidden=era; }
                     return { fuori:fuori.slice(0,5), bassi, testo:testo.join('\\n'), largo:document.documentElement.scrollWidth }; }''')
                 guasti = re.findall(r'NaN|undefined|Infinity|\[object', esito['testo'])
                 ital = sorted(set(re.findall(r'\b(della|delle|dello|degli|quota|raggio|velocità|metti|salti|usi|torna|passaggi|con|una|giorni|massa|durata|numero|valore)\b', esito['testo']))) if lingua[:2] == 'en' else []
                 controlla(not esito['fuori'] and not esito['bassi'] and esito['largo'] <= largo and not guasti and not ital, '%s a %d px in %s' % (nome, largo, lingua[:2]), esito['fuori'] or esito['bassi'] or guasti or ital or 'niente tagliato')
                 if nome == 'orbite':
+                    pg.click('[role=tab][data-m=orb]')
                     pg.locator('#vo').screenshot(path=str(FOTO / ('verifica-%d.png' % largo)))
                 pg.close()
             ctx.close()

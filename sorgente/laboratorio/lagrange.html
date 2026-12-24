@@ -877,7 +877,7 @@ function vkTra() {
   P.push(...PJ('y'), 'C = x^2 + y^2 + 2*(1 - mu)/r_1 + 2*mu/r_2 - w^2'); if (c === 'lib') { Object.assign(D, { v_p: ex.vp, R: S.a.R, h: num('hq') }); P.push('r = R + h', 'v_c = sqrt(g_1/r)', 'dv = v_p - v_c'); }
   return { dati: D, passi: P, varianti: WJ };
 }
-const VK = {}; [['pun', vkPun, 'outP'], ['hal', vkHal, 'outH2'], ['tra', vkTra, 'outT']].forEach(([m, f, r]) => { VK[m] = K.verifica('vk-' + m, { righe: [r], simboli: YL, foglio: f }); });
+const VK = {}; [['pun', vkPun, 'outP'], ['hal', vkHal, 'outH2'], ['tra', vkTra, 'outT']].forEach(([m, f, r]) => { VK[m] = K.verifica('vk-' + m, { righe: [r], guarda: [r === 'outH2' ? 'outH' : r], simboli: YL, foglio: f }); });
 
 /* ---------- prova interna (?test): valori pubblicati ---------- */
 function selfTest() {

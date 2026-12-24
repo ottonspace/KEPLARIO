@@ -1566,7 +1566,7 @@ K.verifica = (() => {
     su.addEventListener('change', () => { P.un = su.value; passaggi(); verdetto(); salva(); });
     let tm = 0; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { verdetto(); salva(); }, 250); });
     let raf = 0; const mo = new MutationObserver(() => { if (!raf) raf = setTimeout(() => { raf = 0; aggiorna(); }, 0); });
-    (o.righe || []).forEach(c => { const el = K.$(c); if (el) mo.observe(el, { childList: true }); });
+    (o.guarda || o.righe || []).forEach(c => { const el = K.$(c); if (el) mo.observe(el, { childList: true }); });      // guarda: quando le righe stanno in un riquadro che la pagina ricrea ogni volta, si tiene d'occhio quello che lo contiene
     P.aggiorna = aggiorna; P.elenco = elenco; P.vai = () => { host.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); if (matchMedia('(hover:hover)').matches) inp.focus({ preventScroll: true }); };      // sul telefono la tastiera coprirebbe il riquadro
     tasti.forEach(b => b.addEventListener('click', P.vai)); aggiorna();
     return P;
