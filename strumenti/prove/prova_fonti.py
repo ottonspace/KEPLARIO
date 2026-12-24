@@ -6,9 +6,11 @@
 3. Se il sito resta muto si smette dopo cinque tentativi, e ai file dopo se ne fa uno solo; appena risponde si torna a riprovare.
 4. Ogni strumento che parte dai dati del sito in linea passa da qui.
 5. Le risposte compresse si leggono come le altre.
+6. Un sito che non risponde a uno strumento, gli strumenti dopo (programmi a sé) lo aspettano poco; appena risponde si torna all'attesa piena.
 """
-import gzip, http.server, pathlib, re, sys, threading, urllib.error
+import gzip, http.server, os, pathlib, re, subprocess, sys, tempfile, threading, time, urllib.error
 
+os.environ['KEPLARIO_CACHE'] = tempfile.mkdtemp()           # la memoria dei siti muti di questa prova, non quella vera
 QUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(QUI.parent))
 import fonti
@@ -21,6 +23,9 @@ class Sito(http.server.BaseHTTPRequestHandler):
         chiamate.append(self.path)
         coda = risposte.get(self.path, [])
         codice, testo = coda.pop(0) if len(coda) > 1 else coda[0] if coda else (404, 'non c\'è')
+        if testo == 'silenzio':
+            time.sleep(2.5)
+            return
         corpo = testo.encode('utf-8')
         self.send_response(codice)
         if testo.startswith('compresso') and 'gzip' in (self.headers.get('Accept-Encoding') or ''):
@@ -93,5 +98,34 @@ print('4. Tutti gli strumenti con --in-linea riprovano: ok')
 risposte['/sito/data/active.txt'] = [(200, 'compresso: à è ì')]
 assert prendi('active.txt') == 'compresso: à è ì'
 print('5. Risposta compressa: ok')
+
+# ---- 6. un sito muto, visto da due programmi diversi
+fonti.ATTESA_MUTO = 0.4
+risposte['/sito/muto'], risposte['/sito/rifiuto'], risposte['/sito/buono'] = [(200, 'silenzio')], [(403, '')], [(200, 'eccomi')]
+
+
+def durata(nome, attesa):
+    t = time.monotonic()
+    try:
+        fonti.scarica(BASE + nome, attesa)
+    except urllib.error.HTTPError:
+        pass
+    except Exception:
+        return time.monotonic() - t
+    return None
+
+
+altro = lambda: subprocess.run([sys.executable, '-c', 'import sys; sys.path.insert(0, %r); import fonti; print(fonti.sito_muto(%r))' % (str(QUI.parent), BASE)],
+                               capture_output=True, text=True, check=True).stdout.strip()
+assert durata('rifiuto', 5) is None and altro() == 'False'                       # un rifiuto è una risposta
+assert 1.4 < durata('muto', 1.5) < 2.4 and altro() == 'True'
+assert 0.3 < durata('muto', 1.5) < 1.2                                           # gli strumenti dopo aspettano poco
+assert durata('buono', 5) is None and altro() == 'False'
+assert 1.4 < durata('muto', 1.5) < 2.4
+vecchio = time.time
+time.time = lambda: vecchio() + fonti.ETA_MUTO + 1                               # dopo un'ora non se ne tiene più conto
+assert not fonti.sito_muto(BASE)
+time.time = vecchio
+print('6. Un sito che non risponde si aspetta una volta sola, anche fra strumenti diversi: ok')
 server.shutdown()
 print('Tutte le prove passate.')
