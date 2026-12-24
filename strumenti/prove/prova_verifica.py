@@ -140,19 +140,82 @@ def casi_strutture():
     return C
 
 
+def casi_assetto():
+    D2R, C = pi / 180, []
+    I, w = (10, 15, 20), (0.5, 30, 0.5)
+    H = math.hypot(*[I[k] * w[k] * D2R for k in range(3)])
+    T = sum(I[k] * (w[k] * D2R) ** 2 for k in range(3)) / 2
+    C += [('vk-free',) + x for x in [('H', H, None, 'Torna'), ('H', H / D2R, None, 'gradi'), ('E', T, None, 'Torna'), ('E', 2 * T, None, '0,5'), ('I_e', H * H / 2 / T, None, 'Torna'),
+          ('t_s', 1 / (w[1] * D2R * sq((15 - 10) * (20 - 15) / (10 * 20))), None, 'Torna')]]
+    n = sq(MU / (RT + 700) ** 3)
+    kr, ky, kp = (78.83 - 3.333) / 76.83, (78.83 - 76.83) / 3.333, (76.83 - 3.333) / 78.83
+    b = 1 + 3 * kr + kr * ky
+    d = sq(b * b - 16 * kr * ky)
+    C += [('vk-stab',) + x for x in [('K_R', kr, None, 'Torna'), ('K_P', kp, None, 'Torna'), ('T_b', 2 * pi / n / sq(3 * kp) / 60, None, 'Torna'), ('T_b', 2 * pi / n / sq(3 * kp), None, 'secondi'),
+          ('T_1', 2 * pi / n / sq((b - d) / 2) / 60, None, 'Torna'), ('T_2', 2 * pi / n / sq((b + d) / 2) / 60, None, 'Torna')]]
+    r = RT + 700
+    tg = 3 * MU / 2 / r ** 3 * 30 * math.sin(2 * D2R)
+    ts = 1361 / 299792458 * 2 * 1.6 * 0.3
+    B = 1.9 * 7.96e15 / (r * 1000) ** 3
+    C += [('vk-dist',) + x for x in [('T_g', tg, None, 'Torna'), ('T_g', 3 * MU / 2 / r ** 3 * 30 * math.sin(1 * D2R), None, '2'), ('T_s', ts, None, 'Torna'), ('T_s', ts / 1.6, None, 'salti'), ('T_m', B, None, 'Torna'), ('B', B * 1e6, None, 'Torna'),
+          ('V', sq(MU / r), None, 'Torna'), ('V', sq(MU / 700), None, 'la quota')]]
+    P = 2 * pi / n
+    hk = 5.2e-5 * P
+    N = 365.25 * 86400 / P
+    C += [('vk-ctl',) + x for x in [('h_c', hk / 4 * 0.707, None, 'Torna'), ('h_k', hk, None, 'Torna'), ('h_k', 5.2e-5 * P / 60, None, 'in minuti'), ('T_c', 4 * 30 * D2R * 90 / 3600, None, 'Torna'), ('T_c', 4 * 30 * 90 / 3600, None, 'gradi'),
+          ('h_w', hk / 4 / 0.1 / D2R, None, 'Torna'), ('F', hk / 0.5, None, 'Torna'), ('m_y', hk / 0.5 * N / 220 / G0, None, 'Torna'), ('m_v', hk / 0.5 * N / 220 / G0 * 5, None, 'Torna'), ('m_v', hk / 0.5 * N / 220 * 5, None, 'g₀')]]
+    R, m, IS, l, w0 = 0.6225, 2.866, 420, 7, 46
+    k = 1 + IS / (m * R * R)
+    wf = w0 * (k - (l / R) ** 2) / (k + (l / R) ** 2)
+    C += [('vk-yoyo',) + x for x in [('w_f', wf, None, 'Torna'), ('l_0', R * sq(k), None, 'Torna'), ('t_l', l / (R * w0 * pi / 30), None, 'Torna'), ('E_0', (IS + m * R * R) / 2 * (w0 * pi / 30) ** 2, None, 'Torna'), ('E_f', IS / 2 * (wf * pi / 30) ** 2, None, 'Torna')]]
+    return C
+
+
+def casi_sistemi():
+    D2R, C = pi / 180, []
+    r = RT + 550
+    T = 2 * pi * sq(r ** 3 / MU)
+    fe = math.acos(sq(550 ** 2 + 2 * RT * 550) / (r * math.cos(20 * D2R))) / D2R
+    Te = fe / 180 * T
+    Td = T - Te
+    psa = (70 * Te / 0.6 + 84 * Td / 0.8) / Td
+    pb = 0.28 * 1361 * 0.77 * math.cos(23.5 * D2R)
+    pf = pb * (1 - 0.0275) ** 5
+    C += [('vk-pow',) + x for x in [('T', T / 60, None, 'Torna'), ('b_c', math.asin(RT / r) / D2R, None, 'Torna'), ('T_e', Te / 60, None, 'Torna'), ('T_e', Te / 30, None, 'il doppio'), ('T_d', Td / 60, None, 'Torna'), ('N_d', 86400 / T, None, 'Torna'),
+          ('P_sa', psa, None, 'Torna'), ('P_b', pb, None, 'Torna'), ('P_b', pb / math.cos(23.5 * D2R), None, 'cos'), ('P_f', pf, None, 'Torna'), ('A', psa / pf, None, 'Torna'), ('A', psa / pb, None, 'PBOL'),
+          ('E_e', 70 * Te / 3600 / 0.9, None, 'Torna'), ('C_r', 70 * Te / 3600 / 0.9 / 0.3 / 2, None, 'Torna'), ('C_r', 70 * Te / 3600 / 0.9 / 2, None, 'DoD/100')]]
+    # sfera senza albedo: conto chiuso
+    A, sb = pi * 0.8 ** 2, 5.670374419e-8
+    qs, qi = 0.25 * 1400 * pi * 0.8 ** 2 / 4, 0.85 * 250 * (1 - sq(1 - (RT / r) ** 2)) / 2 * A
+    Th = ((qs + qi + 84) / (0.85 * sb * A)) ** 0.25
+    C += [('vk-th',) + x for x in [('A_r', A, None, 'Torna'), ('s_h', qs, None, 'Torna'), ('i_h', qi, None, 'Torna'), ('C_h', Th - 273.15, None, 'Torna'), ('C_h', Th, None, 'kelvin'), ('C_h', ((qs + qi) / (0.85 * sb * A)) ** 0.25 - 273.15, None, 'salti il termine')]]
+    mn, mm = 100 + 50 + 20, 100 * 0.2 + 50 * 0.1 + 20 * 0.05
+    ms = (mn + mm) * 0.2
+    md = mn + mm + ms
+    dv = 30 * 1.05 + 12 * 5 * 2
+    mp = md * (math.exp(dv / 220 / G0) - 1) * 1.02
+    C += [('vk-bud',) + x for x in [('m_m', mm, None, 'Torna'), ('m_s', ms, None, 'Torna'), ('m_s', mn * 0.2, None, 'salti il termine'), ('m_d', md, None, 'Torna'), ('m_d', mn + mm, None, 'salti il termine'), ('dv', dv, None, 'Torna'), ('dv', 30 * 1.05 + 12 * 5, None, 'Non torna'),
+          ('m_p', mp, None, 'Torna'), ('m_l', md + mp, None, 'Torna'), ('P_l', (60 * 0.3 + 25) * 1.1, None, 'Torna'), ('P_l', 60 * 0.3 + 25, None, 'k/100'), ('P_o', 25 * 1.1, None, 'Torna')]]
+    return C
+
+
 # la pagina con i dati dei casi; %s è la scheda
 APRI = {'orbite': 'orbite.html#hp=413&ha=422&inc=51.64&raan=0&argp=0&nu=30&mv=hoh&h1=300&h2=35786&m=%s',
         'propulsione': 'propulsione.html#risp=348&rm0=126500&rmp=107500&rF=981&sn=2&smo=a&si1=300&ss1=22.2&sp1=410.9&si2=348&ss2=4&sp2=107.5&spl=22.8&sh=200&sgl=1500&sdl=150&ssl=250&slat=28.5&ug=1.22&upc=9.7&utc=3670&umm=22.6&uf=845&ueps=16&upa=101.325&m=%s',
         'comunicazioni': 'comunicazioni.html#fD=2200&h=550&el=10&sP=2&sLl=1&sG=6&gD=3.7&gE=55&gT=200&Lp=0.5&Lpol=0.3&La=0.3&RbD=10000&modD=rs&Li=2&Mt=3&ch=700&ce=10&ci=98.2&rr=26561.75&nf=1575.42&nte=10&m=%s',
-        'strutture': 'strutture.html#mat=al7075&lv=vegac&bc=free&R=0.47&t=1.6&L=1.2&mass=1500&hcg=1.6&dT=60&m=%s'}
-CASI = {'orbite': casi_orbite, 'propulsione': casi_propulsione, 'comunicazioni': casi_comunicazioni, 'strutture': casi_strutture}
-SCHEDA = {'orbite': {'vo': 'orb', 'vm': 'man'}, 'propulsione': {'vr': 'razzo', 'vst': 'stadi', 'vu': 'ugello'}, 'comunicazioni': {'vl': 'link', 'vc': 'cov', 'vn': 'nav'}, 'strutture': {'v-car': 'car', 'v-fre': 'fre', 'v-ins': 'ins', 'v-mat': 'mat'}}
+        'strutture': 'strutture.html#mat=al7075&lv=vegac&bc=free&R=0.47&t=1.6&L=1.2&mass=1500&hcg=1.6&dT=60&m=%s',
+        'assetto': 'assetto.html#Ix=10&Iy=15&Iz=20&wx=0.5&wy=30&wz=0.5&sIx=76.83&sIy=78.83&sIz=3.333&sh=700&h=700&lam=1.9&Imax=90&Imin=60&th=1&As=2&cps=0.3&refl=0.6&sinc=0&cpa=0.2&D=1&Td=5.2e-5&hc=700&sa=30&st=60&Isl=90&acc=0.1&Lt=0.5&isp=220&tb=1&life=5&cm=yoyo&yI=420&yR=0.6225&ym=2.866&yw0=46&yl=7&m=%s',
+        'sistemi': 'sistemi.html#h=550&beta=20&Pd=84&Pe=70&reg=mppt&eta=28&Id=0.77&th=23.5&dg=2.75&life=5&spw=60&nb=2&nt=0.9&dod=30&shape=sph&dim=0.8&al=0.25&em=0.85&qh=84&qc=58&sh=1400&sc=1322&ah=0&ac=0&irh=250&irc=216&msys=20&isp=220&res=2&lv=250&pmar=10&mb=a*100*20~b*50*10~c*20*5&dv=a*30*1*5~b*12*5*100&pw=a*60*30*0~b*25**&m=%s'}
+CASI = {'orbite': casi_orbite, 'propulsione': casi_propulsione, 'comunicazioni': casi_comunicazioni, 'strutture': casi_strutture,
+        'assetto': casi_assetto, 'sistemi': casi_sistemi}
+SCHEDA = {'orbite': {'vo': 'orb', 'vm': 'man'}, 'propulsione': {'vr': 'razzo', 'vst': 'stadi', 'vu': 'ugello'}, 'comunicazioni': {'vl': 'link', 'vc': 'cov', 'vn': 'nav'}, 'strutture': {'v-car': 'car', 'v-fre': 'fre', 'v-ins': 'ins', 'v-mat': 'mat'},
+          'assetto': {'vk-free': 'free', 'vk-stab': 'stab', 'vk-dist': 'dist', 'vk-ctl': 'ctl', 'vk-yoyo': 'ctl'}, 'sistemi': {'vk-pow': 'pow', 'vk-th': 'th', 'vk-bud': 'bud'}}
 CHIEDI = '''([h,q,x,u])=>{ const s=document.getElementById(h+'Q'), i=document.getElementById(h+'X'), k=document.getElementById(h+'U');
   if (![...s.options].some(o=>o.value===q)) return 'MANCA '+q; s.value=q; s.dispatchEvent(new Event('change')); if (u) { k.value=u; k.dispatchEvent(new Event('change')); }
   i.value=x; k.dispatchEvent(new Event('change')); return document.querySelector('#'+h+' .vkr').innerText; }'''
 
 
-FINE = r'ALL OK|SOME CHECKS|tutto ok|ATTENZIONE|ERRORI|selfTest ok \[|FALLITO'
+FINE = r'ALL OK|SOME CHECKS|tutto ok|ATTENZIONE|ERRORI|selfTest ok \[|FALLITO|ci sono errori|fine delle prove|selfTest KO'
 
 
 def scritto(x, cifre=6):
@@ -179,7 +242,7 @@ try:
                     break
                 pg.wait_for_timeout(100)
             conto = next((r.split(':')[1].strip() for r in righe if 'passaggi confrontati' in r), '0')
-            male = [r for r in righe if re.search(r' FAIL | NO |SOME CHECKS|FALLITO|ATTENZIONE|ERRORI', r)]
+            male = [r for r in righe if re.search(r' FAIL | NO |SOME CHECKS|FALLITO|ATTENZIONE|ERRORI|NON VA|ci sono errori|selfTest KO', r)]
             controlla(any(re.search(FINE, r) for r in righe) and not male and int(conto) > 0, nome + ': passaggi uguali ai risultati', male[:3] or conto + ' righe')
             guasto = pg.evaluate('''() => { const P=K.verifica.PAN.find(P=>P.F && P.L.some(z=>z.q && Number.isFinite(P.V[z.q]))); if(!P) return null; const f=P.o.foglio; let ok=null;
                 P.o.foglio=()=>{ const F=f(); F.passi=F.passi.slice(); const k=F.passi.map((s,j)=>P.L.some(z=>z.q===s.split('=')[0].trim())?j:-1).filter(j=>j>=0).pop(); F.passi[k]=F.passi[k].replace('=','= 1.001*(')+')'; return F; };

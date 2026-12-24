@@ -1280,7 +1280,7 @@ K.verifica = (() => {
         case 'n': return nf(x.v, 10); case 'pi': return 'π'; case 's': return leaf(x.id)[0];
         case 'neg': return '−' + par(x.a, 2);
         case '+': return par(x.a, 1) + ' + ' + par(x.b, 1.6); case '-': return par(x.a, 1) + ' − ' + par(x.b, 2);
-        case '*': return par(x.a, 2) + (num || (x.a.t === 'n' && x.b.t === 'n') ? NB + '· ' : ' ') + par(x.b, 2);
+        case '*': return par(x.a, 2) + (num || x.b.t === 'n' || (x.b.t === '/' && x.b.a.t === 'n') ? NB + '· ' : ' ') + par(x.b, 2);
         case '/': return par(x.a, 2) + '/' + par(x.b, 3);
         case '^': if (x.a.t === 'f' && DIR[x.a.f]) return x.a.f + '<sup>' + draw(x.b) + '</sup>(' + go(x.a.a[0])[0] + ')'; return par(x.a, 4) + '<sup>' + draw(x.b) + '</sup>';
         case 'f': {
@@ -1336,6 +1336,7 @@ K.verifica = (() => {
   };
   function* faults(F, C, S) {      // ogni voce: { peso, it, en, passo, val: () => valore di chi } ; S(id) il simbolo scritto
     const lit = n => show(n, id => [S(id), 4], false), st = C.steps, tot = n => n.t === 'n' || n.t === 'pi' || (n.t === '*' || n.t === '/' || n.t === '^') && tot(n.a) && tot(n.b);
+    const tempo = n => n.t === 'n' && (n.v === 60 ? ['lasci il tempo in minuti invece di passare ai secondi', 'you leave the time in minutes instead of turning it into seconds'] : n.v === 3600 ? ['lasci il tempo in ore invece di passare ai secondi', 'you leave the time in hours instead of turning it into seconds'] : null);
     const inUn = (k, e) => ({ steps: st.map((s, j) => j === k ? { id: s.id, e } : s) });
     // sostituisce un pezzo dell'albero alla volta
     function* walk(n, put) {
@@ -1363,12 +1364,15 @@ K.verifica = (() => {
         else if (torna) yield [1, 'dai il raggio ' + lit(L) + ' al posto della quota, senza togliere R', 'you give the radius ' + lit(L) + ' instead of the altitude, without subtracting R', put(L)];
         else {
           yield [2.2, n.t === '+' ? 'metti un meno al posto del più davanti a ' + lit(Rr) : 'metti un più al posto del meno davanti a ' + lit(Rr), n.t === '+' ? 'you put a minus instead of the plus before ' + lit(Rr) : 'you put a plus instead of the minus before ' + lit(Rr), put(Object.assign({}, n, { t: n.t === '+' ? '-' : '+' }))];
+          if (Rr.t === 'n' && Rr.v === 273.15) yield [1, n.t === '-' ? 'lasci la temperatura in kelvin' : 'lasci la temperatura in gradi Celsius', n.t === '-' ? 'you leave the temperature in kelvin' : 'you leave the temperature in degrees Celsius', put(L)];
           yield [2.2, 'salti il termine ' + lit(Rr), 'you leave out the term ' + lit(Rr), put(L)];
           yield [tot(L) ? 3 : 2.2, 'salti il termine ' + lit(L), 'you leave out the term ' + lit(L), put(n.t === '-' ? { t: 'neg', a: Rr } : Rr)];
         }
       }
       if (n.t === '*') {
         if (L.t === 'n' && (L.v === 10 || L.v === 20) && Rr.t === 'f' && Rr.f === 'log10') yield [1.3, L.v === 20 ? 'usi 10 log al posto di 20 log' : 'usi 20 log al posto di 10 log', L.v === 20 ? 'you use 10 log instead of 20 log' : 'you use 20 log instead of 10 log', put(Object.assign({}, n, { a: { t: 'n', v: 30 - L.v } }))];
+        for (const [A, B] of [[L, Rr], [Rr, L]]) if (tempo(A)) yield [1.6, ...tempo(A), put(B)];
+        for (const [A, B] of [[L, Rr], [Rr, L]]) if (A.t === 'f' && DIR[A.f] || A.t === '/' && A.a.t === 's' && A.b.t === 'n' && A.b.v === 100) yield [1.9, 'salti il fattore ' + lit(A), 'you leave out the factor ' + lit(A), put(B)];
         if (tot(L)) yield [1.8, 'salti il fattore ' + lit(L), 'you leave out the factor ' + lit(L), put(Rr)];
         for (const [A, B] of [[L, Rr], [Rr, L]]) if (A.t === 's' && A.id === 'g0') yield [1.5, 'salti il fattore ' + lit(A), 'you leave out the factor ' + lit(A), put(B)];
         if (tot(Rr)) yield [1.8, 'salti il fattore ' + lit(Rr), 'you leave out the factor ' + lit(Rr), put(L)];
@@ -1424,12 +1428,12 @@ K.verifica = (() => {
     if (Math.abs(d) <= tol * 1.0001 + 1e-12 * av) { out.esito = 'si'; if (r.n < 3 && av && tol / av > 5e-3) out.poche = true; return out; }
     const C = F && id ? closure(F, id) : null, tm = c => Math.max(tol, 5e-4 * Math.abs(c)), add = (c, m) => out.cause.push(Object.assign({ c, p: m.peso + 0.4 * Math.abs(x - c) / tm(c) }, m));
     if (!x) { out.esito = 'no'; return out; }
-    const vicino = av && !((sym && sym[id] || [])[4] || {}).assoluto && Math.abs(d) <= 0.01 * av, val = (m) => run(F, m.steps, m.opt)[id];
+    const dB = /^dB/.test(Q.u), vicino = dB ? Math.abs(d) <= 0.5 : av && !((sym && sym[id] || [])[4] || {}).assoluto && Math.abs(d) <= 0.01 * av, val = (m) => run(F, m.steps, m.opt)[id];
     const prova = m => { const c = val(m); if (!Number.isFinite(c) || Math.abs(c - v) <= 1e-7 * av) return; if (Math.abs(x - c) <= (m.costante ? Math.max(tol, 0.12 * Math.abs(c - v)) : tm(c)) && Math.abs(x - c) < 0.5 * Math.abs(d)) add(c, m.scala && Math.abs(c - v) < 0.5 * av ? Object.assign({}, m, { peso: 2.6 }) : m); return c; };      // un mille di troppo che cambia poco il risultato: più facile che manchi un pezzo intero
     if (Q.u === '°' && Math.abs(Math.abs(d) - 360) <= tol + 1e-9) { out.esito = 'giro'; return out; }
     if (f) for (const w in f) if (w !== u && w === w.trim() && f[w] !== f[u]) { const y = r.x * f[w] / f[Q.u], ty = Math.max(r.tol * f[w] / f[Q.u], 2e-4 * av); if (av && Math.abs(y - v) <= ty) { out.esito = 'unita'; out.u = w; return out; } }
     if (C) { const M = [...inputFaults(F, C, S, sym || {})]; for (const m of faults(F, C, S)) M.push(m); M.forEach(prova); }
-    if (vicino) { out.esito = Math.abs(d) <= 0.002 * av ? 'quasi' : 'poco'; out.cause = out.cause.filter(c => c.costante || c.p < 3).sort((a, b) => a.p - b.p).slice(0, 1); if (out.cause[0] && !out.cause[0].costante) out.esito = 'poco'; return out; }
+    if (vicino) { out.esito = Math.abs(d) <= (dB ? 0.1 : 0.002 * av) ? 'quasi' : 'poco'; out.cause = out.cause.filter(c => c.costante || c.p < 3).sort((a, b) => a.p - b.p).slice(0, 1); if (out.cause[0] && !out.cause[0].costante) out.esito = 'poco'; return out; }
     out.esito = 'no';
     if (av && Math.abs(x + v) <= tm(v)) add(-v, { peso: 1, segno: 1, it: 'hai il segno opposto', en: 'you have the opposite sign' });
     for (const a of altri || []) { const g = fam(a.u); if (!g || g !== f) continue; const c = a.v * g[a.u] / g[Q.u]; if (Math.abs(c - v) > 1e-3 * av && Math.abs(x - c) <= Math.max(tol, 2e-4 * Math.abs(c))) add(c, { peso: 0.9, altra: a.nome }); }
@@ -1522,9 +1526,9 @@ K.verifica = (() => {
           const f = fam(w.u), nomU = r.u && f ? Object.keys(f).find(x => x.trim().toLowerCase() === r.u.toLowerCase().replace('^', '').replace(/2$/, '²')) : null; if (nomU && nomU !== su.value && [...su.options].some(x => x.value === nomU)) { su.value = nomU; P.un = nomU; passaggi(); }
           const u = su.value, altri = P.L.filter(x => x !== z).map(x => { const y = valore(x); return y && { nome: x.nome, v: y.v, u: y.u }; }).filter(Boolean);
           if (P.F && z.q) closure(P.F, z.q).steps.forEach(s => { if (s.id !== z.q && !P.L.some(x => x.q === s.id) && Number.isFinite(P.V[s.id])) altri.push({ nome: nome(s.id) + ' (' + plainTxt(simb(s.id)) + ')', v: P.V[s.id], u: (o.simboli[s.id] || [])[1] || '' }); });
-          const J = judge(r, u, w, z.q && P.F && z.q in P.V ? P.F : null, z.q, o.simboli || {}, altri), k = f && f[u] != null ? f[w.u] / f[u] : 1, ass = z.q && opz(z.q).assoluto, giusto = conU(w.v * k, u, z.q && opz(z.q).cifre || (w.tol ? 6 : 7)), pc = Math.abs(J.rel * 100), pct = nf(pc, pc < 0.01 ? 1 : 2) + '%';
+          const J = judge(r, u, w, z.q && P.F && z.q in P.V ? P.F : null, z.q, o.simboli || {}, altri), k = f && f[u] != null ? f[w.u] / f[u] : 1, ass = z.q && opz(z.q).assoluto || /^dB|^°C/.test(w.u), giusto = conU(w.v * k, u, z.q && opz(z.q).cifre || (w.tol ? 6 : 7)), pc = Math.abs(J.rel * 100), pct = nf(pc, pc < 0.01 ? 1 : 2) + '%';
           const frase = c => t(c.it, c.en), dove = c => c.k >= 0 && z.q && P.F && closure(P.F, z.q).steps.length > 1 ? t(' (passo ', ' (step ') + (c.k + 1) + ')' : '';
-          const dir = J.rel * w.v > 0 ? t('più alto', 'higher') : t('più basso', 'lower'), scarto = ' (' + (J.rel * w.v > 0 ? '+' : '−') + pct + ')';
+          const dir = J.rel * w.v > 0 ? t('più alto', 'higher') : t('più basso', 'lower'), scarto = /^dB/.test(w.u) ? t(' di ', ' by ') + conU(Math.abs(J.x - J.v), 'dB', 3) : ' (' + (J.rel * w.v > 0 ? '+' : '−') + pct + ')';
           cls = 'no';
           if (J.esito === 'si') { cls = 'si'; h = '<b>' + t('Torna.', 'It matches.') + '</b> ' + t('Il valore è ', 'The value is ') + '<em>' + giusto + '</em>' + (J.poche ? t(': con così poche cifre il controllo è largo, scrivine almeno tre.', ': with so few digits this is a loose check, type at least three.') : '.'); }
           else if (J.esito === 'quasi' || J.esito === 'poco') { cls = J.esito === 'quasi' ? 'si' : 'no';
@@ -1533,7 +1537,7 @@ K.verifica = (() => {
           else if (J.esito === 'unita') h = '<b>' + t('Il numero è giusto, l\'unità no.', 'The number is right, the unit is not.') + '</b> ' + t('È in ', 'It is in ') + un(J.u) + t(', qui hai scelto ', ', here you picked ') + un(u) + ': ' + '<em>' + giusto + '</em>.';
           else if (J.esito === 'giro') { cls = 'si'; h = '<b>' + t('Torna.', 'It matches.') + '</b> ' + t('È lo stesso angolo, con un giro intero di differenza: ', 'It is the same angle, a full turn apart: ') + '<em>' + giusto + '</em>.'; }
           else {
-            const q = Math.abs(J.x / J.v), quanto = J.v === 0 || J.x * J.v <= 0 ? '' : ass ? t('il tuo è ', 'yours is ') + dir + t(' di ', ' by ') + nf(Math.abs(J.x - J.v), 7) : q > 3 || q < 1 / 3 ? t('il tuo è ', 'yours is ') + (q >= 1 ? nf(q, 3) + t(' volte tanto', ' times that') : nf(1 / q, 3) + t(' volte più piccolo', ' times smaller')) : t('il tuo è ', 'yours is ') + dir + scarto;
+            const q = Math.abs(J.x / J.v), quanto = J.v === 0 || J.x * J.v <= 0 ? '' : ass ? t('il tuo è ', 'yours is ') + dir + t(' di ', ' by ') + conU(Math.abs(J.x - J.v), /^dB/.test(w.u) ? 'dB' : w.u, /^dB/.test(w.u) ? 4 : 7) : q > 3 || q < 1 / 3 ? t('il tuo è ', 'yours is ') + (q >= 1 ? nf(q, 3) + t(' volte tanto', ' times that') : nf(1 / q, 3) + t(' volte più piccolo', ' times smaller')) : t('il tuo è ', 'yours is ') + dir + scarto;
             h = '<b>' + t('Non torna.', 'It does not match.') + '</b> ' + t('Il valore è ', 'The value is ') + '<em>' + giusto + '</em>' + (quanto ? ': ' + quanto : '') + '.';
             if (J.cause.length) {
               const una = c => frase(c) + dove(c) + (c.piuUnita ? t(', e scrivi il risultato in ', ', and give the result in ') + un(c.piuUnita) : ''), c0 = J.cause[0], conto = J.cause.filter(c => !c.altra && !c.segno), k0 = c0.altra || c0.segno ? 0 : 1;
