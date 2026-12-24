@@ -1486,6 +1486,34 @@ K.verifica = (() => {
     const usati = []; out.forEach(s => syms(s.e).forEach(x => { if (need.has(x) && !usati.includes(x)) usati.push(x); }));      // i dati nell'ordine in cui servono
     return { steps: out, dati: usati.filter(x => x in F.dati) };
   }
+  // nomi più corti per il menu, quando quello della riga non ci sta su un telefono stretto
+  const CORTI = {
+    'Longitudine eclittica λ (della data)': 'Longitudine eclittica λ',
+    'Antenna che trasmette (satellite)': 'Antenna che trasmette',
+    'Richiesto, con la perdita di implementazione': 'Richiesto, con le perdite',
+    'Orologio a terra (rotazione e schiacciamento)': 'Orologio a terra',
+    'Errore di posizione in un giorno, senza correzione': 'Errore in un giorno',
+    'Distanza per un errore di tempo di 10 ns': 'Distanza per 10 ns',
+    'Doppler con tutta la velocità orbitale': 'Doppler a velocità piena',
+    'Crescita della perturbazione 1/σ': 'Crescita 1/σ',
+    'Accumulo per una coppia ciclica': 'Accumulo, coppia ciclica',
+    'Accumulo per una coppia costante': 'Accumulo, coppia costante',
+    'Accelerazione angolare dai disturbi': 'Accelerazione dai disturbi',
+    'Massa a secco con i margini': 'Massa a secco e margini',
+    'La Stazione deve essere avanti di almeno': 'Vantaggio della Stazione',
+    'Neighbouring tracks at the equator': 'Neighbouring tracks',
+    'Julian centuries from J2000.0 T': 'Julian centuries T',
+    'Transmitting antenna (spacecraft)': 'Transmitting antenna',
+    'Required, with implementation loss': 'Required, with losses',
+    'Ground clock (rotation and flattening)': 'Ground clock',
+    'Position error in one day, uncorrected': 'Error in one day',
+    'Distance for a timing error of 10 ns': 'Distance for 10 ns',
+    'Doppler with the full orbital speed': 'Doppler at full speed',
+    'Largest Doppler seen from the ground': 'Largest Doppler',
+    'Plate restrained in two directions': 'Plate, two directions',
+    'Angular acceleration from the disturbances': 'Acceleration, disturbances',
+    'The Station must be ahead by at least': 'Station lead',
+  };
   function ready(f) { return f && !f.P ? Object.assign(f, { P: (f.passi || []).filter(Boolean).map(step) }) : f; }
   const calc = f => run(ready(f), f.P);
   // i passi quando i dati possono essere diversi: dalle regole ('m_f = m_0 - m_p', 'm_f = m_p/(R - 1)', …) prende, nell'ordine, quelle che servono a ricavare ciò che manca
@@ -1733,7 +1761,7 @@ K.verifica = (() => {
       if (voluta && P.L.some(x => x.key === voluta)) { P.key = voluta; voluta = ''; }
       if (!cur()) { if (P.key && !voluta) inp.value = ''; P.key = (P.L.find(x => x.main) || P.L[0]).key; P.un = voluta ? P.un : ''; }
       const s = P.L.map(x => x.key + '|' + x.nome + '|' + x.g).join('\n');
-      if (s !== P.sig) { P.sig = s; let h = '', g = null; P.L.forEach(x => { if (x.g !== g) { h += (g ? '</optgroup>' : '') + (x.g ? '<optgroup label="' + K.esc(x.g) + '">' : ''); g = x.g; } h += '<option value="' + x.key + '">' + K.esc(x.nome) + '</option>'; }); sq.innerHTML = h + (g ? '</optgroup>' : ''); }
+      if (s !== P.sig) { P.sig = s; let h = '', g = null; P.L.forEach(x => { if (x.g !== g) { h += (g ? '</optgroup>' : '') + (x.g ? '<optgroup label="' + K.esc(x.g) + '">' : ''); g = x.g; } h += '<option value="' + x.key + '">' + K.esc(CORTI[x.nome] || x.nome) + '</option>'; }); sq.innerHTML = h + (g ? '</optgroup>' : ''); }
       sq.value = P.key; unita(); passaggi(); verdetto();
     }
     const mio = i => P.F && P.F.nomi && P.F.nomi[i], simb = i => mio(i) && mio(i)[2] || (o.simboli && o.simboli[i] || [i])[0], opz = i => (o.simboli && o.simboli[i] || [])[4] || {};
