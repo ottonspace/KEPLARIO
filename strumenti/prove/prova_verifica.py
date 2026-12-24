@@ -199,17 +199,61 @@ def casi_sistemi():
     return C
 
 
+def casi_lagrange():
+    ga, gb, D = 398600.4355, 4902.8001, 384400
+    mu = gb / (ga + gb)
+    n = sq((ga + gb) / D ** 3)
+
+    def zero(f, a, b):          # per tentativi, dimezzando
+        for _ in range(200):
+            c = (a + b) / 2
+            a, b = (c, b) if (f(c) > 0) == (f(a) > 0) else (a, c)
+        return a
+    x1 = zero(lambda x: x - (1 - mu) / (x + mu) ** 2 + mu / (1 - mu - x) ** 2, 0.5, 0.98)
+    x2 = zero(lambda x: x - (1 - mu) / (x + mu) ** 2 - mu / (x - 1 + mu) ** 2, 1.0, 2.0)
+    x3 = zero(lambda x: x + (1 - mu) / (x + mu) ** 2 + mu / (x - 1 + mu) ** 2, -2.0, -0.5)
+    C = [('vk-pun',) + x for x in [('mu', mu, None, 'Torna'), ('mu', gb / ga, None, 'Non torna'), ('T_g', 2 * pi / n / 86400, None, 'Torna'), ('d_1', (1 - mu - x1) * D, None, 'Torna'), ('d_1', D * (mu / 3) ** (1 / 3), None, 'formula approssimata'), ('d_1', (x1 + mu) * D, None, 'dalla Terra'),
+         ('d_2', (x2 - 1 + mu) * D, None, 'Torna'), ('d_2', x2 * D, None, 'baricentro'), ('d_3', (-mu - x3) * D, None, 'Torna'), ('d_3', D, None, 'stessa distanza')]]
+    r = RT + 200
+    v = sq(ga / r) + 3.13
+    x0, V = -mu - r / D, n * D
+    c = x0 * x0 + 2 * (1 - mu) / (r / D) + 2 * mu / abs(x0 - 1 + mu)
+    cj = c - ((v - n * r) / V) ** 2
+    C += [('vk-pun',) + x for x in [('v', v, None, 'Torna'), ('C', cj, None, 'Torna'), ('C', cj + mu * (1 - mu), None, 'altra definizione'), ('C', cj / 2, None, 'metà di C'), ('C', c - (v / V) ** 2, None, 'assi fermi')]]
+    x, y, w = 200000 / D - mu, 1000 / D, math.hypot(0.1, 0.8) / V
+    cj = x * x + y * y + 2 * (1 - mu) / math.hypot(x + mu, y) + 2 * mu / math.hypot(x - 1 + mu, y) - w * w
+    return C + [('vk-tra', 'C', cj, None, 'Torna'), ('vk-tra', 'C', cj + mu * (1 - mu), None, 'altra definizione')]
+
+
+def casi_volo():
+    n = sq(MU / (RT + 418) ** 3)
+    t, x0, y0, z0, x1 = 2400, -2500, -7000, 300, -400
+    s, c = math.sin(n * t), math.cos(n * t)
+    # le due equazioni di Clohessy e Wiltshire nel piano, risolte con Cramer
+    a11, a12, a21, a22 = s / n, 2 * (1 - c) / n, -2 * (1 - c) / n, (4 * s - 3 * n * t) / n
+    b1, b2 = x1 - (4 - 3 * c) * x0, -y0 - 6 * (s - n * t) * x0
+    d = a11 * a22 - a12 * a21
+    u, w, q = (b1 * a22 - a12 * b2) / d, (a11 * b2 - a21 * b1) / d, -c * z0 * n / s
+    d1 = math.hypot(u, w + 1.5 * n * x0, q)
+    uf, wf, qf = 3 * n * s * x0 + c * u + 2 * s * w, 6 * n * (c - 1) * x0 - 2 * s * u + (4 * c - 3) * w, -n * s * z0 + c * q
+    d2 = math.hypot(uf, -1.5 * n * x1 - wf, qf)
+    return [('vk-avv',) + x for x in [('dv_1', d1, None, 'Torna'), ('dv_2', d2, None, 'Torna'), ('dv', d1 + d2, None, 'Torna'), ('dv', d1, None, 'Per partire'), ('dv_1', math.hypot(u, w, q), None, 'salti il termine')]]
+
+
 # la pagina con i dati dei casi; %s è la scheda
 APRI = {'orbite': 'orbite.html#hp=413&ha=422&inc=51.64&raan=0&argp=0&nu=30&mv=hoh&h1=300&h2=35786&m=%s',
         'propulsione': 'propulsione.html#risp=348&rm0=126500&rmp=107500&rF=981&sn=2&smo=a&si1=300&ss1=22.2&sp1=410.9&si2=348&ss2=4&sp2=107.5&spl=22.8&sh=200&sgl=1500&sdl=150&ssl=250&slat=28.5&ug=1.22&upc=9.7&utc=3670&umm=22.6&uf=845&ueps=16&upa=101.325&m=%s',
         'comunicazioni': 'comunicazioni.html#fD=2200&h=550&el=10&sP=2&sLl=1&sG=6&gD=3.7&gE=55&gT=200&Lp=0.5&Lpol=0.3&La=0.3&RbD=10000&modD=rs&Li=2&Mt=3&ch=700&ce=10&ci=98.2&rr=26561.75&nf=1575.42&nte=10&m=%s',
         'strutture': 'strutture.html#mat=al7075&lv=vegac&bc=free&R=0.47&t=1.6&L=1.2&mass=1500&hcg=1.6&dT=60&m=%s',
         'assetto': 'assetto.html#Ix=10&Iy=15&Iz=20&wx=0.5&wy=30&wz=0.5&sIx=76.83&sIy=78.83&sIz=3.333&sh=700&h=700&lam=1.9&Imax=90&Imin=60&th=1&As=2&cps=0.3&refl=0.6&sinc=0&cpa=0.2&D=1&Td=5.2e-5&hc=700&sa=30&st=60&Isl=90&acc=0.1&Lt=0.5&isp=220&tb=1&life=5&cm=yoyo&yI=420&yR=0.6225&ym=2.866&yw0=46&yl=7&m=%s',
-        'sistemi': 'sistemi.html#h=550&beta=20&Pd=84&Pe=70&reg=mppt&eta=28&Id=0.77&th=23.5&dg=2.75&life=5&spw=60&nb=2&nt=0.9&dod=30&shape=sph&dim=0.8&al=0.25&em=0.85&qh=84&qc=58&sh=1400&sc=1322&ah=0&ac=0&irh=250&irc=216&msys=20&isp=220&res=2&lv=250&pmar=10&mb=a*100*20~b*50*10~c*20*5&dv=a*30*1*5~b*12*5*100&pw=a*60*30*0~b*25**&m=%s'}
+        'sistemi': 'sistemi.html#h=550&beta=20&Pd=84&Pe=70&reg=mppt&eta=28&Id=0.77&th=23.5&dg=2.75&life=5&spw=60&nb=2&nt=0.9&dod=30&shape=sph&dim=0.8&al=0.25&em=0.85&qh=84&qc=58&sh=1400&sc=1322&ah=0&ac=0&irh=250&irc=216&msys=20&isp=220&res=2&lv=250&pmar=10&mb=a*100*20~b*50*10~c*20*5&dv=a*30*1*5~b*12*5*100&pw=a*60*30*0~b*25**&m=%s',
+        'lagrange': 'lagrange.html#sy=em&pb=1&h0=200&dv=3.13&ca=mia&sm=em&x0=200000&y0=1000&vx=0.1&vy=0.8&gg=20&m=%s',
+        'volo': 'volo.html#mo=tap&hs=418&x0=-2500&y0=-7000&z0=300&x1=-400&y1=0&z1=0&tt=40&m=%s'}
 CASI = {'orbite': casi_orbite, 'propulsione': casi_propulsione, 'comunicazioni': casi_comunicazioni, 'strutture': casi_strutture,
-        'assetto': casi_assetto, 'sistemi': casi_sistemi}
+        'assetto': casi_assetto, 'sistemi': casi_sistemi, 'lagrange': casi_lagrange, 'volo': casi_volo}
 SCHEDA = {'orbite': {'vo': 'orb', 'vm': 'man'}, 'propulsione': {'vr': 'razzo', 'vst': 'stadi', 'vu': 'ugello'}, 'comunicazioni': {'vl': 'link', 'vc': 'cov', 'vn': 'nav'}, 'strutture': {'v-car': 'car', 'v-fre': 'fre', 'v-ins': 'ins', 'v-mat': 'mat'},
-          'assetto': {'vk-free': 'free', 'vk-stab': 'stab', 'vk-dist': 'dist', 'vk-ctl': 'ctl', 'vk-yoyo': 'ctl'}, 'sistemi': {'vk-pow': 'pow', 'vk-th': 'th', 'vk-bud': 'bud'}}
+          'assetto': {'vk-free': 'free', 'vk-stab': 'stab', 'vk-dist': 'dist', 'vk-ctl': 'ctl', 'vk-yoyo': 'ctl'}, 'sistemi': {'vk-pow': 'pow', 'vk-th': 'th', 'vk-bud': 'bud'},
+          'lagrange': {'vk-pun': 'pun', 'vk-tra': 'tra'}, 'volo': {'vk-avv': 'avv'}}
 CHIEDI = '''([h,q,x,u])=>{ const s=document.getElementById(h+'Q'), i=document.getElementById(h+'X'), k=document.getElementById(h+'U');
   if (![...s.options].some(o=>o.value===q)) return 'MANCA '+q; s.value=q; s.dispatchEvent(new Event('change')); if (u) { k.value=u; k.dispatchEvent(new Event('change')); }
   i.value=x; k.dispatchEvent(new Event('change')); return document.querySelector('#'+h+' .vkr').innerText; }'''

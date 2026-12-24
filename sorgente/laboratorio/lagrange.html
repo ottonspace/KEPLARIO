@@ -80,6 +80,7 @@
           <button class="btn" type="button" data-l="1">L1</button><button class="btn" type="button" data-l="2">L2</button><button class="btn" type="button" data-l="3">L3</button><button class="btn" type="button" data-l="4" data-en="L4 and L5">L4 e L5</button>
         </div>
       </div>
+      <div class="acts"><button class="btn" type="button" data-vk="vk-pun" data-en="Check your result">Controlla il tuo risultato</button></div>
     </form>
     <div>
       <div id="msgP"></div>
@@ -88,6 +89,7 @@
         <div class="cap"><span style="color:#8f7fd6"><i></i><span data-en="forbidden with this energy">vietato con questa energia</span></span><span style="color:var(--ic)"><i class="dot"></i><span data-en="Lagrange points">punti di Lagrange</span></span></div></div>
       <div class="bar"><label for="en" class="vh" data-en="Energy">Energia</label><input id="en" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="enT"></span><div class="tacche" id="tac" aria-hidden="true"></div></div>
       <div class="out" id="outP"></div>
+      <div id="vk-pun"></div>
     </div>
   </section>
 
@@ -116,12 +118,14 @@
         <div class="f" id="fay"><label for="ay" data-en="In-plane size">Ampiezza nel piano</label><input id="ay" inputmode="decimal" value="300000"><span class="u">km</span></div>
         <label class="ck"><input type="checkbox" id="vie"><span data-en="Show the free ways in">Mostra le vie d'arrivo gratuite</span></label>
       </div>
+      <div class="acts"><button class="btn" type="button" data-vk="vk-hal" data-en="Check your result">Controlla il tuo risultato</button></div>
     </form>
     <div>
       <div id="msgH"></div>
       <div class="view wide" id="vH"><div class="tl"><button class="btn sm" type="button" id="hv" aria-pressed="false" data-en="Close-up">Da vicino</button></div><div class="cap" id="capH"></div></div>
       <div class="bar" id="barH"><label for="fa" class="vh" data-en="Along the family">Lungo la famiglia</label><input id="fa" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="faT"></span></div>
       <div class="out" id="outH"></div>
+      <div id="vk-hal"></div>
     </div>
   </section>
 
@@ -161,6 +165,7 @@
         <div class="f"><label for="gg" data-en="Duration">Durata</label><input id="gg" inputmode="decimal"><span class="u" data-en="days">giorni</span></div>
       </div>
       <div class="acts"><button class="btn" type="button" id="cop" data-en="Change these numbers">Cambia questi numeri</button></div>
+      <div class="acts"><button class="btn" type="button" data-vk="vk-tra" data-en="Check your result">Controlla il tuo risultato</button></div>
     </form>
     <div>
       <div id="msgT"></div>
@@ -170,6 +175,7 @@
       <div class="bar"><button class="btn sm" type="button" id="play" aria-pressed="false" data-en="Play">Avvia</button><label for="tm" class="vh" data-en="Time">Tempo</label><input id="tm" type="range" min="0" max="1000" step="1" value="0"><span class="t" id="tmT"></span></div>
       <div class="out" id="outT"></div>
       <div id="chT"></div>
+      <div id="vk-tra"></div>
     </div>
   </section>
 
@@ -201,6 +207,7 @@
           <li data-en="Free ways in: the paths that fall by themselves onto the orbit (its stable manifold), computed backwards from it. A probe that leaves the Earth along one of them reaches the orbit without braking: that is how Webb got there.">Vie d'arrivo gratuite: i percorsi che cadono da soli sull'orbita (la sua varietà stabile), calcolati all'indietro partendo da lei. Una sonda che lascia la Terra lungo una di queste arriva sull'orbita senza frenare: così ci è andato Webb.</li>
         </ul>
       </div>
+      <div class="pnl" data-vkinfo></div>
       <div class="pnl">
         <h2 data-en="What is left out">Che cosa manca</h2>
         <ul>
@@ -447,7 +454,7 @@ function runP(da) {
     if (!Number.isFinite(C)) { C = Ch; K.bad('dv'); K.msg('msgP', t('Con questo Δv la velocità sarebbe negativa.', 'With this Δv the speed would be negative.')); }
     fuori = C > Ch || C < Cl; en.value = Math.max(0, Math.min(1000, (C - Ch) / (Cl - Ch) * 1000));
   }
-  PE.C = C;
+  PE.C = C; PE.vk = Q && Number.isFinite(dv) && Q.C(dv) === C ? { chi, h, dv } : null;
   const nuovo = !PE.S || PE.S.mu !== S.mu || PE.S.L !== S.L; PE.S = S;
   if (nuovo) { PE.vista = S.mu > 0.002 ? 'tutto' : 'vicino'; vistaP(); tacche(); }
   const ap = S.P.filter(p => C < p.C), A = chi === 2 ? S.b : S.a;
@@ -458,16 +465,16 @@ function runP(da) {
   $('enT').textContent = 'C = ' + fmt(C, cifreC(S));
   const T2 = p => p.stab ? t('stabile: un corpo vicino ci gira attorno in ', 'stable: a body nearby goes around it in ') + durata(TAU / p.wl * S.gg) : p.lam ? t('instabile: un errore raddoppia in ', 'unstable: an error doubles in ') + durata(Math.LN2 / p.lam * S.gg) : t('instabile: servono masse in rapporto di almeno 25 a 1', 'unstable: the masses must be at least 25 to 1');
   const riga = p => { const d2 = Math.hypot(p.x - 1 + S.mu, p.y) * S.L, d1 = Math.hypot(p.x + S.mu, p.y) * S.L, v = Q ? Q.dv(p.C) : NaN;
-    return [['L1, ' + t('in mezzo', 'in between'), 'L2, ' + t('dietro ', 'beyond ') + pr(S.b), 'L3, ' + t('dalla parte opposta', 'on the far side'), t('L4 e L5', 'L4 and L5')][p.n - 1], milioni(p.n === 3 ? d1 : d2), '', pr(p.n === 3 ? S.a : S.b, 'da') + (p.n === 4 ? t(' e ', ' and ') + pr(S.a, 'da') : '') + (Number.isFinite(v) ? ' · Δv ' + t('minimo ', 'minimum ') + fmt(v, 3) + ' km/s' : '') + '<br>' + T2(p)]; };
+    return [p.n === 4 ? '@' : '@d_' + p.n, ['L1, ' + t('in mezzo', 'in between'), 'L2, ' + t('dietro ', 'beyond ') + pr(S.b), 'L3, ' + t('dalla parte opposta', 'on the far side'), t('L4 e L5', 'L4 and L5')][p.n - 1], milioni(p.n === 3 ? d1 : d2), '', pr(p.n === 3 ? S.a : S.b, 'da') + (p.n === 4 ? t(' e ', ' and ') + pr(S.a, 'da') : '') + (Number.isFinite(v) ? ' · Δv ' + t('minimo ', 'minimum ') + fmt(v, 3) + ' km/s' : '') + '<br>' + T2(p)]; };
   K.rows('outP', [
     ['#', t('Con questa energia', 'With this energy')],
     [t('Passaggi aperti', 'Open ways'), ap.length ? ap.map(p => 'L' + p.n).join(', ') : t('nessuno', 'none'), '', dove, 'key'],
-    Q && [t('Velocità alla partenza', 'Speed at departure'), fmt(Q.vc + dv, 3), 'km/s', t('in orbita circolare erano ', 'on the circular orbit it was ') + fmt(Q.vc, 3)],
-    [t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(C, cifreC(S)), ''],
+    Q && [PE.vk ? '@v' : '@', t('Velocità alla partenza', 'Speed at departure'), fmt(Q.vc + dv, 3), 'km/s', t('in orbita circolare erano ', 'on the circular orbit it was ') + fmt(Q.vc, 3)],
+    [PE.vk ? '@C' : '@', t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(C, cifreC(S)), ''],
     ['#', t('I cinque punti', 'The five points')], ...S.P.slice(0, 4).map(riga),
     ['#', t('Il sistema', 'The system')],
-    ['μ', sig(S.mu, 5), '', t('massa minore divisa per la somma', 'smaller mass over the sum')],
-    [t('Un giro completo', 'One full lap'), durS(TAU * S.gg), ''],
+    ['@mu', 'μ', sig(S.mu, 5), '', t('massa minore divisa per la somma', 'smaller mass over the sum')],
+    ['@T_g', t('Un giro completo', 'One full lap'), durS(TAU * S.gg), ''],
   ]);
   if (fuori && Q && !$('msgP').textContent) K.msg('msgP', C > Ch ? t('Con questo Δv non esci dai dintorni ' + pr(A, 'di') + '.', 'With this Δv you stay close to ' + pr(A) + '.') : t('Con questo Δv vai dappertutto: il cursore si ferma prima.', 'With this Δv you can go everywhere: the slider stops earlier.'), 'info');
   disegnaP(); salva();
@@ -674,7 +681,7 @@ function righeH(S, n, O, L, V) {
     !V && [t('Larghezza nel piano', 'In-plane width'), '±' + milioni(m.y * S.L)],
     !V && [t('A nord e a sud del piano', 'North and south of the plane'), milioni(m.z[1] * S.L), '', milioni(-m.z[0] * S.L).replace(/<\/?small>/g, ' ') + t('a sud', 'south')],
     [t('Più vicina ' + pr(S.b, 'a'), 'Closest ' + pr(S.b, 'a')), milioni(m.rp * S.L), '', t('dal centro; dalla superficie ', 'from the centre; from the surface ') + milioni(Math.max(0, m.rp * S.L - S.b.R)).replace(/<\/?small>/g, ' ')],
-    [t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(O.C, cifreC(S)), ''],
+    ['@C', t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(O.C, cifreC(S)), ''],
     ...instab(S, lam, O),
     W && ['#', t('Le vie d\'arrivo', 'The ways in')],
     W && [t('La più bassa passa a', 'The lowest passes at'), W.bassa.r < S.b.R + 230 ? t('200 km o meno', '200 km or less') : milioni(W.bassa.r - S.b.R), '', t('dalla superficie ', 'from the surface ') + pr(S.b, 'di')],
@@ -777,11 +784,11 @@ function runT() {
     return l.length > 1 ? 2 * (l[l.length - 1] - l[0]) / (l.length - 1) : NaN;
   };
   let R;
-  if (c === 'lib') R = [['#', t('Andata e ritorno', 'There and back')], [t('Durata, da perigeo a perigeo', 'Duration, perigee to perigee'), fmt(T * S.gg, 2), t('giorni', 'days'), t('dietro la Luna dopo ', 'behind the Moon after ') + durata(T * S.gg / 2), 'key'], ['Δv ' + t('per partire', 'to leave'), fmt(ex.dv, 3), 'km/s', t('dall\'orbita circolare a ', 'from the circular orbit at ') + fmt(num('hq'), 0) + ' km'], [t('Velocità alla partenza', 'Speed at departure'), fmt(ex.vp, 3), 'km/s'], [t('Velocità dietro la Luna', 'Speed behind the Moon'), fmt(ex.vm, 3), 'km/s', t('rispetto alla Luna', 'relative to the Moon')], [t('Lontananza massima dalla Terra', 'Farthest from the Earth'), milioni((1 + (S.b.R + num('hm')) / S.L) * S.L)]];
+  if (c === 'lib') R = [['#', t('Andata e ritorno', 'There and back')], [t('Durata, da perigeo a perigeo', 'Duration, perigee to perigee'), fmt(T * S.gg, 2), t('giorni', 'days'), t('dietro la Luna dopo ', 'behind the Moon after ') + durata(T * S.gg / 2), 'key'], ['@dv', 'Δv ' + t('per partire', 'to leave'), fmt(ex.dv, 3), 'km/s', t('dall\'orbita circolare a ', 'from the circular orbit at ') + fmt(num('hq'), 0) + ' km'], [t('Velocità alla partenza', 'Speed at departure'), fmt(ex.vp, 3), 'km/s'], [t('Velocità dietro la Luna', 'Speed behind the Moon'), fmt(ex.vm, 3), 'km/s', t('rispetto alla Luna', 'relative to the Moon')], [t('Lontananza massima dalla Terra', 'Farthest from the Earth'), milioni((1 + (S.b.R + num('hm')) / S.L) * S.L)]];
   else if (c === 'dro') R = [['#', t('Orbita', 'Orbit')], [t('Un giro attorno alla Luna', 'One lap around the Moon'), fmt(ex.per * S.gg, 2), t('giorni', 'days'), t('la Luna fa il suo in ', 'the Moon does its own in ') + durata(TAU * S.gg), 'key'], [t('Dalla parte della Terra', 'On the Earth side'), milioni(num('rd'))], [t('Dalla parte opposta', 'On the far side'), milioni(ex.xf)], [t('Di lato', 'Sideways'), '±' + milioni((() => { let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(TR.P[3 * i + 2])); return m; })() * S.L)], [t('Velocità alla partenza', 'Starting speed'), fmt((s0[4] - num('rd') / S.L) * S.V, 3), 'km/s', t('rispetto alla Luna, in assi fermi', 'relative to the Moon, in fixed axes')]];
   else if (c === 'tro' || c === 'fer') { const a = ang(), l = lib(); R = [['#', t('Il movimento', 'The motion')], [t('Un\'oscillazione completa', 'One full swing'), Number.isFinite(l) ? durS(l * S.gg) : t('più lunga del tratto calcolato', 'longer than the stretch computed'), '', t('in ', 'over ') + durata(Tf * S.gg) + t(' calcolati', ' computed'), 'key'], [t('Angolo ', 'Angle ') + pr(S.b, 'da'), fmt(a[0], 0) + '° … ' + fmt(a[1], 0) + '°', '', c === 'tro' ? t('L4 è a 60°', 'L4 is at 60°') : t('L4 è a 60°, L3 a 180°, L5 a 300°', 'L4 is at 60°, L3 at 180°, L5 at 300°')], [t('Più vicino ', 'Closest ') + pr(S.b, 'a'), dist(1), '', quando(1)]]; if (urto) K.msg('msgT', t('Dopo ' + durata(Tf * S.gg) + ' cade ' + pr(urto === 1 ? S.a : S.b, 'su') + '.', 'After ' + durata(Tf * S.gg) + ' it hits ' + pr(urto === 1 ? S.a : S.b) + '.'), 'info'); else if (c === 'tro' && (a[1] > 175 || a[0] < 15) || c === 'fer' && min[1][0] < 0.02) K.msg('msgT', t('Con uno spostamento così grande non resta legato: esce dalla sua zona.', 'With such a large shift it is not held: it leaves its region.'), 'info'); }
   else R = [['#', t('Dove passa', 'Where it goes')], urto ? [t('Cade ' + pr(urto === 1 ? S.a : S.b, 'su'), 'It hits ' + pr(urto === 1 ? S.a : S.b)), durS(Tf * S.gg), '', t('dopo la partenza', 'after the start'), 'key warn'] : [t('Più vicino ', 'Closest ') + pr(S.b, 'a'), dist(1), '', quando(1) + t(', dalla superficie', ', from the surface'), 'key'], [t('Più vicino ', 'Closest ') + pr(S.a, 'a'), dist(0), '', quando(0) + t(', dalla superficie', ', from the surface')]];
-  R.push(['#', t('Energia', 'Energy')], [t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(C0, 5), '', t('dall\'inizio alla fine cambia di ', 'from start to end it changes by ') + sig(dC, 2) + t(': è l\'errore del calcolo', ': that is the error of the computation')]);
+  R.push(['#', t('Energia', 'Energy')], ['@C', t('Costante di Jacobi', 'Jacobi constant') + ' C', fmt(C0, 5), '', t('dall\'inizio alla fine cambia di ', 'from start to end it changes by ') + sig(dC, 2) + t(': è l\'errore del calcolo', ': that is the error of the computation')]);
   K.rows('outT', R);
   const M = 240, xs = [], d1 = [], d2 = []; for (let i = 0; i <= M; i++) { const j = Math.round(i / M * (n - 1)); xs.push(TR.P[3 * j] * S.gg / (c === 'tro' || c === 'fer' ? 365.25 : 1)); d1.push(Math.hypot(TR.P[3 * j + 1] + S.mu, TR.P[3 * j + 2]) * S.L / 1e3); d2.push(Math.hypot(TR.P[3 * j + 1] - 1 + S.mu, TR.P[3 * j + 2]) * S.L / 1e3); }
   const gr = S.L > 1e7, u = gr ? 1e3 : 1; K.chart('chT', { title: t('Distanza dai due corpi', 'Distance from the two bodies'), x: xs, series: (gr ? [] : [{ name: L_(S.a.n), y: d1.map(v => v / u), color: K.C.cy }]).concat([{ name: L_(S.b.n), y: d2.map(v => v / u), color: gr ? K.C.cy : K.C.vi }]), xLabel: c === 'tro' || c === 'fer' ? t('anni', 'years') : t('giorni', 'days'), yLabel: gr ? t('milioni di km', 'million km') : t('mila km', 'thousand km'), yMin: 0 });
@@ -834,6 +841,44 @@ $('play').onclick = () => suona(!TR.on); $('tm').addEventListener('input', () =>
 if (window.ResizeObserver) new ResizeObserver(() => { disegnaP(); tacche(); }).observe($('vP')), new ResizeObserver(() => { disegnaT(); }).observe($('vT'));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (fatto.pun) disegnaP(); if (fatto.tra) disegnaT(); });
 
+/* ---------- controlla il tuo risultato ---------- */
+const vs = (a, b) => a + '<sub>' + b + '</sub>', dalB = ['Distanza dal corpo minore', 'Distance from the smaller body'], YL = {
+  mu: ['μ', '', 'Rapporto delle masse', 'Mass ratio'], G: ['G', 'km³/(kg·s²)', '', '', { fisso: 1 }], m_1: [vs('m', 1), 'kg'], m_2: [vs('m', 2), 'kg'], g_1: [vs('GM', 1), 'km³/s²', '', '', { fisso: 1 }], g_2: [vs('GM', 2), 'km³/s²', '', '', { fisso: 1 }], g_p: ['GM', 'km³/s²', '', '', { fisso: 1 }], L: ['D', 'km', 'Distanza fra i due corpi', 'Distance between the two bodies'],
+  n: ['n', '1/s', 'Velocità di rotazione dei due corpi', 'Rotation rate of the two bodies'], T_g: ['T', t('giorni', 'days'), 'Un giro completo', 'One full lap'], x_1: [vs('x', 'L1'), '', 'Posizione di L1, in unità di D dal baricentro', 'Position of L1, in units of D from the barycentre'], x_2: [vs('x', 'L2'), '', 'Posizione di L2, in unità di D dal baricentro', 'Position of L2, in units of D from the barycentre'], x_3: [vs('x', 'L3'), '', 'Posizione di L3, in unità di D dal baricentro', 'Position of L3, in units of D from the barycentre'],
+  d_1: [vs('d', 'L1'), 'km', ...dalB], d_2: [vs('d', 'L2'), 'km', ...dalB], d_3: [vs('d', 'L3'), 'km', 'Distanza dal corpo maggiore', 'Distance from the larger body'], R: ['R', 'km', '', '', { fisso: 1 }], h: ['h', 'km'], r: ['r', 'km', 'Raggio dell\'orbita di partenza', 'Radius of the starting orbit'], v_c: [vs('v', 'c'), 'km/s', 'Velocità in orbita circolare', 'Circular orbit speed'], dv: ['Δv', 'km/s', 'Δv per partire', 'Δv to leave'], v: ['v', 'km/s', 'Velocità alla partenza', 'Speed at departure'],
+  V: ['V', 'km/s', 'Unità di velocità, n D', 'Unit of speed, n D'], x_0: ['x', '', 'Punto di partenza, in unità di D dal baricentro', 'Starting point, in units of D from the barycentre'], v_r: [vs('v', 'r'), 'km/s', 'Velocità negli assi che ruotano', 'Speed in the rotating axes'], C: ['C', '', 'Costante di Jacobi', 'Jacobi constant'],
+  x: ['x', '', 'Posizione, in unità di D dal baricentro', 'Position, in units of D from the barycentre'], y: ['y', '', 'Posizione, in unità di D', 'Position, in units of D'], z: ['z', '', 'Fuori dal piano, in unità di D', 'Out of the plane, in units of D'], w: ['w', '', 'Velocità negli assi che ruotano, in unità di n D', 'Speed in the rotating axes, in units of n D'], r_1: [vs('r', 1), '', 'Distanza dal corpo maggiore', 'Distance from the larger body'], r_2: [vs('r', 2), '', 'Distanza dal corpo minore', 'Distance from the smaller body'],
+  x_k: [vs('x', 0), 'km'], y_k: [vs('y', 0), 'km'], v_x: [vs('v', 'x'), 'km/s'], v_y: [vs('v', 'y'), 'km/s'], v_p: [vs('v', 'p'), 'km/s', 'Velocità alla partenza', 'Speed at departure'],
+};
+K.verifica.FX.puntoL = { f: (k, mu) => T3.punti(mu)[k - 1].x, scrivi: (a, num) => { const m = a[1], u = num ? '(1 − ' + m + ')' : '(1 − μ)', k = +a[0]; return t('la x che risolve ', 'the x that solves ') + 'x ' + (k === 3 ? '+' : '−') + ' ' + u + '/(x + ' + m + ')<sup>2</sup> ' + (k === 2 ? '−' : '+') + ' ' + m + '/(x − 1 + ' + m + ')<sup>2</sup> = 0'; } };
+const VC = { id: 'C', e: '@ + mu*(1 - mu)', it: 'aggiungi anche μ(1 − μ), come fanno alcuni testi: è solo un\'altra definizione di C', en: 'you also add μ(1 − μ), as some texts do: it is just another definition of C' };
+function base(S, D, cu) {        // massa ridotta e rotazione del sistema
+  D.L = S.L; if (cu) { Object.assign(D, { G, m_1: num('m1'), m_2: num('m2') }); return ['mu = m_2/(m_1 + m_2)', 'n = sqrt(G*(m_1 + m_2)/L^3)']; }
+  D.g_1 = S.a.gm; D.g_2 = S.b.gm; return ['mu = g_2/(g_1 + g_2)', 'n = sqrt((g_1 + g_2)/L^3)'];
+}
+function vkPun() {
+  const S = PE.S, q = PE.vk; if (!S) return null; const D = {}, cu = $('sy').value === 'cu', P = base(S, D, cu); P.push('T_g = 2*pi/n/86400', 'x_1 = puntoL(1, mu)', 'x_2 = puntoL(2, mu)', 'x_3 = puntoL(3, mu)', 'd_1 = (1 - mu - x_1)*L', 'd_2 = (x_2 - 1 + mu)*L', 'd_3 = (-mu - x_3)*L');
+  const hill = ['usi la formula approssimata D ∛(μ/3) al posto dell\'equazione esatta', 'you use the approximate formula D ∛(μ/3) instead of the exact equation'], bar = ['misuri la distanza dal baricentro', 'you measure the distance from the barycentre'], W = [], va = (id, e, [it, en], peso) => W.push({ id, e, it, en, peso });
+  va('d_1', 'L*cbrt(mu/3)', hill); va('d_2', 'L*cbrt(mu/3)', hill); va('d_1', 'x_1*L', bar); va('d_2', 'x_2*L', bar); va('d_3', '-x_3*L', bar); const da = B => ['misuri la distanza ' + PREP.da[B.art === 'la' ? 0 : B.art === 'il' ? 1 : 2] + B.n[0], 'you measure the distance from ' + (B.art ? 'the ' : '') + B.n[1]];
+  va('d_1', '(x_1 + mu)*L', da(S.a)); va('d_2', '(x_2 + mu)*L', da(S.a)); va('d_3', '(1 - mu - x_3)*L', da(S.b)); va('d_3', 'L', ['metti L3 alla stessa distanza dell\'altro corpo', 'you put L3 as far away as the other body']);
+  if (q) {
+    const B = q.chi === 2 ? S.b : S.a, g = B.g || B.gm, id = 'g_' + q.chi, sp = g !== B.gm; D.dv = q.dv; if (cu) D.r = q.h; else { D.R = B.R; D.h = q.h; P.push('r = R + h'); } if (sp) D.g_p = g;
+    const gp = sp ? 'g_p' : cu ? 'G*m_' + q.chi : id, su = q.chi === 1 ? '2*(1 - mu)/abs(x_0 + mu)' : '2*mu/abs(x_0 - 1 + mu)', al = q.chi === 1 ? '2*mu/abs(x_0 - 1 + mu)' : '2*(1 - mu)/abs(x_0 + mu)';
+    P.push('v_c = sqrt(' + gp + '/r)', 'v = v_c + dv', 'V = n*L', q.chi === 2 ? 'x_0 = 1 - mu + r/L' : 'x_0 = -mu - r/L', 'v_r = v - n*r', 'C = x_0^2 + ' + al + ' + ' + (sp ? '2*g_p/(r*V^2)' : su) + ' - (v_r/V)^2');
+    W.push(VC, { id: 'C', e: '@/2', it: 'usi l\'energia cambiata di segno, che è metà di C', en: 'you use the energy with its sign changed, which is half of C' }); va('v_r', 'v', ['usi la velocità in assi fermi, senza togliere la rotazione n r', 'you use the speed in fixed axes, without taking away the rotation n r']);
+  }
+  return { dati: D, passi: P, varianti: W, scambi: [['g_1', 'g_2'], ['m_1', 'm_2']] };
+}
+const PJ = z => ['r_1 = sqrt((x + mu)^2 + ' + z + '^2)', 'r_2 = sqrt((x - 1 + mu)^2 + ' + z + '^2)'], WJ = [VC, { id: 'C', e: '@/2', it: 'usi l\'energia cambiata di segno, che è metà di C', en: 'you use the energy with its sign changed, which is half of C' }];
+function vkHal() { const { S, O } = HA; if (!S || !O) return null; const D = { x: O.X[0], z: O.X[1], w: Math.abs(O.X[2]) }, P = base(S, D); return { dati: D, passi: P.slice(0, 1).concat(PJ('z'), 'C = x^2 + 2*(1 - mu)/r_1 + 2*mu/r_2 - w^2'), varianti: WJ }; }
+function vkTra() {
+  const { S, s0, c, ex, p } = TR; if (!p || !S) return null; const D = {}, P = base(S, D);
+  if (c === 'mia') { Object.assign(D, { x_k: num('x0'), y_k: num('y0'), v_x: num('vx'), v_y: num('vy') }); P.push('V = n*L', 'x = x_k/L - mu', 'y = y_k/L', 'w = sqrt(v_x^2 + v_y^2)/V'); } else Object.assign(D, { x: s0[0], y: s0[1], w: Math.hypot(s0[3], s0[4]) });
+  P.push(...PJ('y'), 'C = x^2 + y^2 + 2*(1 - mu)/r_1 + 2*mu/r_2 - w^2'); if (c === 'lib') { Object.assign(D, { v_p: ex.vp, R: S.a.R, h: num('hq') }); P.push('r = R + h', 'v_c = sqrt(g_1/r)', 'dv = v_p - v_c'); }
+  return { dati: D, passi: P, varianti: WJ };
+}
+const VK = {}; [['pun', vkPun, 'outP'], ['hal', vkHal, 'outH2'], ['tra', vkTra, 'outT']].forEach(([m, f, r]) => { VK[m] = K.verifica('vk-' + m, { righe: [r], simboli: YL, foglio: f }); });
+
 /* ---------- prova interna (?test): valori pubblicati ---------- */
 function selfTest() {
   const ko = [], v = (n, a, b, e) => { if (!(Math.abs(a - b) <= e)) ko.push(n + ' ' + a + ' (' + b + ')'); };
@@ -845,6 +890,11 @@ function selfTest() {
   const g = halo(E, 2, 0, 1), F = famiglia(E, 2), i = F.findIndex(f => f.rp * E.L < 12000 && f.T * E.gg < 6.562); v('NRHO 9:2, perilunio', F[i - 1].rp * E.L, 3250, 450);          // Gateway: periodo 6,56 giorni, perilunio 3 200 km circa
   const f = ritorno(E, 185, 254); v('ritorno libero, simmetria', perigeo(E, f.s, 1, 1e-9) === null ? 0 : 1, 0, 0); v('ritorno libero, giorni', f.T * E.gg, 5.8, 0.1);
   const H = halo(Z, 1, 127000), q = giro(Z, H.X, H.T, 1); v('SOHO, giorni', H.T * Z.gg, 178, 2); v('SOHO, di lato', q.m.y * Z.L, 668000, 8000); v('halo chiusa', Math.hypot(q.p[480][0] - q.p[0][0], q.p[480][1] - q.p[0][1], q.p[480][2] - q.p[0][2]), 0, 5);
+  let righe = 0; const camp = ['sy', 'm1', 'm2', 'ds', 'pb', 'h0', 'dv', 'sv', 'hs', 'pt', 'ti', 'ns', 'az', 'ca', 'hq', 'hm', 'rd', 'sp', 'sm', 'x0', 'y0', 'vx', 'vy', 'gg'].map(i => [i, $(i).value]), conta = (m, x) => { righe += K.verifica.prova((nome, no) => { if (no) ko.push(nome); }, VK[m], m + ' ' + x); };
+  for (const [s, b, h, d] of [['em', 1, 200, 3.13], ['em', 2, 100, 0.7], ['se', 2, 200, 3.2], ['sj', 2, 5000, 17], ['je', 1, 200000, 5], ['cu', 1, 1400, 0.1], ['cu', 2, 900, 0.05]]) { $('sy').value = s; K.fill({ pb: String(b), h0: String(h), dv: String(d) }); runP(); conta('pun', s + b); }
+  $('sv').value = ''; for (const [s, l] of [['em', 2], ['se', 1]]) { $('hs').value = s; $('pt').value = String(l); $('ti').value = 'h'; $('az').value = s === 'em' ? '20000' : '200000'; runH(); conta('hal', s + l); }
+  for (const x of ['lib', 'dro', 'mia']) { $('ca').value = x; if (x === 'mia') { $('sm').value = 'em'; K.fill({ x0: '200000', y0: '1000', vx: '0.1', vy: '0.8', gg: '20' }); } runT(); conta('tra', x); }
+  camp.forEach(([i, x]) => { $(i).value = x; }); runP(); runH(); runT(); console.info('selfTest', 'passaggi confrontati: ' + righe);
   console.info('selfTest', ko.length ? 'KO ' + JSON.stringify(ko) : 'ALL OK');
 }
 for (const [i, d] of [['h0', 0], ['az', 0], ['ay', 0], ['hq', 0], ['hm', 0], ['rd', 0], ['sp', 1]]) $(i).value = K.plain(num(i), d);

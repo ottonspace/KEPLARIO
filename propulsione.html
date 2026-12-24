@@ -203,7 +203,7 @@ main{max-width:1240px;margin:0 auto;padding:30px 18px 80px}
 .vkm.no{border-left-color:var(--am)}
 .vkm b{color:var(--tx)}
 .vkm em{font-style:normal;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--gr);white-space:nowrap}
-.vks h3{font-size:13px;font-weight:700;color:var(--tx2);margin:20px 0 4px}
+.vk .vks h3{font-size:13px;font-weight:700;color:var(--tx2);margin:20px 0 4px}
 .vks .note{margin-top:8px}
 .vkd{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 4px;font-size:13px;color:var(--tx3);font-family:var(--num);font-variant-numeric:tabular-nums}
 .vks ol{list-style:none;counter-reset:vk;margin:0;padding:0}
@@ -1302,7 +1302,7 @@ K.verifica = (() => {
 
   /* ---------- unità ---------- */
   const FAM = [
-    { m: 1, km: 1e3, cm: 1e-2, mm: 1e-3, 'µm': 1e-6, UA: 149597870700, AU: 149597870700 }, { 'm/s': 1, 'km/s': 1e3, 'km/h': 1 / 3.6 }, { s: 1, min: 60, h: 3600, d: 86400, giorni: 86400, days: 86400, anni: 31557600, years: 31557600, ms: 1e-3 }, { '°': 1, rad: R2D },
+    { m: 1, km: 1e3, cm: 1e-2, mm: 1e-3, 'µm': 1e-6, UA: 149597870700, AU: 149597870700, 'milioni di km': 1e9, 'million km': 1e9 }, { 'm/s': 1, 'km/s': 1e3, 'km/h': 1 / 3.6 }, { s: 1, min: 60, h: 3600, ore: 3600, hours: 3600, d: 86400, giorni: 86400, days: 86400, anni: 31557600, years: 31557600, ms: 1e-3 }, { '°': 1, rad: R2D },
     { 'km²/s²': 1, 'MJ/kg': 1, 'J/kg': 1e-6 }, { 'km²/s': 1, 'm²/s': 1e-6 }, { kg: 1, g: 1e-3, t: 1e3 }, { N: 1, kN: 1e3, MN: 1e6, mN: 1e-3, 'µN': 1e-6 }, { Pa: 1, kPa: 1e3, MPa: 1e6, GPa: 1e9, bar: 1e5 },
     { 'N·s': 1, 'kN·s': 1e3, 'MN·s': 1e6 }, { W: 1, kW: 1e3, MW: 1e6, mW: 1e-3 }, { Hz: 1, kHz: 1e3, MHz: 1e6, GHz: 1e9 }, { J: 1, kJ: 1e3, MJ: 1e6, Wh: 3600, kWh: 3.6e6 }, { 'N·m': 1, 'mN·m': 1e-3, 'µN·m': 1e-6, 'kN·m': 1e3 }, { '°/s': 1, 'rad/s': R2D, 'giri/min': 6, rpm: 6, '°/min': 1 / 60, '°/h': 1 / 3600 },
     { '°/giorno': 1, '°/day': 1, '°/s ': 86400, 'rad/s ': 86400 * R2D }, { 'm²': 1, 'cm²': 1e-4, 'mm²': 1e-6 }, { 'm³': 1, 'l': 1e-3, 'cm³': 1e-6 }, { 'm/s²': 1, 'mm/s²': 1e-3, 'µm/s²': 1e-6, g: 9.80665 }, { 'kg·m²': 1, 'g·cm²': 1e-7 }, { 'Mbit/s': 1e6, 'kbit/s': 1e3, 'bit/s': 1, 'Gbit/s': 1e9 },
@@ -1314,8 +1314,8 @@ K.verifica = (() => {
   const usate = { m: 1, km: 1, mm: 1, cm: 1, 'm/s': 1, 'km/s': 1, 'km/h': 1, s: 1, min: 1, h: 1, '°': 1, rad: 1, kg: 1, g: 1, t: 1, N: 1, kN: 1, Pa: 1, MPa: 1, GPa: 1, bar: 1, W: 1, kW: 1, Hz: 1, MHz: 1, GHz: 1, J: 1, kJ: 1, Wh: 1, '°/s': 1, 'rad/s': 1, 'm²': 1, 'cm²': 1, kPa: 1, 'N·s': 1, 'kN·s': 1, 'MN·s': 1, 'km²/s²': 1, 'J/kg': 1, 'mm²': 1, 'mN': 1, 'N·m': 1, 'mN·m': 1, '%': 1 };
   function altre(u) {      // le unità fra cui si può scegliere, quella della pagina per prima
     const f = fam(u); if (!f || u === '') return [u];
-    const giorno = u === 'giorni' || u === 'days' || u === 'd';
-    return [u].concat(Object.keys(f).filter(x => x !== u && f[x] !== f[u] && x === x.trim() && (usate[x] || x === 'd' && !giorno) && Math.abs(Math.log10(f[x] / f[u])) < 7));
+    const giorno = u === 'giorni' || u === 'days' || u === 'd', ora = u === 'ore' || u === 'hours';
+    return [u].concat(Object.keys(f).filter(x => x !== u && f[x] !== f[u] && x === x.trim() && (usate[x] && !(ora && x === 'h') || x === 'd' && !giorno) && Math.abs(Math.log10(f[x] / f[u])) < 7));
   }
 
   /* ---------- il numero di chi usa la pagina ---------- */
@@ -1385,6 +1385,8 @@ K.verifica = (() => {
       if (Rr) yield* walk(Rr, sub('b'));
     }
     for (let k = 0; k < st.length; k++) for (const [peso, it, en, e] of walk(st[k].e, x => x)) yield { peso, scala: /(fattore|dividi per) (10<sup>|\d{3}|\d+[\s\u00a0\u202f]\d{3})/.test(it), it, en, k, steps: inUn(k, e).steps };
+    // altre scelte che portano a un altro numero, scritte dal foglio: { id, e: formula ('@' è quella giusta), it, en }
+    for (const q of F.varianti || []) { const k = st.findIndex(s => s.id === q.id); if (k < 0) continue; const w = n => n.t === 's' && n.id === 'giusta' ? st[k].e : Object.assign({}, n, n.a ? { a: Array.isArray(n.a) ? n.a.map(w) : w(n.a) } : {}, n.b ? { b: w(n.b) } : {}); yield { peso: q.peso || 0.8, it: q.it, en: q.en, k, steps: inUn(k, w(parse(q.e.replace('@', 'giusta')))).steps }; }
     // tutta la calcolatrice in radianti
     const trig = n => n.t === 'f' && (DIR[n.f] || INV[n.f]) || [].concat(n.a || [], n.b || []).some(x => x && x.t && trig(x));
     const kT = st.findIndex(s => trig(s.e)); if (kT >= 0) yield { peso: 1.2, it: 'tieni la calcolatrice in radianti invece che in gradi', en: 'your calculator is in radians instead of degrees', k: kT, steps: st, opt: { rad: true } };
@@ -1474,7 +1476,7 @@ K.verifica = (() => {
       const L = []; let g = '', n = 0;
       (o.righe || []).forEach(c => { const el = K.$(c); if (!el) return; el.querySelectorAll('h3,.row').forEach(e => {
         if (e.tagName === 'H3') { g = plainTxt(e.innerHTML); return; }
-        n++; const sp = e.children, vv = sp[1], sm = vv && vv.querySelector('small'), u = sm ? sm.textContent.trim() : '', q = e.dataset.q || '';
+        n++; const sp = e.children, vv = sp[1], ss = vv ? vv.querySelectorAll('small') : [], sm = ss.length === 1 ? ss[0] : null, u = sm ? sm.textContent.trim() : '', q = e.dataset.q || '';
         const txt = vv ? [...vv.childNodes].filter(z => z !== sm).map(z => z.textContent).join('') : '', w = rowValue(txt, u);
         if (!w && !(q && P.F && o.simboli[q] && Number.isFinite(P.V[q])) || w && !q && w.v === 0) return;
         L.push({ key: q || 'n' + n, q, nome: plainTxt(sp[0].innerHTML).replace(/^(?=(per|for) )/, g.split(',')[0] + ' '), g, w, main: e.classList.contains('key') });
