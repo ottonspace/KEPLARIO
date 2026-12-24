@@ -151,6 +151,9 @@ jobs:
           - nome: Domande vere (numeri rifatti e strumenti aperti)
             prova: prova_domande
             argomenti: . /tmp/schermate
+          - nome: Ogni scheda in ogni epoca (sonde e satelliti, orbiter di oggi)
+            prova: prova_schede
+            argomenti: . /tmp/schermate
     steps:
       - name: Scarica il repository
         uses: actions/checkout@v7

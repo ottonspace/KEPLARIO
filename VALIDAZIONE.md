@@ -1153,3 +1153,37 @@ all'anno a Hubble, 0,5 alla Stazione spaziale e 3,3 a un satellite eliosincrono 
 
 **Dove sbaglia.** I modelli stessi valgono entro un fattore 2, e di più a 400 km o sulle orbite basse vicino all'equatore, dove AE-8 e AP-8 danno troppo poco. L'elettronica vera non sta al centro di una sfera: conta anche dove si trova nel satellite. Mancano i raggi cosmici, i guasti di una
 singola particella, la carica interna e il danno alle celle solari. La posizione dell'anomalia del Sud Atlantico, nel disegno e nel grafico del giorno, è spostata di 0,3° all'anno verso ovest rispetto all'epoca delle mappe; la dose media non cambia.
+
+## 42. Gli orbiter di oggi, e ogni scheda in ogni epoca (24 dic 2026)
+
+Gli orbiter di Luna e Marte avevano, per i giorni attorno a oggi, un solo gruppo di elementi medi, rifatto ogni giorno. Basta per un'orbita bassa. Non basta per i
+due ARTEMIS, che si allontanano fino a 19 400 km dal centro della Luna: la Terra ne cambia l'orbita a ogni giro. Il 24 dicembre 2026 il modello di ARTEMIS P2 sbagliava fino al
+22 % del semiasse nei suoi cinque giorni, sopra il limite del 20 %, e l'aggiornamento è stato rifiutato: da lì in poi il punto si sarebbe allontanato ogni giorno di più.
+
+Ora `aggiorna_sonde.py` scrive in `data/probes.json` gli stessi elementi a pezzi che la pagina usa per gli anni passati (§ 32), più fitti: da dieci giorni fa fin dove
+arrivano le previsioni di Horizons, al più 90 giorni, uno nuovo ogni volta che lo scarto supera 20 km o lo 0,5 % della distanza dal centro del corpo.
+
+**Contro JPL Horizons**, circa 1 500 minuti a caso fra il 24 dicembre 2026 e il 7 gennaio 2027 (MRO fino al 4 gennaio, dove finiscono le previsioni). «Prima» è il modello unico in
+linea la mattina del 24 dicembre; scarti in km:
+
+| Sonda | Attorno a | Prima: mediana e massimo | Ora: mediana, 99 su 100, massimo | Pezzi |
+| --- | --- | --- | --- | --- |
+| ARTEMIS P1 | Luna | 764 e 12 662 | 7, 22, 27 | 33 |
+| ARTEMIS P2 | Luna | 3 404 e 21 006 | 6, 25, 35 | 37 |
+| LRO | Luna | 25 e 88 | 3, 9, 10 | 34 |
+| Chandrayaan-2 | Luna | 26 e 68 | 3, 9, 10 | 17 |
+| Danuri | Luna | 27 e 66 | 3, 8, 11 | 44 |
+| MRO | Marte | 10 e 26 | 8, 17, 20 | 4 |
+| Mars Express | Marte | 28 e 152 | 4, 18, 20 | 27 |
+| Trace Gas Orbiter | Marte | 8 e 18 | 7, 16, 18 | 1 |
+| Hope | Marte | 60 e 95 | 10, 18, 21 | 5 |
+
+Il grosso di quel che resta sono le oscillazioni di breve periodo di un'orbita bassa. La scheda scrive lo scarto di ogni sonda, misurato ogni giorno sui campioni che
+l'adattamento non ha visto; oltre l'ultimo pezzo avverte che la posizione è indicativa. Se un giorno i pezzi non si possono rifare, restano quelli di prima.
+
+**Ogni scheda in ogni epoca.** La scheda «Fonte» di MAVEN si fermava con un errore in ogni data dal 2014 al 2026: cercava la fine degli elementi in un campo che MAVEN non
+ha. Per cercarne altri simili, 96 sonde e 138 satelliti sono stati aperti in dodici schede a ventotto date, dal 1958 al 2046: 78 624 aperture, e l'unico errore era quello.
+Ora `prova_schede.py` ripete un giro più piccolo a ogni modifica, in italiano e in inglese.
+
+Prove: `prova_schede.py` nel browser (la pagina mette ogni orbiter dove dicono gli elementi, entro 0,05 km), `prova_sonde.py` (stesse formule in Python e in JavaScript),
+`aggiorna_orbiter.py --prova` (un'orbita lunare integrata con l'attrazione della Terra: il modello unico sbaglia di 3 144 km in cinque giorni, i pezzi di 35).
